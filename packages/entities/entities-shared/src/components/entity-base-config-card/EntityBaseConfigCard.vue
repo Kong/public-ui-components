@@ -20,18 +20,29 @@
     <template #actions>
       <div class="config-card-actions">
         <slot name="actions" />
-        <KLabel
-          class="config-format-select-label"
-          data-testid="config-format-select-label"
-        >
-          {{ label }}
-        </KLabel>
-        <KSelect
-          v-model="configFormat"
-          data-testid="select-config-format"
-          :items="configFormatItems"
-          @change="handleChange"
+
+        <KCheckbox
+          v-if="configFormat !== 'structured'"
+          v-model="showSensitiveFields"
+          class="sensitive-fields-checkbox"
+          data-testid="sensitive-fields-checkbox"
+          :label="t('baseConfigCard.actions.sensitive_fields')"
         />
+
+        <div class="row">
+          <KLabel
+            class="config-format-select-label"
+            data-testid="config-format-select-label"
+          >
+            {{ label }}
+          </KLabel>
+          <KSelect
+            v-model="configFormat"
+            data-testid="select-config-format"
+            :items="configFormatItems"
+            @change="handleChange"
+          />
+        </div>
 
         <KButton
           v-if="configCardDoc"
@@ -78,6 +89,7 @@
     >
       <ConfigCardDisplay
         :code-block-record-formatter="codeBlockRecordFormatter"
+        :code-block-record-redacted="!showSensitiveFields ? redactedCodeBlockRecord : undefined"
         :config="config"
         :entity-type="entityType"
         :fetcher-url="fetcherUrl"
@@ -382,6 +394,20 @@ const fetchDetailsError = ref(false)
 const fetchErrorMessage = ref('')
 const record = ref<Record<string, any>>({})
 
+// redact sensitive fields by default
+const showSensitiveFields = ref(false)
+const redactedCodeBlockRecord = computed((): Record<string, any> => {
+  const rec = { ...record.value }
+
+  for (const key in rec) {
+    if (props.configSchema[key]?.type === ConfigurationSchemaType.Redacted) {
+      rec[key] = '********'
+    }
+  }
+
+  return rec
+})
+
 // Handle sorting by 'order' prop
 const orderedRecordArray = computed((): RecordItem[] => {
   if (!record.value) {
@@ -632,10 +658,24 @@ onBeforeMount(async () => {
   .config-card-actions {
     align-items: center;
     display: flex;
+    gap: $kui-space-60;
+
+    .row {
+      align-items: center;
+      display: flex;
+    }
 
     .config-format-select-label {
       margin-bottom: $kui-space-0;
       margin-right: $kui-space-40;
+    }
+
+    .sensitive-fields-checkbox {
+      align-items: center;
+
+      :deep(.checkbox-label) {
+        width: max-content;
+      }
     }
   }
 

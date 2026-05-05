@@ -41,7 +41,8 @@
   "baseConfigCard": {
     "title": "Configuration",
     "actions": {
-      "copy": "Copy JSON"
+      "copy": "Copy JSON",
+      "sensitive_fields": "Show sensitive fields"
     },
     "sections": {
       "advanced": "Advanced",

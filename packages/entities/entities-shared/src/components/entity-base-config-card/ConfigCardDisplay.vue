@@ -58,16 +58,19 @@
     :entity-record="entityRecord"
     :fetcher-url="fetchUrlJsonBlock"
     request-method="get"
+    :unredacted-record="record"
   />
   <YamlCodeBlock
     v-if="format === 'yaml' && entityRecord"
     :entity-record="entityRecord"
+    :unredacted-record="record"
   />
   <TerraformCodeBlock
     v-if="format === 'terraform' && entityRecord"
     :entity-record="entityRecord"
     :entity-type="props.entityType"
     :sub-entity-type="props.subEntityType"
+    :unredacted-record="record"
   />
   <DeckCodeBlock
     v-if="format === 'deck' && entityRecord"
@@ -77,6 +80,7 @@
     :entity-type="props.entityType as SupportedEntityDeck"
     :geo-api-server-url="config.app === 'konnect' ? config.geoApiServerUrl : undefined"
     :kong-admin-api-url="config.app === 'kongManager' ? config.apiBaseUrl : undefined"
+    :unredacted-record="record"
     :workspace="config.app === 'kongManager' ? config.workspace : undefined"
   />
 </template>
@@ -141,6 +145,13 @@ const props = defineProps({
     required: false,
     default: () => ({}),
   },
+  /**
+   * When set, JSON/YAML/TR/deck code blocks use this record instead of `record`
+   */
+  codeBlockRecordRedacted: {
+    type: Object as PropType<Record<string, any>>,
+    default: undefined,
+  },
   /** Fetcher url for the entity with the filled-in controlPlaneId, workspace, and entity id. */
   fetcherUrl: {
     type: String,
@@ -161,11 +172,15 @@ const slots = useSlots()
 const { i18n: { t } } = composables.useI18n()
 
 const hasTooltip = (item: RecordItem): boolean => !!(item.tooltip || slots[`${item.key}-label-tooltip`])
+
+// Structured grid always uses `record`; code tabs uses `codeBlockRecordRedacted` when the parent passes it
+const recordForCodeBlocks = computed((): Record<string, any> | undefined => props.codeBlockRecordRedacted || props.record)
+
 const entityRecord = computed((): PropType<Record<string, any>> => {
-  if (!props.record) {
-    return props.record
+  if (!recordForCodeBlocks.value) {
+    return recordForCodeBlocks.value
   }
-  let record = props.record
+  let record = recordForCodeBlocks.value
   if (props.codeBlockRecordFormatter) {
     record = props.codeBlockRecordFormatter(record, props.format as CodeFormat)
   }

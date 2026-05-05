@@ -45,6 +45,8 @@
       v-if="props.entityRecord"
       id="deck-codeblock"
       :code="deckCommand"
+      :copy-code="unredactedDeckCommand"
+      data-dd-privacy="mask"
       :language="shell"
       theme="dark"
       @code-block-render="highlightCodeBlock"
@@ -64,8 +66,10 @@ import type { SupportedEntityDeck } from '../../types'
 
 const props = defineProps<{
   app: 'konnect' | 'kongManager'
-  /** A record to indicate the entity's configuration, used to populate the decK code block */
+  /** A record to indicate the entity's configuration, the visible code content (may be redacted) */
   entityRecord: Record<string, any>
+  /** The unredacted record, used for copy actions */
+  unredactedRecord?: Record<string, any>
   entityType: SupportedEntityDeck
   /** e.g. https://us.api.konghq.tech, used to pass --konnect-addr parameter to decK */
   geoApiServerUrl?: string
@@ -105,9 +109,9 @@ const baseObject = computed(() => {
   return obj
 })
 
-const yamlContent = computed((): string => {
+const buildYaml = (record: Record<string, any>): string => {
   // filter out null values, empty strings, and empty arrays since decK doesn't accept them [KHCP-10642]
-  const filteredRecord = Object.fromEntries(Object.entries(props.entityRecord).filter(([, value]) => value !== null && value !== '' && (Array.isArray(value) ? value.length !== 0 : true)))
+  const filteredRecord = Object.fromEntries(Object.entries(record).filter(([, value]) => value !== null && value !== '' && (Array.isArray(value) ? value.length !== 0 : true)))
 
   // transfer parent object `{id: string}` to just id string for decK compatibility [KM-2056]
   if (props.entityType === SupportedEntityType.Plugin) {
@@ -138,6 +142,14 @@ const yamlContent = computed((): string => {
   }
 
   return yaml.dump(fullRecord, { quotingType: '"' }).trim()
+}
+
+const yamlContent = computed((): string => {
+  return buildYaml(props.entityRecord)
+})
+
+const unredactedCommand = computed((): string => {
+  return buildYaml(props.unredactedRecord || props.entityRecord)
 })
 
 const envCommand = computed((): string => {
@@ -148,7 +160,7 @@ const envCommand = computed((): string => {
   }
 })
 
-const deckCommand = computed((): string => {
+const deckApplyCommand = computed((): string => {
   let command = 'deck gateway apply -'
 
   if (props.geoApiServerUrl) {
@@ -157,18 +169,27 @@ const deckCommand = computed((): string => {
     command += ` --kong-addr ${props.kongAdminApiUrl}`
   }
 
+  return command
+})
+
+const buildDeckCommand = (content: string): string => {
   if (shell.value === 'bash') {
     // Bash uses echo with single quotes
     return `echo '
-${yamlContent.value}
-' | ${command}`
+${content}
+' | ${deckApplyCommand.value}`
   } else {
     // PowerShell uses @' '@ for multi-line strings
     return `@'
-${yamlContent.value}
-'@ | ${command}`
+${content}
+'@ | ${deckApplyCommand.value}`
   }
-})
+}
+
+const deckCommand = computed((): string => buildDeckCommand(yamlContent.value))
+
+// unredacted command, used for copy actions
+const unredactedDeckCommand = computed((): string => buildDeckCommand(unredactedCommand.value))
 
 </script>
 
