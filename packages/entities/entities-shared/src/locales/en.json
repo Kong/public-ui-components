@@ -42,7 +42,8 @@
     "title": "Configuration",
     "actions": {
       "copy": "Copy JSON",
-      "sensitive_fields": "Show sensitive fields"
+      "sensitive_fields": "Show sensitive fields",
+      "sensitive_fields_tooltip": "View masked sensitive data in your configurations if any field values have been redacted."
     },
     "sections": {
       "advanced": "Advanced",
