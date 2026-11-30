@@ -279,6 +279,7 @@ export function createFieldReveal(options: FieldRevealOptions) {
     let found: string | null = null
     let foundDepth = -1
     for (const entry of fieldElements) {
+      // The path first: finding an element walks the field's vnodes
       const path = entry.path()
       if (path === fieldPath || !treeLeaves.value.has(path)) {
         continue
@@ -316,7 +317,11 @@ export function createFieldReveal(options: FieldRevealOptions) {
     memories.set(memory.path, memory)
   }
 
-  /** The remembered fields that have an anchor, see `rememberField` */
+  /**
+   * The remembered fields that have an anchor, see `rememberField`. A field the
+   * reveal tree holds itself sits in its own containers, not in its anchor's:
+   * as a tab closes, its anchor may be a field in another section.
+   */
   function getAnchoredMemories(): Array<FieldCover & { anchor: string }> {
     return [...memories.values()].flatMap((memory) => {
       if (treeLeaves.value.has(memory.path)) {
@@ -354,7 +359,9 @@ export function createFieldReveal(options: FieldRevealOptions) {
       return
     }
     const fields = options.getTreeFields?.() ?? []
-    // A remembered field sits in the containers of its anchor
+    // A remembered field sits in the containers of its anchor: it wins over a
+    // field of the tree that covers the target less closely, e.g. the record
+    // around the tabs it sits in
     const memory = findDeepest(getAnchoredMemories(), target)
     const treeField = findDeepest(fields, target)
     const field = memory && (!treeField || utils.toArray(memory.path).length > utils.toArray(treeField.path).length)

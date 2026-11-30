@@ -187,12 +187,17 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
      * fields of its schema itself.
      */
     const slotsVersion = ref(0)
+    // The slots are not reactive: a parent that renders again passes new ones
+    // (e.g. a field name it picks before the slot), and the form updates
     onBeforeUpdate(() => {
       slotsVersion.value++
     })
+    // While the content's slots run to scan them: what they read of the tree
+    // then (e.g. a count in a tab's label) is not part of the tree
     let scanning = false
     const revealTree = computed<RevealNode[]>(() => {
-      void slotsVersion.value
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      slotsVersion.value
       if (!slots.default) {
         return []
       }
@@ -205,6 +210,12 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
     })
     const treeFields = computed(() => flattenRevealTree(revealTree.value))
 
+    /**
+     * Whether the render rules of a field of the tree hide the field at
+     * `fieldPath`. A field (e.g. an `ObjectField` with `renderRules`) registers
+     * its rules only as it mounts: until then, e.g. in a closed tab, they are
+     * read from the tree, so its hidden children don't count or open it.
+     */
     function isHiddenByTreeRules(fieldPath: string): boolean {
       if (scanning) {
         return false
@@ -225,6 +236,11 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       })
     }
 
+    /**
+     * Whether rules hide a field, for matching its errors and revealing it. The
+     * rules of fields that have not mounted count too, see `isHiddenByTreeRules`;
+     * they don't change the value the form submits.
+     */
     function isHiddenForReveal(fieldPath: string): boolean {
       return isPrunedAsHidden(fieldPath) || isHiddenByTreeRules(fieldPath)
     }
@@ -260,6 +276,8 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
      * many errors an inactive tab holds
      */
     function getContainerErrors(query: RevealContainerQuery): FieldError[] {
+      // Called by the content as it is scanned, e.g. in a tab's label: the tree
+      // is what is being built, and the count shows once it is
       if (scanning) {
         return []
       }
