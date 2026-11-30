@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mockRequest, renderComponent, waitForRequests } from '@test-utils/browser'
 import schemaCors from '../../fixtures/schemas/cors'
 import PluginConfigCard from './PluginConfigCard.vue'
@@ -109,23 +109,23 @@ describe('<PluginConfigCard />', () => {
       return { getService, getRoute, getConsumer, getConsumerGroup }
     }
 
-    const mountCard = (showScopeName: boolean, props: Record<string, any> = {}) => {
+    const mountCard = (props: Record<string, any> = {}) => {
       return renderComponent(PluginConfigCard, {
         props: {
-          config: { ...baseConfigKonnect, showScopeName },
+          config: baseConfigKonnect,
           showNameAsLink: true,
           ...props,
         },
       })
     }
 
-    describe('with config.showScopeName enabled', () => {
+    describe('scope names', () => {
       it('labels the scope rows without the "ID" suffix', async () => {
         const getPluginSchema = await interceptSchema()
         const getPlugin = await interceptPlugin()
         await interceptScopedEntities()
 
-        const screen = await mountCard(true)
+        const screen = await mountCard()
         await waitForRequests(getPluginSchema)
         await waitForRequests(getPlugin)
 
@@ -144,7 +144,7 @@ describe('<PluginConfigCard />', () => {
         const getPlugin = await interceptPlugin()
         const { getService, getRoute, getConsumer, getConsumerGroup } = await interceptScopedEntities()
 
-        const screen = await mountCard(true)
+        const screen = await mountCard()
         await waitForRequests(getPluginSchema)
         await waitForRequests(getPlugin)
         await expect.poll(() => getService.length).toBeGreaterThanOrEqual(1)
@@ -167,7 +167,7 @@ describe('<PluginConfigCard />', () => {
         const getPlugin = await interceptPlugin()
         const { getService } = await interceptScopedEntities({ service: { name: null } })
 
-        const screen = await mountCard(true)
+        const screen = await mountCard()
         await waitForRequests(getPluginSchema)
         await waitForRequests(getPlugin)
         await waitForRequests(getService)
@@ -183,108 +183,13 @@ describe('<PluginConfigCard />', () => {
         const getPlugin = await interceptPlugin()
         const { getService } = await interceptScopedEntities()
 
-        const screen = await mountCard(true, { showNameAsLink: false })
+        const screen = await mountCard({ showNameAsLink: false })
         await waitForRequests(getPluginSchema)
         await waitForRequests(getPlugin)
 
         await expect.element(screen.getByTestId('service-copy-uuid')).toBeVisible()
         expect(getService).toHaveLength(0)
       })
-    })
-
-    describe('with config.showScopeName disabled', () => {
-      it('labels the scope rows with the "ID" suffix', async () => {
-        const getPluginSchema = await interceptSchema()
-        const getPlugin = await interceptPlugin()
-        await interceptScopedEntities()
-
-        const screen = await mountCard(false)
-        await waitForRequests(getPluginSchema)
-        await waitForRequests(getPlugin)
-
-        await expect.element(screen.getByTestId('service-label')).toHaveTextContent('Service ID')
-        await expect.element(screen.getByTestId('route-label')).toHaveTextContent('Route ID')
-        await expect.element(screen.getByTestId('consumer-label')).toHaveTextContent('Consumer ID')
-        await expect.element(screen.getByTestId('consumer_group-label')).toHaveTextContent('Consumer group ID')
-      })
-
-      it('renders the bare id as an emit-only button, with no subtitle', async () => {
-        const getPluginSchema = await interceptSchema()
-        const getPlugin = await interceptPlugin()
-        await interceptScopedEntities()
-
-        const screen = await mountCard(false)
-        await waitForRequests(getPluginSchema)
-        await waitForRequests(getPlugin)
-
-        for (const scope of ['service', 'route', 'consumer', 'consumer_group'] as const) {
-          const value = screen.getByTestId(`${scope}-property-value`)
-          await expect.element(value.getByCss('.navigation-button')).toHaveTextContent(scopedIds[scope])
-          await expect.element(value.getByCss('.navigation-link')).not.toBeInTheDocument()
-          await expect.element(value.getByCss('.navigation-subtitle')).not.toBeInTheDocument()
-        }
-      })
-
-      it('emits navigation-click instead of navigating', async () => {
-        const getPluginSchema = await interceptSchema()
-        const getPlugin = await interceptPlugin()
-        await interceptScopedEntities()
-        const onNavigationClick = vi.fn()
-
-        const screen = await mountCard(false, { 'onNavigation-click': onNavigationClick })
-        await waitForRequests(getPluginSchema)
-        await waitForRequests(getPlugin)
-
-        await screen.getByTestId('service-property-value').getByCss('.navigation-button').click()
-
-        await expect.poll(() => onNavigationClick).toHaveBeenCalledWith(scopedIds.service, 'service')
-      })
-
-      it('never looks up the scoped entity names', async () => {
-        const getPluginSchema = await interceptSchema()
-        const getPlugin = await interceptPlugin()
-        const { getService, getRoute, getConsumer, getConsumerGroup } = await interceptScopedEntities()
-
-        const screen = await mountCard(false)
-        await waitForRequests(getPluginSchema)
-        await waitForRequests(getPlugin)
-
-        // Give any stray request a chance to fire before asserting none did.
-        await expect.element(screen.getByTestId('service-property-value').getByCss('.navigation-button')).toBeVisible()
-
-        expect(getService).toHaveLength(0)
-        expect(getRoute).toHaveLength(0)
-        expect(getConsumer).toHaveLength(0)
-        expect(getConsumerGroup).toHaveLength(0)
-      })
-    })
-
-    // Hosts resolve their flag service asynchronously, so the value can land after mount.
-    // Living on the config prop (rather than an injection read once in setup) is what makes
-    // this work at all — see the caveat asserted at the end.
-    it('re-renders when the host flips showScopeName after mount', async () => {
-      const getPluginSchema = await interceptSchema()
-      const getPlugin = await interceptPlugin()
-      const { getService } = await interceptScopedEntities()
-
-      const screen = await mountCard(false)
-      await waitForRequests(getPluginSchema)
-      await waitForRequests(getPlugin)
-
-      await expect.element(screen.getByTestId('service-label')).toHaveTextContent('Service ID')
-
-      await screen.rerender({
-        config: { ...baseConfigKonnect, showScopeName: true },
-      })
-
-      await expect.element(screen.getByTestId('service-label')).toHaveTextContent('Service')
-      await expect.element(screen.getByTestId('service-label')).not.toHaveTextContent('Service ID')
-      await expect.element(screen.getByTestId('service-property-value').getByCss('.navigation-link')).toBeInTheDocument()
-
-      // Documented caveat: the name lookups fire on fetch:success, which already happened, so
-      // the link shows the id until the card refetches. Pass a resolved flag to avoid this.
-      await expect.element(screen.getByTestId('service-property-value').getByCss('.navigation-link')).toHaveTextContent(scopedIds.service)
-      expect(getService).toHaveLength(0)
     })
   })
 
@@ -313,11 +218,11 @@ describe('<PluginConfigCard />', () => {
       return { getPluginSchema, getPlugin, getService }
     }
 
-    it('resolves the scope name when the flag is enabled', async () => {
+    it('resolves the scope name', async () => {
       const { getPluginSchema, getPlugin, getService } = await interceptAll()
 
       const screen = await renderComponent(PluginConfigCard, {
-        props: { config: { ...baseConfigKM, showScopeName: true }, showNameAsLink: true },
+        props: { config: baseConfigKM, showNameAsLink: true },
       })
 
       await waitForRequests(getPluginSchema)
@@ -328,56 +233,5 @@ describe('<PluginConfigCard />', () => {
       await expect.element(value.getByCss('.navigation-link')).toHaveTextContent(scopedNames.service)
       await expect.element(value.getByCss('.navigation-subtitle')).toHaveTextContent(new RegExp(`^${scopedIds.service}$`))
     })
-
-    it('falls back to the id when the flag is disabled', async () => {
-      const { getPluginSchema, getPlugin, getService } = await interceptAll()
-
-      const screen = await renderComponent(PluginConfigCard, {
-        props: { config: { ...baseConfigKM, showScopeName: false }, showNameAsLink: true },
-      })
-
-      await waitForRequests(getPluginSchema)
-      await waitForRequests(getPlugin)
-
-      await expect.element(screen.getByTestId('service-label')).toHaveTextContent('Service ID')
-      const value = screen.getByTestId('service-property-value')
-      await expect.element(value.getByCss('.navigation-button')).toHaveTextContent(scopedIds.service)
-      await expect.element(value.getByCss('.navigation-subtitle')).not.toBeInTheDocument()
-      expect(getService).toHaveLength(0)
-    })
-  })
-
-  it('defaults to the pre-flag view when showScopeName is omitted', async () => {
-    const konnectBase = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities`
-
-    const getPluginSchema = await mockRequest({
-      method: 'get',
-      url: `${konnectBase}/schemas/plugins/${pluginType}`,
-      status: 200,
-      body: schemaCors,
-    })
-    const getPlugin = await mockRequest({
-      method: 'get',
-      url: `${konnectBase}/plugins/${pluginId}*`,
-      status: 200,
-      body: pluginRecord,
-    })
-    const getService = await mockRequest({
-      method: 'get',
-      url: `${konnectBase}/services/${scopedIds.service}`,
-      status: 200,
-      body: { id: scopedIds.service, name: scopedNames.service },
-    })
-
-    const screen = await renderComponent(PluginConfigCard, {
-      props: { config: baseConfigKonnect, showNameAsLink: true },
-    })
-
-    await waitForRequests(getPluginSchema)
-    await waitForRequests(getPlugin)
-
-    await expect.element(screen.getByTestId('service-label')).toHaveTextContent('Service ID')
-    await expect.element(screen.getByTestId('service-property-value').getByCss('.navigation-button')).toHaveTextContent(scopedIds.service)
-    expect(getService).toHaveLength(0)
   })
 })
