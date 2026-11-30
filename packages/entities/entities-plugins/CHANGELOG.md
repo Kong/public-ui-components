@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.10.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.10.0...%40kong-ui-public%2Fentities-plugins%4011.10.1) (2026-11-30)
+
+### Bug Fixes
+
+* **entities-plugins:** fill circuit breaker defaults ([#4132](https://github.com/Kong/public-ui-components/issues/4132)) ([c8cee34](https://github.com/Kong/public-ui-components/commit/c8cee34a5b7ac78a499d72893030cd73fe31214f))
+
+
 # [11.10.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.8...%40kong-ui-public%2Fentities-plugins%4011.10.0) (2026-11-30)
 
 ### Features
