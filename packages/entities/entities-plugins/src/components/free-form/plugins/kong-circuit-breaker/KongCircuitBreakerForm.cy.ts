@@ -38,17 +38,21 @@ const enableCircuit = (circuit: 'policy_circuit' | 'latency_circuit') =>
   cy.getTestId(`ff-config.${circuit}.enabled`).find('.switch-control').click()
 
 describe('KongCircuitBreakerForm', () => {
-  // A new plugin turns the policy circuit on: the schema defaults both circuits
-  // off, which the Gateway rejects ("at least one ... must be enabled").
-  it('starts a new plugin with the policy circuit on and the latency one off', () => {
+  // Neither circuit is switched on for the user: turning one on fills its
+  // schema defaults.
+  it('starts a new plugin with both circuits off and fills defaults when one is turned on', () => {
     mountForm()
 
     cy.getTestId('cb-circuits-hint').should('be.visible')
+    cy.getTestId('ff-config.policy_circuit.max_failures').should('not.exist')
+    cy.getTestId('ff-config.latency_circuit.max_upstream_ttfb_ms').should('not.exist')
+
+    enableCircuit('policy_circuit')
+
     cy.getTestId('ff-config.policy_circuit.max_failures').should('have.value', '20')
     cy.getTestId('ff-config.policy_circuit.sampling_window_seconds').should('have.value', '60')
     cy.getTestId('ff-config.policy_circuit.recovery_period_ms').should('have.value', '30000')
     cy.getTestId('ff-config.policy_circuit.min_samples').should('be.empty')
-    cy.getTestId('ff-config.latency_circuit.max_upstream_ttfb_ms').should('not.exist')
 
     enableCircuit('latency_circuit')
 
@@ -108,6 +112,7 @@ describe('KongCircuitBreakerForm', () => {
   it('switches a circuit\'s threshold condition', () => {
     mountForm()
 
+    enableCircuit('policy_circuit')
     cy.getTestId('ff-radio-config.policy_circuit.open_when-both').click()
 
     cy.get('@onFormChange').its('lastCall.args.0').should((value: CircuitBreakerPayload) => {
@@ -144,11 +149,14 @@ describe('KongCircuitBreakerForm', () => {
       }],
     })
 
+    cy.getTestId('ff-radio-config.policy_circuit.open_when-max_failures').should('not.exist')
+    cy.getTestId('ff-radio-config.latency_circuit.open_when-max_failures').should('not.exist')
+
+    enableCircuit('policy_circuit')
+
     cy.getTestId('ff-radio-config.policy_circuit.open_when-max_failures').should('be.checked')
     cy.getTestId('ff-config.policy_circuit.max_failures').should('have.value', '20')
     cy.getTestId('ff-config.policy_circuit.failure_percentage').should('not.exist')
-
-    cy.getTestId('ff-radio-config.latency_circuit.open_when-max_failures').should('not.exist')
 
     enableCircuit('latency_circuit')
 
@@ -187,6 +195,8 @@ describe('KongCircuitBreakerForm', () => {
       }],
     })
 
+    enableCircuit('policy_circuit')
+
     cy.getTestId('ff-radio-config.policy_circuit.open_when-failure_percentage').should('be.checked')
     cy.getTestId('ff-config.policy_circuit.failure_percentage').should('have.value', '10')
 
@@ -197,8 +207,7 @@ describe('KongCircuitBreakerForm', () => {
   })
 
   // A circuit record is optional in the schema, so an empty draft carries no
-  // record at all: the policy circuit still has to start on and filled, and
-  // the switch is what creates the latency one, with its field defaults.
+  // record at all: the switch is what creates it, with its field defaults.
   it('fills an optional circuit record from the schema', () => {
     const circuit = (maxFailures: number) => ({
       type: 'record',
@@ -226,12 +235,15 @@ describe('KongCircuitBreakerForm', () => {
       }],
     })
 
+    cy.getTestId('ff-config.policy_circuit.max_failures').should('not.exist')
+    cy.getTestId('ff-config.latency_circuit.max_failures').should('not.exist')
+
+    enableCircuit('policy_circuit')
+    enableCircuit('latency_circuit')
+
     cy.getTestId('ff-config.policy_circuit.max_failures').should('have.value', '20')
     cy.getTestId('ff-config.policy_circuit.sampling_window_seconds').should('have.value', '60')
     cy.getTestId('ff-config.policy_circuit.recovery_period_ms').should('have.value', '30000')
-    cy.getTestId('ff-config.latency_circuit.max_failures').should('not.exist')
-
-    enableCircuit('latency_circuit')
 
     cy.getTestId('ff-config.latency_circuit.max_failures').should('have.value', '10')
     cy.getTestId('ff-config.latency_circuit.sampling_window_seconds').should('have.value', '60')
@@ -261,6 +273,7 @@ describe('KongCircuitBreakerForm', () => {
   it('keeps the unused threshold out of the payload across an off/on toggle', () => {
     mountForm()
 
+    enableCircuit('policy_circuit')
     cy.getTestId('ff-radio-config.policy_circuit.open_when-failure_percentage').click()
     enableCircuit('policy_circuit')
     enableCircuit('policy_circuit')
@@ -293,6 +306,8 @@ describe('KongCircuitBreakerForm', () => {
   // missing") but accepts an absent key, so the unused one is dropped.
   it('shows only the threshold its condition uses, and drops the other', () => {
     mountForm()
+
+    enableCircuit('policy_circuit')
 
     cy.getTestId('ff-config.policy_circuit.max_failures').should('have.value', '20')
     cy.getTestId('ff-config.policy_circuit.failure_percentage').should('not.exist')
@@ -343,6 +358,7 @@ describe('KongCircuitBreakerForm', () => {
       }],
     })
 
+    enableCircuit('policy_circuit')
     openAdvanced()
     cy.getTestId('ff-radio-config.identifier-service').should('exist')
     cy.getTestId('ff-radio-config.identifier-route').should('not.exist')
