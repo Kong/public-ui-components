@@ -1,6 +1,5 @@
 import type { BreadcrumbItem } from '@kong/kongponents'
 import type { PageLayoutAnchor, PageLayoutTab } from './'
-import type { RouteLocationRaw } from 'vue-router'
 
 export interface PageShortcutData {
   /** The display label of the page shortcut */
@@ -18,13 +17,11 @@ export interface PageLayoutProps {
   breadcrumbs?: BreadcrumbItem[]
   /** Page title */
   title?: string
-  /** The URL to navigate back to when the back button is clicked */
-  backTo?: string | RouteLocationRaw
   /** Tabs */
   tabs?: PageLayoutTab[]
   /**
-   * In-page sections the header's anchor navigation bar scrolls to. New appearance only, and
-   * ignored when `tabs` are provided -- the header shows one or the other, never both.
+   * In-page sections the header's anchor navigation bar scrolls to. Ignored when `tabs` are
+   * provided -- the header shows one or the other, never both.
    */
   anchors?: PageLayoutAnchor[]
   /** Providing this prop "marks" the current page as an entity page that can be added to shortcuts (favorites and recents) */
@@ -59,7 +56,6 @@ export interface PageLayoutSlots {
   tabs?(): any
   /**
    * Aside slot for secondary content rendered beside the page content.
-   * Only rendered in the new appearance.
    */
   aside?(): any
   /**
