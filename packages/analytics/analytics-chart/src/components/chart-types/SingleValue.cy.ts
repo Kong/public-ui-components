@@ -42,6 +42,10 @@ const buildExploreResult = ({
   },
 })
 
+// Chrome 158+ computes `flex-start`/`flex-end` as `flow-start`/`flow-end`
+const FLEX_START = /^(flex|flow)-start$/
+const FLEX_END = /^(flex|flow)-end$/
+
 describe('<SingleValue />', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -54,14 +58,14 @@ describe('<SingleValue />', () => {
         showTrend: true,
       },
     }).then(({ wrapper }) => {
-      cy.getTestId('single-value-parent').should('have.css', 'justify-content', 'flex-start')
-      cy.get('.single-value-metric').should('have.css', 'align-items', 'flex-start')
-      cy.get('.single-value-trend').should('have.css', 'justify-content', 'flex-start')
+      cy.getTestId('single-value-parent').should('have.css', 'justify-content').and('match', FLEX_START)
+      cy.get('.single-value-metric').should('have.css', 'align-items').and('match', FLEX_START)
+      cy.get('.single-value-trend').should('have.css', 'justify-content').and('match', FLEX_START)
 
       cy.then(() => wrapper.setProps({ alignX: 'right' }))
-      cy.getTestId('single-value-parent').should('have.css', 'justify-content', 'flex-end')
-      cy.get('.single-value-metric').should('have.css', 'align-items', 'flex-end')
-      cy.get('.single-value-trend').should('have.css', 'justify-content', 'flex-end')
+      cy.getTestId('single-value-parent').should('have.css', 'justify-content').and('match', FLEX_END)
+      cy.get('.single-value-metric').should('have.css', 'align-items').and('match', FLEX_END)
+      cy.get('.single-value-trend').should('have.css', 'justify-content').and('match', FLEX_END)
 
       cy.then(() => wrapper.setProps({ alignX: 'center', showTrend: false }))
       cy.getTestId('single-value-parent').should('have.css', 'justify-content', 'center')
