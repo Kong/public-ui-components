@@ -186,9 +186,9 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
      * mounted or not, see `scanRevealTree`. Empty when the form renders the
      * fields of its schema itself.
      */
-    const slotsVersion = ref(0)
     // The slots are not reactive: a parent that renders again passes new ones
     // (e.g. a field name it picks before the slot), and the form updates
+    const slotsVersion = ref(0)
     onBeforeUpdate(() => {
       slotsVersion.value++
     })
