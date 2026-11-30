@@ -186,18 +186,13 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
      * mounted or not, see `scanRevealTree`. Empty when the form renders the
      * fields of its schema itself.
      */
-    // The slots are not reactive: a parent that renders again passes new ones
-    // (e.g. a field name it picks before the slot), and the form updates.
     const slotsVersion = ref(0)
     onBeforeUpdate(() => {
       slotsVersion.value++
     })
-    // While the content's slots run to scan them, what they read of the tree
-    // (e.g. a count in a tab's label) is not part of the tree.
     let scanning = false
     const revealTree = computed<RevealNode[]>(() => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      slotsVersion.value
+      void slotsVersion.value
       if (!slots.default) {
         return []
       }
@@ -210,7 +205,6 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
     })
     const treeFields = computed(() => flattenRevealTree(revealTree.value))
 
-    /** Whether tree render rules hide a field before it has mounted. */
     function isHiddenByTreeRules(fieldPath: string): boolean {
       if (scanning) {
         return false
