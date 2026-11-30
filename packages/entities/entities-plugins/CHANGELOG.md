@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.10.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.8...%40kong-ui-public%2Fentities-plugins%4011.10.0) (2026-11-30)
+
+### Features
+
+* **entities-plugins:** reveal fields in inactive OpenID Connect tabs [KM-3789] ([#4119](https://github.com/Kong/public-ui-components/issues/4119)) ([366d017](https://github.com/Kong/public-ui-components/commit/366d0171a7001e266a98fc937ab333fa3b63804f))
+
+
 ## [11.9.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.7...%40kong-ui-public%2Fentities-plugins%4011.9.8) (2026-11-30)
 
 **Note:** Version bump only for package @kong-ui-public/entities-plugins
