@@ -256,12 +256,6 @@ const fetchUrl = computed<string>(() => {
   return url
 })
 
-/**
- * KM-2996 rollout gate — see `showScopeName` on the config. Read through a computed so a host
- * that flips it once its flag service resolves re-renders the rows.
- */
-const scopeNameEnabled = computed<boolean>(() => !!props.config.showScopeName)
-
 // schema for the basic properties
 const configSchema = computed((): ConfigurationSchema => {
   const customSchema: ConfigurationSchema = {}
@@ -281,22 +275,22 @@ const configSchema = computed((): ConfigurationSchema => {
       order: 1.5,
     },
     consumer: {
-      label: scopeNameEnabled.value ? t('plugins.fields.consumer') : t('plugins.fields.consumer_id'),
+      label: t('plugins.fields.consumer'),
       section: ConfigurationSchemaSection.Basic,
       order: 6,
     },
     route: {
-      label: scopeNameEnabled.value ? t('plugins.fields.route') : t('plugins.fields.route_id'),
+      label: t('plugins.fields.route'),
       section: ConfigurationSchemaSection.Basic,
       order: 6,
     },
     service: {
-      label: scopeNameEnabled.value ? t('plugins.fields.service') : t('plugins.fields.service_id'),
+      label: t('plugins.fields.service'),
       section: ConfigurationSchemaSection.Basic,
       order: 6,
     },
     consumer_group: {
-      label: scopeNameEnabled.value ? t('plugins.fields.consumer_group') : t('plugins.fields.consumer_group_id'),
+      label: t('plugins.fields.consumer_group'),
       section: ConfigurationSchemaSection.Basic,
       order: 6,
     },
@@ -390,16 +384,15 @@ const { resolveReferenceNames, getReferenceName, isReferenceNameLoading } = comp
 })
 
 /**
- * With `showScopeName` on, the resolved name surfaces as a router-link with the id underneath for
- * reference, falling back to the bare id until (or unless) a name is available.
- * With it off, we keep the pre-KM-2996 behavior: the bare id as an emit-only button, no name lookup.
+ * The resolved name surfaces as a router-link with the id underneath for reference, falling back
+ * to the bare id until (or unless) a name is available.
  */
 const referenceLinkItem = (field: ReferenceField, id: string, getViewRoute?: (id: string) => RouteLocationRaw): RecordItem => ({
   key: id,
-  value: scopeNameEnabled.value ? getReferenceName(field) || id : id,
-  to: scopeNameEnabled.value ? getViewRoute?.(id) : undefined,
-  subtitle: scopeNameEnabled.value && getReferenceName(field) ? id : undefined,
-  subtitleLoading: scopeNameEnabled.value && isReferenceNameLoading(field),
+  value: getReferenceName(field) || id,
+  to: getViewRoute?.(id),
+  subtitle: getReferenceName(field) ? id : undefined,
+  subtitleLoading: isReferenceNameLoading(field),
   type: ConfigurationSchemaType.LinkInternal,
 })
 
@@ -407,9 +400,7 @@ const handleFetchSuccess = (entity: Record<string, any>) => {
   emit('fetch:success', entity)
 
   // Names are only ever displayed via InternalLinkItem, so skip the lookups entirely otherwise.
-  // Reads the flag at fetch time: a host that flips `showScopeName` after this point relabels the
-  // rows and renders links, but shows ids until the card refetches.
-  if (scopeNameEnabled.value && props.showNameAsLink) {
+  if (props.showNameAsLink) {
     resolveReferenceNames(entity)
   }
 }
