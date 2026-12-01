@@ -186,6 +186,34 @@ describe('<RateLimitingAdvancedForm />', () => {
       cy.getTestId('ff-expression-config.limit.0').find('.cel-input-help').should('contain.text', 'must return a number')
     })
 
+    it('keeps the texts and the buttons beside an input on its middle, under its error too', () => {
+      mountForm({ strategy: 'local', limit: [null, 10], window_size: [null, 60] }, {
+        fieldErrors: [
+          { path: 'config.limit.0', message: 'required field missing' },
+          { path: 'config.window_size.0', message: 'required field missing' },
+        ],
+      })
+      cy.getTestId('ff-field-errors-config.limit.0').should('be.visible')
+
+      // The first row has errors, the second has none
+      cy.get('.rla-form-request-limits-row').should('have.length', 2).each(($row) => {
+        const middle = (el: Element) => {
+          const { top, bottom } = el.getBoundingClientRect()
+          return (top + bottom) / 2
+        }
+        const legend = $row[0].querySelector('legend')!
+        const input = middle(legend.querySelector('input')!)
+        const besides = [
+          ...[...legend.children].filter(child => !child.querySelector('input')),
+          ...$row[0].querySelectorAll('.k-button'),
+        ]
+        expect(besides).to.have.length.at.least(3)
+        for (const element of besides) {
+          expect(middle(element)).to.be.closeTo(input, 1)
+        }
+      })
+    })
+
     it('shows the errors of the whole arrays below the rows and links to them', () => {
       mountForm({ strategy: 'local', limit: [], window_size: [] }, {
         fieldErrors: [

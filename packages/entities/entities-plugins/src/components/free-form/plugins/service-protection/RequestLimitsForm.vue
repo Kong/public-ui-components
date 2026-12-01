@@ -366,12 +366,22 @@ const toggleUseCase = (useCase: UseCase, useCaseKey: string) => {
     justify-content: space-between;
   }
 
+  // A field error under an input makes it taller than the texts and the buttons
+  // beside it, so they align with the input itself, not with the whole field:
+  // the texts on its text's baseline, the buttons at its top, nudged to its middle
+  &-row {
+    align-items: flex-start;
+  }
+
   &-inputs {
+    align-items: baseline;
     flex-grow: 1;
   }
 
   &-actions {
     flex-shrink: 0;
+    // Half the height the 40px input has over the 32px buttons
+    margin-top: var(--kui-space-20, $kui-space-20);
   }
 
   :deep(.form-group) {
