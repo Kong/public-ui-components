@@ -5,8 +5,9 @@
       'new-form-layout': usesFreeformLayout,
       'sticky-form-actions': stickyActions,
       'has-error-summary': stickyActions && fieldErrors.hasErrors.value,
+      'has-form-error': stickyActions && !!errorMessage,
     }"
-    :style="stickyActions ? { '--kong-ui-plugin-form-error-summary-bottom': `${actionsHeight}px` } : undefined"
+    :style="stickyActionsStyle"
   >
     <KSkeleton
       v-if="schemaLoading"
@@ -414,7 +415,8 @@ const fieldErrors = usePluginFormFieldErrors(() => enableFieldErrors
 // unless the host renders them elsewhere
 const stickyActions = computed(() => enableFieldErrors && !props.isWizardStep && !props.actionsTeleportTarget)
 const actionsRef = useTemplateRef<HTMLElement>('actions')
-// The error summary sticks to the bottom too: it stays above the actions
+// The error summary and the one message of a failed save stick to the bottom too: they
+// stay above the actions (see `stickyActionsStyle`)
 const { height: actionsHeight } = useElementSize(
   computed(() => actionsRef.value?.closest<HTMLElement>('.form-actions')),
   undefined,
@@ -738,6 +740,22 @@ const clientSideErrors = ref(new Map<string, Error | string>())
 const errorMessage = computed((): string => {
   return [form.clientErrorMessage, form.serverErrorMessage].filter(Boolean).join('; ')
 })
+
+// The sticky actions can save from anywhere in a long form, so the one message
+// (`form-error`) stays right on them, and the error summary right on it when both show
+const { height: formErrorHeight } = useElementSize(
+  computed(() => errorMessage.value
+    ? actionsRef.value?.closest('form')?.querySelector<HTMLElement>(':scope > .form-error')
+    : undefined),
+  undefined,
+  { box: 'border-box' },
+)
+const stickyActionsStyle = computed(() => stickyActions.value
+  ? {
+    '--kong-ui-plugin-form-actions-height': `${actionsHeight.value}px`,
+    '--kong-ui-plugin-form-error-summary-bottom': `${actionsHeight.value + (errorMessage.value ? formErrorHeight.value : 0)}px`,
+  }
+  : undefined)
 const handleValidityChange = (event: PluginValidityChangeEvent) => {
   if (event.valid) {
     clientSideErrors.value.delete(event.model)
@@ -1055,10 +1073,20 @@ async function getClonedPlugin(clonedPluginName: string): Promise<void> {
       padding-top: var(--kui-space-70, $kui-space-70);
     }
 
-    // The error summary sits right on the actions, and is border enough
-    &.has-error-summary :deep(form > .form-actions) {
-      border-top: none;
-      margin-top: 0;
+    // A failed save the fields cannot show keeps its one message right on the actions
+    :deep(form > .form-error) {
+      bottom: var(--kong-ui-plugin-form-actions-height, 0);
+      position: sticky;
+      z-index: 10;
+    }
+
+    // The error summary or the message sits right on the actions, and is border enough
+    &.has-error-summary,
+    &.has-form-error {
+      :deep(form > .form-actions) {
+        border-top: none;
+        margin-top: 0;
+      }
     }
   }
 }

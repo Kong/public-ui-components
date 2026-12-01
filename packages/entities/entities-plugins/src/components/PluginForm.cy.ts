@@ -1571,7 +1571,8 @@ describe('<PluginForm />', () => {
       })
 
       describe('sticky actions', () => {
-        const getRect = (el: JQuery<HTMLElement>) => el[0].getBoundingClientRect()
+        // `getTestId` yields a jQuery object, typed as an element
+        const getRect = (el: JQuery<HTMLElement> | Element) => Cypress.$(el)[0].getBoundingClientRect()
 
         it('keeps the actions at the bottom of the viewport while the form scrolls', () => {
           mountCors({ [FEATURE_FLAGS.KM_3728_PLUGIN_FORM_FIELD_ERRORS]: true })
@@ -1603,6 +1604,24 @@ describe('<PluginForm />', () => {
             })
           })
           // The summary sits right on the actions, so they drop their border
+          cy.getTestId('form-actions').should('have.css', 'border-top-style', 'none')
+            .and('have.css', 'margin-top', '0px')
+        })
+
+        it('keeps the one message of a failed save above the actions', () => {
+          interceptKonnectCreatePlugin({ status: 409, mockData: { message: 'name must be unique' } })
+          mountCors({ [FEATURE_FLAGS.KM_3728_PLUGIN_FORM_FIELD_ERRORS]: true })
+          submit()
+
+          cy.getTestId('form-error').should('contain.text', 'name must be unique')
+          // Saved from the top of the form: the message shows there, right on the actions
+          cy.window().then(win => win.scrollTo(0, 0))
+          cy.getTestId('form-error').then((error) => {
+            cy.getTestId('form-actions').then((actions) => {
+              expect(getRect(error).top).to.be.lessThan(getRect(actions).top)
+              expect(getRect(error).bottom).to.be.closeTo(getRect(actions).top, 1)
+            })
+          })
           cy.getTestId('form-actions').should('have.css', 'border-top-style', 'none')
             .and('have.css', 'margin-top', '0px')
         })
