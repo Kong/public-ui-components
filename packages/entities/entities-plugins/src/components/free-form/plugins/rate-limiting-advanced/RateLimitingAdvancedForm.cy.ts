@@ -28,7 +28,7 @@ const mockPartials = () => {
 
 const mountForm = (
   config: Record<string, any>,
-  { isEditing = false, fieldErrors, model }: { isEditing?: boolean, fieldErrors?: FieldError[], model?: Record<string, any> } = {},
+  { isEditing = false, fieldErrors, model, celEditor = false }: { isEditing?: boolean, fieldErrors?: FieldError[], model?: Record<string, any>, celEditor?: boolean } = {},
 ) => {
   cy.mount(RateLimitingAdvancedForm, {
     props: {
@@ -52,6 +52,7 @@ const mountForm = (
           app: 'kongManager',
           workspace: 'default',
           apiBaseUrl: '/kong-manager',
+          enableCelEditor: celEditor,
         },
         ...(fieldErrors
           ? { [PLUGIN_FORM_FIELD_ERRORS as symbol]: { enabled: ref(true), errors: ref(fieldErrors), schema: shallowRef() } }
@@ -156,6 +157,33 @@ describe('<RateLimitingAdvancedForm />', () => {
       cy.getTestId('ff-field-errors-config.window_size.1').should('have.text', 'third window')
       cy.getTestId('ff-error-summary-item-expressions.limit.1').should('contain.text', 'third expression')
       cy.getTestId('ff-error-summary-item-expressions.limit.2').should('not.exist')
+    })
+
+    it('lists an expression error under its editor, which keeps its width and help', () => {
+      const message = "invalid expression: undeclared reference to 'fwef'"
+      mountForm({ strategy: 'local' }, {
+        celEditor: true,
+        model: { expressions: { limit: ['fwef'] } },
+        fieldErrors: [{ path: 'expressions.limit.0', message }],
+      })
+
+      cy.getTestId('ff-expression-config.limit.0').find('.ff-expression-editor-expanded').then(($row) => {
+        // The editor and its errors are one column, beside only the remove button
+        const [field, remove] = [...$row.children()]
+        expect($row.children()).to.have.length(2)
+        expect(remove).to.have.class('ff-expression-editor-remove')
+
+        const editor = field.querySelector('.cel-input-editor')!.getBoundingClientRect()
+        const errors = field.querySelector('[data-testid="ff-field-errors-expressions.limit.0"]')!
+        expect(errors).to.have.text(message)
+        expect(errors.getBoundingClientRect().top).to.be.at.least(editor.bottom)
+        // The editor spans the row up to the remove button
+        expect(editor.width).to.be.closeTo(field.getBoundingClientRect().width, 2)
+        expect(field.getBoundingClientRect().right).to.be.at.most(remove.getBoundingClientRect().left)
+        expect(field.getBoundingClientRect().width).to.be.greaterThan($row[0].getBoundingClientRect().width / 2)
+      })
+      cy.getTestId('ff-expression-config.limit.0').find('.cel-input').should('have.class', 'input-error')
+      cy.getTestId('ff-expression-config.limit.0').find('.cel-input-help').should('contain.text', 'must return a number')
     })
 
     it('shows the errors of the whole arrays below the rows and links to them', () => {
