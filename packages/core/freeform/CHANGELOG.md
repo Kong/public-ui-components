@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.16.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.1...%40kong-ui-public%2Ffreeform%400.16.2) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
+## [0.16.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.0...%40kong-ui-public%2Ffreeform%400.16.1) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
+# [0.16.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.15.0...%40kong-ui-public%2Ffreeform%400.16.0) (2026-11-30)
+
+### Bug Fixes
+
+* **freeform:** prevent object field label toggle when not added [KM-3816] ([#4131](https://github.com/Kong/public-ui-components/issues/4131)) ([f6abb40](https://github.com/Kong/public-ui-components/commit/f6abb40d7f6d778bc0a546ea9c6d88410a9f7061))
+
+### Features
+
+* **freeform:** reveal fields inside closed containers [KM-3757] ([#4118](https://github.com/Kong/public-ui-components/issues/4118)) ([097f27e](https://github.com/Kong/public-ui-components/commit/097f27e08f8c1c1551fea289f62622feb0cafd84))
+
+
+# [0.15.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.14.4...%40kong-ui-public%2Ffreeform%400.15.0) (2026-11-26)
+
+### Features
+
+* **freeform:** support enum keys in map fields [KM-3641] ([#4128](https://github.com/Kong/public-ui-components/issues/4128)) ([8d38d6d](https://github.com/Kong/public-ui-components/commit/8d38d6dbd6890cc30d395ea6fdb9ba65d073f857))
+
+
 ## [0.14.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.14.3...%40kong-ui-public%2Ffreeform%400.14.4) (2026-11-26)
 
 ### Bug Fixes
