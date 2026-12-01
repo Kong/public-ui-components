@@ -1,6 +1,6 @@
 {
   "name": "@kong-ui-public/entities-shared",
-  "version": "3.73.6",
+  "version": "3.73.7",
   "type": "module",
   "main": "./dist/entities-shared.umd.js",
   "module": "./dist/entities-shared.es.js",
@@ -43,8 +43,8 @@
     "@kong-ui-public/misc-widgets": "workspace:^",
     "@kong-ui-public/monaco-editor": "workspace:^",
     "@kong/design-tokens": "3.5.3",
-    "@kong/icons": "^1.64.0",
-    "@kong/kongponents": "9.66.17",
+    "@kong/icons": "^1.65.0",
+    "@kong/kongponents": "9.66.18",
     "@shikijs/core": "^4.6.0",
     "@shikijs/engine-javascript": "^4.6.0",
     "@shikijs/langs": "^4.6.0",

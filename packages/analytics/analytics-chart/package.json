@@ -1,6 +1,6 @@
 {
   "name": "@kong-ui-public/analytics-chart",
-  "version": "13.3.9",
+  "version": "13.3.11",
   "type": "module",
   "main": "./dist/vitals-chart.umd.js",
   "module": "./dist/vitals-chart.es.js",
@@ -32,7 +32,7 @@
     "@kong-ui-public/i18n": "workspace:^",
     "@kong-ui-public/sandbox-layout": "workspace:^",
     "@kong/design-tokens": "3.5.3",
-    "@kong/kongponents": "9.66.17",
+    "@kong/kongponents": "9.66.18",
     "pinia": "^4.1.0",
     "vue": "^3.5.43"
   },
@@ -68,7 +68,7 @@
   "dependencies": {
     "@kong-ui-public/analytics-metric-provider": "workspace:^",
     "@kong-ui-public/analytics-utilities": "workspace:^",
-    "@kong/icons": "^1.64.0",
+    "@kong/icons": "^1.65.0",
     "@vueuse/core": "^15.0.0",
     "approximate-number": "^3.0.1",
     "chart.js": "^4.6.1",
