@@ -20,7 +20,7 @@ export default {
     'order/properties-alphabetical-order': true,
     '@kong/stylelint-plugin-design-tokens/use-proper-token': true,
     '@kong/stylelint-plugin-design-tokens/token-var-usage': true,
-    '@stylistic/indentation': [2, { baseIndentLevel: 0 }],
+    '@stylistic/scss/indentation': [2, { baseIndentLevel: 0 }],
     // Only allow @kong/design-tokens or `--kong-ui-*` CSS custom properties
     'custom-property-pattern': [
       '^(kui-|kong-ui-).+$',
@@ -30,9 +30,9 @@ export default {
     ],
     'custom-property-no-missing-var-function': true,
     'rule-empty-line-before': ['always', { ignore: ['after-comment', 'first-nested'] }],
-    '@stylistic/block-opening-brace-space-before': 'always',
-    '@stylistic/declaration-colon-space-after': 'always',
-    '@stylistic/media-feature-colon-space-after': 'always',
+    '@stylistic/scss/block-opening-brace-space-before': 'always',
+    '@stylistic/scss/declaration-colon-space-after': 'always',
+    '@stylistic/scss/media-feature-colon-space-after': 'always',
     // Disable the following rules
     'no-descending-specificity': null,
   },
