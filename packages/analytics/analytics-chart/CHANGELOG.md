@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.3.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.10...%40kong-ui-public%2Fanalytics-chart%4013.3.11) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/analytics-chart
+
+
+
+
+
 ## [13.3.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.9...%40kong-ui-public%2Fanalytics-chart%4013.3.10) (2026-12-01)
 
 **Note:** Version bump only for package @kong-ui-public/analytics-chart
