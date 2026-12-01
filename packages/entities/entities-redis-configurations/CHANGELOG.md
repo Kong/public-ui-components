@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.22.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-redis-configurations%401.22.9...%40kong-ui-public%2Fentities-redis-configurations%401.22.10) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/entities-redis-configurations
+
+
+
+
+
 ## [1.22.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-redis-configurations%401.22.8...%40kong-ui-public%2Fentities-redis-configurations%401.22.9) (2026-12-01)
 
 **Note:** Version bump only for package @kong-ui-public/entities-redis-configurations
