@@ -72,7 +72,7 @@
   },
   "dependencies": {
     "@kong-ui-public/analytics-utilities": "workspace:^",
-    "@kong/icons": "^1.64.0",
+    "@kong/icons": "^1.65.0",
     "geobuf": "^4.0.0"
   }
 }
