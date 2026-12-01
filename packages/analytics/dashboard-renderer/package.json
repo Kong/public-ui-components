@@ -50,7 +50,7 @@
     "@kong-ui-public/sandbox-layout": "workspace:^",
     "@kong-ui-public/table-data-grid": "workspace:^",
     "@kong/design-tokens": "3.5.3",
-    "@kong/icons": "^1.64.0",
+    "@kong/icons": "^1.65.0",
     "@kong/kongponents": "9.66.18",
     "@types/file-saver": "^2.0.7",
     "@types/papaparse": "^5.5.2",

@@ -51,7 +51,7 @@
   },
   "dependencies": {
     "@kong-ui-public/core": "workspace:^",
-    "@kong/icons": "^1.64.0",
+    "@kong/icons": "^1.65.0",
     "approximate-number": "^3.0.1",
     "axios": "^1.21.0",
     "swrv": "^1.3.0"
