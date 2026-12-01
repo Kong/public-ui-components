@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.10.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.10.0...%40kong-ui-public%2Fentities-plugins%4011.10.1) (2026-11-30)
+
+### Bug Fixes
+
+* **entities-plugins:** fill circuit breaker defaults ([#4132](https://github.com/Kong/public-ui-components/issues/4132)) ([c8cee34](https://github.com/Kong/public-ui-components/commit/c8cee34a5b7ac78a499d72893030cd73fe31214f))
+
+
+# [11.10.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.8...%40kong-ui-public%2Fentities-plugins%4011.10.0) (2026-11-30)
+
+### Features
+
+* **entities-plugins:** reveal fields in inactive OpenID Connect tabs [KM-3789] ([#4119](https://github.com/Kong/public-ui-components/issues/4119)) ([366d017](https://github.com/Kong/public-ui-components/commit/366d0171a7001e266a98fc937ab333fa3b63804f))
+
+
+## [11.9.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.7...%40kong-ui-public%2Fentities-plugins%4011.9.8) (2026-11-30)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.9.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.6...%40kong-ui-public%2Fentities-plugins%4011.9.7) (2026-11-26)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
 ## [11.9.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.5...%40kong-ui-public%2Fentities-plugins%4011.9.6) (2026-11-26)
 
 ### Bug Fixes

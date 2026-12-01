@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.16](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.15...%40kong-ui-public%2Fpage-layout%401.3.16) (2026-11-30)
+
+### Bug Fixes
+
+* **page-layout:** update about card appearance ([#4134](https://github.com/Kong/public-ui-components/issues/4134)) ([22e5747](https://github.com/Kong/public-ui-components/commit/22e5747a9b718a9052a171242691c7fbbcac79d0))
+
+
 ## [1.3.15](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.14...%40kong-ui-public%2Fpage-layout%401.3.15) (2026-11-23)
 
 **Note:** Version bump only for package @kong-ui-public/page-layout
