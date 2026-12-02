@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.0.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.18...%40kong-ui-public%2Fpage-layout%402.0.0) (2026-12-02)
+
+### Bug Fixes
+
+* **page-layout:** drop back-to prop, new appearance base [KHCP-22378] ([#4136](https://github.com/Kong/public-ui-components/issues/4136)) ([0ac314c](https://github.com/Kong/public-ui-components/commit/0ac314ce6894fdb5eb8e58b6e6ee389c32f0e6f5))
+
+### BREAKING CHANGES
+
+* **page-layout:** removing back-to prop
+
+
 ## [1.3.18](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.17...%40kong-ui-public%2Fpage-layout%401.3.18) (2026-12-01)
 
 ### Bug Fixes
