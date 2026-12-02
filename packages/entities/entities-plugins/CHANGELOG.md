@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.11.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.3...%40kong-ui-public%2Fentities-plugins%4011.11.4) (2026-12-02)
+
+### Bug Fixes
+
+* **entities-plugins:** keep request limit errors on their rows [KM-3793] ([#4124](https://github.com/Kong/public-ui-components/issues/4124)) ([0839049](https://github.com/Kong/public-ui-components/commit/0839049cff8d538b1677764a399aa8c97af1052e))
+
+
 ## [11.11.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.2...%40kong-ui-public%2Fentities-plugins%4011.11.3) (2026-12-01)
 
 ### Bug Fixes
