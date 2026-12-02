@@ -205,8 +205,8 @@ overrides:
   tmp@<0.2.6: ^0.2.7
   undici@>=8.0.0 <8.12.2: ^8.12.2
   uuid@<11.1.1: ^11.1.1
-  websocket-driver@<0.8.1: ^0.8.3
   webpack-dev-middleware@<7.4.6: ^7.4.6
+  websocket-driver@<0.8.1: 0.8.2
   ws@>=7.0.0 <7.5.14: ^7.5.14
   ws@>=8.0.0 <8.23.0: ^8.23.1
 
@@ -10575,8 +10575,8 @@ packages:
       webpack-cli:
         optional: true
 
-  websocket-driver@0.8.3:
-    resolution: {integrity: sha512-p8+UX0d2H+gKfbaHOhr201sNQ/+vmkCULSGqRJp5pOxzOG8KKGnbuzqDuhoPqnKNC/vgM1c0COdMKSTjasDNpA==}
+  websocket-driver@0.8.2:
+    resolution: {integrity: sha512-ibgpDbtuNYeh1AAm5iJvtGDMKMFGytmQ5wT7Ti6idUI/qbuITYxkyrHVEYNpl58VBbjvlGz3eNFKStiuZGuLNg==}
     engines: {node: '>=0.10.0'}
 
   websocket-extensions@0.3.0:
@@ -16157,7 +16157,7 @@ snapshots:
 
   faye-websocket@0.11.4:
     dependencies:
-      websocket-driver: 0.8.3
+      websocket-driver: 0.8.2
 
   fd-package-json@2.0.0:
     dependencies:
@@ -19740,7 +19740,7 @@ snapshots:
     dependencies:
       faye-websocket: 0.11.4
       uuid: 11.1.1
-      websocket-driver: 0.8.3
+      websocket-driver: 0.8.2
 
   socks-proxy-agent@10.1.0(supports-color@8.1.1):
     dependencies:
@@ -21307,7 +21307,7 @@ snapshots:
       - uglify-js
       - webpack-dev-server
 
-  websocket-driver@0.8.3:
+  websocket-driver@0.8.2:
     dependencies:
       http-parser-js: 0.5.10
       safe-buffer: 5.2.1
