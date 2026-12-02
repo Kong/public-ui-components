@@ -45,6 +45,7 @@ overrides:
   form-data@>=3.0.0 <3.0.5: ^4.0.6
   handlebars@>=4.0.0 <=4.7.9: ^4.7.10
   http-cache-semantics@<=4.2.0: ^4.3.0
+  http-proxy-middleware@<2.0.12: ^2.0.12
   immutable@<4.3.9: ^4.3.9
   js-yaml@>=4.0.0 <4.3.1: ^5.4.2
   katex@>=0.11.0 <0.18.2: ^0.18.2
@@ -58,10 +59,14 @@ overrides:
   qs@>=6.14.2 <=6.15.3: ^6.16.0
   smol-toml@<=1.7.0: ^1.9.0
   systeminformation@<5.33.16: ^5.33.16
+  tar@>=7.5.22 <8.0.0: ^8.0.0
   tmp@<0.2.6: ^0.2.7
   undici@>=8.0.0 <8.12.2: ^8.12.2
   uuid@<11.1.1: ^11.1.1
   webpack-dev-middleware@<7.4.6: ^7.4.6
+  websocket-driver@<0.8.1: 0.8.2
+  ws@>=7.0.0 <7.5.14: ^7.5.14
+  ws@>=8.0.0 <8.23.0: ^8.23.1
 
 allowBuilds:
   '@evilmartians/lefthook': true
