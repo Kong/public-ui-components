@@ -1139,7 +1139,14 @@ describe('<GatewayServiceList />', () => {
 
       cy.wait('@getWithWorkspace')
       cy.get('.kong-ui-entity-filter-input input').type('gateway-service-1')
-      cy.wait('@searchWithWorkspace').its('request.url').should('include', '/services/search')
+      cy.wait('@searchWithWorkspace').its('request.url').then((url) => {
+        // KSearch pages with `size` + `offset`; it ignores `page[size]`/`page[number]`
+        const { pathname, searchParams } = new URL(url)
+        expect(pathname.endsWith('/services/search')).to.equal(true)
+        expect(Number(searchParams.get('size'))).to.be.greaterThan(0)
+        expect(searchParams.has('page[size]')).to.equal(false)
+        expect(searchParams.has('page[number]')).to.equal(false)
+      })
     })
 
     it('uses non-default workspace name in fetch URL', () => {
