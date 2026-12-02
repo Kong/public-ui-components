@@ -313,8 +313,9 @@ const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(endpoints.list[pro
 
 const activeFetcherUrl = computed<string>(() => {
   // The Konnect upstream list endpoint has no name filter, so searching goes
-  // through /upstreams/search, with or without a workspace
-  if (props.config.app === 'konnect' && filterQuery.value) {
+  // through /upstreams/search, with or without a workspace. An exact match
+  // keeps the `/upstreams/{nameOrId}` lookup, which /search does not support.
+  if (props.config.app === 'konnect' && !props.config.isExactMatch && filterQuery.value) {
     return buildFetcherUrl(endpoints.search.konnect)
   }
 

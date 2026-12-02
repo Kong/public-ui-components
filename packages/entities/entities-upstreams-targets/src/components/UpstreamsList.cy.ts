@@ -884,6 +884,42 @@ describe('<UpstreamsList />', () => {
         })
       })
     })
+
+    it('keeps the exact name or ID lookup when isExactMatch is set', () => {
+      const baseUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/upstreams`
+
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}*` },
+        (req) => {
+          if (req.url.includes('/upstreams/search')) {
+            throw new Error(`unexpected search request: ${req.url}`)
+          }
+          req.reply({ statusCode: 200, body: upstreams })
+        },
+      ).as('getUpstreams')
+
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}/upstream-1*` },
+        { statusCode: 200, body: upstreams.data[0] },
+      ).as('getExactUpstream')
+
+      cy.mount(UpstreamsList, {
+        props: {
+          cacheIdentifier: `upstreams-list-${uuidv4()}`,
+          config: { ...baseConfigKonnect, isExactMatch: true },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getUpstreams')
+      cy.get('.kong-ui-entity-filter-input input')
+        .should('have.attr', 'placeholder', 'Filter by exact name or ID')
+        .type('upstream-1')
+      cy.wait('@getExactUpstream').its('request.url').should('match', /\/core-entities\/upstreams\/upstream-1(\?|$)/)
+    })
   })
 })
 
