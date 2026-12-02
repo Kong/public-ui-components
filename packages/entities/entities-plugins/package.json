@@ -1,6 +1,6 @@
 {
   "name": "@kong-ui-public/entities-plugins",
-  "version": "11.11.0",
+  "version": "11.11.3",
   "type": "module",
   "main": "./dist/entities-plugins.umd.js",
   "module": "./dist/entities-plugins.es.js",
@@ -73,7 +73,7 @@
     "@kong-ui-public/monaco-editor": "workspace:^",
     "@kong-ui-public/sandbox-layout": "workspace:^",
     "@kong/design-tokens": "3.5.3",
-    "@kong/icons": "^1.64.0",
+    "@kong/icons": "^1.65.0",
     "@kong/kongponents": "9.66.18",
     "@peculiar/x509": "^3.1.0",
     "@playwright/test": "^1.65.1",

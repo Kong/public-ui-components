@@ -367,7 +367,7 @@ $indent-guide-top-offset: 20px;
   // KCard, and some themes give it less left padding than that (mono-lime: 0 + 8px body
   // padding): move the field right by the missing part only
   &-in-map {
-    --kong-ui-ff-map-entry-padding-left: calc(var(--kui-card-padding, var(--kui-space-70, $kui-space-70)) + var(--kui-card-body-padding, var(--kui-space-0, $kui-space-0)));
+    --kong-ui-ff-map-entry-padding-left: calc(var(--kui-card-padding, var(--kui-space-70, #{$kui-space-70})) + var(--kui-card-body-padding, var(--kui-space-0, #{$kui-space-0})));
 
     margin-left: max(0px, calc(var(--kui-space-70, $kui-space-70) - var(--kong-ui-ff-map-entry-padding-left)));
   }
