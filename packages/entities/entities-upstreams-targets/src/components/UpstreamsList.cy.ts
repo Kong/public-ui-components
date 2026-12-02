@@ -875,7 +875,9 @@ describe('<UpstreamsList />', () => {
         })
 
         cy.wait('@getUpstreams')
-        cy.get('.kong-ui-entity-filter-input input').type('upstream-1')
+        cy.get('.kong-ui-entity-filter-input input')
+          .should('have.attr', 'placeholder', 'Filter by name')
+          .type('upstream-1')
         cy.wait('@searchUpstreams').its('request.url').should((url: string) => {
           expect(url).to.include(`${path}/search`)
           expect(url).to.include('filter[name][contains]=')
