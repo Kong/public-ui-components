@@ -1143,6 +1143,7 @@ describe('<GatewayServiceList />', () => {
         // KSearch pages with `size` + `offset`; it ignores `page[size]`/`page[number]`
         const { pathname, searchParams } = new URL(url)
         expect(pathname.endsWith('/services/search')).to.equal(true)
+        expect(searchParams.has('filter[name][contains]')).to.equal(true)
         expect(Number(searchParams.get('size'))).to.be.greaterThan(0)
         expect(searchParams.has('page[size]')).to.equal(false)
         expect(searchParams.has('page[number]')).to.equal(false)
