@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.11.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.4...%40kong-ui-public%2Fentities-plugins%4011.11.5) (2026-12-02)
+
+### Bug Fixes
+
+* **entities-plugins:** support uk region in key-auth identity realms [KM-3822] ([#4151](https://github.com/Kong/public-ui-components/issues/4151)) ([f3825ad](https://github.com/Kong/public-ui-components/commit/f3825ad062f31bdce940d8e462c01b181f5a0d3e))
+
+
 ## [11.11.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.3...%40kong-ui-public%2Fentities-plugins%4011.11.4) (2026-12-02)
 
 ### Bug Fixes
