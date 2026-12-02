@@ -130,6 +130,29 @@ describe('CelField', () => {
     expect(wrapper.find('[data-testid="ff-field-errors-rule"]').exists()).toBe(false)
   })
 
+  it('keeps the help and lists server errors under the input, in the root a host styles', async () => {
+    const wrapper = mount(Form, {
+      props: {
+        schema: { type: 'record', fields: [{ rule: { type: 'string' } }] },
+        errors: [{ path: 'rule', message: 'Invalid CEL expression' }],
+      },
+      // As `ExpressionEditor` places it, in a row beside its remove button
+      slots: { default: () => h(CelField, { name: 'rule', kind, class: 'host-input', style: { flexGrow: 1 } }, {
+        help: () => 'Rule help',
+      }) },
+      global: { stubs: { MonacoEditor: true } },
+    })
+    await nextTick()
+    const root = wrapper.get('.host-input')
+    expect(root.attributes('style')).toContain('flex-grow: 1')
+    expect(root.element.children).toHaveLength(2)
+    expect(root.element.children[0].classList).toContain('cel-input')
+    expect(root.element.children[1].getAttribute('data-testid')).toBe('ff-field-errors-rule')
+    expect(root.get('.cel-input').classes()).not.toContain('host-input')
+    expect(root.get('.cel-input').attributes('style')).toBeUndefined()
+    expect(root.get('.cel-input-help').text()).toBe('Rule help')
+  })
+
   it('preserves version locks and hidden-field behavior', async () => {
     const wrapper = mount(Form, {
       props: {
@@ -146,7 +169,8 @@ describe('CelField', () => {
     })
     const input = wrapper.getComponent(CelInput)
     expect(input.props('disabled')).toBe(true)
-    expect(input.attributes('style')).toContain('display: none')
+    // The root hides, with the input and its errors
+    expect(input.element.parentElement!.getAttribute('style')).toContain('display: none')
     const before = wrapper.emitted('change')?.length ?? 0
     input.vm.$emit('update:modelValue', 'false')
     await nextTick()
