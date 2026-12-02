@@ -69,6 +69,14 @@ export type {
   ResolvedPluginFormConfig,
 } from './components/free-form/plugin-registry'
 
+// Layers that stick to the bottom of a form, e.g. its actions and the errors of a failed save
+export { useStickyLayers } from './composables/useStickyLayers'
+
+export type {
+  StickyLayer,
+  UseStickyLayersOptions,
+} from './composables/useStickyLayers'
+
 export {
   providePluginContext,
   usePluginContext,
