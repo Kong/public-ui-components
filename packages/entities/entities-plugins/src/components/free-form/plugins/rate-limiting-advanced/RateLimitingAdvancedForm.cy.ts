@@ -135,6 +135,16 @@ describe('<RateLimitingAdvancedForm />', () => {
       lastFormChange().its('partials').should(isEditing ? 'be.null' : 'be.undefined')
     })
   }
+  it('removes a row of a model saved with no window sizes', () => {
+    // Code mode can save the limits alone
+    mountForm({ strategy: 'local', limit: [10, 20], window_size: undefined })
+
+    cy.getTestId('rla-form-remove-limit-1').click()
+
+    cy.getTestId('ff-config.limit.1').should('not.exist')
+    lastFormChange().its('config.limit').should('deep.equal', [10])
+  })
+
   describe('errors on the request limits', () => {
     it('moves the errors of the rows after a removed one along with them', () => {
       mountForm({ strategy: 'local', limit: [1, 2, 3], window_size: [60, 60, 60] }, {

@@ -291,8 +291,10 @@ const removeRequestLimit = (index: number) => {
   // rows after it, so no error lands on another row.
   onArrayItemRemoved('config.limit', index)
   onArrayItemRemoved('config.window_size', index)
+  // The rows are the limits, so `limit` is there. Code mode can save a model with
+  // no `window_size`, as `addRequestLimit` guards too
   formData.config.limit!.splice(index, 1)
-  formData.config.window_size!.splice(index, 1)
+  formData.config.window_size?.splice(index, 1)
   alignExpressionLimits((limits) => {
     onArrayItemRemoved('expressions.limit', index)
     limits.splice(index, 1)

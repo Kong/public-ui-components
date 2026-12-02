@@ -124,6 +124,16 @@ describe('<ServiceProtectionForm />', () => {
       lastFormChange().its('partials').should(isEditing ? 'be.null' : 'be.undefined')
     })
   }
+  it('removes a row of a model saved with no window sizes', () => {
+    // Code mode can save the limits alone
+    mountForm({ strategy: 'local', limit: [10, 20], window_size: undefined })
+
+    cy.getTestId('sp-form-remove-limit-1').click()
+
+    cy.getTestId('ff-config.limit.1').should('not.exist')
+    lastFormChange().its('config.limit').should('deep.equal', [10])
+  })
+
   describe('errors on the request limits', () => {
     const fieldErrors: FieldError[] = [
       { path: 'config.limit.0', message: 'first limit' },
