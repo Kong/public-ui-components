@@ -2,7 +2,6 @@ import { ref, watch } from 'vue'
 
 // Module-level (not created inside the composable) so the switches rendered in the
 // sandbox layout's controls panel and the page that reads them share one state.
-const newAppearance = ref<boolean>(true)
 const showEmptyState = ref<boolean>(false)
 const showTabs = ref<boolean>(true)
 const showSlottedTabs = ref<boolean>(false)
@@ -46,5 +45,5 @@ watch(showEmptyState, (on) => {
 })
 
 export function useSandboxControls() {
-  return { newAppearance, showEmptyState, showTabs, showSlottedTabs, showAnchorNavigation, showFavoriteButton, showTitleAfter, showAside, showAskKaiButton, aboutCardIsLoading }
+  return { showEmptyState, showTabs, showSlottedTabs, showAnchorNavigation, showFavoriteButton, showTitleAfter, showAside, showAskKaiButton, aboutCardIsLoading }
 }

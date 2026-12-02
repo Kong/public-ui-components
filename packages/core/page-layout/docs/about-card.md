@@ -1,6 +1,6 @@
 # AboutCard.vue
 
-A card that presents entity metadata as a list of label/value rows. A frame-and-panel card in the style of the new appearance: a gray frame holding a header and a white body panel.
+A card that presents entity metadata as a list of label/value rows. A frame-and-panel card in the style of `PageLayout`: a gray frame holding a header and a white body panel.
 
 - [Features](#features)
 - [Requirements](#requirements)
@@ -113,7 +113,7 @@ The label column is a fixed `140px`. Labels longer than that wrap within the col
 
 ## Card styling
 
-The card follows the new appearance's frame-and-panel pattern, the same one `ContentFrame` and `ContentFrameSection` implement in the host applications:
+The card follows the frame-and-panel pattern, the same one `ContentFrame` and `ContentFrameSection` implement in the host applications:
 
 - The **frame** is the outer gray box (`--kui-color-background-neutral-weakest`) with a hairline border and a generous corner radius. It holds the header and the panel.
 - The **header** carries the title, the one-line description and the actions. It renders only when at least one of the three is present.
