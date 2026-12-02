@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [10.9.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.8.4...%40kong-ui-public%2Fdashboard-renderer%4010.9.0) (2026-12-02)
+
+### Features
+
+* **dashboard-renderer:** add sankey tile [OLLY-1519] ([#4127](https://github.com/Kong/public-ui-components/issues/4127)) ([f93b868](https://github.com/Kong/public-ui-components/commit/f93b868261080c7d494dc33d1cc318b23023e76c))
+
+
 ## [10.8.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.8.3...%40kong-ui-public%2Fdashboard-renderer%4010.8.4) (2026-12-01)
 
 ### Bug Fixes
