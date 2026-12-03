@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.12.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.5...%40kong-ui-public%2Fentities-plugins%4011.12.0) (2026-12-03)
+
+### Features
+
+* **entities-plugins:** add advanced subject expression to metering-and-billing ([#4152](https://github.com/Kong/public-ui-components/issues/4152)) ([660cc75](https://github.com/Kong/public-ui-components/commit/660cc75b36fc7ae6dcc6bd2e390d9e4e96baea61))
+
+
 ## [11.11.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.4...%40kong-ui-public%2Fentities-plugins%4011.11.5) (2026-12-02)
 
 ### Bug Fixes
