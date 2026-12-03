@@ -671,8 +671,13 @@ describe('<DashboardTilePreview /> with supplied data', () => {
       expectNoBridgeQuery()
     })
 
-    it('explains that supplied data with one dimension can\'t be shown as a sankey', () => {
-      mountPreview({ definition: definitionWithoutQueryFields('sankey'), data: groupedResult({ dimensions: ['ai_provider'] }) })
+    it('explains that supplied data with one dimension can\'t be shown as a sankey, whatever the query names', () => {
+      const definition = {
+        ...definitionWithoutQueryFields('sankey'),
+        query: { datasource: 'llm_usage', metrics: ['request_count'], dimensions: ['ai_provider', 'ai_gateway_model'] },
+      } as TileDefinition
+
+      mountPreview({ definition, data: groupedResult({ dimensions: ['ai_provider'] }) })
 
       cy.getTestId('sankey-unsupported').should('be.visible')
       cy.get('[data-testid="sankey-chart"] canvas').should('not.exist')
