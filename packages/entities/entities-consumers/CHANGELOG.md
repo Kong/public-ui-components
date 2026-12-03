@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.10.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-consumers%404.10.9...%40kong-ui-public%2Fentities-consumers%404.10.10) (2026-12-03)
+
+### Bug Fixes
+
+* **entities-shared:** send size to Konnect /search endpoints [KM-3821] ([#4150](https://github.com/Kong/public-ui-components/issues/4150)) ([e707b11](https://github.com/Kong/public-ui-components/commit/e707b11dbe7f7e9fc4ae28753d92304fe9dd0569))
+
+
 ## [4.10.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-consumers%404.10.8...%40kong-ui-public%2Fentities-consumers%404.10.9) (2026-12-01)
 
 ### Bug Fixes

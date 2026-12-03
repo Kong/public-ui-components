@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.31.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.2...%40kong-ui-public%2Fentities-gateway-services%403.31.3) (2026-12-03)
+
+### Bug Fixes
+
+* **entities-shared:** send size to Konnect /search endpoints [KM-3821] ([#4150](https://github.com/Kong/public-ui-components/issues/4150)) ([e707b11](https://github.com/Kong/public-ui-components/commit/e707b11dbe7f7e9fc4ae28753d92304fe9dd0569))
+
+
 ## [3.31.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.1...%40kong-ui-public%2Fentities-gateway-services%403.31.2) (2026-12-01)
 
 ### Bug Fixes
