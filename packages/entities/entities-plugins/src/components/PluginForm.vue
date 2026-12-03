@@ -240,7 +240,7 @@ import cloneDeep from 'lodash-es/cloneDeep'
 import isEqual from 'lodash-es/isEqual'
 import unset from 'lodash-es/unset'
 import { REDIS_PARTIAL_INFO } from '../components/free-form/const'
-import type { GlobalAction } from '@kong-ui-public/freeform'
+import { useStickyLayers, type GlobalAction } from '@kong-ui-public/freeform'
 import { BEFORE_SAVE_KEY } from './const'
 import { PLUGIN_FORM_LAYOUT_STATE } from '@kong-ui-public/entities-shared'
 import { FEATURE_FLAGS as PLUGIN_FEATURE_FLAGS, USE_SECRET_INPUT_KEY } from '../constants'
@@ -735,7 +735,7 @@ const errorMessage = computed((): string => {
 
 // The sticky actions can save from anywhere in a long form, so the one message of a failed
 // save (`form-error`) stays right on them, and the error summary right on it
-const { bottoms: stickyBottoms } = composables.useStickyLayers({
+const { bottoms: stickyBottoms } = useStickyLayers({
   enabled: stickyActions,
   root: () => actionsRef.value?.closest('form'),
   layers: [
