@@ -88,8 +88,8 @@ With `data`, a chart tile's definition can leave out `query`. The `definition`
 prop's type, `TilePreviewDefinition`, allows that. Table tiles and `scatter`
 tiles on the `requests` datasource still need their query: table columns
 depend on its datasource, and a `requests` scatter tile plots its `metric`.
-Without `data`, a definition with no query shows the "Chart not configured"
-state.
+Without `data`, a definition with no query shows the "Chart is not fully
+configured" state.
 
 The tile type sets the data shape. All three types are exported from
 `@kong-ui-public/analytics-utilities`, and the union is exported as `TileData`.
@@ -117,7 +117,8 @@ With `data`:
 
 - The refresh action and the "Jump to Explore" and "Jump to Requests" links
   are hidden.
-- The "Limited timeframe" warning is hidden, since the tile runs no query.
+- A tile that renders `data` hides the "Limited timeframe" warning, since it
+  runs no query.
 - Zoom emits `tile-time-range-zoom`. Fetch data for the new time range and
   pass it to `data`.
 - Chart tiles that take `ExploreResultV4` emit the supplied data in
