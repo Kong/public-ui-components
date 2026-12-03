@@ -116,6 +116,9 @@ With `data`:
   `chart-data`, and CSV export uses it.
 - The renderer checks only the top-level shape of the data, such as its
   `data` and `meta` fields.
+- `sankey` and `treemap` tiles read the metric and dimensions from the data's
+  `meta` (`metric_names` and the keys of `display`), so the definition's
+  query can leave them out.
 - `golden_signals` and `top_talkers` tiles don't support `data`. They run
   their queries.
 
