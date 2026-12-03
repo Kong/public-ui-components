@@ -26,6 +26,11 @@ const isCompatible = (result: ExploreResultV4): boolean => {
     return isTreemapCompatible(props.query.metrics?.[0], props.query.dimensions ?? [])
   }
 
+  // An empty result lists no dimensions in its meta, so leave it to the empty state
+  if (!result.data.length) {
+    return true
+  }
+
   const { metric, dimensions } = exploreResultFields(result.meta)
 
   // The adapter groups by the data's first dimension, so data without one can't be shown

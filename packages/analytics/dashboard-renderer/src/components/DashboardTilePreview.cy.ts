@@ -696,6 +696,19 @@ describe('<DashboardTilePreview /> with supplied data', () => {
       expectNoBridgeQuery()
     })
 
+    it('shows the empty state for an empty supplied result, whose meta lists no dimensions', () => {
+      // Like the API's response when nothing matches the query
+      const emptyResult = { ...groupedResult({ dimensions: [] }), data: [] } as ExploreResultV4
+
+      mountPreview({ definition: definitionWithoutQueryFields('sankey'), data: emptyResult })
+      cy.getTestId('no-data-in-report').should('be.visible')
+      cy.getTestId('sankey-unsupported').should('not.exist')
+
+      mountPreview({ definition: definitionWithoutQueryFields('treemap'), data: emptyResult })
+      cy.getTestId('no-data-in-report').should('be.visible')
+      cy.getTestId('treemap-unsupported').should('not.exist')
+    })
+
     it('explains that supplied data with no dimensions can\'t be shown as a treemap', () => {
       mountPreview({ definition: definitionWithoutQueryFields('treemap'), data: groupedResult({ dimensions: [] }) })
 

@@ -75,9 +75,16 @@ const metricFormatter = composables.useMetricFormatter()
 
 // Supplied data needs no query, so its own meta says what it was grouped by
 const isCompatible = (result: ExploreResultV4): boolean => {
-  const { metric, dimensions } = props.suppliedData === undefined
-    ? { metric: props.query.metrics?.[0], dimensions: props.query.dimensions ?? [] }
-    : exploreResultFields(result.meta)
+  if (props.suppliedData === undefined) {
+    return isSankeyCompatible(props.query.metrics?.[0], props.query.dimensions ?? [])
+  }
+
+  // An empty result lists no dimensions in its meta, so leave it to the empty state
+  if (!result.data.length) {
+    return true
+  }
+
+  const { metric, dimensions } = exploreResultFields(result.meta)
 
   return isSankeyCompatible(metric, dimensions)
 }
