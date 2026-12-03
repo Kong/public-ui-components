@@ -84,6 +84,13 @@ Pass the `data` prop to `DashboardTilePreview` to render data the host already
 has. When `data` is passed, the tile doesn't run a query. The definition still
 sets the chart type and options.
 
+With `data`, a chart tile's definition can leave out `query`. The `definition`
+prop's type, `TilePreviewDefinition`, allows that. Table tiles and `scatter`
+tiles on the `requests` datasource still need their query: table columns
+depend on its datasource, and a `requests` scatter tile plots its `metric`.
+Without `data`, a definition with no query shows the "Chart not configured"
+state.
+
 The tile type sets the data shape. All three types are exported from
 `@kong-ui-public/analytics-utilities`, and the union is exported as `TileData`.
 
@@ -120,7 +127,7 @@ With `data`:
   `meta` (`metric_names` and the keys of `display`), so the definition's
   query can leave them out.
 - `golden_signals` and `top_talkers` tiles don't support `data`. They run
-  their queries.
+  their queries, so they need one.
 
 ```vue
 <template>

@@ -4,7 +4,7 @@ import TimeseriesChartRenderer from './TimeseriesChartRenderer.vue'
 import { defineComponent, h, onMounted } from 'vue'
 import { setupPiniaTestStore } from '../stores/tests/setupPiniaTestStore'
 import { INJECT_QUERY_PROVIDER, TILE_DATA_EMPTY, TILE_DATA_LOADING } from '../constants'
-import type { DashboardRendererContext, SuppliedTileData } from '../types'
+import type { DashboardRendererContext, SuppliedTileData, TilePreviewDefinition } from '../types'
 import type {
   AllFilters,
   ApiRequestsResult,
@@ -458,7 +458,7 @@ describe('<DashboardTilePreview /> with supplied data', () => {
     attrs = {},
     data,
   }: {
-    definition: TileDefinition
+    definition: TilePreviewDefinition
     attrs?: Record<string, unknown>
     data?: SuppliedTileData
   }) => {
@@ -671,6 +671,13 @@ describe('<DashboardTilePreview /> with supplied data', () => {
       expectNoBridgeQuery()
     })
 
+    it('renders a sankey tile from supplied data when the definition has no query', () => {
+      mountPreview({ definition: { chart: { type: 'sankey', chart_title: 'Requests by provider and model' } }, data: groupedResult() })
+
+      cy.get('[data-testid="sankey-chart"] canvas').should('be.visible')
+      expectNoBridgeQuery()
+    })
+
     it('explains that supplied data with one dimension can\'t be shown as a sankey, whatever the query names', () => {
       const definition = {
         ...definitionWithoutQueryFields('sankey'),
@@ -721,6 +728,32 @@ describe('<DashboardTilePreview /> with supplied data', () => {
 
       cy.getTestId('treemap-unsupported').should('be.visible')
       cy.get('[data-testid="treemap-chart"] canvas').should('not.exist')
+    })
+  })
+
+  describe('definition without a query', () => {
+    const chartWithoutQuery: TilePreviewDefinition = { chart: { type: 'timeseries_line', chart_title: 'Requests' } }
+
+    it('renders a chart tile from supplied data', () => {
+      mountPreview({ definition: chartWithoutQuery, data: exploreResult })
+
+      cy.getTestId('chart-not-configured-empty-state').should('not.exist')
+      cy.get('.tile-content canvas').should('exist')
+      expectNoBridgeQuery()
+    })
+
+    it('shows the "Chart not configured" state without data', () => {
+      mountPreview({ definition: chartWithoutQuery })
+
+      cy.getTestId('chart-not-configured-empty-state').should('exist')
+      expectNoBridgeQuery()
+    })
+
+    it('shows the "Chart not configured" state for a tile type that ignores data', () => {
+      mountPreview({ definition: { chart: { type: 'golden_signals' } }, data: exploreResult })
+
+      cy.getTestId('chart-not-configured-empty-state').should('exist')
+      expectNoBridgeQuery()
     })
   })
 })

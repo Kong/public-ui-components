@@ -4,7 +4,7 @@
     data-testid="dashboard-tile-preview-root"
   >
     <KEmptyState
-      v-if="chartNotConfigured"
+      v-if="!tileDefinition || chartNotConfigured"
       :action-button-visible="false"
       data-testid="chart-not-configured-empty-state"
     >
@@ -24,7 +24,7 @@
         editable: false,
       }"
       :data="data"
-      :definition="definition"
+      :definition="tileDefinition"
       :height="height"
       hide-actions
       :preview="preview"
@@ -40,16 +40,17 @@
 
 <script setup lang="ts">
 import { computed, toRef, ref, useTemplateRef, onMounted, onUnmounted } from 'vue'
-import type { DashboardRendererContext, SuppliedTileData, TileBoundsChangeEvent, TileZoomEvent } from '../types'
+import type { DashboardRendererContext, SuppliedTileData, TileBoundsChangeEvent, TilePreviewDefinition, TileZoomEvent } from '../types'
 import DashboardTile from './DashboardTile.vue'
 import type {
   AllFilters,
   ExploreResultV4,
   TileDefinition,
+  ValidDashboardChartQuery,
 } from '@kong-ui-public/analytics-utilities'
 import composables from '../composables'
 import { DEFAULT_TILE_HEIGHT } from '../constants'
-import { isRequestsChartDefinition, isTableChartDefinition } from '../utils/tile-definition'
+import { isRequestsChartDefinition, isTableChartDefinition, rendersSuppliedData } from '../utils/tile-definition'
 
 const root = useTemplateRef('root')
 const tileRef = useTemplateRef('dashboard-tile')
@@ -68,7 +69,8 @@ const {
    * `TILE_DATA_LOADING` shows the loading state, `TILE_DATA_EMPTY` the empty state, and an `Error` the error state.
    */
   data?: SuppliedTileData
-  definition: TileDefinition
+  /** A chart tile that renders `data` can leave out its query. */
+  definition: TilePreviewDefinition
   globalFilters?: AllFilters[]
   preview?: boolean
 }>()
@@ -98,20 +100,44 @@ const { enrichedContext, queryReady } = composables.useDashboardContext({
   preview: computed(() => preview),
 })
 
-const isTableDefinition = computed((): boolean => isTableChartDefinition(definition))
+// The query a chart tile gets when it renders supplied data without one. The tile doesn't run it,
+// and the renderers read the data's own metric and dimensions. `api_usage` is the datasource
+// DashboardTile already falls back to when a query has none.
+const SUPPLIED_DATA_QUERY: ValidDashboardChartQuery = { datasource: 'api_usage' }
+
+const hasQuery = (tile: TilePreviewDefinition): tile is TileDefinition => tile.query !== undefined
+
+// Undefined when the tile can't render: only a tile that renders supplied data can go without a query
+const tileDefinition = computed<TileDefinition | undefined>(() => {
+  if (hasQuery(definition)) {
+    return definition
+  }
+
+  if (data === undefined || !rendersSuppliedData(definition.chart.type)) {
+    return undefined
+  }
+
+  return { ...definition, query: SUPPLIED_DATA_QUERY }
+})
 
 const chartNotConfigured = computed(() => {
+  const tile = tileDefinition.value
+
+  if (!tile) {
+    return true
+  }
+
   // Supplied data needs no query, so the query's metrics and columns don't matter.
   // A `requests` scatter tile is the exception: it plots supplied data by the query's metric.
   if (data !== undefined) {
-    return isRequestsChartDefinition(definition) && !definition.query.metric
+    return isRequestsChartDefinition(tile) && !tile.query.metric
   }
 
-  if (isTableDefinition.value) {
-    return 'columns' in definition.query && !definition.query.columns?.length
+  if (isTableChartDefinition(tile)) {
+    return 'columns' in tile.query && !tile.query.columns?.length
   }
 
-  return !('metrics' in definition.query) || !definition.query.metrics || definition.query.metrics.length === 0
+  return !('metrics' in tile.query) || !tile.query.metrics || tile.query.metrics.length === 0
 })
 
 const height = ref<number>(DEFAULT_TILE_HEIGHT)

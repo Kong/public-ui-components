@@ -252,7 +252,7 @@ import TopNTableRenderer from './TopNTableRenderer.vue'
 import TopTalkersRenderer from './TopTalkersRenderer.vue'
 import TableDataGridRenderer from './TableDataGridRenderer.vue'
 import composables from '../composables'
-import { isExploreChartDefinition, isRequestsChartDefinition, isTableChartDefinition } from '../utils/tile-definition'
+import { isExploreChartDefinition, isRequestsChartDefinition, isTableChartDefinition, rendersSuppliedData } from '../utils/tile-definition'
 import { isTimeRangeUnsupported } from '../utils/time-range-support'
 import { isExploreResultV4 } from '../utils/supplied-tile-data'
 import { useDatasourceConfigStore } from '@kong-ui-public/analytics-config-store'
@@ -324,11 +324,8 @@ const activeDefinition = computed<TileDefinition>(() =>
 
 const fieldLabel = composables.useFieldLabel()
 
-// These renderers run their own queries and don't read supplied data, so they keep the query behavior.
-const QUERY_ONLY_TILE_TYPES: DashboardTileType[] = ['golden_signals', 'top_talkers']
-
 // True when the host passes `data` and this tile type renders it instead of querying.
-const usesSuppliedData = computed<boolean>(() => data !== undefined && !QUERY_ONLY_TILE_TYPES.includes(activeDefinition.value.chart.type))
+const usesSuppliedData = computed<boolean>(() => data !== undefined && rendersSuppliedData(activeDefinition.value.chart.type))
 // Supplied data has no query to refresh.
 const showRefreshAction = computed<boolean>(() => showRefresh && !usesSuppliedData.value)
 
