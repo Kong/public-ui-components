@@ -39,11 +39,17 @@ export default function useFetchUrlBuilder(
         // 2) kongManager usage with config.isExactMatch === true
         const baseParams = new URLSearchParams(baseRequestUrl.value.search)
         urlWithParams.search = '' // clear existing search params because we will re-apply them after determining the URL structure based on isExactMatch
-        urlWithParams = toValue(config).isExactMatch
-          ? new URL(`${urlWithParams.href}/${query}`)
-          : new URL(`${urlWithParams.href}?filter[name][contains]=${query}`)
+        const isNameFilter = !toValue(config).isExactMatch
+        // Konnect `/search` endpoints page with `size` and an `offset` cursor
+        const isSearchEndpoint = isNameFilter && urlWithParams.pathname.endsWith('/search')
+        urlWithParams = isNameFilter
+          ? new URL(`${urlWithParams.href}?filter[name][contains]=${query}`)
+          : new URL(`${urlWithParams.href}/${query}`)
         // Re-apply static params from the base URL definition (e.g. list_consumers=false)
         baseParams.forEach((value, key) => urlWithParams.searchParams.append(key, value))
+        if (isSearchEndpoint) {
+          urlWithParams.searchParams.append('size', String(pageSize))
+        }
       } else {
         // handle kongManager usage with config.isExactMatch === false
         if (!isExactMatch.value) {
