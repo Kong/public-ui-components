@@ -117,6 +117,7 @@ With `data`:
 
 - The refresh action and the "Jump to Explore" and "Jump to Requests" links
   are hidden.
+- The "Limited timeframe" warning is hidden, since the tile runs no query.
 - Zoom emits `tile-time-range-zoom`. Fetch data for the new time range and
   pass it to `data`.
 - Chart tiles that take `ExploreResultV4` emit the supplied data in

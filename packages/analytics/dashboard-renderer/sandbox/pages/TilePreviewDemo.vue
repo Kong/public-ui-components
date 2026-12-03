@@ -88,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import type { DashboardRendererContext, SuppliedTileData, TileData } from '../../src'
+import type { DashboardRendererContext, SuppliedTileData, TileData, TilePreviewDefinition } from '../../src'
 import { DashboardTilePreview, TILE_DATA_EMPTY, TILE_DATA_LOADING } from '../../src'
 import { computed, ref, inject } from 'vue'
 import type { SandboxNavigationItem } from '@kong-ui-public/sandbox-layout'
@@ -99,7 +99,6 @@ import type {
   ApiRequestsResult,
   ExploreResultV4,
   PlatformTabularResponse,
-  TileDefinition,
 } from '@kong-ui-public/analytics-utilities'
 import { nonTsExploreResponse } from '../mock-data'
 
@@ -239,7 +238,7 @@ const sampleData = computed<TileData>(() => {
     return groupedResponseExample
   }
 
-  return definition.value?.query.datasource === 'requests' ? requestsResponseExample : nonTsExploreResponse
+  return definition.value?.query?.datasource === 'requests' ? requestsResponseExample : nonTsExploreResponse
 })
 
 // "query" leaves `data` unset, so the tile runs its query.
@@ -276,7 +275,7 @@ const context = computed<DashboardRendererContext>(() => {
 })
 
 const definitionText = ref(stringifyExample(chartDefinitionExample))
-const definition = computed<TileDefinition>(() => {
+const definition = computed<TilePreviewDefinition>(() => {
   try {
     return JSON.parse(definitionText.value)
   } catch {

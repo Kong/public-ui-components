@@ -113,7 +113,10 @@ const tileDefinition = computed<TileDefinition | undefined>(() => {
     return definition
   }
 
-  if (data === undefined || !rendersSuppliedData(definition.chart.type)) {
+  // Table columns depend on the query's datasource. The type requires a table query, but parsed JSON can skip it.
+  const chartType: string = definition.chart.type
+
+  if (data === undefined || !rendersSuppliedData(definition.chart.type) || chartType === 'table') {
     return undefined
   }
 

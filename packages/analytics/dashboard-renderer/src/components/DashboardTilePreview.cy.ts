@@ -749,6 +749,14 @@ describe('<DashboardTilePreview /> with supplied data', () => {
       expectNoBridgeQuery()
     })
 
+    it('shows the "Chart not configured" state for a table tile, whose columns need the query', () => {
+      // The type requires a table query, but a host passing parsed JSON can still leave it out
+      mountPreview({ definition: { chart: { type: 'table' } } as unknown as TilePreviewDefinition, data: tabularResponse })
+
+      cy.getTestId('chart-not-configured-empty-state').should('exist')
+      expectNoBridgeQuery()
+    })
+
     it('shows the "Chart not configured" state for a tile type that ignores data', () => {
       mountPreview({ definition: { chart: { type: 'golden_signals' } }, data: exploreResult })
 

@@ -529,6 +529,11 @@ const badgeData = computed<string | null>(() => {
 })
 
 const rangeUnsupported = computed(() => {
+  // With supplied data the tile runs no query, so the datasource can't limit its timeframe
+  if (usesSuppliedData.value) {
+    return false
+  }
+
   const query = activeDefinition.value.query
   const datasource = query?.datasource
   const supportedTimeRanges = datasource ? datasourceConfigMap.value[datasource]?.timeRangeOptions : undefined
