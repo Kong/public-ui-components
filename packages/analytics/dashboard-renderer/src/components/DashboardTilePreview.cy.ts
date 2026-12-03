@@ -632,4 +632,70 @@ describe('<DashboardTilePreview /> with supplied data', () => {
     cy.get('@queryFn').should('have.been.called')
     cy.get('.refresh-button').should('exist')
   })
+
+  describe('sankey and treemap tiles', () => {
+    /** Requests by provider and model, with the given metric and dimensions in its meta */
+    const groupedResult = ({ metric = 'request_count', dimensions = ['ai_provider', 'ai_gateway_model'] }: { metric?: string, dimensions?: string[] } = {}): ExploreResultV4 => {
+      const rows = [['openai', 'gpt-4o', 30], ['openai', 'gpt-4o-mini', 20], ['anthropic', 'claude', 10]] as const
+
+      return {
+        data: rows.map((row) => ({
+          timestamp: START,
+          event: { ...Object.fromEntries(dimensions.map((dimension, index) => [dimension, row[index]])), [metric]: row[2] },
+        })),
+        meta: {
+          start: START,
+          end: END,
+          granularity_ms: 3_600_000,
+          query_id: '',
+          metric_names: [metric],
+          display: Object.fromEntries(dimensions.map((dimension, index) => [
+            dimension,
+            Object.fromEntries(rows.map((row) => [row[index], { name: String(row[index]) }])),
+          ])),
+        },
+      } as unknown as ExploreResultV4
+    }
+
+    // A host that renders data it fetched itself, such as kAI, has no query to describe it
+    const definitionWithoutQueryFields = (type: 'sankey' | 'treemap'): TileDefinition => ({
+      chart: { type, chart_title: 'Requests by provider and model' },
+      query: { datasource: 'llm_usage' },
+    } as TileDefinition)
+
+    it('renders a sankey tile from supplied data when the query names no dimensions', () => {
+      mountPreview({ definition: definitionWithoutQueryFields('sankey'), data: groupedResult() })
+
+      cy.get('[data-testid="sankey-chart"] canvas').should('be.visible')
+      cy.getTestId('sankey-unsupported').should('not.exist')
+      expectNoBridgeQuery()
+    })
+
+    it('explains that supplied data with one dimension can\'t be shown as a sankey', () => {
+      mountPreview({ definition: definitionWithoutQueryFields('sankey'), data: groupedResult({ dimensions: ['ai_provider'] }) })
+
+      cy.getTestId('sankey-unsupported').should('be.visible')
+      cy.get('[data-testid="sankey-chart"] canvas').should('not.exist')
+    })
+
+    it('renders a treemap tile from supplied data when the query\'s metric can\'t size one', () => {
+      const definition = {
+        ...definitionWithoutQueryFields('treemap'),
+        query: { datasource: 'llm_usage', metrics: ['response_latency_p99'] },
+      } as TileDefinition
+
+      mountPreview({ definition, data: groupedResult() })
+
+      cy.get('[data-testid="treemap-chart"] canvas').should('be.visible')
+      cy.getTestId('treemap-unsupported').should('not.exist')
+      expectNoBridgeQuery()
+    })
+
+    it('explains that supplied data with a metric that can\'t size a treemap can\'t be shown', () => {
+      mountPreview({ definition: definitionWithoutQueryFields('treemap'), data: groupedResult({ metric: 'response_latency_p99' }) })
+
+      cy.getTestId('treemap-unsupported').should('be.visible')
+      cy.get('[data-testid="treemap-chart"] canvas').should('not.exist')
+    })
+  })
 })

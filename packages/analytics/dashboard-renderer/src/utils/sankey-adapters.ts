@@ -4,6 +4,7 @@ import type { SankeyLink, SankeyNode } from '@kong-ui-public/echarts'
 import { NON_ADDITIVE_METRIC } from '@kong-ui-public/analytics-utilities'
 import { color } from '@kong-ui-public/analytics-utilities/coordination'
 import { OTHER_DIMENSION_ID } from '@kong-ui-public/analytics-chart'
+import { exploreResultFields } from './explore-result-fields'
 import { toMetricValue } from './metric-value'
 
 /** Top N in each column when the query has no `limit` */
@@ -145,10 +146,8 @@ export const exploreResultToSankey = (
     return undefined
   }
 
-  const { display, metric_names: metricNames } = result.meta
-  const metric = metricNames?.[0]
-  // `display` is keyed by the query's dimensions in query order
-  const dimensions = display ? Object.keys(display) : []
+  const { display } = result.meta
+  const { metric, dimensions } = exploreResultFields(result.meta)
 
   if (!metric || !isSankeyCompatible(metric, dimensions)) {
     console.error('Cannot build sankey chart data from this explore result. Needs an additive metric and two or three dimensions, none of them time.')

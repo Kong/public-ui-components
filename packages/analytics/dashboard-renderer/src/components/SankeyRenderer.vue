@@ -15,7 +15,7 @@
       data-testid="sankey-chart"
     >
       <KEmptyState
-        v-if="!isCompatible"
+        v-if="!isCompatible(data)"
         :action-button-visible="false"
         data-testid="sankey-unsupported"
       >
@@ -59,6 +59,7 @@ import { computed, inject } from 'vue'
 
 import composables from '../composables'
 import { INJECT_DASHBOARD_COORDINATOR } from '../constants'
+import { exploreResultFields } from '../utils/explore-result-fields'
 import { exploreResultToSankey, isSankeyCompatible, SANKEY_DEFAULT_LIMIT, SANKEY_QUERY_LIMIT } from '../utils/sankey-adapters'
 import QueryDataProvider from './QueryDataProvider.vue'
 
@@ -72,7 +73,14 @@ const emit = defineEmits<{
 const { i18n } = composables.useI18n()
 const metricFormatter = composables.useMetricFormatter()
 
-const isCompatible = computed(() => isSankeyCompatible(props.query.metrics?.[0], props.query.dimensions ?? []))
+// Supplied data needs no query, so its own meta says what it was grouped by
+const isCompatible = (result: ExploreResultV4): boolean => {
+  const { metric, dimensions } = props.suppliedData === undefined
+    ? { metric: props.query.metrics?.[0], dimensions: props.query.dimensions ?? [] }
+    : exploreResultFields(result.meta)
+
+  return isSankeyCompatible(metric, dimensions)
+}
 
 // The query's `limit` is the top N in each column. The query itself fetches as many rows as
 // it can, so the adapter can pick each node's own top values

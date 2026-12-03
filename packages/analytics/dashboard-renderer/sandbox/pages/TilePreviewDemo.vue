@@ -27,6 +27,20 @@
         >
           Scatter
         </KButton>
+        <KButton
+          appearance="secondary"
+          size="small"
+          @click="loadSankeyExample"
+        >
+          Sankey
+        </KButton>
+        <KButton
+          appearance="secondary"
+          size="small"
+          @click="loadTreemapExample"
+        >
+          Treemap
+        </KButton>
       </div>
 
       <h2>Supplied data (optional)</h2>
@@ -83,6 +97,7 @@ import '@kong-ui-public/sandbox-layout/dist/style.css'
 import type {
   AllFilters,
   ApiRequestsResult,
+  ExploreResultV4,
   PlatformTabularResponse,
   TileDefinition,
 } from '@kong-ui-public/analytics-utilities'
@@ -135,6 +150,27 @@ const scatterDefinitionExample = {
   },
 }
 
+// A host that renders data it fetched itself, such as kAI, may pass no query fields
+const sankeyDefinitionExample = {
+  chart: {
+    type: 'sankey',
+    chart_title: 'Requests by provider and model (supplied data only)',
+  },
+  query: {
+    datasource: 'llm_usage',
+  },
+}
+
+const treemapDefinitionExample = {
+  chart: {
+    type: 'treemap',
+    chart_title: 'Requests by provider and model (supplied data only)',
+  },
+  query: {
+    datasource: 'llm_usage',
+  },
+}
+
 // Sample responses for each tile type, used when "data" is selected below.
 const tabularResponseExample: PlatformTabularResponse = {
   records: [
@@ -164,12 +200,43 @@ const requestsResponseExample: ApiRequestsResult = {
   },
 }
 
+const groupedRows = [
+  ['openai', 'gpt-4o', 4200],
+  ['openai', 'gpt-4o-mini', 2600],
+  ['anthropic', 'claude-sonnet', 3100],
+  ['anthropic', 'claude-haiku', 1200],
+  ['mistral', 'mistral-large', 900],
+] as const
+
+const groupedResponseExample: ExploreResultV4 = {
+  data: groupedRows.map(([provider, model, count]) => ({
+    timestamp: '2024-03-05T04:34:00.000Z',
+    event: { ai_provider: provider, ai_gateway_model: model, ai_request_count: count },
+  })),
+  meta: {
+    start: '2024-03-05T04:34:00.000Z',
+    end: '2024-03-05T05:04:00.000Z',
+    granularity_ms: 1_800_000,
+    query_id: 'supplied-grouped',
+    metric_names: ['ai_request_count'],
+    metric_units: { ai_request_count: 'count' },
+    display: {
+      ai_provider: Object.fromEntries(groupedRows.map(([provider]) => [provider, { name: provider }])),
+      ai_gateway_model: Object.fromEntries(groupedRows.map(([, model]) => [model, { name: model }])),
+    },
+  },
+}
+
 const dataModes = ['query', 'data', 'TILE_DATA_LOADING', 'TILE_DATA_EMPTY', 'Error'] as const
 const dataMode = ref<typeof dataModes[number]>('query')
 
 const sampleData = computed<TileData>(() => {
   if (definition.value?.chart.type === 'table') {
     return tabularResponseExample
+  }
+
+  if (definition.value?.chart.type === 'sankey' || definition.value?.chart.type === 'treemap') {
+    return groupedResponseExample
   }
 
   return definition.value?.query.datasource === 'requests' ? requestsResponseExample : nonTsExploreResponse
@@ -236,6 +303,14 @@ const loadTableExample = () => {
 
 const loadScatterExample = () => {
   definitionText.value = stringifyExample(scatterDefinitionExample)
+}
+
+const loadSankeyExample = () => {
+  definitionText.value = stringifyExample(sankeyDefinitionExample)
+}
+
+const loadTreemapExample = () => {
+  definitionText.value = stringifyExample(treemapDefinitionExample)
 }
 </script>
 
