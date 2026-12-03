@@ -696,6 +696,13 @@ describe('<DashboardTilePreview /> with supplied data', () => {
       expectNoBridgeQuery()
     })
 
+    it('explains that supplied data with no dimensions can\'t be shown as a treemap', () => {
+      mountPreview({ definition: definitionWithoutQueryFields('treemap'), data: groupedResult({ dimensions: [] }) })
+
+      cy.getTestId('treemap-unsupported').should('be.visible')
+      cy.get('[data-testid="treemap-chart"] canvas').should('not.exist')
+    })
+
     it('explains that supplied data with a metric that can\'t size a treemap can\'t be shown', () => {
       mountPreview({ definition: definitionWithoutQueryFields('treemap'), data: groupedResult({ metric: 'response_latency_p99' }) })
 

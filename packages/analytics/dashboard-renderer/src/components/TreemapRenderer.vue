@@ -22,11 +22,14 @@ const metricFormatter = composables.useMetricFormatter()
 
 // Supplied data needs no query, so its own meta says what it was grouped by
 const isCompatible = (result: ExploreResultV4): boolean => {
-  const { metric, dimensions } = props.suppliedData === undefined
-    ? { metric: props.query.metrics?.[0], dimensions: props.query.dimensions ?? [] }
-    : exploreResultFields(result.meta)
+  if (props.suppliedData === undefined) {
+    return isTreemapCompatible(props.query.metrics?.[0], props.query.dimensions ?? [])
+  }
 
-  return isTreemapCompatible(metric, dimensions)
+  const { metric, dimensions } = exploreResultFields(result.meta)
+
+  // The adapter groups by the data's first dimension, so data without one can't be shown
+  return dimensions.length > 0 && isTreemapCompatible(metric, dimensions)
 }
 
 // Undefined when there are no nodes, which shows the empty state
