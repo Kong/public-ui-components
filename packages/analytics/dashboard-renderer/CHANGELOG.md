@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [10.10.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.9.1...%40kong-ui-public%2Fdashboard-renderer%4010.10.0) (2026-12-03)
+
+### Features
+
+* **dashboard-renderer:** render preview chart tiles from data without a query [MA-5690] ([#4153](https://github.com/Kong/public-ui-components/issues/4153)) ([f0d384e](https://github.com/Kong/public-ui-components/commit/f0d384e914253e5323e3754fe806eb2a7fd05616))
+
+
 ## [10.9.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.9.0...%40kong-ui-public%2Fdashboard-renderer%4010.9.1) (2026-12-03)
 
 **Note:** Version bump only for package @kong-ui-public/dashboard-renderer
