@@ -3,10 +3,13 @@ import type {
   AllFilters,
   ApiRequestsQuery,
   ApiRequestsResult,
+  ChartTileDefinition,
   DashboardConfig,
   ExploreResultV4,
   PlatformTabularResponse,
   ScatterChartOptions,
+  ScatterTileDefinition,
+  TableChartTileDefinition,
   TileLayout,
   TimeRangeV4,
   ValidDashboardChartQuery,
@@ -124,6 +127,15 @@ export type TileData = ExploreResultV4 | PlatformTabularResponse | ApiRequestsRe
  * host failed to load it.
  */
 export type SuppliedTileData = TileData | typeof TILE_DATA_LOADING | typeof TILE_DATA_EMPTY | Error
+
+/**
+ * The tile definition `DashboardTilePreview` takes. A chart tile that renders supplied `data`
+ * can leave out its query. Table tiles and `requests` scatter tiles still need theirs.
+ */
+export type TilePreviewDefinition =
+  | TableChartTileDefinition
+  | ScatterTileDefinition
+  | (Omit<ChartTileDefinition, 'query'> & { query?: ChartTileDefinition['query'] })
 
 export interface ChartRendererProps<T> {
   query: ValidDashboardChartQuery

@@ -5,9 +5,8 @@ import type { ChartRendererProps } from '../types'
 import { TreeMapChart } from '@kong-ui-public/echarts'
 import '@kong-ui-public/echarts/dist/style.css'
 
-import { computed } from 'vue'
-
 import composables from '../composables'
+import { exploreResultFields } from '../utils/explore-result-fields'
 import { exploreResultToTreemap, isTreemapCompatible } from '../utils/treemap-adapters'
 import QueryDataProvider from './QueryDataProvider.vue'
 
@@ -21,7 +20,22 @@ const emit = defineEmits<{
 const { i18n } = composables.useI18n()
 const metricFormatter = composables.useMetricFormatter()
 
-const isCompatible = computed(() => isTreemapCompatible(props.query.metrics?.[0], props.query.dimensions ?? []))
+// Supplied data needs no query, so its own meta says what it was grouped by
+const isCompatible = (result: ExploreResultV4): boolean => {
+  if (props.suppliedData === undefined) {
+    return isTreemapCompatible(props.query.metrics?.[0], props.query.dimensions ?? [])
+  }
+
+  // An empty result lists no dimensions in its meta, so leave it to the empty state
+  if (!result.data.length) {
+    return true
+  }
+
+  const { metric, dimensions } = exploreResultFields(result.meta)
+
+  // The adapter groups by the data's first dimension, so data without one can't be shown
+  return dimensions.length > 0 && isTreemapCompatible(metric, dimensions)
+}
 
 // Undefined when there are no nodes, which shows the empty state
 const buildChartProps = (result: ExploreResultV4) => {
@@ -66,7 +80,7 @@ const toChartProps = (result: ExploreResultV4) => {
       data-testid="treemap-chart"
     >
       <KEmptyState
-        v-if="!isCompatible"
+        v-if="!isCompatible(data)"
         :action-button-visible="false"
         data-testid="treemap-unsupported"
       >
