@@ -126,28 +126,22 @@ export default function useFetcher(
 }
 
 /**
- * Add the pagination params a name-filtered request needs.
+ * Add `page[size]`/`page[number]` to a name-filtered request.
  *
- * Konnect `/search` endpoints (KSearch) page with `size` and an `offset` cursor, and ignore
- * `page[size]`/`page[number]`, so they get `size` (the url builder already adds `offset`).
- * Other `filter[name]` requests keep the `page[size]`/`page[number]` params.
+ * Konnect `/search` endpoints (KSearch) ignore these params and page with `size` and an
+ * `offset` cursor instead, which the url builder adds, so `/search` requests are left as-is.
  */
 export function withFilterPagination(requestUrl: string, { pageSize, page }: TableDataFetcherParams): string {
   if (!requestUrl.includes('filter[name]')) {
     return requestUrl
   }
 
-  let url: URL
   try {
-    url = new URL(requestUrl, window.location.origin)
+    if (new URL(requestUrl, window.location.origin).pathname.endsWith('/search')) {
+      return requestUrl
+    }
   } catch {
-    return requestUrl
-  }
-
-  if (url.pathname.endsWith('/search')) {
-    return url.searchParams.has('size') || pageSize === undefined
-      ? requestUrl
-      : `${requestUrl}&size=${pageSize}`
+    // Not a parseable URL: fall through to the legacy behavior
   }
 
   return `${requestUrl}&page[size]=${pageSize}&page[number]=${page}`
