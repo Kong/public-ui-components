@@ -9,12 +9,12 @@ import * as utils from '../utils'
 import { useKeyIdMap } from './key-id-map'
 import { createFieldReveal } from './reveal'
 import { createFieldErrors } from './errors'
-import { coversFieldPath, flattenRevealTree, matchesContainer, scanRevealTree } from './reveal-tree'
+import { scanRevealTree } from './reveal-tree'
 
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
 import type { EmptyValue, FieldError, FormConfig, MatchMap, RenderRules } from '../types'
 import type { FormSchema, UnionFieldSchema } from '../form-schema'
-import type { RevealContainerQuery, RevealNode } from './reveal-tree'
+import type { FieldCover } from './reveal-tree'
 
 export const [provideFormShared, useOptionalFormShared] = createInjectionState(
   function createFormShared<T extends Record<string, any> = Record<string, any>>(options: {
@@ -182,9 +182,9 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
     }
 
     /**
-     * The fields the form's content renders and the containers they sit in,
-     * mounted or not, see `scanRevealTree`. Empty when the form renders the
-     * fields of its schema itself.
+     * The fields the form's content renders, mounted or not, see
+     * `scanRevealTree`. Empty when the form renders the fields of its schema
+     * itself.
      */
     // The slots are not reactive: a parent that renders again passes new ones
     // (e.g. a field name it picks before the slot), and the form updates
@@ -193,9 +193,9 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       slotsVersion.value++
     })
     // While the content's slots run to scan them: what they read of the tree
-    // then (e.g. a count in a tab's label) is not part of the tree
+    // then is not part of the tree
     let scanning = false
-    const revealTree = computed<RevealNode[]>(() => {
+    const revealTree = computed<FieldCover[]>(() => {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       slotsVersion.value
       if (!slots.default) {
@@ -208,7 +208,6 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
         scanning = false
       }
     })
-    const treeFields = computed(() => flattenRevealTree(revealTree.value))
 
     /**
      * Whether the render rules of a field of the tree hide the field at
@@ -226,7 +225,7 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       }
       const fieldName = parts[parts.length - 1]
       const parentPath = utils.resolve(...parts.slice(0, -1))
-      return treeFields.value.some((field) => {
+      return revealTree.value.some((field) => {
         const dependency = field.path === parentPath ? field.renderRules?.dependencies?.[fieldName] : undefined
         if (!dependency) {
           return false
@@ -250,17 +249,18 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
     }
 
     const {
-      revealTarget, registerFieldElement, rememberField, findAnchor, getAnchoredFields,
-      isFieldRendered, findCoveringElement, reveal,
+      revealTarget, registerFieldElement, rememberField, findAnchor, onFieldMounted, fieldMounted,
+      onFieldUnmounting, fieldUnmounting,
+      containerTarget, containerOpened, isFieldRendered, findCoveringField, findCoveringElement, reveal,
     } = createFieldReveal({
       formData: innerData,
       getSchema: (path) => schemaHelpers.getSchema(path),
       getKey: keyIdMap.getKey,
-      getTreeFields: () => treeFields.value,
+      getTreeFields: () => revealTree.value,
       isFieldHidden: isHiddenForReveal,
     })
 
-    const { getFieldErrors, getErrorsWhere, unmatchedErrors, onArrayItemRemoved, onArrayItemInserted, onMapKeyRenamed, onMapKeyRemoved } = createFieldErrors({
+    const { getFieldErrors, unmatchedErrors, onArrayItemRemoved, onArrayItemInserted, onMapKeyRenamed, onMapKeyRemoved } = createFieldErrors({
       errors: propsErrors,
       onChange: onErrorsChange,
       formData: innerData,
@@ -270,23 +270,6 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       isFieldHidden: isHiddenForErrors,
       isFieldRendered,
     })
-
-    /**
-     * The errors of the fields in the containers `query` picks, e.g. to show how
-     * many errors an inactive tab holds
-     */
-    function getContainerErrors(query: RevealContainerQuery): FieldError[] {
-      // Called by the content as it is scanned, e.g. in a tab's label: the tree
-      // is what is being built, and the count shows once it is
-      if (scanning) {
-        return []
-      }
-      const treeCovers = treeFields.value.filter(field => field.containers.some(node => matchesContainer(node, query)))
-      // A field the tree doesn't hold sits in the containers of its anchor
-      const anchored = getAnchoredFields().filter(field => treeCovers.some(cover => coversFieldPath(cover, field.anchor)))
-      const covers = [...treeCovers, ...anchored]
-      return covers.length ? getErrorsWhere(path => covers.some(cover => coversFieldPath(cover, path))) : []
-    }
 
     return {
       /**
@@ -311,9 +294,15 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       registerFieldElement,
       rememberField,
       findAnchor,
+      onFieldMounted,
+      fieldMounted,
+      onFieldUnmounting,
+      fieldUnmounting,
+      containerTarget,
+      containerOpened,
+      findCoveringField,
       findCoveringElement,
       revealTree,
-      getContainerErrors,
       /**
        * Reveals the field at a data path, see `createFieldReveal`
        */

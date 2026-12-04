@@ -7,8 +7,7 @@ import { isKid } from './key-id-map'
 import type { KeyId } from '../types'
 import type { UnionFieldSchema } from '../form-schema'
 import { findDeepest } from './reveal-tree'
-import type { FieldCover } from './reveal-adapter'
-import type { RevealTreeField } from './reveal-tree'
+import type { FieldCover } from './reveal-tree'
 
 export interface RevealResult {
   /**
@@ -85,8 +84,8 @@ type PathMapOptions = {
 }
 
 type FieldRevealOptions = PathMapOptions & {
-  /** The fields the form's content renders, mounted or not, see `flattenRevealTree` */
-  getTreeFields?: () => RevealTreeField[]
+  /** The fields the form's content renders, mounted or not, see `scanRevealTree` */
+  getTreeFields?: () => FieldCover[]
   /** Whether render rules hide the field at a path, e.g. for the data's current mode */
   isFieldHidden?: (fieldPath: string) => boolean
 }
@@ -124,10 +123,19 @@ export function toDataPath(fieldPath: string, getKey: PathMapOptions['getKey']):
   )
 }
 
+/** Told when a field mounts or is about to unmount, see `onFieldMounted` */
+export type FieldMountListener = (field: FieldCover, element: Element | null) => void
+
+/**
+ * How many renders a reveal waits at most for the containers on the way to
+ * open, beyond one for each level of the path
+ */
+const MAX_CONTAINER_RENDERS = 32
+
 /**
  * Lets a form reveal a field by its data path: containers on the way open
- * themselves (see `useField`'s `revealTarget`), then the field is scrolled
- * into view and focused.
+ * themselves (see `useField`'s `revealTarget` and `useRevealContainer`), then
+ * the field is scrolled into view and focused.
  */
 export function createFieldReveal(options: FieldRevealOptions) {
 
@@ -143,6 +151,13 @@ export function createFieldReveal(options: FieldRevealOptions) {
 
   // The fields that have unmounted, by path, see `rememberField`
   const memories = shallowReactive(new Map<string, FieldMemory>())
+
+  const mountListeners = new Set<FieldMountListener>()
+  const unmountListeners = new Set<FieldMountListener>()
+
+  // How many times a container has opened for a reveal, so the reveal knows
+  // to wait for what that mounts
+  let openCount = 0
 
   // The fields of the reveal tree, mounted or not. The form's content scans
   // again on any change it reads, so they are kept while they stay the same.
@@ -181,8 +196,9 @@ export function createFieldReveal(options: FieldRevealOptions) {
 
   /**
    * The field the form renders that most closely stands for `fieldPath`, see
-   * `findDeepest`. Only a mounted field has an element: at the same depth, it
-   * wins over the fields of closed containers and the remembered ones.
+   * `findDeepest`: a mounted one, one the form's content holds but has not
+   * mounted (e.g. in a closed tab), or a remembered one. Only a mounted field
+   * has an element: at the same depth, it wins over the others.
    */
   function findCoveringField(fieldPath: string): (FieldCover & { element?: () => Element | null }) | null {
     const mounted = [...fieldElements].map(entry => ({ path: entry.path(), exclude: entry.exclude?.(), element: entry.element }))
@@ -269,8 +285,8 @@ export function createFieldReveal(options: FieldRevealOptions) {
 
   /**
    * For a mounted field: the other field of the reveal tree closest to it on
-   * the page, so it can be found in the same containers once it unmounts, e.g.
-   * once a `v-if` takes it out, or a component with no adapter renders it
+   * the page. Once the field unmounts (e.g. as a `v-if` takes it out) and its
+   * section is rendered again, the anchor's section is where it was.
    */
   function findAnchor(fieldPath: string, element: Element | null): string | null {
     if (!element || !treeLeaves.value.size) {
@@ -303,9 +319,10 @@ export function createFieldReveal(options: FieldRevealOptions) {
 
   /**
    * Remembers a field as it unmounts, e.g. as a `v-if` takes it out, so the
-   * form still knows it renders the field, and a reveal can open the
-   * containers of its anchor and land where it was. It is forgotten once the
-   * field mounts again or the form unmounts.
+   * form still knows it renders the field, and a reveal can land where it was.
+   * The container it showed in knows to open for it (see
+   * `useRevealContainer`). It is forgotten once the field mounts again or the
+   * form unmounts.
    *
    * @param memory.ancestors The field's ancestors as it unmounts: the closest
    *   one still on the page is where it was
@@ -318,65 +335,54 @@ export function createFieldReveal(options: FieldRevealOptions) {
   }
 
   /**
-   * The remembered fields that have an anchor, see `rememberField`. A field the
-   * reveal tree holds itself sits in its own containers, not in its anchor's:
-   * as a tab closes, its anchor may be a field in another section.
+   * Tells `listener` about every field that mounts from now on, with its
+   * element, e.g. so a container learns which of its panels shows the field.
+   * Returns a function that stops it.
    */
-  function getAnchoredMemories(): Array<FieldCover & { anchor: string }> {
-    return [...memories.values()].flatMap((memory) => {
-      if (treeLeaves.value.has(memory.path)) {
-        return []
-      }
-      const anchor = getMemoryAnchor(memory)
-      return anchor ? [{ path: memory.path, exclude: memory.exclude, anchor }] : []
-    })
+  function onFieldMounted(listener: FieldMountListener) {
+    mountListeners.add(listener)
+    return () => {
+      mountListeners.delete(listener)
+    }
+  }
+
+  function fieldMounted(field: FieldCover, element: Element | null) {
+    mountListeners.forEach(listener => listener(field, element))
   }
 
   /**
-   * The fields the form renders that the reveal tree doesn't hold, each with the field of the
-   * tree it sits next to, whose containers it sits in too: the remembered ones, and the
-   * mounted ones a component with no adapter renders
+   * Tells `listener` about every field about to unmount from now on, with its
+   * element, still on the page. A field may have no element as it mounts, e.g.
+   * one whose control shows once its data loads. Returns a function that stops it.
    */
-  function getAnchoredFields(): Array<FieldCover & { anchor: string }> {
-    const mounted = [...fieldElements].flatMap((entry) => {
-      const path = entry.path()
-      if (findDeepest(treeCovers.value, path)) {
-        return []
-      }
-      const anchor = findAnchor(path, entry.element())
-      return anchor ? [{ path, exclude: entry.exclude?.(), anchor }] : []
-    })
-    return [...getAnchoredMemories(), ...mounted]
+  function onFieldUnmounting(listener: FieldMountListener) {
+    unmountListeners.add(listener)
+    return () => {
+      unmountListeners.delete(listener)
+    }
   }
 
+  function fieldUnmounting(field: FieldCover, element: Element | null) {
+    unmountListeners.forEach(listener => listener(field, element))
+  }
+
+  // The target while the containers on the way open: not while the reveal
+  // scrolls, or a container would open again as the user switches away from it
+  const openingTarget = shallowRef<string | null>(null)
+
   /**
-   * Opens the containers on the way to a field that is not mounted, e.g. a tab
-   * or a collapsed section, outermost first. Each gets a render, so the ones
-   * inside it mount.
+   * The field path being revealed, for the containers on the way to open for:
+   * `null` while none is, once they have opened, or when render rules hide the
+   * field, as it is then not there for the current data
    */
-  async function openContainers(target: string, isStale: () => boolean) {
-    if (isHiddenByRules(target)) {
-      return
-    }
-    const fields = options.getTreeFields?.() ?? []
-    // A remembered field sits in the containers of its anchor: it wins over a
-    // field of the tree that covers the target less closely, e.g. the record
-    // around the tabs it sits in
-    const memory = findDeepest(getAnchoredMemories(), target)
-    const treeField = findDeepest(fields, target)
-    const field = memory && (!treeField || utils.toArray(memory.path).length > utils.toArray(treeField.path).length)
-      ? findDeepest(fields, memory.anchor)
-      : treeField
-    for (const container of field?.containers ?? []) {
-      if (findFieldElement(target)) {
-        return
-      }
-      container.open()
-      await nextTick()
-      if (isStale()) {
-        return
-      }
-    }
+  const containerTarget = computed(() => {
+    const target = openingTarget.value
+    return target && !isHiddenByRules(target) ? target : null
+  })
+
+  /** Called by a container as it opens for a reveal, see `useRevealContainer` */
+  function containerOpened() {
+    openCount++
   }
 
   let lastRevealId = 0
@@ -408,21 +414,27 @@ export function createFieldReveal(options: FieldRevealOptions) {
     const id = ++lastRevealId
     const target = toFieldPath(segments, options)
     revealTarget.value = target
+    openingTarget.value = target
 
     try {
-      await openContainers(target, () => id !== lastRevealId)
-      if (id !== lastRevealId) {
-        return null
-      }
-
-      // A container that opens mounts its children, which may open in turn,
-      // so give each level of the path a render.
-      for (let i = 0; i <= segments.length && !findFieldElement(target); i++) {
+      // Containers open themselves as they see the target (see
+      // `useRevealContainer`), after a render, and what they mount may open in
+      // turn. Give them a render at least, each level of the path one until the
+      // field shows, and more while containers still open.
+      for (let i = 0; i <= segments.length + MAX_CONTAINER_RENDERS; i++) {
+        const opened = openCount
         await nextTick()
         if (id !== lastRevealId) {
           return null
         }
+        const settled = openCount === opened
+        if (settled && (findFieldElement(target) || i >= segments.length)) {
+          break
+        }
       }
+      // Done opening: a container the user leaves while the reveal scrolls
+      // stays closed
+      openingTarget.value = null
 
       // Expanding records animate their height with `overflow: hidden`;
       // scrolling before that ends would scroll the clipped box instead.
@@ -456,6 +468,7 @@ export function createFieldReveal(options: FieldRevealOptions) {
       // Left set, it would keep opening containers the user expands later
       if (id === lastRevealId) {
         revealTarget.value = null
+        openingTarget.value = null
       }
     }
   }
@@ -465,8 +478,14 @@ export function createFieldReveal(options: FieldRevealOptions) {
     registerFieldElement,
     rememberField,
     findAnchor,
-    getAnchoredFields,
+    onFieldMounted,
+    fieldMounted,
+    onFieldUnmounting,
+    fieldUnmounting,
+    containerTarget,
+    containerOpened,
     isFieldRendered,
+    findCoveringField,
     findCoveringElement,
     reveal,
   }

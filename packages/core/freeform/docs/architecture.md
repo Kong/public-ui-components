@@ -35,6 +35,8 @@ src/
     ├── CelField.vue         # CEL form binding; selected by a custom renderer for a string field
     ├── SwitchField.vue      # Boolean toggle switch (KInputSwitch)
     ├── SlideTransition.vue  # Height-animated collapse transition
+    ├── RevealTabs.vue       # KTabs that switches to the tab of a revealed field
+    ├── RevealCollapse.vue   # KCollapse that opens for a revealed field
     ├── EntityChecksAlert.vue (+ .spec.ts) # Validation constraint alerts
     ├── test-utils.ts        # Cypress mount/assert helpers for the *.cy.ts tests below
     └── *.cy.ts              # Integration tests for core fields/mechanisms
@@ -61,9 +63,9 @@ All exports below are re-exported from the package root (`render-rules.ts` only 
 | File | Exports | Purpose |
 |---|---|---|
 | `form-context.ts` | `provideFormShared()`, `useFormShared()` | Central form state: reactive data, schema, config, render rules, getValue/setValue, getEmptyOrDefault/getEmptyValue |
-| `reveal-open.ts` | `useRevealOpen(container, open)` | Opens a section that keeps its fields mounted while closed (e.g. `KCollapse`) when a reveal heads for a field inside it |
-| `reveal-adapter.ts` | `defineRevealAdapter()`, `updateModelValue()` | Tells the form what a component does with fields, so a reveal and the field errors reach fields that are not mounted, see [Closed Containers](closed-containers.md) |
-| `reveal-tree.ts` | `scanRevealTree()`, `flattenRevealTree()`, `findDeepest()`, `coversFieldPath()`, `matchesContainer()` | Finds the fields the form's content renders and the containers they sit in, from its vnodes, without mounting them |
+| `reveal.ts` | `RevealOptions`, `RevealResult` | The reveal engine behind `Form`'s `reveal(path)`: broadcasts the target, waits while containers open, lands; remembers the fields that unmount |
+| `reveal-container.ts` | `useRevealContainer()` | Opens a container (tabs, a collapsed section) when a reveal heads for a field inside it, see [Reveal Containers](closed-containers.md) |
+| `reveal-tree.ts` | `scanRevealTree()`, `findDeepest()`, `coversFieldPath()` | Finds the fields vnodes render, without mounting them. The built-in field components are marked in `src/reveal-fields.ts` |
 | `field.ts` | `useField(name)` | Individual field state: value, schema, path, renderer, error, ancestors, emptyOrDefaultValue, emptyValue |
 | `field-path.ts` | `useFieldPath()` | Calculates absolute dot-notation path from parent context via provide/inject |
 | `schema.ts` | `useSchemaHelpers()` | Schema introspection: getSchema, getDefault, getEmptyOrDefault, getEmptyValue, getSelectItems, getLabelAttributes |

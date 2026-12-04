@@ -16,6 +16,7 @@ const result = await formRef.value?.reveal('config.redis.host')
 
 The field names in an entity checks alert (`EntityChecksAlert`, shown at the top of a record) are links that reveal the field, resolved against the record's path, e.g. `redis.host` on `config` reveals `config.redis.host`.
 
-A custom container opens itself for a reveal through `useField(name).revealTarget`: the path being revealed while it is the field itself or inside it, `null` otherwise.
+Every container opens itself: the reveal only says which field it heads for, and waits while containers open.
 
-A section that is not a field path but keeps its fields mounted while closed (e.g. `KCollapse`, which uses `v-show`) opens itself with `useRevealOpen(container, open)`: `open` is called when the field that renders the target is inside `container`. The form knows which field that is because every mounted field registers itself, and a record split with `omit` covers only the fields it renders. Try it in the sandbox's **Split fields** page. A section that unmounts its fields while closed needs a reveal adapter, see [Closed Containers](closed-containers.md).
+- A custom field opens itself through `useField(name).revealTarget`: the path being revealed while it is the field itself or inside it, `null` otherwise. Records and arrays do this.
+- A container that is not a field path, e.g. tabs or a collapsed section, uses `RevealTabs`, `RevealCollapse`, or `useRevealContainer`, see [Reveal Containers](closed-containers.md). The form knows which field renders the target because every mounted field registers itself, and a record split with `omit` covers only the fields it renders. Try it in the sandbox's **Split fields** page.

@@ -1,28 +1,42 @@
 import { Comment, Fragment, Text, isVNode } from 'vue'
 import * as utils from '../utils'
-import { getRevealAdapter } from './reveal-adapter'
 
-import type { Component, VNode, VNodeChild } from 'vue'
-import type { FieldCover } from './reveal-adapter'
+import type { VNode, VNodeChild } from 'vue'
+import type { RenderRules } from '../types'
 
-/** A field the form's content renders, mounted or not */
-export interface RevealFieldNode {
-  kind: 'field'
-  cover: FieldCover
+/**
+ * A field a part of the form covers: the field at `path` and everything below
+ * it, except the children named in `exclude` (e.g. `ObjectField`'s `omit`)
+ */
+export interface FieldCover {
+  path: string
+  exclude?: string[]
+  /**
+   * The render rules the field applies to its children (e.g. `ObjectField`'s
+   * `renderRules`). A field registers them only as it mounts, so the form reads
+   * them here to know which children they hide before then.
+   */
+  renderRules?: RenderRules
 }
 
-/** A slot of a container that shows its content only while opened, e.g. a tab's panel */
-export interface RevealContainerNode {
-  kind: 'container'
-  component: Component
-  /** The vnode's `key`, to tell containers of the same component apart */
-  key: VNode['key']
-  slotName: string
-  open: () => void
-  children: RevealNode[]
+/** Reads the field a field component renders from its props */
+type FieldOf = (props: Record<string, any>) => FieldCover | undefined
+
+const fieldComponents = new WeakMap<object, FieldOf>()
+
+/**
+ * Marks a component as a field component: the field it renders is read from
+ * its props, and the fields in its default slot are relative to it. Internal:
+ * the built-in field components are marked in `reveal-fields.ts`.
+ */
+export function markFieldComponent(component: object, fieldOf: FieldOf) {
+  fieldComponents.set(component, fieldOf)
 }
 
-export type RevealNode = RevealFieldNode | RevealContainerNode
+/** Whether a component is marked as a field component, see `markFieldComponent` */
+export function isFieldComponent(component: unknown): boolean {
+  return (typeof component === 'object' || typeof component === 'function') && !!component && fieldComponents.has(component)
+}
 
 /** Deeper than any real form; stops a slot that renders itself */
 const MAX_DEPTH = 64
@@ -33,12 +47,6 @@ function resolveName(base: string, name: string): string {
     return name.slice(utils.resolveRoot('').length)
   }
   return base ? utils.resolve(base, name) : name
-}
-
-function toCover(base: string, cover: string | FieldCover): FieldCover {
-  return typeof cover === 'string'
-    ? { path: resolveName(base, cover) }
-    : { ...cover, path: resolveName(base, cover.path) }
 }
 
 /** The slots of a component vnode, as functions */
@@ -58,7 +66,7 @@ function getSlots(vnode: VNode): Array<[string, (...args: any[]) => VNodeChild]>
  * Renders a slot to vnodes without mounting them. Its props are unknown here,
  * so a slot that needs them may throw: it then holds no field the form knows of.
  */
-function renderSlot(slot: (...args: any[]) => VNodeChild): VNodeChild {
+export function renderSlot(slot: (...args: any[]) => VNodeChild): VNodeChild {
   try {
     return slot({})
   } catch {
@@ -66,7 +74,7 @@ function renderSlot(slot: (...args: any[]) => VNodeChild): VNodeChild {
   }
 }
 
-function scanChildren(children: VNodeChild, base: string, depth: number): RevealNode[] {
+function scanChildren(children: VNodeChild, base: string, depth: number): FieldCover[] {
   if (depth > MAX_DEPTH) {
     return []
   }
@@ -76,7 +84,7 @@ function scanChildren(children: VNodeChild, base: string, depth: number): Reveal
   return isVNode(children) ? scanVNode(children, base, depth) : []
 }
 
-function scanVNode(vnode: VNode, base: string, depth: number): RevealNode[] {
+function scanVNode(vnode: VNode, base: string, depth: number): FieldCover[] {
   const { type } = vnode
   if (type === Text || type === Comment) {
     return []
@@ -86,48 +94,29 @@ function scanVNode(vnode: VNode, base: string, depth: number): RevealNode[] {
     return Array.isArray(vnode.children) ? scanChildren(vnode.children as VNodeChild, base, depth + 1) : []
   }
 
-  const adapter = getRevealAdapter(type)
-  const props = vnode.props ?? {}
-
-  const field = adapter?.field?.(props)
+  const field = fieldComponents.get(type)?.(vnode.props ?? {})
   if (field?.path) {
-    const cover = toCover(base, field)
+    const cover = { ...field, path: resolveName(base, field.path) }
     const inner = getSlots(vnode)
       .filter(([name]) => name === 'default')
       .flatMap(([, slot]) => scanChildren(renderSlot(slot), cover.path, depth + 1))
-    return [{ kind: 'field', cover }, ...inner]
+    return [cover, ...inner]
   }
 
-  const own: RevealNode[] = (adapter?.fields?.(props) ?? []).map(cover => ({ kind: 'field', cover: toCover(base, cover) }))
-
-  const inner = getSlots(vnode).flatMap(([slotName, slot]): RevealNode[] => {
-    const children = scanChildren(renderSlot(slot), base, depth + 1)
-    if (!adapter?.contentSlots?.(slotName)) {
-      return children
-    }
-    return [{
-      kind: 'container',
-      component: type as Component,
-      key: vnode.key,
-      slotName,
-      open: () => adapter.open?.({ vnode, props, slotName }),
-      children,
-    }]
-  })
-
-  return [...own, ...inner]
+  // Any other component: what its slots hold shows with it, at some point. Its
+  // own template is not rendered, so the fields it renders there are not found.
+  return getSlots(vnode).flatMap(([, slot]) => scanChildren(renderSlot(slot), base, depth + 1))
 }
 
 /**
- * Finds the fields that vnodes render and the containers they sit in, without
- * mounting them. It renders the slots of components to read them, so the
- * content of a closed container (e.g. an inactive tab) is found too. A
- * component's own template is not rendered: what it renders is up to its
- * `RevealAdapter`.
+ * Finds the fields that vnodes render, without mounting them. It renders the
+ * slots of components to read them, so the fields of content that is not
+ * mounted (e.g. an inactive tab) are found too. A component's own template is
+ * not rendered: the fields it renders there are found once they mount.
  *
  * @param base The field path the vnodes' field names are relative to
  */
-export function scanRevealTree(vnodes: VNodeChild, base = ''): RevealNode[] {
+export function scanRevealTree(vnodes: VNodeChild, base = ''): FieldCover[] {
   return scanChildren(vnodes, base, 0)
 }
 
@@ -154,7 +143,7 @@ export function findDeepest<T extends FieldCover>(covers: Iterable<T>, fieldPath
   let found: T | null = null
   let foundDepth = -1
   for (const cover of covers) {
-    const depth = utils.toArray(cover.path).length
+    const depth = getCoverDepth(cover)
     if (depth > foundDepth && coversFieldPath(cover, fieldPath)) {
       found = cover
       foundDepth = depth
@@ -163,28 +152,7 @@ export function findDeepest<T extends FieldCover>(covers: Iterable<T>, fieldPath
   return found
 }
 
-/** A field of the reveal tree */
-export interface RevealTreeField extends FieldCover {
-  /** The containers it sits in, outermost first: those to open to show it */
-  containers: RevealContainerNode[]
-}
-
-/** Every field of the tree, with the containers it sits in */
-export function flattenRevealTree(nodes: RevealNode[], containers: RevealContainerNode[] = []): RevealTreeField[] {
-  return nodes.flatMap(node => node.kind === 'field'
-    ? [{ ...node.cover, containers }]
-    : flattenRevealTree(node.children, [...containers, node]))
-}
-
-/** Picks the containers of a tree, e.g. to count the errors in a tab */
-export interface RevealContainerQuery {
-  component: Component
-  slotName?: string
-  key?: VNode['key']
-}
-
-export function matchesContainer(node: RevealContainerNode, query: RevealContainerQuery): boolean {
-  return node.component === query.component
-    && (query.slotName === undefined || node.slotName === query.slotName)
-    && (query.key === undefined || node.key === query.key)
+/** How many segments a cover's path has; `-1` for no cover */
+export function getCoverDepth(cover: FieldCover | null | undefined): number {
+  return cover ? utils.toArray(cover.path).length : -1
 }

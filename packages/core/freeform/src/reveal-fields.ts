@@ -1,4 +1,4 @@
-import { defineRevealAdapter } from './composables/reveal-adapter'
+import { markFieldComponent } from './composables/reveal-tree'
 import ArrayField from './components/ArrayField.vue'
 import BooleanField from './components/BooleanField.vue'
 import CelField from './components/CelField.vue'
@@ -13,8 +13,11 @@ import StringArrayField from './components/StringArrayField.vue'
 import StringField from './components/StringField.vue'
 import SwitchField from './components/SwitchField.vue'
 
-import type { FieldCover } from './composables/reveal-adapter'
+import type { FieldCover } from './composables/reveal-tree'
 import type { RenderRules } from './types'
+
+// Lets the form find the built-in field components among the vnodes of its
+// content, see `scanRevealTree`
 
 /**
  * A field component renders the field its `name` names, except what it `omit`s,
@@ -32,5 +35,5 @@ for (const component of [
   ArrayField, BooleanField, CelField, EnumField, Field, ForeignField, JsonField,
   MapField, NumberField, ObjectField, StringArrayField, StringField, SwitchField,
 ]) {
-  defineRevealAdapter(component, { field: toField })
+  markFieldComponent(component, toField)
 }

@@ -75,7 +75,7 @@
         <section>
           <h3>Reveal tree</h3>
           <p class="hint">
-            What the form found in its content, mounted or not. ▸ marks a container's slot.
+            The fields the form found in its content, mounted or not. Those a component renders in its own template are not here.
           </p>
           <pre class="tree">{{ treeText }}</pre>
         </section>
@@ -85,9 +85,9 @@
           <ul class="hint">
             <li>Load the errors, then click any of them: tabs switch and sections open on the way.</li>
             <li><code>caching.redis.host</code> sits behind a plain <code>v-if</code>: unmatched until you tick "Show tuning options" once. Untick it, then reveal it: the form lands where it was.</li>
-            <li><code>connection.proxy_url</code> is rendered by a component with no adapter: unmatched until the Connection tab has shown it once.</li>
+            <li><code>connection.proxy_url</code> is rendered by a component in its own template, in the tab that shows first: matched from the start, and a reveal from another tab switches back to it.</li>
             <li><code>security.password</code> belongs to the "basic" auth mode, a <code>v-if</code> on the data: it stays unmatched while the mode is "oauth".</li>
-            <li><code>observability.sample_rate</code> is rendered by a component whose adapter names its fields: found before it ever mounts.</li>
+            <li><code>observability.sample_rate</code> is rendered by a component in its own template, in a tab that doesn't show first: unmatched, and a reveal can't find it, until the Observability tab has shown once. The console then warns that the field would better be passed through the tab's slot.</li>
             <li><code>observability.debug_body</code> shows only while the log level is "debug" (a render rule): unmatched, and a reveal opens nothing for it. Set the log level to "debug" and it opens like any other.</li>
             <li>A field a render rule hides is never revealed from memory either: set the cache strategy to "memory" after showing the tuning options once, and <code>caching.redis.host</code> goes back to unmatched.</li>
           </ul>
@@ -105,43 +105,23 @@
       >
         <Field name="name" />
 
-        <KTabs
-          key="groups"
+        <RevealTabs
           v-model="activeTab"
           :tabs="TABS"
         >
-          <template
-            v-for="tab in TABS"
-            :key="tab.hash"
-            #[`${tab.hash.slice(1)}-anchor`]
-          >
-            {{ tab.title }}
-            <span
-              v-if="tabErrorCount(tab.hash.slice(1))"
-              class="count"
-            >{{ tabErrorCount(tab.hash.slice(1)) }}</span>
-          </template>
-
           <template #connection>
             <div class="group">
               <Field name="connection.host" />
               <Field name="connection.port" />
               <ProxySettings />
-              <KCollapse
-                key="connection-advanced"
-                v-model="collapsed.connection"
-              >
+              <RevealCollapse v-model="collapsed.connection">
                 <template #title>
                   Advanced connection
-                  <span
-                    v-if="collapseErrorCount('connection-advanced')"
-                    class="count"
-                  >{{ collapseErrorCount('connection-advanced') }}</span>
                 </template>
                 <Field name="connection.timeout" />
                 <Field name="connection.retries" />
                 <Field name="connection.upstreams" />
-              </KCollapse>
+              </RevealCollapse>
             </div>
           </template>
 
@@ -158,19 +138,12 @@
                 <Field name="security.client_id" />
                 <Field name="security.client_secret" />
               </template>
-              <KCollapse
-                key="security-advanced"
-                v-model="collapsed.security"
-              >
+              <RevealCollapse v-model="collapsed.security">
                 <template #title>
                   Advanced security
-                  <span
-                    v-if="collapseErrorCount('security-advanced')"
-                    class="count"
-                  >{{ collapseErrorCount('security-advanced') }}</span>
                 </template>
                 <Field name="security.scopes" />
-              </KCollapse>
+              </RevealCollapse>
             </div>
           </template>
 
@@ -196,39 +169,25 @@
           <template #observability>
             <div class="group">
               <Field name="observability.trace_header" />
-              <KCollapse
-                key="debugging"
-                v-model="collapsed.debugging"
-              >
+              <RevealCollapse v-model="collapsed.debugging">
                 <template #title>
                   Debugging
-                  <span
-                    v-if="collapseErrorCount('debugging')"
-                    class="count"
-                  >{{ collapseErrorCount('debugging') }}</span>
                 </template>
                 <DebugSettings />
                 <!-- Shown by a render rule only while the log level is "debug" -->
                 <Field name="observability.debug_body" />
-              </KCollapse>
+              </RevealCollapse>
             </div>
           </template>
-        </KTabs>
+        </RevealTabs>
 
-        <KCollapse
-          key="extras"
-          v-model="collapsed.extras"
-        >
+        <RevealCollapse v-model="collapsed.extras">
           <template #title>
             Extras
-            <span
-              v-if="collapseErrorCount('extras')"
-              class="count"
-            >{{ collapseErrorCount('extras') }}</span>
           </template>
           <Field name="headers" />
           <Field name="tags" />
-        </KCollapse>
+        </RevealCollapse>
       </Form>
     </div>
   </SandboxPage>
@@ -236,14 +195,12 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, useTemplateRef } from 'vue'
-import { KCollapse, KTabs } from '@kong/kongponents'
 import SandboxPage from '../SandboxPage.vue'
 import DebugSettings from '../components/DebugSettings.vue'
 import ProxySettings from '../components/ProxySettings.vue'
-import '../reveal-adapters'
-import { Field, Form, ObjectField } from '../../src'
+import { Field, Form, ObjectField, RevealCollapse, RevealTabs } from '../../src'
 import type { FormSchema } from '../../src/form-schema'
-import type { FieldError, RenderRules, RevealContainerQuery, RevealNode, RevealResult } from '../../src'
+import type { FieldCover, FieldError, RenderRules, RevealResult } from '../../src'
 
 const TABS = [
   { hash: '#connection', title: 'Connection' },
@@ -386,20 +343,11 @@ const showCacheTuning = ref(false)
 const formRef = useTemplateRef<{
   reveal: (path: string) => Promise<RevealResult | null>
   unmatchedErrors: FieldError[]
-  revealTree: RevealNode[]
-  getContainerErrors: (query: RevealContainerQuery) => FieldError[]
+  revealTree: FieldCover[]
 }>('form')
 
 function isUnmatched(error: FieldError) {
   return !!formRef.value?.unmatchedErrors.includes(error)
-}
-
-function tabErrorCount(slotName: string) {
-  return formRef.value?.getContainerErrors({ component: KTabs, key: 'groups', slotName }).length ?? 0
-}
-
-function collapseErrorCount(key: string) {
-  return formRef.value?.getContainerErrors({ component: KCollapse, key }).length ?? 0
 }
 
 const revealInput = ref('caching.redis.host')
@@ -419,15 +367,10 @@ function closeEverything() {
   showCacheTuning.value = false
 }
 
-function describe(nodes: RevealNode[], indent = ''): string[] {
-  return nodes.flatMap((node) => {
-    if (node.kind === 'field') {
-      const exclude = node.cover.exclude?.length ? ` (except ${node.cover.exclude.join(', ')})` : ''
-      return [`${indent}${node.cover.path}${exclude}`]
-    }
-    const name = (node.component as { name?: string, __name?: string }).name ?? (node.component as { __name?: string }).__name ?? 'container'
-    const key = node.key != null ? ` key=${String(node.key)}` : ''
-    return [`${indent}▸ ${name}${key} #${node.slotName}`, ...describe(node.children, `${indent}    `)]
+function describe(covers: FieldCover[]): string[] {
+  return covers.map((cover) => {
+    const exclude = cover.exclude?.length ? ` (except ${cover.exclude.join(', ')})` : ''
+    return `${cover.path}${exclude}`
   })
 }
 
@@ -518,14 +461,5 @@ p.hint {
   flex-direction: column;
   gap: 16px;
   padding-left: 12px;
-}
-
-.count {
-  background: #d60027;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 11px;
-  margin-left: 4px;
-  padding: 0 6px;
 }
 </style>
