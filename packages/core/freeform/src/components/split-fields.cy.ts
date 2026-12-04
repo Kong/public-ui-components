@@ -3,7 +3,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import { KCollapse } from '@kong/kongponents'
 import Form from './Form.vue'
 import ObjectField from './ObjectField.vue'
-import { useRevealOpen } from '../composables'
+import { useRevealContainer } from '../composables'
 import type { FormSchema } from '../form-schema'
 import type { FieldError } from '../types'
 import type { RevealOptions, RevealResult } from '../composables'
@@ -34,8 +34,11 @@ const AdvancedSection = defineComponent({
   setup(_, { slots }) {
     const collapsed = ref(true)
     const root = ref<{ $el: Element } | null>(null)
-    useRevealOpen(() => root.value?.$el, () => {
-      collapsed.value = false
+    useRevealContainer({
+      el: () => root.value?.$el,
+      open: () => {
+        collapsed.value = false
+      },
     })
     return () => h(KCollapse, {
       ref: root,

@@ -40,7 +40,7 @@ import { useSlots, type Slot, computed, toRaw, toRef } from 'vue'
 import { EXPRESSIONS_FIELD, FIELD_RENDERERS, provideFormShared } from '../composables'
 import type { FormSchema, UnionFieldSchema } from '../form-schema'
 import Field from './Field.vue'
-import '../reveal-adapters'
+import '../reveal-fields'
 import type { FieldError, FormConfig, GlobalAction, RenderRules } from '../types'
 import { sortFieldsByBundles, sortFieldsByFieldNames } from '../utils'
 
@@ -66,7 +66,7 @@ const slots = useSlots()
 
 const {
   getSchema, formData, setValue, getValue, rootRenderRules, getEmptyValue, reveal, unmatchedErrors,
-  revealTree, getContainerErrors,
+  revealTree,
 } = provideFormShared({
   schema,
   propsData: computed(() => data as T),
@@ -109,15 +109,9 @@ defineExpose({
    */
   unmatchedErrors,
   /**
-   * The fields the form's content renders and the containers they sit in,
-   * mounted or not, see `scanRevealTree`
+   * The fields the form's content renders, mounted or not, see `scanRevealTree`
    */
   revealTree,
-  /**
-   * The errors of the fields in the containers a query picks, e.g. to show how
-   * many errors an inactive tab holds
-   */
-  getContainerErrors,
 })
 </script>
 

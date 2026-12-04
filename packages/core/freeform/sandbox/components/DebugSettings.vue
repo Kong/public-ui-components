@@ -9,5 +9,6 @@
 import { Field } from '../../src'
 
 // Renders its fields in its own template, which the form can't see before it
-// mounts: its reveal adapter (see `reveal-adapters.ts`) names them.
+// mounts: the tab it sits in learns of them once it has shown them, and warns
+// that they would better be passed through its slot.
 </script>

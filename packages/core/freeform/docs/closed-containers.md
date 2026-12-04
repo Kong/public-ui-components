@@ -1,44 +1,67 @@
-# Closed Containers
+# Reveal Containers
 
-Some containers unmount their content while closed, e.g. `KTabs` renders only the active panel, and a `v-if` takes a section out. The form can't see the fields in them: their errors are unmatched, and a reveal stops outside the container. A reveal adapter tells the form what a component does with fields, so it finds them before they mount. Try it in the sandbox's **Reveal containers** page.
+A container hides its fields until it opens: a tab shows one panel at a time, a collapsed section hides its content. When a reveal heads for a field inside one, the container opens itself. Records and arrays do the same along the field path (see [Field Navigation](field-navigation.md)). Try it in the sandbox's **Reveal containers** and **Split fields** pages.
+
+Use the ready-made containers where they fit:
+
+| Component | Wraps | Detail |
+|---|---|---|
+| `RevealTabs` | `KTabs` | Same props and slots as `KTabs`: a tab's panel is the slot named after its hash without the `#`, `<name>-anchor` is its label. `v-model` is the active hash, and optional |
+| `RevealCollapse` | `KCollapse` | Same props and slots as `KCollapse`. `v-model` is whether it is collapsed, `true` by default |
+
+```vue
+<RevealTabs v-model="activeTab" :tabs="TABS">
+  <template #general>
+    <Field name="config.host" />
+  </template>
+  <template #advanced>
+    <RevealCollapse trigger-label="More">
+      <ObjectField name="config.tls" />
+    </RevealCollapse>
+  </template>
+</RevealTabs>
+```
+
+## Your own container
+
+Call `useRevealContainer` in the container's `setup`. It must render inside a free-form `Form`.
 
 ```ts
-import { KCollapse, KTabs } from '@kong/kongponents'
-import { defineRevealAdapter, updateModelValue } from '@kong-ui-public/freeform'
-import DebugSettings from './DebugSettings.vue'
+import { useRevealContainer } from '@kong-ui-public/freeform'
 
-// A container: a tab's panel is the slot named after its hash; `<hash>-anchor` is its label
-defineRevealAdapter(KTabs, {
-  contentSlots: slotName => !slotName.endsWith('-anchor'),
-  open: ({ vnode, slotName }) => updateModelValue(vnode, `#${slotName}`),
-})
+const root = useTemplateRef<HTMLElement>('root')
+const active = defineModel<string>({ required: true })
+const slots = useSlots()
 
-// A container: `v-model` is whether it is collapsed; only the default slot collapses
-defineRevealAdapter(KCollapse, {
-  contentSlots: slotName => slotName === 'default',
-  open: ({ vnode }) => updateModelValue(vnode, false),
-})
-
-// An opaque component: it renders these fields in its own template
-defineRevealAdapter(DebugSettings, {
-  fields: () => ['observability.log_level', 'observability.sample_rate'],
+useRevealContainer({
+  el: root,
+  slots: () => ({ first: slots.first, second: slots.second }),
+  active: () => active.value,
+  open: (slotName) => {
+    if (slotName) active.value = slotName
+  },
 })
 ```
 
-An adapter has these options. Set the ones that fit the component:
+| Option | Detail |
+|---|---|
+| `el` | The container's root element. A target rendered by what the container has mounted, shown or not, opens it: e.g. content hidden with `v-show` |
+| `slots` | The slots whose content shows only while the container opens them, by name, e.g. the panels of tabs. A target rendered in one of them opens it, mounted or not |
+| `active` | Which of `slots` shows now. With `el`, the container learns which slot shows each field that mounts in it, see below |
+| `open(slotName?)` | Opens the container; for a target in one of `slots`, that slot. Change view state only |
 
-| Option | For | Detail |
-|---|---|---|
-| `contentSlots(slotName)` | A container | Whether a slot shows only while the container opens it, e.g. a tab's panel. The fields in its other slots always show |
-| `open({ vnode, props, slotName })` | A container | Opens a content slot. Change view state only: usually call `updateModelValue(vnode, value)`, which calls the `onUpdate:modelValue` the parent binds. It warns when the parent binds no `v-model`, as there is then no state to set |
-| `fields(props)` | An opaque component, which renders fields in its own template | The fields it renders. Name them as a `name` prop would: relative to the field around it, or absolute. Each is a path, or `{ path, exclude }` for a field that leaves out some children (as `omit` does) |
-| `field(props)` | A field component | The field it renders. The fields in its default slot are relative to it. The built-in field components already have one |
+A container that keeps its content mounted needs only `el` and `open`. A container that unmounts it (e.g. `KTabs` mounts only the active panel) needs `slots` too, and `active` for the fields slots can't see.
 
 | Rule | Detail |
 |---|---|
-| How the form finds fields | The form renders its default slot to vnodes, and the slots of each component in it, without mounting anything. It doesn't render a component's own template: the adapter says what that holds. A slot gets no slot props: one that needs them may throw, and then holds no field the form knows of. The form scans again when anything the content reads changes, and when the parent passes new slots (e.g. a field name it picks before the slot). `Form` exposes what it found as `revealTree` |
-| Where to register | `defineRevealAdapter(component, adapter)` keys the adapter by the component object. Register it once, before the form renders: next to the component, or for a component of another library, in the host's entry (see `sandbox/reveal-adapters.ts`). An adapter for a component of another library depends on that library's slot names and `v-model` meaning, so test it when the library changes |
-| Reveal | A reveal opens the containers on the way to the field, outermost first, with a render after each one. Then it goes on as before: records expand and array tabs switch |
-| Errors | The fields of a closed container count as rendered, so their errors match. `Form` exposes `getContainerErrors({ component, key?, slotName? })`, which returns the errors of the fields in the containers it picks, e.g. to show a count on a tab. `key` is the container's vnode `key`; it tells containers of the same component apart. The content can call it, e.g. in a tab's label or directly in the form's default slot. While the form scans the content, it returns no errors; the count shows once the scan is done |
-| Fields with no adapter | A field that unmounts (behind a plain `v-if`, or in a component with no adapter) is remembered. Its anchor is the field of `revealTree` closest to it on the page, as it mounted or else as it unmounted. The remembered field sits in its anchor's containers: its errors match and count there. While it is mounted, it counts in its anchor's containers too. A field the tree holds itself sits in its own containers, not in its anchor's. A reveal opens those containers, also when a field of the tree around them covers the field less closely (e.g. the record the tabs sit in), and lands where the field was, with `exact: false`. If opening them mounts the field again, the reveal lands on it, with `exact: true`. The memory lasts until the field mounts again or the form unmounts. A field that has not shown yet stays unmatched |
-| Render rules | A field that render rules hide (it or an ancestor) isn't there for the current data. No container opens for it, and its memory is not used. A field component's own `renderRules` (e.g. an `ObjectField` in a closed tab) count before it mounts too: its hidden children don't count in the tab or open it. They don't change the value the form submits |
+| How a container finds the field | From what it has mounted: the element of the field that renders the target is inside `el`. From what it has not: it renders its `slots` to vnodes without mounting them (see `scanRevealTree`), and finds the field components written in them, at any depth, relative to the field the container sits in. From what it has shown: the slot that showed the field once |
+| Fields a slot can't see | A component's own template is not rendered: the fields a component in a slot renders there are found once the slot has shown them. Until then a reveal can't find them there and their errors match no field. The slot that shows first has mounted them before any reveal. For another slot, the container warns in the console as they mount: pass such fields through the slot instead |
+| Slot props | A slot is rendered with no props: one that needs them may throw, and then holds no field the container knows of |
+| The closest field wins | A container opens only when what it found covers the target as closely as any field the form knows of, so a section next to the field doesn't open for it |
+| Nested containers | A container checks as it mounts too, so a reveal opens the containers on the way one after the other, outermost first, and the records and arrays inside them |
+| Render rules | A field that render rules hide (it or an ancestor) isn't there for the current data: no container opens for it. A field component's own `renderRules` (e.g. an `ObjectField` in a closed tab) count before it mounts too |
+| Errors | The fields the form's content renders count as rendered, mounted or not, so their errors match. A field a component renders in its own template counts once it has mounted, and stays counted after it unmounts (see Memory) |
+
+## Memory
+
+A field that unmounts (e.g. behind a plain `v-if`, or in a tab that closes) is remembered, so its errors keep matching and a reveal can land where it was. The container it showed in opens for it. If opening the container mounts the field again, the reveal lands on it, with `exact: true`; else on the closest of its old ancestors still on the page, with `exact: false`. The memory lasts until the field mounts again or the form unmounts. A field that has never shown stays unmatched.
