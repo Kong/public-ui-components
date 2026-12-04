@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.17.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.8...%40kong-ui-public%2Ffreeform%400.17.0) (2026-12-04)
+
+### Features
+
+* **freeform:** converge reveal containers into one self-opening mechanism [KM-3846] ([#4158](https://github.com/Kong/public-ui-components/issues/4158)) ([bb0ac51](https://github.com/Kong/public-ui-components/commit/bb0ac51ccc5400233d91e9a45940d778ec857ef9))
+
+
 ## [0.16.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.7...%40kong-ui-public%2Ffreeform%400.16.8) (2026-12-04)
 
 ### Bug Fixes
