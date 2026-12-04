@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.16.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.6...%40kong-ui-public%2Ffreeform%400.16.7) (2026-12-04)
+
+### Bug Fixes
+
+* **entities-plugins:** keep a focused field above the sticky form actions [KM-3791] ([#4146](https://github.com/Kong/public-ui-components/issues/4146)) ([b020f57](https://github.com/Kong/public-ui-components/commit/b020f57bd7a5da023107813acb88d6c664429793))
+
+
 ## [0.16.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.5...%40kong-ui-public%2Ffreeform%400.16.6) (2026-12-03)
 
 **Note:** Version bump only for package @kong-ui-public/freeform

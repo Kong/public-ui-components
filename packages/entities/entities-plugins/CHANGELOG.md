@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.12.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.12.1...%40kong-ui-public%2Fentities-plugins%4011.12.2) (2026-12-04)
+
+### Bug Fixes
+
+* **entities-plugins:** keep a focused field above the sticky form actions [KM-3791] ([#4146](https://github.com/Kong/public-ui-components/issues/4146)) ([b020f57](https://github.com/Kong/public-ui-components/commit/b020f57bd7a5da023107813acb88d6c664429793))
+
+
 ## [11.12.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.12.0...%40kong-ui-public%2Fentities-plugins%4011.12.1) (2026-12-03)
 
 **Note:** Version bump only for package @kong-ui-public/entities-plugins
