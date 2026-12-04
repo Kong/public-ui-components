@@ -17,7 +17,7 @@
     >
       <div
         class="chart-body"
-        :style="{ width: chartWidth, height: chartHeight }"
+        :style="{ width: chartWidth, minHeight: chartMinHeight }"
       >
         <canvas
           :id="chartCanvasId"
@@ -139,7 +139,6 @@ const coordinatorPlugin = new CoordinatorPlugin({
 
 // Parameters for bar sizing.
 const DEFAULT_CHART_WIDTH = '100%'
-const DEFAULT_CHART_HEIGHT = '100%'
 const MIN_BAR_WIDTH = 20
 const MIN_BAR_HEIGHT = 20
 const BAR_MARGIN = 6
@@ -348,14 +347,14 @@ const chartWidth = computed<string>(() => {
   return DEFAULT_CHART_WIDTH
 })
 
-const chartHeight = computed<string>(() => {
+const chartMinHeight = computed<string | undefined>(() => {
   const numLabels = props.chartData?.labels?.length
 
   if (numLabels && isHorizontal.value) {
-    return `max(${numLabels * (MIN_BAR_HEIGHT + BAR_MARGIN)}px, ${DEFAULT_CHART_HEIGHT})`
+    return `${numLabels * (MIN_BAR_HEIGHT + BAR_MARGIN)}px`
   }
 
-  return DEFAULT_CHART_HEIGHT
+  return undefined
 })
 
 composables.useReportChartDataForSynthetics(toRef(props, 'chartData'), toRef(props, 'syntheticsDataKey'))
