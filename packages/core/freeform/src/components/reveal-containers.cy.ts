@@ -1,9 +1,9 @@
 /* eslint-disable vue/one-component-per-file -- small harness components wrap the form */
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, onMounted, ref } from 'vue'
 import Form from './Form.vue'
 import Field from './Field.vue'
 import ObjectField from './ObjectField.vue'
-import { useRevealContainer } from '../composables'
+import { useField, useRevealContainer } from '../composables'
 import type { FormSchema } from '../form-schema'
 import type { FieldError, RenderRules } from '../types'
 import type { RevealResult } from '../composables'
@@ -19,6 +19,7 @@ const schema: FormSchema = {
           { host: { type: 'string' } },
           { timeout: { type: 'integer' } },
           { extra: { type: 'string' } },
+          { late: { type: 'string' } },
           { strategy: { type: 'string', one_of: ['local', 'redis'] } },
           {
             redis: {
@@ -105,6 +106,18 @@ const Opaque = defineComponent({
   },
 })
 
+/** Is the field `first.late`, but renders its control only once it has mounted, as one that loads its options does */
+const LateControl = defineComponent({
+  setup() {
+    useField('first.late')
+    const ready = ref(false)
+    onMounted(() => {
+      ready.value = true
+    })
+    return () => ready.value ? h('input', { 'data-testid': 'late-control' }) : null
+  },
+})
+
 /** Renders a field in its own template, as `Opaque` does */
 const OwnTemplate = defineComponent({
   setup() {
@@ -156,6 +169,7 @@ const TabsHarness = defineComponent({
         h(Tabs, { key: 'groups', modelValue: tab.value, 'onUpdate:modelValue': (value: string) => (tab.value = value) }, {
           first: () => [
             h(Field, { name: 'first.host' }),
+            h(LateControl),
             h(Collapse, { key: 'advanced', modelValue: collapsed.value, 'onUpdate:modelValue': (value: boolean) => (collapsed.value = value) }, {
               title: () => h('span', 'Advanced'),
               default: () => [h(Field, { name: 'first.timeout' })],
@@ -316,6 +330,18 @@ describe('Reveal memory', () => {
     reveal('second.proxy').should('deep.equal', { path: 'second.proxy', exact: true })
     cy.get('@harness').its('tab').should('equal', 'second')
     cy.getTestId('ff-second.proxy').should('have.focus')
+  })
+
+  it('remembers the tab of a field whose control shows only after it mounts', () => {
+    mountHarness([])
+    cy.getTestId('late-control').should('be.visible')
+
+    set({ tab: 'second' })
+    cy.getTestId('late-control').should('not.exist')
+
+    reveal('first.late').should('deep.equal', { path: 'first.late', exact: true })
+    cy.get('@harness').its('tab').should('equal', 'first')
+    cy.getTestId('late-control').should('have.focus')
   })
 
   it('forgets a field once it mounts again', () => {

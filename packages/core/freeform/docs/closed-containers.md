@@ -47,7 +47,7 @@ useRevealContainer({
 |---|---|
 | `el` | The container's root element. A target rendered by what the container has mounted, shown or not, opens it: e.g. content hidden with `v-show` |
 | `slots` | The slots whose content shows only while the container opens them, by name, e.g. the panels of tabs. A target rendered in one of them opens it, mounted or not |
-| `active` | Which of `slots` shows now. With `el`, the container learns which slot shows each field that mounts in it, see below |
+| `active` | Which of `slots` shows now. With `el`, the container learns which slot shows each field in it, see Memory below |
 | `open(slotName?)` | Opens the container; for a target in one of `slots`, that slot. Change view state only |
 
 A container that keeps its content mounted needs only `el` and `open`. A container that unmounts it (e.g. `KTabs` mounts only the active panel) needs `slots` too, and `active` for the fields slots can't see.
@@ -64,4 +64,4 @@ A container that keeps its content mounted needs only `el` and `open`. A contain
 
 ## Memory
 
-A field that unmounts (e.g. behind a plain `v-if`, or in a tab that closes) is remembered, so its errors keep matching and a reveal can land where it was. The container it showed in opens for it. If opening the container mounts the field again, the reveal lands on it, with `exact: true`; else on the closest of its old ancestors still on the page, with `exact: false`. The memory lasts until the field mounts again or the form unmounts. A field that has never shown stays unmatched.
+A field that unmounts (e.g. behind a plain `v-if`, or in a tab that closes) is remembered, so its errors keep matching and a reveal can land where it was. A container with `el` and `active` (e.g. `RevealTabs`) opens the slot it saw the field in. A container with `el` alone (e.g. `RevealCollapse`) finds a field by its element, so it doesn't open for one that has unmounted. If opening the container mounts the field again, the reveal lands on it, with `exact: true`; else on the closest of its old ancestors still on the page, with `exact: false`. The memory lasts until the field mounts again or the form unmounts. A field that has never shown stays unmatched.

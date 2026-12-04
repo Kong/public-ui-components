@@ -1,4 +1,4 @@
-import { computed, inject, onBeforeUnmount, toValue, watchPostEffect } from 'vue'
+import { computed, inject, onBeforeUnmount, toValue, watch, watchPostEffect } from 'vue'
 import { FIELD_PATH_KEY } from './constants'
 import { useFormShared } from './form-context'
 import { coversFieldPath, findDeepest, getCoverDepth, renderSlot, scanRevealTree } from './reveal-tree'
@@ -56,13 +56,19 @@ interface Located {
  */
 export function useRevealContainer(options: RevealContainerOptions) {
   const {
-    containerTarget, containerOpened, findCoveringField, findCoveringElement, onFieldMounted,
+    containerTarget, containerOpened, findCoveringField, findCoveringElement, onFieldMounted, onFieldUnmounting,
   } = useFormShared()
   const base = inject(FIELD_PATH_KEY, computed(() => ''))
 
   /** The fields the container has seen mount, by path, with the slot they showed in */
   const seen = new Map<string, { cover: FieldCover, slot: string }>()
   const initialSlot = toValue(options.active)
+  // The slot the container rendered last: `active` names the next one while
+  // the fields of the last one unmount
+  let renderedSlot = initialSlot
+  watch(() => toValue(options.active), (slot) => {
+    renderedSlot = slot
+  }, { flush: 'post' })
 
   function scanSlot(slot: Slot): FieldCover[] {
     return scanRevealTree(renderSlot(slot), base.value)
@@ -146,13 +152,26 @@ export function useRevealContainer(options: RevealContainerOptions) {
     }
   }
 
-  const stop = onFieldMounted((field, element) => {
+  function see(field: FieldCover, element: Element | null, slot: string | null | undefined): slot is string {
     const root = toValue(options.el)
-    const slot = toValue(options.active)
     if (!root || !slot || !element || !root.contains(element)) {
-      return
+      return false
     }
     seen.set(field.path, { cover: field, slot })
+    return true
+  }
+
+  // A field may have no element as it mounts (e.g. its control shows once its
+  // data loads): it is seen as it unmounts at the latest
+  const stopUnmounting = onFieldUnmounting((field, element) => {
+    see(field, element, renderedSlot)
+  })
+
+  const stopMounted = onFieldMounted((field, element) => {
+    const slot = toValue(options.active)
+    if (!see(field, element, slot)) {
+      return
+    }
 
     // The slot that shows first has mounted before any reveal
     if (slot !== initialSlot) {
@@ -162,5 +181,8 @@ export function useRevealContainer(options: RevealContainerOptions) {
       mounted.push({ path: field.path, slot })
     }
   })
-  onBeforeUnmount(stop)
+  onBeforeUnmount(() => {
+    stopMounted()
+    stopUnmounting()
+  })
 }

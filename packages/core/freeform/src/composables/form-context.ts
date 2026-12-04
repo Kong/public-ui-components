@@ -250,6 +250,7 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
 
     const {
       revealTarget, registerFieldElement, rememberField, findAnchor, onFieldMounted, fieldMounted,
+      onFieldUnmounting, fieldUnmounting,
       containerTarget, containerOpened, isFieldRendered, findCoveringField, findCoveringElement, reveal,
     } = createFieldReveal({
       formData: innerData,
@@ -295,6 +296,8 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       findAnchor,
       onFieldMounted,
       fieldMounted,
+      onFieldUnmounting,
+      fieldUnmounting,
       containerTarget,
       containerOpened,
       findCoveringField,

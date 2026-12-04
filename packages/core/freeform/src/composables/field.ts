@@ -35,7 +35,7 @@ export function useField<TData = unknown, TSchema extends UnionFieldSchema = Uni
 ) {
   const {
     getSchema, isFieldHidden, getEmptyOrDefault, getEmptyValue, getFieldVersionInfo,
-    revealTarget: formRevealTarget, registerFieldElement, rememberField, findAnchor, fieldMounted, getFieldErrors,
+    revealTarget: formRevealTarget, registerFieldElement, rememberField, findAnchor, fieldMounted, fieldUnmounting, getFieldErrors,
   } = useFormShared()
   const fieldPath = useFieldPath(name)
   const renderer = useFieldRenderer(fieldPath)
@@ -109,6 +109,7 @@ export function useField<TData = unknown, TSchema extends UnionFieldSchema = Uni
       // Taken out (e.g. by a `v-if`), the field is remembered
       const element = getVNodeElement(instance.subTree)
       const unmountAnchor = findAnchor(fieldPath.value, element)
+      fieldUnmounting({ path: fieldPath.value, exclude: toValue(options.exclude) }, element)
       unregister()
       rememberField({
         path: fieldPath.value,

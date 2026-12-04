@@ -123,7 +123,7 @@ export function toDataPath(fieldPath: string, getKey: PathMapOptions['getKey']):
   )
 }
 
-/** Told when a field mounts, see `onFieldMounted` */
+/** Told when a field mounts or is about to unmount, see `onFieldMounted` */
 export type FieldMountListener = (field: FieldCover, element: Element | null) => void
 
 /**
@@ -153,6 +153,7 @@ export function createFieldReveal(options: FieldRevealOptions) {
   const memories = shallowReactive(new Map<string, FieldMemory>())
 
   const mountListeners = new Set<FieldMountListener>()
+  const unmountListeners = new Set<FieldMountListener>()
 
   // How many times a container has opened for a reveal, so the reveal knows
   // to wait for what that mounts
@@ -350,12 +351,32 @@ export function createFieldReveal(options: FieldRevealOptions) {
   }
 
   /**
+   * Tells `listener` about every field about to unmount from now on, with its
+   * element, still on the page. A field may have no element as it mounts, e.g.
+   * one whose control shows once its data loads. Returns a function that stops it.
+   */
+  function onFieldUnmounting(listener: FieldMountListener) {
+    unmountListeners.add(listener)
+    return () => {
+      unmountListeners.delete(listener)
+    }
+  }
+
+  function fieldUnmounting(field: FieldCover, element: Element | null) {
+    unmountListeners.forEach(listener => listener(field, element))
+  }
+
+  // The target while the containers on the way open: not while the reveal
+  // scrolls, or a container would open again as the user switches away from it
+  const openingTarget = shallowRef<string | null>(null)
+
+  /**
    * The field path being revealed, for the containers on the way to open for:
-   * `null` while none is, or when render rules hide the field, as it is then
-   * not there for the current data
+   * `null` while none is, once they have opened, or when render rules hide the
+   * field, as it is then not there for the current data
    */
   const containerTarget = computed(() => {
-    const target = revealTarget.value
+    const target = openingTarget.value
     return target && !isHiddenByRules(target) ? target : null
   })
 
@@ -393,22 +414,27 @@ export function createFieldReveal(options: FieldRevealOptions) {
     const id = ++lastRevealId
     const target = toFieldPath(segments, options)
     revealTarget.value = target
+    openingTarget.value = target
 
     try {
       // Containers open themselves as they see the target (see
-      // `useRevealContainer`), and what they mount may open in turn. Give each
-      // level of the path a render, and more while containers still open.
-      let opened = openCount
-      for (let i = 0; i <= segments.length + MAX_CONTAINER_RENDERS && !findFieldElement(target); i++) {
-        if (i > segments.length && openCount === opened) {
-          break
-        }
-        opened = openCount
+      // `useRevealContainer`), after a render, and what they mount may open in
+      // turn. Give them a render at least, each level of the path one until the
+      // field shows, and more while containers still open.
+      for (let i = 0; i <= segments.length + MAX_CONTAINER_RENDERS; i++) {
+        const opened = openCount
         await nextTick()
         if (id !== lastRevealId) {
           return null
         }
+        const settled = openCount === opened
+        if (settled && (findFieldElement(target) || i >= segments.length)) {
+          break
+        }
       }
+      // Done opening: a container the user leaves while the reveal scrolls
+      // stays closed
+      openingTarget.value = null
 
       // Expanding records animate their height with `overflow: hidden`;
       // scrolling before that ends would scroll the clipped box instead.
@@ -442,6 +468,7 @@ export function createFieldReveal(options: FieldRevealOptions) {
       // Left set, it would keep opening containers the user expands later
       if (id === lastRevealId) {
         revealTarget.value = null
+        openingTarget.value = null
       }
     }
   }
@@ -453,6 +480,8 @@ export function createFieldReveal(options: FieldRevealOptions) {
     findAnchor,
     onFieldMounted,
     fieldMounted,
+    onFieldUnmounting,
+    fieldUnmounting,
     containerTarget,
     containerOpened,
     isFieldRendered,
