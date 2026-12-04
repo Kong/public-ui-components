@@ -212,7 +212,6 @@ import '@kong-ui-public/entities-shared/dist/style.css'
 import type { Tab } from '@kong/kongponents'
 import { isAxiosError, type AxiosError, type AxiosResponse } from 'axios'
 import { computed, onBeforeMount, provide, reactive, ref, toRef, useTemplateRef, type PropType, inject } from 'vue'
-import { useElementSize } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import composables from '../composables'
 import { CREDENTIAL_METADATA, CREDENTIAL_SCHEMAS, PLUGIN_METADATA } from '../definitions/metadata'
@@ -241,7 +240,7 @@ import cloneDeep from 'lodash-es/cloneDeep'
 import isEqual from 'lodash-es/isEqual'
 import unset from 'lodash-es/unset'
 import { REDIS_PARTIAL_INFO } from '../components/free-form/const'
-import type { GlobalAction } from '@kong-ui-public/freeform'
+import { useStickyLayers, type GlobalAction } from '@kong-ui-public/freeform'
 import { BEFORE_SAVE_KEY } from './const'
 import { PLUGIN_FORM_LAYOUT_STATE } from '@kong-ui-public/entities-shared'
 import { FEATURE_FLAGS as PLUGIN_FEATURE_FLAGS, USE_SECRET_INPUT_KEY } from '../constants'
@@ -415,13 +414,6 @@ const fieldErrors = usePluginFormFieldErrors(() => enableFieldErrors
 // unless the host renders them elsewhere
 const stickyActions = computed(() => enableFieldErrors && !props.isWizardStep && !props.actionsTeleportTarget)
 const actionsRef = useTemplateRef<HTMLElement>('actions')
-// The error summary and the one message of a failed save stick to the bottom too: they
-// stay above the actions (see `stickyActionsStyle`)
-const { height: actionsHeight } = useElementSize(
-  computed(() => actionsRef.value?.closest<HTMLElement>('.form-actions')),
-  undefined,
-  { box: 'border-box' },
-)
 
 // Used by both the plugin form (`PluginEntityForm`) and the credential form
 provide(USE_SECRET_INPUT_KEY, toRef(props, 'useSecretInput'))
@@ -741,21 +733,28 @@ const errorMessage = computed((): string => {
   return [form.clientErrorMessage, form.serverErrorMessage].filter(Boolean).join('; ')
 })
 
-// The sticky actions can save from anywhere in a long form, so the one message
-// (`form-error`) stays right on them, and the error summary right on it when both show
-const { height: formErrorHeight } = useElementSize(
-  computed(() => errorMessage.value
-    ? actionsRef.value?.closest('form')?.querySelector<HTMLElement>(':scope > .form-error')
-    : undefined),
-  undefined,
-  { box: 'border-box' },
-)
-const stickyActionsStyle = computed(() => stickyActions.value
-  ? {
-    '--kong-ui-plugin-form-actions-height': `${actionsHeight.value}px`,
-    '--kong-ui-plugin-form-error-summary-bottom': `${actionsHeight.value + (errorMessage.value ? formErrorHeight.value : 0)}px`,
+// The sticky actions can save from anywhere in a long form, so the one message of a failed
+// save (`form-error`) stays right on them, and the error summary right on it
+const { bottoms: stickyBottoms } = useStickyLayers({
+  enabled: stickyActions,
+  root: () => actionsRef.value?.closest('form'),
+  layers: [
+    { selector: ':scope > .form-actions' },
+    { selector: ':scope > .form-error', shows: () => !!errorMessage.value },
+    { selector: '.ff-error-summary-container', shows: () => fieldErrors.hasErrors.value },
+  ],
+})
+const stickyActionsStyle = computed(() => {
+  if (!stickyActions.value) {
+    return undefined
   }
-  : undefined)
+  const [, formErrorBottom, errorSummaryBottom] = stickyBottoms.value
+  return {
+    '--kong-ui-plugin-form-actions-height': `${formErrorBottom}px`,
+    '--kong-ui-plugin-form-error-summary-bottom': `${errorSummaryBottom}px`,
+  }
+})
+
 const handleValidityChange = (event: PluginValidityChangeEvent) => {
   if (event.valid) {
     clientSideErrors.value.delete(event.model)
