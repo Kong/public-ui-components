@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.36.24](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.23...%40kong-ui-public%2Fforms%404.36.24) (2026-12-04)
+
+### Bug Fixes
+
+* **deps:** override dompurify to 3.5.1 to fix SAFE_FOR_TEMPLATES bypass (GHSA-hrxw-jjj6-2g2j) ([#4159](https://github.com/Kong/public-ui-components/issues/4159)) ([b31dff0](https://github.com/Kong/public-ui-components/commit/b31dff0ebb5b55e03d881cbe611d4183099903ce))
+
+
 ## [4.36.23](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.22...%40kong-ui-public%2Fforms%404.36.23) (2026-12-03)
 
 **Note:** Version bump only for package @kong-ui-public/forms

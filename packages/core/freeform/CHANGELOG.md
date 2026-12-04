@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.16.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.7...%40kong-ui-public%2Ffreeform%400.16.8) (2026-12-04)
+
+### Bug Fixes
+
+* **deps:** override dompurify to 3.5.1 to fix SAFE_FOR_TEMPLATES bypass (GHSA-hrxw-jjj6-2g2j) ([#4159](https://github.com/Kong/public-ui-components/issues/4159)) ([b31dff0](https://github.com/Kong/public-ui-components/commit/b31dff0ebb5b55e03d881cbe611d4183099903ce))
+
+
 ## [0.16.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.6...%40kong-ui-public%2Ffreeform%400.16.7) (2026-12-04)
 
 ### Bug Fixes
