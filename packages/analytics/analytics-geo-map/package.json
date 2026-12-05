@@ -44,8 +44,8 @@
     "@kong/kongponents": "9.66.18",
     "@types/geobuf": "^4.0.0",
     "@types/geojson": "^7946.0.16",
-    "maplibre-gl": "^6.17.0",
-    "vue": "^3.5.43"
+    "maplibre-gl": "^6.19.0",
+    "vue": "^3.5.46"
   },
   "repository": {
     "type": "git",
