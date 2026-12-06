@@ -7,162 +7,172 @@ importers:
     configDependencies: {}
     packageManagerDependencies:
       pnpm:
-        specifier: 12.22.0
-        version: 12.22.0
+        specifier: 12.23.0
+        version: 12.23.0
 
 packages:
 
-  '@pnpm/exe.android-arm64@12.22.0':
-    resolution: {integrity: sha512-n0kwk3uOtWGaSMJWUuxG8fLefRonw8jR27dhGzMcDz79Um37QKPLEGZAZF37iASbb2yBBQFl4hue6/SfQnmIdA==}
+  '@pnpm/exe.android-arm64@12.23.0':
+    resolution: {integrity: sha512-oqZu9yFInENTRA9BKiOnEqOcpr5dNMDbquxq9zKFKJy0nEC385Vw0e4wlsOAlDh90iX94GND6Fc22FVL2O2SmQ==}
     cpu: [arm64]
     os: [android]
 
-  '@pnpm/exe.android-x64@12.22.0':
-    resolution: {integrity: sha512-1HERYEdvJEjU5p/lyI8g3YNEVdvVz6+omaqI1pKotZB9w92BlSXr0xTqur8X/8GAiE4B/pwZi8+eAi4v+KQVHg==}
+  '@pnpm/exe.android-x64@12.23.0':
+    resolution: {integrity: sha512-fQRjE4Wno8ye0lxhYGmyqdcc6tv+tDGktEmgFzffZ7flp4BG/84VtdXn3i/O4BazgMbNuPdbM75aj7uDZwL7GQ==}
     cpu: [x64]
     os: [android]
 
-  '@pnpm/exe.darwin-arm64@12.22.0':
-    resolution: {integrity: sha512-CU0m1tFFVW2QD2PDVTsdejYGoPzhMq04l/MnwhpCuM2iBXkMXqV52kH24U5A2SYULV4Y/TTYsKL5InKZblVNvw==}
+  '@pnpm/exe.darwin-arm64@12.23.0':
+    resolution: {integrity: sha512-ny5+L92frsfyV3/B3zadYQuU5kBV8o2TXB5WnhBUoJ/9Mz32FVglMr8g1HmUc01yfKkjopZ4rmF1G7vs68JxIg==}
     cpu: [arm64]
     os: [darwin]
 
-  '@pnpm/exe.darwin-x64@12.22.0':
-    resolution: {integrity: sha512-XjVoliuAZjcyQJVymR+n3xmkw3SBME3Sg7wjKBTNbOaTGe3RLIkXt8D9YXOoSnET8gyhQrY8fwThFT+Ki6IVNw==}
+  '@pnpm/exe.darwin-x64@12.23.0':
+    resolution: {integrity: sha512-+MNmpJSAzb9yc80d5l4VbZ/3Teh8xtlacATUyTAx6fELUK0xwmgFi05hqzg1sXLdAPij5gcIp82VvrqY5tzPrQ==}
     cpu: [x64]
     os: [darwin]
 
-  '@pnpm/exe.freebsd-x64@12.22.0':
-    resolution: {integrity: sha512-BefdhvM+nrLXHCRVFmNv5yp4Zhwz29nEP+UPhsvGRRp4YRzgmyxT9r0lVts3Lg0FzcKOtPbM3o0Hyb2y0JF3yw==}
+  '@pnpm/exe.freebsd-x64@12.23.0':
+    resolution: {integrity: sha512-AGfkooje58I9hh4xdSDyZCPLKvjrjuvlkKTK2gsTtj6wfhVTw1jz33wB1XbERt2/0odJdEfgnBPUIdalRnb7Fw==}
     cpu: [x64]
     os: [freebsd]
 
-  '@pnpm/exe.linux-arm64-musl@12.22.0':
-    resolution: {integrity: sha512-72fwiRonMxFAY4Fb611eTaR+8bYwH91SnWCg3aODjhigCMURFe5Pom+TtYM/GMrme2yirGkHbpzU2u0lMMCwTQ==}
+  '@pnpm/exe.linux-arm64-musl@12.23.0':
+    resolution: {integrity: sha512-C09Z3tFnPz7CYiae326dGlJcRUNCBtlJvMc04S9M8YKACebHHyamxCItLAisvGdHVf1BawtU9shV0FngjYxMwA==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@pnpm/exe.linux-arm64@12.22.0':
-    resolution: {integrity: sha512-1MZ3GfFCFckquAJP6WZ985Lrd5MP5YNA7vPZH79W+1QVzwl55fVMdsAOczdGnFeU4jqMwERnk129/1g9zYxhDw==}
+  '@pnpm/exe.linux-arm64@12.23.0':
+    resolution: {integrity: sha512-RLby8T0CIWAbljrbmjaX6S3PYhMHnLbUp+IDcOmZIY1/+wy8hJoQpjMPZlV4VJIGl8lZKUXtxJcLJ2XZ1z2SVw==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-ppc64@12.22.0':
-    resolution: {integrity: sha512-JOmNBnncDB+9pa8ddtIp9qrLrKwvgzV92xWEFAXSBrDcPIIAdD7imtk3kZnoiApdRzPbQHHj6JJKKVmOUXN0Bw==}
+  '@pnpm/exe.linux-loong64@12.23.0':
+    resolution: {integrity: sha512-XytxNoKD9/PcugxRHmBptRNDxUYwBtQZwBauJ3lKXFJ3sqHPZSjjFxIMX4HTWQn7FqCVnQlF+tbewjUnvQz0dQ==}
+    cpu: [loong64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-ppc64@12.23.0':
+    resolution: {integrity: sha512-1h9+mBpdmlFA5LW6fAfd5UnLgHakNkEsS1R67mEXY1J6WLLnZcWFJs7Cbde0BD034CRTUa99MaILAuSs2ERf7Q==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-riscv64@12.22.0':
-    resolution: {integrity: sha512-4oJ2VAuzpEnySBxZ9uz9dwIZYqOcgJ7FWIFdPDf9QbkYo8NbskZ2ySgHwlDVnvQYGhTM45kFRDwjfhKYZJJ9PQ==}
+  '@pnpm/exe.linux-riscv64@12.23.0':
+    resolution: {integrity: sha512-SlPz2UxUshIxgyBRKT0PHncYr2pIoFOxf6WR68HCkhGmASGljYlYYwRVfefgoIPM603x4Fcge9/B1Z3aIq1bSQ==}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-s390x@12.22.0':
-    resolution: {integrity: sha512-wLbmg1e+9qAUbqZ29/BUvAQwiZtvgzKg3kjDIN4tkxrCATnneM2G0agFpD9yLHD3FT5J8bUB8RWSur5vqm4Vnw==}
+  '@pnpm/exe.linux-s390x@12.23.0':
+    resolution: {integrity: sha512-Hk8jKY0i9sjyKPJFYC71lu7Mq5ahb5sWT2zCqNxzzBCrivvCqv5GVfZurLETC5TsSusE9TRWFpynLgG+iaXmSA==}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-x64-musl@12.22.0':
-    resolution: {integrity: sha512-ODMJgTVHvs/WOqQKE9Am5u7RztsNjXZpkn73z9z4SsU7Dtrr/3IQkjvsF1MGM9hbhMdGwl2BHAW91eCCipIsHQ==}
+  '@pnpm/exe.linux-x64-musl@12.23.0':
+    resolution: {integrity: sha512-7+9bD4LBQ5r+7nLnIhDgMnvMm7a7cfc28NogU3NY1sM0+0Jz7K+IwxZb4BJDY/AN1s3F26TgZ3az/bjeCshmXA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@pnpm/exe.linux-x64@12.22.0':
-    resolution: {integrity: sha512-iBAZAYCYoow6g0aObKmprKkIBGO72mK4KFfqIrY7jIdHRkAbN67tcN0zgaPE39UAEdMcrkLhLwEml+VMxf8h8Q==}
+  '@pnpm/exe.linux-x64@12.23.0':
+    resolution: {integrity: sha512-vu/N1nUJxLA0IIumbxL/rR6leGA+++SQY0XL+5KPJ1O2kyvzJoLQYL1ibLGO7TRqsZ90wclboEdhIIWvr3Qsig==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.netbsd-x64@12.22.0':
-    resolution: {integrity: sha512-5y9seaGcEL2OH5p9PG1cZRnSQKENvzK8hTsTjkFxUxXM84OCDvSlaSLr4ABrjrxWKlo4k8bjnmW7NEwznlowGA==}
+  '@pnpm/exe.netbsd-x64@12.23.0':
+    resolution: {integrity: sha512-c85UPtAJfPR5+ghXS8UGRQlgxwqvz2PFaPaEzIVwUdBU+5DB4X2iuMAMlMXWS6hJ/OjqhKM6tpwyEc4Kkz40Fg==}
     cpu: [x64]
     os: [netbsd]
 
-  '@pnpm/exe.win32-arm64@12.22.0':
-    resolution: {integrity: sha512-eMJWsyECSWxhGDQwPokhES8dJX0dsu7E0tUfhxAaUnFxX7oBKKNS7kBY9yY75sNq4CmMNLjhOtBwrVjd3bQ1Hg==}
+  '@pnpm/exe.win32-arm64@12.23.0':
+    resolution: {integrity: sha512-lx0B8HPaUEG/ovIC0PmA6HhMhXh6ud0pAWVTDNxZvAfAzuGm0RM78SCT/oBY80lbJnwA9al4sTUroqozZK9hVA==}
     cpu: [arm64]
     os: [win32]
 
-  '@pnpm/exe.win32-x64@12.22.0':
-    resolution: {integrity: sha512-d0D0GIiDkdiUiENlz3sMOR3arSsApaXtBZl2+rDwbwtQJ5IIBopf4KVTSZDPr09yl2NUVglCS5roveGKpYCWOg==}
+  '@pnpm/exe.win32-x64@12.23.0':
+    resolution: {integrity: sha512-OnbBaQWQcw31m5APFNKcM8kdmM6H7k8MoaOnA2m1LsWAHX7AZKB5cdJfNwhHGBfkURcwWk1bnMXBdllujMiCFw==}
     cpu: [x64]
     os: [win32]
 
-  pnpm@12.22.0:
-    resolution: {integrity: sha512-iUlAo9mlffpv03OZD7TkHgnC8tdtmC7R11J105Jn+Yj7Ti1AkAy+mSHGjZfGeqGhCW0nZjPbJI97NJJ6yd23pA==}
+  pnpm@12.23.0:
+    resolution: {integrity: sha512-AtqU/68TP0YHQyKv5VL5DUC19xriWa77zNrMUIWx1hfpjWXgEx9XSLm2dEWXjuUFXX1ZpHPx7vDVBIVP781ZdQ==}
     engines: {node: '>=18'}
     hasBin: true
 
 snapshots:
 
-  '@pnpm/exe.android-arm64@12.22.0':
+  '@pnpm/exe.android-arm64@12.23.0':
     optional: true
 
-  '@pnpm/exe.android-x64@12.22.0':
+  '@pnpm/exe.android-x64@12.23.0':
     optional: true
 
-  '@pnpm/exe.darwin-arm64@12.22.0':
+  '@pnpm/exe.darwin-arm64@12.23.0':
     optional: true
 
-  '@pnpm/exe.darwin-x64@12.22.0':
+  '@pnpm/exe.darwin-x64@12.23.0':
     optional: true
 
-  '@pnpm/exe.freebsd-x64@12.22.0':
+  '@pnpm/exe.freebsd-x64@12.23.0':
     optional: true
 
-  '@pnpm/exe.linux-arm64-musl@12.22.0':
+  '@pnpm/exe.linux-arm64-musl@12.23.0':
     optional: true
 
-  '@pnpm/exe.linux-arm64@12.22.0':
+  '@pnpm/exe.linux-arm64@12.23.0':
     optional: true
 
-  '@pnpm/exe.linux-ppc64@12.22.0':
+  '@pnpm/exe.linux-loong64@12.23.0':
     optional: true
 
-  '@pnpm/exe.linux-riscv64@12.22.0':
+  '@pnpm/exe.linux-ppc64@12.23.0':
     optional: true
 
-  '@pnpm/exe.linux-s390x@12.22.0':
+  '@pnpm/exe.linux-riscv64@12.23.0':
     optional: true
 
-  '@pnpm/exe.linux-x64-musl@12.22.0':
+  '@pnpm/exe.linux-s390x@12.23.0':
     optional: true
 
-  '@pnpm/exe.linux-x64@12.22.0':
+  '@pnpm/exe.linux-x64-musl@12.23.0':
     optional: true
 
-  '@pnpm/exe.netbsd-x64@12.22.0':
+  '@pnpm/exe.linux-x64@12.23.0':
     optional: true
 
-  '@pnpm/exe.win32-arm64@12.22.0':
+  '@pnpm/exe.netbsd-x64@12.23.0':
     optional: true
 
-  '@pnpm/exe.win32-x64@12.22.0':
+  '@pnpm/exe.win32-arm64@12.23.0':
     optional: true
 
-  pnpm@12.22.0:
+  '@pnpm/exe.win32-x64@12.23.0':
+    optional: true
+
+  pnpm@12.23.0:
     optionalDependencies:
-      '@pnpm/exe.android-arm64': 12.22.0
-      '@pnpm/exe.android-x64': 12.22.0
-      '@pnpm/exe.darwin-arm64': 12.22.0
-      '@pnpm/exe.darwin-x64': 12.22.0
-      '@pnpm/exe.freebsd-x64': 12.22.0
-      '@pnpm/exe.linux-arm64': 12.22.0
-      '@pnpm/exe.linux-arm64-musl': 12.22.0
-      '@pnpm/exe.linux-ppc64': 12.22.0
-      '@pnpm/exe.linux-riscv64': 12.22.0
-      '@pnpm/exe.linux-s390x': 12.22.0
-      '@pnpm/exe.linux-x64': 12.22.0
-      '@pnpm/exe.linux-x64-musl': 12.22.0
-      '@pnpm/exe.netbsd-x64': 12.22.0
-      '@pnpm/exe.win32-arm64': 12.22.0
-      '@pnpm/exe.win32-x64': 12.22.0
+      '@pnpm/exe.android-arm64': 12.23.0
+      '@pnpm/exe.android-x64': 12.23.0
+      '@pnpm/exe.darwin-arm64': 12.23.0
+      '@pnpm/exe.darwin-x64': 12.23.0
+      '@pnpm/exe.freebsd-x64': 12.23.0
+      '@pnpm/exe.linux-arm64': 12.23.0
+      '@pnpm/exe.linux-arm64-musl': 12.23.0
+      '@pnpm/exe.linux-loong64': 12.23.0
+      '@pnpm/exe.linux-ppc64': 12.23.0
+      '@pnpm/exe.linux-riscv64': 12.23.0
+      '@pnpm/exe.linux-s390x': 12.23.0
+      '@pnpm/exe.linux-x64': 12.23.0
+      '@pnpm/exe.linux-x64-musl': 12.23.0
+      '@pnpm/exe.netbsd-x64': 12.23.0
+      '@pnpm/exe.win32-arm64': 12.23.0
+      '@pnpm/exe.win32-x64': 12.23.0
 
 ---
 lockfileVersion: '9.0'
@@ -237,7 +247,7 @@ importers:
         version: 1.8.1(@typescript-eslint/parser@8.64.0(eslint@10.16.0(jiti@2.5.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(eslint@10.16.0(jiti@2.5.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@kong/stylelint-plugin-design-tokens':
         specifier: ^2.0.3
         version: 2.0.3(stylelint@18.1.0)
@@ -299,8 +309,8 @@ importers:
         specifier: ^10.1.1
         version: 10.1.1(@types/node@24.19.2)(supports-color@8.1.1)(typescript@5.9.3)
       npm-run-all2:
-        specifier: ^9.0.3
-        version: 9.0.3
+        specifier: ^9.1.0
+        version: 9.1.0
       postcss:
         specifier: ^8.5.29
         version: 8.5.33
@@ -375,7 +385,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.1
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       vue-tsc:
         specifier: ^3.3.11
         version: 3.3.11(typescript@5.9.3)
@@ -392,8 +402,8 @@ importers:
         specifier: ^1.65.0
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
       approximate-number:
         specifier: ^3.0.1
         version: 3.0.1
@@ -433,7 +443,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       pinia:
         specifier: ^4.1.0
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
@@ -473,7 +483,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@types/geobuf':
         specifier: ^4.0.0
         version: 4.0.0
@@ -519,7 +529,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       pinia:
         specifier: ^4.1.0
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
@@ -632,7 +642,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@types/file-saver':
         specifier: ^2.0.7
         version: 2.0.7
@@ -682,8 +692,8 @@ importers:
         specifier: ^1.65.0
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
       focus-trap:
         specifier: ^8.2.2
         version: 8.2.2
@@ -699,7 +709,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@types/lodash.clonedeep':
         specifier: ^4.5.9
         version: 4.5.9
@@ -708,7 +718,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/core/cli:
     devDependencies:
@@ -767,7 +777,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -785,7 +795,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       echarts:
         specifier: ^6.1.0
         version: 6.1.0
@@ -803,7 +813,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       vue:
         specifier: ^3.5.43
         version: 3.5.43(typescript@5.9.3)
@@ -849,7 +859,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       monaco-editor:
         specifier: ^0.55.1
         version: 0.55.1
@@ -895,7 +905,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@types/lodash-es':
         specifier: ^4.17.12
         version: 4.17.12
@@ -907,7 +917,7 @@ importers:
         version: 3.0.4
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/core/freeform:
     dependencies:
@@ -921,8 +931,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       marked:
-        specifier: ^18.2.0
-        version: 18.2.1
+        specifier: ^18.3.0
+        version: 18.4.0
     devDependencies:
       '@kong-ui-public/forms':
         specifier: workspace:^
@@ -947,7 +957,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@playwright/experimental-ct-vue':
         specifier: ^1.62.1
         version: 1.62.1(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.5.1)(sass@1.108.2)(terser@5.51.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(yaml@2.9.1)
@@ -955,8 +965,8 @@ importers:
         specifier: ^1.65.1
         version: 1.65.1
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
       monaco-editor:
         specifier: ^0.55.1
         version: 0.55.1
@@ -965,7 +975,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/core/i18n:
     dependencies:
@@ -995,7 +1005,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       vue:
         specifier: ^3.5.43
         version: 3.5.43(typescript@5.9.3)
@@ -1003,8 +1013,8 @@ importers:
   packages/core/monaco-editor:
     dependencies:
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
       shiki-codegen:
         specifier: ^4.6.0
         version: 4.6.0
@@ -1020,7 +1030,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@peculiar/x509':
         specifier: ^3.1.0
         version: 3.1.0(@peculiar/asn1-schema@3.0.0(asn1js@4.0.0))(asn1js@4.0.0)
@@ -1052,8 +1062,8 @@ importers:
   packages/core/page-layout:
     dependencies:
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@kong-ui-public/i18n':
         specifier: workspace:^
@@ -1069,13 +1079,13 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       vue:
         specifier: ^3.5.43
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/core/sandbox-layout:
     dependencies:
@@ -1088,13 +1098,13 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       vue:
         specifier: ^3.5.43
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/core/split-pane:
     dependencies:
@@ -1102,8 +1112,8 @@ importers:
         specifier: ^1.58.0
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
     devDependencies:
       '@kong-ui-public/i18n':
         specifier: workspace:^
@@ -1113,7 +1123,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       vue:
         specifier: ^3.5.43
         version: 3.5.43(typescript@5.9.3)
@@ -1135,7 +1145,7 @@ importers:
         version: link:../sandbox-layout
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       vue:
         specifier: ^3.5.43
         version: 3.5.43(typescript@5.9.3)
@@ -1166,7 +1176,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1175,7 +1185,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-consumer-credentials:
     devDependencies:
@@ -1193,7 +1203,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1202,7 +1212,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-consumer-groups:
     devDependencies:
@@ -1220,7 +1230,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1229,7 +1239,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-consumers:
     devDependencies:
@@ -1247,7 +1257,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1256,7 +1266,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-data-plane-nodes:
     devDependencies:
@@ -1274,7 +1284,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1283,7 +1293,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-gateway-services:
     dependencies:
@@ -1308,7 +1318,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1317,7 +1327,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-key-sets:
     devDependencies:
@@ -1332,7 +1342,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1341,7 +1351,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-keys:
     devDependencies:
@@ -1359,7 +1369,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1368,7 +1378,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-plugins:
     dependencies:
@@ -1429,7 +1439,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@peculiar/x509':
         specifier: ^3.1.0
         version: 3.1.0(@peculiar/asn1-schema@3.0.0(asn1js@4.0.0))(asn1js@4.0.0)
@@ -1446,8 +1456,8 @@ importers:
         specifier: ^1.48.2
         version: 1.48.2(vue@3.5.43(typescript@5.9.3))
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1468,7 +1478,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       zod:
         specifier: ^4.5.4
         version: 4.6.6
@@ -1519,7 +1529,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1531,7 +1541,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-routes:
     dependencies:
@@ -1556,7 +1566,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@types/lodash.isequal':
         specifier: ^4.5.8
         version: 4.5.8
@@ -1568,7 +1578,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-shared:
     dependencies:
@@ -1596,7 +1606,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@shikijs/core':
         specifier: ^4.6.0
         version: 4.6.0
@@ -1610,8 +1620,8 @@ importers:
         specifier: ^4.6.0
         version: 4.6.0
       '@vueuse/core':
-        specifier: ^15.0.0
-        version: 15.0.0(vue@3.5.43(typescript@5.9.3))
+        specifier: ^15.1.0
+        version: 15.1.0(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1626,7 +1636,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-snis:
     devDependencies:
@@ -1644,7 +1654,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1653,7 +1663,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-upstreams-targets:
     devDependencies:
@@ -1671,7 +1681,7 @@ importers:
         version: 1.65.0(vue@3.5.43(typescript@5.9.3))
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1680,7 +1690,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/entities/entities-vaults:
     dependencies:
@@ -1702,7 +1712,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       axios:
         specifier: ^1.21.0
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1711,7 +1721,7 @@ importers:
         version: 3.5.43(typescript@5.9.3)
       vue-router:
         specifier: ^5.5.0
-        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
 
   packages/portal/document-viewer:
     dependencies:
@@ -1727,7 +1737,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@types/prismjs':
         specifier: ^1.26.6
         version: 1.26.6
@@ -1761,7 +1771,7 @@ importers:
         version: 3.5.3
       '@kong/kongponents':
         specifier: 9.66.18
-        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@types/lodash.clonedeep':
         specifier: ^4.5.9
         version: 4.5.9
@@ -1776,7 +1786,7 @@ importers:
     dependencies:
       '@kong/swagger-ui-kong-theme-universal':
         specifier: ^4.3.3
-        version: 4.3.3(@babel/core@7.29.7(supports-color@8.1.1))(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(mkdirp@1.0.4)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@2.80.0)(supports-color@8.1.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+        version: 4.3.3(@babel/core@7.29.7(supports-color@8.1.1))(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(mkdirp@1.0.4)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@2.80.0)(supports-color@8.1.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -1792,28 +1802,28 @@ importers:
     devDependencies:
       css-loader:
         specifier: ^7.1.5
-        version: 7.1.5(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 7.1.5(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       raw-loader:
         specifier: ^4.0.2
-        version: 4.0.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 4.0.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       style-loader:
         specifier: ^3.3.4
-        version: 3.3.4(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 3.3.4(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       terser-webpack-plugin:
         specifier: ^5.6.1
-        version: 5.6.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 5.6.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       webpack:
-        specifier: ^5.112.0
-        version: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+        specifier: ^5.113.0
+        version: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
       webpack-bundle-analyzer:
         specifier: ^5.4.0
         version: 5.4.0
       webpack-cli:
         specifier: ^7.3.1
-        version: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+        version: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       webpack-dev-server:
         specifier: ^5.2.6
-        version: 5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.112.2)
+        version: 5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0)
 
 packages:
 
@@ -4218,6 +4228,9 @@ packages:
   '@types/web-bluetooth@0.0.21':
     resolution: {integrity: sha512-oIQLCGWtcFZy2JW77j9k8nHzAOpqMHLQejDA48XXMWH6tjCQHz5RCFz1bzsmROyL6PUm+LLnUiI4BCn221inxA==}
 
+  '@types/web-bluetooth@0.0.22':
+    resolution: {integrity: sha512-4O7kU0Ut0irZvFyk3EvgDrzFYBQI80Puhkb65I7eV6WTZX4iOo5zoDrEfjDBRB7x5Stz31csoHO4hAjSiRTALw==}
+
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
 
@@ -4480,8 +4493,8 @@ packages:
     peerDependencies:
       vue: ^3.5.0
 
-  '@vueuse/core@15.0.0':
-    resolution: {integrity: sha512-Zv67h5mrk7YHDJsRObx+DXaCBz6RKBUpxqLesJ+3xZNPG6yuQs7ja7kg3veFrrouYLWAqydQ7CwGEbLVxB43Ng==}
+  '@vueuse/core@15.1.0':
+    resolution: {integrity: sha512-OuZ5ecLw/sikX0HFjlJM/p/PkfL0567Ntfov9G0jYlw92QqZpPVikZOoB1Mpe4unZ+7E/QQ+uFpEgAjj2FYRbw==}
     engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.5.0
@@ -4492,8 +4505,8 @@ packages:
   '@vueuse/metadata@14.4.0':
     resolution: {integrity: sha512-swx/255R6JyHZFJhx845iz5CRWDZdCfvkZOpACWc5+c5WHcG24mv8gUT1WIdFQaHt6dq79rvILd9QnCWiyVm9g==}
 
-  '@vueuse/metadata@15.0.0':
-    resolution: {integrity: sha512-sfWE5LADAKJ0KnjtGliMdSN8Ij/L7uP6rXIZlgPloAI4zvvefbw6H5Lt7KJA6RqQOYgVqWF5Guj50HHMIzygBg==}
+  '@vueuse/metadata@15.1.0':
+    resolution: {integrity: sha512-yHKFelRTdQdp7vdjXXEw68Wh9v8OgyxWm1v1aHbGM6Z4qbqHhB6QgB8MTNB76pZYh22wPeALCdr8qjShlxPBHA==}
     engines: {node: '>=22'}
 
   '@vueuse/shared@10.11.1':
@@ -4504,8 +4517,8 @@ packages:
     peerDependencies:
       vue: ^3.5.0
 
-  '@vueuse/shared@15.0.0':
-    resolution: {integrity: sha512-vbNXhGrbV53xPOMSyOzMHQRvhMgZf7oNDw2RChUetVxwTIEkInQ1joZ9JbT0G3z2n2AJNjvmCWeM9ySYrnvogA==}
+  '@vueuse/shared@15.1.0':
+    resolution: {integrity: sha512-JAbQLO+vOULt8MPR4oRbvstBuztTTMIX4LOfCGeBvp9JSgj5OppZDing3gKDrmlyUQvYYFSPIX4dxkfJgdsxWQ==}
     engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.5.0
@@ -4694,10 +4707,6 @@ packages:
     resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
     engines: {node: '>=12'}
 
-  ansi-styles@7.0.0:
-    resolution: {integrity: sha512-kKvt3m4uwzqL0wlkPd09CmljPJGOZZ4D0fP65sqFSvPkMRKhNi+74MgIJ5QxE6SxqB4t4KyUFGg8+n5zjo6hew==}
-    engines: {node: '>=22'}
-
   ansis@4.3.1:
     resolution: {integrity: sha512-BJ8/l4R5LRE7hW9WdSuGYrLSHi2ynxeFpDFbH0K/CgNeY/tyhk+vO6TYxXC5r5CpUhNVX310xzPsN/H9lCdfOA==}
     engines: {node: '>=14'}
@@ -4723,6 +4732,10 @@ packages:
 
   argparse@3.0.4:
     resolution: {integrity: sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==}
+
+  argsclopts@1.1.1:
+    resolution: {integrity: sha512-6WxZv61e68WtkWfKkZSMJ85ErP5DKMr2O8J9cJ9AF/55fAJKq4PzPyVCmP26LGqtqyYhbLcZCAwlUiACYl0sZQ==}
+    engines: {node: ^22.13.0 || >=24, npm: '>=10'}
 
   argue-cli@3.1.0:
     resolution: {integrity: sha512-DhBpBfXL4SS2uC0N922MMajKR3CdrTG0u2or1PNYgXMsrSzViJrbtvT0nCLlLGUI0plam/ZZCs7aAauHtW9thw==}
@@ -5924,6 +5937,10 @@ packages:
 
   enhanced-resolve@5.26.0:
     resolution: {integrity: sha512-9vhedylFonb2YGogzUKX6+Ja72gOJbN1QHAqdrvqLwhdl/QWbKopzoUC9EbQNVsAns/bx/4uyqalrQAoy1IByw==}
+    engines: {node: '>=10.13.0'}
+
+  enhanced-resolve@5.27.2:
+    resolution: {integrity: sha512-Cpp3nuaI7ZdgEsvVP6zzk08uxrfGTSUnDwijv6PZfe8qHjcUYv5X9bJF71WTt5HwOeaeVandf9zACK4jcWroNw==}
     engines: {node: '>=10.13.0'}
 
   enquirer@2.3.6:
@@ -7652,8 +7669,8 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
-  marked@18.2.1:
-    resolution: {integrity: sha512-ii4bxCTCqqwpT86XZWgJNs+ZnAIZksmLGYMViWA7PDIXYIeNo1x6cDdX3JOip9NM/cI6p8z57FxliACboTruMA==}
+  marked@18.4.0:
+    resolution: {integrity: sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -7687,10 +7704,6 @@ packages:
 
   memoizee@0.4.15:
     resolution: {integrity: sha512-UBWmJpLZd5STPm7PMUlOw/TSy972M+z8gcyQ5veOnSDRREz/0bmpyTfKt3/51DhEBqCZQn1udM/5flcSPYhkdQ==}
-
-  memorystream@0.3.1:
-    resolution: {integrity: sha512-S3UwM3yj5mtUSEfP41UZmt/0SCoVYUcU1rkXv+BQ5Ig8ndL4sPoJNBUJERafdPb5jjHJGuMgytgKvKIf58XNBw==}
-    engines: {node: '>= 0.10.0'}
 
   merge-descriptors@1.0.3:
     resolution: {integrity: sha512-gaNvAS7TZ897/rVaZ0nMtAyxNyi/pdbjbAwUpFQpN70GqnVfOiXpeUUMKRBmzXaSQ8DdTX4/0ms62r2K+hE6mQ==}
@@ -8131,8 +8144,8 @@ packages:
     resolution: {integrity: sha512-vzc1svxw/kw1IRjFsLi6gaxe1Olqm88V0tIfu2u5raL0b1gChe6ZEXNkyUlKxUC7s/egt5NxZHkbY18tMKKLfQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
-  npm-run-all2@9.0.3:
-    resolution: {integrity: sha512-BQAEdU1PtYc48qYRdghW2BVTQT3VqWCoFQmO87NlM1h1PYwMCKQpUWaNyB20V26caNzFsXQDfyOdznLlHCih6g==}
+  npm-run-all2@9.1.0:
+    resolution: {integrity: sha512-zYpHPU7vMd/GeR1rRa4ZCd+Xt8/OdTSQELWeje6SE+amea/nWfyiYLj33h14G7w2odDzDH0sdXqBCrHgKSwjXA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0, npm: '>= 10'}
     hasBin: true
 
@@ -9645,6 +9658,10 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
+  tapable@2.3.5:
+    resolution: {integrity: sha512-d3v8XoKcB6f2Ez2phHYI8ywkzkSoApnmrgnEkd9JWSZAaWpUI9xWYJFpe1Qorw+iUCnPGAXSZzCQXxmsMib8IA==}
+    engines: {node: '>=6'}
+
   tar-fs@2.1.4:
     resolution: {integrity: sha512-mDAjwmZdh7LTT6pNleZ05Yt65HC3E+NiQzl672vQG38jIrehtJk/J3mNwIg+vShQPcLF/LV7CMnDW6vjj6sfYQ==}
 
@@ -10477,8 +10494,8 @@ packages:
     resolution: {integrity: sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A==}
     engines: {node: 20 || >=22}
 
-  watchpack@2.6.3:
-    resolution: {integrity: sha512-s3NZy0QpTY9qGqzc0wtz4qI28z3+5qKbbAec4MV4G9N3CfgZ9wgvQRr0cl2jh/tqkWG1NWHkmVMHZpCamev5Wg==}
+  watchpack@2.6.4:
+    resolution: {integrity: sha512-5H3Tce2GfzWbcr9VnSqyak2whFaONw4BdmI5BDnMXold4qSlCFd64XaMQESRh2vkDKmdUkv6rUo17UvZ9f9nXw==}
     engines: {node: '>=10.13.0'}
 
   wbuf@1.7.3:
@@ -10558,15 +10575,15 @@ packages:
     resolution: {integrity: sha512-hXXvrjtx2PLYx4qruKl+kyRSLc52V+cCvMxRjmKwoA+CBbbF5GfIBtR6kCvl0fYGqTUPKB+1ktVmTHqMOzgCBg==}
     engines: {node: '>=18.0.0'}
 
-  webpack-sources@3.7.0:
-    resolution: {integrity: sha512-PdUhbCycwEgiS1hB/FBDksWKg/ashAIuJKqwdbPn8/dFVgU5LxQiBvG0js6VRRIzPujMrStYCczywp82P0KWng==}
+  webpack-sources@3.7.1:
+    resolution: {integrity: sha512-mcxs7A2LsEdwsNqQburqS4QHPR2Ca3NGplUakn6J5GPQvnVZ4oD4IM4FJcT3f8AVN2e2EsjuIVxKj4rorHvyuQ==}
     engines: {node: '>=10.13.0'}
 
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
-  webpack@5.112.2:
-    resolution: {integrity: sha512-B2tp1LI9D8GVpPDqprdt12ukTkXXahj9MzqSWJq4faSPgOUM7CdZaGAB6HrL/8E6UwbBpdj4vzWDbKoFnVoU6g==}
+  webpack@5.113.0:
+    resolution: {integrity: sha512-q54iF0LNaAAdLEt3al9qMXC2zARvcx7LVKjHp+ExjCRkGx0M8TmawGHAXykXwofWzxhNzPTAh3kLVXvNg0El4A==}
     engines: {node: '>=10.13.0'}
     hasBin: true
     peerDependencies:
@@ -11876,7 +11893,7 @@ snapshots:
     dependencies:
       vue: 3.5.43(typescript@5.9.3)
 
-  '@kong/kongponents@8.128.0(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))':
+  '@kong/kongponents@8.128.0(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       '@floating-ui/vue': 1.1.11(vue@3.5.43(typescript@5.9.3))
       '@kong/icons': 1.65.0(vue@3.5.43(typescript@5.9.3))
@@ -11893,12 +11910,12 @@ snapshots:
       vue: 3.5.43(typescript@5.9.3)
       vue-bind-once: 0.2.3(vue@3.5.43(typescript@5.9.3))
       vue-draggable-next: 2.3.0(sortablejs@1.15.7)(vue@3.5.43(typescript@5.9.3))
-      vue-router: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      vue-router: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@vue/composition-api'
       - '@vue/test-utils'
 
-  '@kong/kongponents@9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))':
+  '@kong/kongponents@9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       '@floating-ui/vue': 1.1.11(vue@3.5.43(typescript@5.9.3))
       '@kong/icons': 1.65.0(vue@3.5.43(typescript@5.9.3))
@@ -11916,7 +11933,7 @@ snapshots:
       vue: 3.5.43(typescript@5.9.3)
       vue-clamp: 1.7.2(vue@3.5.43(typescript@5.9.3))
       vue-draggable-next: 2.3.0(sortablejs@1.15.7)(vue@3.5.43(typescript@5.9.3))
-      vue-router: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      vue-router: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@angular/common'
       - '@angular/core'
@@ -11927,7 +11944,7 @@ snapshots:
       - solid-js
       - svelte
 
-  '@kong/kongponents@9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))':
+  '@kong/kongponents@9.66.18(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       '@floating-ui/vue': 1.1.11(vue@3.5.43(typescript@5.9.3))
       '@kong/icons': 1.65.0(vue@3.5.43(typescript@5.9.3))
@@ -11945,7 +11962,7 @@ snapshots:
       vue: 3.5.43(typescript@5.9.3)
       vue-clamp: 1.7.2(vue@3.5.43(typescript@5.9.3))
       vue-draggable-next: 2.3.0(sortablejs@1.15.7)(vue@3.5.43(typescript@5.9.3))
-      vue-router: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      vue-router: 5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@angular/common'
       - '@angular/core'
@@ -11996,10 +12013,10 @@ snapshots:
     dependencies:
       stylelint: 18.1.0
 
-  '@kong/swagger-ui-kong-theme-universal@4.3.3(@babel/core@7.29.7(supports-color@8.1.1))(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(mkdirp@1.0.4)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@2.80.0)(supports-color@8.1.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))':
+  '@kong/swagger-ui-kong-theme-universal@4.3.3(@babel/core@7.29.7(supports-color@8.1.1))(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(mkdirp@1.0.4)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@2.80.0)(supports-color@8.1.1)(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       '@braintree/sanitize-url': 6.0.2
-      '@kong/kongponents': 8.128.0(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2))(vue@3.5.43(typescript@5.9.3))
+      '@kong/kongponents': 8.128.0(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0))(vue@3.5.43(typescript@5.9.3))
       '@kyleshockey/xml': 1.0.2
       classnames: 2.5.1
       curl-to-har: 1.0.1
@@ -13668,6 +13685,8 @@ snapshots:
 
   '@types/web-bluetooth@0.0.21': {}
 
+  '@types/web-bluetooth@0.0.22': {}
+
   '@types/ws@8.18.1':
     dependencies:
       '@types/node': 24.19.2
@@ -14057,18 +14076,18 @@ snapshots:
       '@vueuse/shared': 14.4.0(vue@3.5.43(typescript@5.9.3))
       vue: 3.5.43(typescript@5.9.3)
 
-  '@vueuse/core@15.0.0(vue@3.5.43(typescript@5.9.3))':
+  '@vueuse/core@15.1.0(vue@3.5.43(typescript@5.9.3))':
     dependencies:
-      '@types/web-bluetooth': 0.0.21
-      '@vueuse/metadata': 15.0.0
-      '@vueuse/shared': 15.0.0(vue@3.5.43(typescript@5.9.3))
+      '@types/web-bluetooth': 0.0.22
+      '@vueuse/metadata': 15.1.0
+      '@vueuse/shared': 15.1.0(vue@3.5.43(typescript@5.9.3))
       vue: 3.5.43(typescript@5.9.3)
 
   '@vueuse/metadata@10.11.1': {}
 
   '@vueuse/metadata@14.4.0': {}
 
-  '@vueuse/metadata@15.0.0': {}
+  '@vueuse/metadata@15.1.0': {}
 
   '@vueuse/shared@10.11.1(vue@3.5.43(typescript@5.9.3))':
     dependencies:
@@ -14081,7 +14100,7 @@ snapshots:
     dependencies:
       vue: 3.5.43(typescript@5.9.3)
 
-  '@vueuse/shared@15.0.0(vue@3.5.43(typescript@5.9.3))':
+  '@vueuse/shared@15.1.0(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       vue: 3.5.43(typescript@5.9.3)
 
@@ -14281,8 +14300,6 @@ snapshots:
 
   ansi-styles@6.2.3: {}
 
-  ansi-styles@7.0.0: {}
-
   ansis@4.3.1: {}
 
   anymatch@3.1.3:
@@ -14303,6 +14320,8 @@ snapshots:
   argparse@2.0.1: {}
 
   argparse@3.0.4: {}
+
+  argsclopts@1.1.1: {}
 
   argue-cli@3.1.0: {}
 
@@ -15100,7 +15119,7 @@ snapshots:
       utrie: 1.0.2
     optional: true
 
-  css-loader@7.1.5(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  css-loader@7.1.5(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       icss-utils: 5.1.0(postcss@8.5.33)
       postcss: 8.5.33
@@ -15111,7 +15130,7 @@ snapshots:
       postcss-value-parser: 4.2.0
       semver: 7.8.5
     optionalDependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -15644,6 +15663,11 @@ snapshots:
     dependencies:
       graceful-fs: 4.2.11
       tapable: 2.3.3
+
+  enhanced-resolve@5.27.2:
+    dependencies:
+      graceful-fs: 4.2.11
+      tapable: 2.3.5
 
   enquirer@2.3.6:
     dependencies:
@@ -17669,7 +17693,7 @@ snapshots:
 
   marked@16.4.2: {}
 
-  marked@18.2.1: {}
+  marked@18.4.0: {}
 
   math-intrinsics@1.1.0: {}
 
@@ -17739,8 +17763,6 @@ snapshots:
       lru-queue: 0.1.0
       next-tick: 1.1.0
       timers-ext: 0.1.7
-
-  memorystream@0.3.1: {}
 
   merge-descriptors@1.0.3: {}
 
@@ -18007,12 +18029,12 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  minimizer-webpack-plugin@5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  minimizer-webpack-plugin@5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       jest-worker: 27.5.1
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       terser: 5.51.2
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     optionalDependencies:
       '@swc/core': 1.15.7
       esbuild: 0.28.1
@@ -18025,12 +18047,12 @@ snapshots:
       - webpack-dev-server
     optional: true
 
-  minimizer-webpack-plugin@5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  minimizer-webpack-plugin@5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       jest-worker: 27.5.1
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       terser: 5.51.2
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     optionalDependencies:
       '@swc/core': 1.15.7
       esbuild: 0.28.1
@@ -18245,11 +18267,10 @@ snapshots:
       - kerberos
       - supports-color
 
-  npm-run-all2@9.0.3:
+  npm-run-all2@9.1.0:
     dependencies:
-      ansi-styles: 7.0.0
+      argsclopts: 1.1.1
       cross-spawn: 7.1.2
-      memorystream: 0.3.1
       picomatch: 4.0.7
       pidtree: 1.0.0
       read-package-json-fast: 6.0.0
@@ -19047,11 +19068,11 @@ snapshots:
       iconv-lite: 0.4.24
       unpipe: 1.0.0
 
-  raw-loader@4.0.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  raw-loader@4.0.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       loader-utils: 2.0.4
       schema-utils: 3.3.0
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -19487,14 +19508,14 @@ snapshots:
       ajv: 6.15.0
       ajv-keywords: 3.5.2(ajv@6.15.0)
 
-  schema-utils@4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  schema-utils@4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 3.0.1
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -19502,14 +19523,14 @@ snapshots:
       - webpack-dev-server
     optional: true
 
-  schema-utils@4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  schema-utils@4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 3.0.1
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -19935,9 +19956,9 @@ snapshots:
 
   strip-json-comments@3.1.1: {}
 
-  style-loader@3.3.4(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  style-loader@3.3.4(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -20137,6 +20158,8 @@ snapshots:
 
   tapable@2.3.3: {}
 
+  tapable@2.3.5: {}
+
   tar-fs@2.1.4:
     dependencies:
       chownr: 1.1.4
@@ -20155,13 +20178,13 @@ snapshots:
 
   tar@8.0.4: {}
 
-  terser-webpack-plugin@5.6.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  terser-webpack-plugin@5.6.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       terser: 5.51.2
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     optionalDependencies:
       '@swc/core': 1.15.7
       esbuild: 0.28.1
@@ -20541,7 +20564,7 @@ snapshots:
       pathe: 2.0.3
       picomatch: 4.0.7
 
-  unplugin@3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  unplugin@3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.0.1
@@ -20552,14 +20575,14 @@ snapshots:
       rolldown: 1.2.14
       rollup: 4.62.2
       vite: 7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1)
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
       - webpack-cli
       - webpack-dev-server
 
-  unplugin@3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  unplugin@3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.0.1
@@ -20570,14 +20593,14 @@ snapshots:
       rolldown: 1.2.14
       rollup: 2.80.0
       vite: 7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1)
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
       - webpack-cli
       - webpack-dev-server
 
-  unplugin@3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  unplugin@3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.0.1
@@ -20588,7 +20611,7 @@ snapshots:
       rolldown: 1.2.14
       rollup: 4.62.2
       vite: 7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1)
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -20882,7 +20905,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.43(typescript@5.9.3))
       '@vue/devtools-api': 8.2.1
@@ -20898,7 +20921,7 @@ snapshots:
       picomatch: 4.0.7
       scule: 1.3.0
       tinyglobby: 0.2.17
-      unplugin: 3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      unplugin: 3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       unplugin-utils: 0.3.2
       vue: 3.5.43(typescript@5.9.3)
     optionalDependencies:
@@ -20920,7 +20943,7 @@ snapshots:
       - webpack-cli
       - webpack-dev-server
 
-  vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.43(typescript@5.9.3))
       '@vue/devtools-api': 8.2.1
@@ -20936,7 +20959,7 @@ snapshots:
       picomatch: 4.0.7
       scule: 1.3.0
       tinyglobby: 0.2.17
-      unplugin: 3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      unplugin: 3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@2.80.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       unplugin-utils: 0.3.2
       vue: 3.5.43(typescript@5.9.3)
     optionalDependencies:
@@ -20958,7 +20981,7 @@ snapshots:
       - webpack-cli
       - webpack-dev-server
 
-  vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  vue-router@5.5.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3)))(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.43(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.43(typescript@5.9.3))
       '@vue/devtools-api': 8.2.1
@@ -20974,7 +20997,7 @@ snapshots:
       picomatch: 4.0.7
       scule: 1.3.0
       tinyglobby: 0.2.17
-      unplugin: 3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      unplugin: 3.7.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(rolldown@1.2.14)(rollup@4.62.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       unplugin-utils: 0.3.2
       vue: 3.5.43(typescript@5.9.3)
     optionalDependencies:
@@ -21022,7 +21045,7 @@ snapshots:
 
   walk-up-path@4.0.0: {}
 
-  watchpack@2.6.3:
+  watchpack@2.6.4:
     dependencies:
       graceful-fs: 4.2.11
 
@@ -21059,53 +21082,53 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
       envinfo: 7.21.0
       interpret: 3.1.1
       rechoir: 1.0.0
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
       webpack-merge: 6.0.1
     optionalDependencies:
       js-yaml: 5.5.0
       json5: 2.2.3
       webpack-bundle-analyzer: 5.4.0
-      webpack-dev-server: 5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.112.2)
+      webpack-dev-server: 5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
     optional: true
 
-  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
       envinfo: 7.21.0
       interpret: 3.1.1
       rechoir: 1.0.0
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
       webpack-merge: 6.0.1
     optionalDependencies:
       js-yaml: 5.5.0
       json5: 2.2.3
       webpack-bundle-analyzer: 5.4.0
-      webpack-dev-server: 5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.112.2)
+      webpack-dev-server: 5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
 
-  webpack-dev-middleware@7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  webpack-dev-middleware@7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       colorette: 2.0.20
       memfs: 4.64.0(tslib@2.9.1)
       mime-types: 3.0.2
       on-finished: 2.4.1
       range-parser: 1.3.0
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     optionalDependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -21114,16 +21137,16 @@ snapshots:
       - webpack-dev-server
     optional: true
 
-  webpack-dev-middleware@7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2):
+  webpack-dev-middleware@7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0):
     dependencies:
       colorette: 2.0.20
       memfs: 4.64.0(tslib@2.9.1)
       mime-types: 3.0.2
       on-finished: 2.4.1
       range-parser: 1.3.0
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     optionalDependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
     transitivePeerDependencies:
       - '@swc/core'
       - debug
@@ -21131,7 +21154,7 @@ snapshots:
       - webpack-cli
       - webpack-dev-server
 
-  webpack-dev-server@5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.112.2):
+  webpack-dev-server@5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0):
     dependencies:
       '@types/bonjour': 3.5.13
       '@types/connect-history-api-fallback': 1.5.4
@@ -21154,16 +21177,16 @@ snapshots:
       launch-editor: 2.14.2
       open: 10.2.0
       p-retry: 6.2.1
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       selfsigned: 5.5.0
       serve-index: 1.9.2(supports-color@8.1.1)
       sockjs: 0.3.24
       spdy: 4.0.2(supports-color@8.1.1)
-      webpack-dev-middleware: 7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      webpack-dev-middleware: 7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       ws: 8.23.1
     optionalDependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@swc/core'
       - bufferutil
@@ -21173,7 +21196,7 @@ snapshots:
       - utf-8-validate
     optional: true
 
-  webpack-dev-server@5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.112.2):
+  webpack-dev-server@5.2.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0):
     dependencies:
       '@types/bonjour': 3.5.13
       '@types/connect-history-api-fallback': 1.5.4
@@ -21196,16 +21219,16 @@ snapshots:
       launch-editor: 2.14.2
       open: 10.2.0
       p-retry: 6.2.1
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       selfsigned: 5.5.0
       serve-index: 1.9.2(supports-color@8.1.1)
       sockjs: 0.3.24
       spdy: 4.0.2(supports-color@8.1.1)
-      webpack-dev-middleware: 7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      webpack-dev-middleware: 7.4.6(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(tslib@2.9.1)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
       ws: 8.23.1
     optionalDependencies:
-      webpack: 5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@swc/core'
       - bufferutil
@@ -21220,11 +21243,11 @@ snapshots:
       flat: 5.0.2
       wildcard: 2.0.1
 
-  webpack-sources@3.7.0: {}
+  webpack-sources@3.7.1: {}
 
   webpack-virtual-modules@0.6.2: {}
 
-  webpack@5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6):
+  webpack@5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6):
     dependencies:
       '@types/estree': 1.0.9
       '@types/json-schema': 7.0.15
@@ -21233,18 +21256,17 @@ snapshots:
       '@webassemblyjs/wasm-parser': 1.14.1
       browserslist: 4.29.3
       chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.26.0
-      es-module-lexer: 2.1.0
+      enhanced-resolve: 5.27.2
       events: 3.3.0
       graceful-fs: 4.2.11
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
-      tapable: 2.3.3
-      watchpack: 2.6.3
-      webpack-sources: 3.7.0
+      minimizer-webpack-plugin: 5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
+      tapable: 2.3.5
+      watchpack: 2.6.4
+      webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
@@ -21266,7 +21288,7 @@ snapshots:
       - webpack-dev-server
     optional: true
 
-  webpack@5.112.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6):
+  webpack@5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6):
     dependencies:
       '@types/estree': 1.0.9
       '@types/json-schema': 7.0.15
@@ -21275,18 +21297,17 @@ snapshots:
       '@webassemblyjs/wasm-parser': 1.14.1
       browserslist: 4.29.3
       chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.26.0
-      es-module-lexer: 2.1.0
+      enhanced-resolve: 5.27.2
       events: 3.3.0
       graceful-fs: 4.2.11
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
-      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.112.2)
-      tapable: 2.3.3
-      watchpack: 2.6.3
-      webpack-sources: 3.7.0
+      minimizer-webpack-plugin: 5.14.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.33)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
+      schema-utils: 4.8.2(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(webpack-cli@7.3.1)(webpack-dev-server@5.2.6)(webpack@5.113.0)
+      tapable: 2.3.5
+      watchpack: 2.6.4
+      webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.112.2)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(webpack-bundle-analyzer@5.4.0)(webpack-dev-server@5.2.6)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
