@@ -49,7 +49,7 @@
   >
     <FieldControl
       v-if="isKonnect && hasPrincipals && selectedMode === 'kong-identity' && hasPrincipalsErrorOnMiss"
-      v-slot="{ errors }"
+      v-slot="{ ownErrors }"
       name="config.principals.error_on_miss"
     >
       <div class="kong-identity-error-on-miss">
@@ -73,7 +73,7 @@
           @update:model-value="handleErrorOnMissChange"
         />
         <FieldErrors
-          :errors="errors"
+          :errors="ownErrors"
           path="config.principals.error_on_miss"
         />
       </div>

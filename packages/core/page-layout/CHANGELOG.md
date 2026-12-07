@@ -3,6 +3,47 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%402.0.0...%40kong-ui-public%2Fpage-layout%402.0.1) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/page-layout
+
+
+
+
+
+# [2.0.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.18...%40kong-ui-public%2Fpage-layout%402.0.0) (2026-12-02)
+
+### Bug Fixes
+
+* **page-layout:** drop back-to prop, new appearance base [KHCP-22378] ([#4136](https://github.com/Kong/public-ui-components/issues/4136)) ([0ac314c](https://github.com/Kong/public-ui-components/commit/0ac314ce6894fdb5eb8e58b6e6ee389c32f0e6f5))
+
+### BREAKING CHANGES
+
+* **page-layout:** removing back-to prop
+
+
+## [1.3.18](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.17...%40kong-ui-public%2Fpage-layout%401.3.18) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [1.3.17](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.16...%40kong-ui-public%2Fpage-layout%401.3.17) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/page-layout
+
+
+
+
+
+## [1.3.16](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.15...%40kong-ui-public%2Fpage-layout%401.3.16) (2026-11-30)
+
+### Bug Fixes
+
+* **page-layout:** update about card appearance ([#4134](https://github.com/Kong/public-ui-components/issues/4134)) ([22e5747](https://github.com/Kong/public-ui-components/commit/22e5747a9b718a9052a171242691c7fbbcac79d0))
+
+
 ## [1.3.15](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%401.3.14...%40kong-ui-public%2Fpage-layout%401.3.15) (2026-11-23)
 
 **Note:** Version bump only for package @kong-ui-public/page-layout

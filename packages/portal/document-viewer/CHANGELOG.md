@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.6.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocument-viewer%402.6.9...%40kong-ui-public%2Fdocument-viewer%402.6.10) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/document-viewer
+
+
+
+
+
+## [2.6.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocument-viewer%402.6.8...%40kong-ui-public%2Fdocument-viewer%402.6.9) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/document-viewer
+
+
+
+
+
 ## [2.6.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocument-viewer%402.6.7...%40kong-ui-public%2Fdocument-viewer%402.6.8) (2026-11-22)
 
 **Note:** Version bump only for package @kong-ui-public/document-viewer

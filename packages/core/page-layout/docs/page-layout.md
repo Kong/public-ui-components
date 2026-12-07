@@ -21,8 +21,7 @@ A Kong UI page layout component that provides a structured page header with brea
   - [`PageLayoutAnchor` Interface](#pagelayoutanchor-interface)
 - [Nested PageLayout](#nested-pagelayout)
 - [Teleport targets](#teleport-targets)
-- [New Appearance](#new-appearance)
-  - [`page-layout:new-appearance` injection](#page-layoutnew-appearance-injection)
+- [Header Layout](#header-layout)
 - [Page Shortcuts](#page-shortcuts)
   - [`pageShortcutData` prop](#pageshortcutdata-prop)
   - [`app:pageShortcutsContext` injection](#apppageshortcutscontext-injection)
@@ -33,21 +32,20 @@ A Kong UI page layout component that provides a structured page header with brea
 ## Features
 
 - Breadcrumb navigation powered by Kongponents `KBreadcrumbs`
-- Page title rendered as an `<h1>` with automatic ellipsis truncation for long text
-- Optional back navigation button next to the title via the `backTo` prop
+- Page title rendered as an `<h1>` inline at the end of the breadcrumb row, with automatic ellipsis truncation for long text. See [Header Layout](#header-layout)
+- A sticky page header that stays in view while the page content scrolls
 - Actions slot for placing buttons or controls in the page header, aligned to the right
 - Title-after slot for placing inline content (e.g. badges, status indicators) next to the page title
-- An opt-in new appearance that renders the title inline with the breadcrumbs
-- Aside slot (new appearance only) for a secondary column beside the page content, which collapses below the content when the layout is too narrow for it. Beside the content, the aside stays in view while the page scrolls. The aside is rendered first in the DOM — so its headings rank early in the document outline — and the container's reversed flex direction places it visually to the right of, or beneath, the content
+- Aside slot for a secondary column beside the page content, which collapses below the content when the layout is too narrow for it. Beside the content, the aside stays in view while the page scrolls. The aside is rendered first in the DOM — so its headings rank early in the document outline — and the container's reversed flex direction places it visually to the right of, or beneath, the content
 - A teleport target in the page header actions area for the host application's "Ask Kai" button
 - Responsive tabbed navigation bar with automatic overflow handling
 - Tabs that exceed the available width are moved into a "More" dropdown menu
-- An anchor navigation bar (new appearance only) that scrolls the page to its in-page sections, follows the scroll position, and has its own overflow handling
+- An anchor navigation bar that scrolls the page to its in-page sections, follows the scroll position, and has its own overflow handling
 - Support for both Vue Router route objects and string URLs in tabs
 - `<router-view>` integration when tabs are present; falls back to a default slot otherwise
 - Skeleton loading state while the tab layout is being computed
 - Border separator between the header and content area
-- An empty-state mode (new appearance only): when neither a title nor breadcrumbs are provided, the header renders only its actions area with no bottom border, and the `default` slot renders in place of the tab routes, so the layout acts as a plain container that still hosts the "Ask Kai" teleport target
+- An empty-state mode: when neither a title nor breadcrumbs are provided, the header renders only its actions area with no bottom border, and the `default` slot renders in place of the tab routes, so the layout acts as a plain container that still hosts the "Ask Kai" teleport target
 - Optional "favorite" star button next to the title for marking entity pages as shortcuts, integrated with a host-provided shortcuts context via dependency injection
 
 ## Requirements
@@ -80,7 +78,7 @@ The title text of the page, rendered as an `<h1>` element.
 - required: `false`
 - default: `[]`
 
-An array of breadcrumb items passed to the Kongponents `KBreadcrumbs` component. When provided, breadcrumbs are rendered above the page title. The `BreadcrumbItem` type is imported from `@kong/kongponents`.
+An array of breadcrumb items passed to the Kongponents `KBreadcrumbs` component. When provided, breadcrumbs are rendered at the start of the header row, followed by the page title. The `BreadcrumbItem` type is imported from `@kong/kongponents`.
 
 #### `tabs`
 
@@ -88,40 +86,7 @@ An array of breadcrumb items passed to the Kongponents `KBreadcrumbs` component.
 - required: `false`
 - default: `[]`
 
-An array of `PageLayoutTab` objects that define the tabbed navigation displayed below the page title.
-
-#### `anchors`
-
-- type: `Array as PropType<PageLayoutAnchor[]>`
-- required: `false`
-- default: `[]`
-
-An array of `PageLayoutAnchor` objects describing the in-page sections the header's anchor navigation bar scrolls to. See [Anchor Navigation](#anchor-navigation).
-
-The bar is only rendered in the [new appearance](#new-appearance), and only when `tabs` is empty — the header shows tabs **or** anchor navigation, never both.
-
-#### `pageShortcutData`
-
-- type: `PageShortcutData`
-- required: `false`
-- default: `undefined`
-
-When provided, marks the current page as an entity page eligible to be saved as a shortcut (favorite / recent). See [Page Shortcuts](#page-shortcuts) for the full integration contract.
-
-The favorite star button only renders when **both** `pageShortcutData` is provided _and_ a host application supplies an `app:pageShortcutsContext` via `provide()` that exposes an `onFavoriteToggle` function. If either is missing, the button is hidden.
-
-#### `backTo`
-
-- type: `String | RouteLocationRaw`
-- required: `false`
-- default: `undefined`
-
-A navigation target for a back button rendered to the left of the page title. When provided, an arrow icon button is displayed that navigates to the specified location when clicked.
-
-The prop accepts two types of values:
-
-1. **String URL** (relative or absolute): Rendered as an `<a>` element. If an `app:navigateTo` function is provided via Vue's dependency injection, it will be called instead of the default `window.location.href` assignment.
-2. **Vue Router route object** (`RouteLocationRaw`): Rendered as a `<router-link>` and navigates using `router.push()`.
+An array of `PageLayoutTab` objects that define the tabbed navigation displayed below the breadcrumb and title row.
 
 When tabs are provided:
 
@@ -134,6 +99,26 @@ When no tabs are provided:
 - The default slot is rendered for page content
 - A bottom border is added to the header area as a separator
 
+#### `anchors`
+
+- type: `Array as PropType<PageLayoutAnchor[]>`
+- required: `false`
+- default: `[]`
+
+An array of `PageLayoutAnchor` objects describing the in-page sections the header's anchor navigation bar scrolls to. See [Anchor Navigation](#anchor-navigation).
+
+The bar is only rendered when `tabs` is empty — the header shows tabs **or** anchor navigation, never both.
+
+#### `pageShortcutData`
+
+- type: `PageShortcutData`
+- required: `false`
+- default: `undefined`
+
+When provided, marks the current page as an entity page eligible to be saved as a shortcut (favorite / recent). See [Page Shortcuts](#page-shortcuts) for the full integration contract.
+
+The favorite star button only renders when **both** `pageShortcutData` is provided _and_ a host application supplies an `app:pageShortcutsContext` via `provide()` that exposes an `onFavoriteToggle` function. If either is missing, the button is hidden.
+
 ### Slots
 
 #### `default`
@@ -142,11 +127,11 @@ The main content area of the page. This slot is **only rendered when no tabs are
 
 #### `actions`
 
-An optional slot rendered on the right side of the page header, aligned to the bottom of the header row. Use this slot to place action buttons, dropdowns, or other controls that relate to the current page. The slot is rendered regardless of whether tabs are present.
+An optional slot rendered on the right side of the page header, vertically centered in the header row. Use this slot to place action buttons, dropdowns, or other controls that relate to the current page. The slot is rendered regardless of whether tabs are present.
 
 The container that holds this slot is always rendered, even when the slot is empty, because it also hosts the [Ask Kai teleport target](#teleport-targets). Slotted content is rendered before that target.
 
-In the [new appearance](#new-appearance), when neither a title nor breadcrumbs are provided, this is the only part of the header that renders.
+When neither a title nor breadcrumbs are provided, this is the only part of the header that renders. See [Empty state](#empty-state).
 
 #### `title`
 
@@ -183,8 +168,6 @@ import { PageLayout, PageLayoutTabs } from '@kong-ui-public/page-layout'
 #### `aside`
 
 An optional secondary column rendered beside the page content. Use it for supporting content that belongs to the page but not to the main flow -- summary cards, metadata panels, contextual help, and so on.
-
-This slot is **only rendered in the [new appearance](#new-appearance)**. In the default appearance the slot content is dropped entirely, so do not rely on it unless the host application provides the `page-layout:new-appearance` injection.
 
 It renders alongside both the `default` slot and the `<router-view>` used when tabs are present, so a tabbed page gets the same aside on every tab. If per-tab aside content is needed, render it from the tab's own route component instead.
 
@@ -283,12 +266,11 @@ const breadcrumbs = [
 </script>
 ```
 
-#### With back button and actions
+#### With actions
 
 ```html
 <template>
   <PageLayout
-    :back-to="{ name: 'control-planes' }"
     :breadcrumbs="breadcrumbs"
     title="My Control Plane"
   >
@@ -329,7 +311,7 @@ const breadcrumbs = [
 </template>
 ```
 
-#### With an aside (new appearance only)
+#### With an aside
 
 ```html
 <template>
@@ -338,31 +320,30 @@ const breadcrumbs = [
     title="My Control Plane"
   >
     <template #aside>
-      <KCard title="Summary">
-        <!-- Supporting content -->
-      </KCard>
+      <AboutCard
+        title="Summary"
+        :rows="summaryRows"
+      >
+        <!-- Supporting content in the default slot -->
+      </AboutCard>
       <!-- More elements stack below, and stick together with the first -->
-      <KCard title="Spend limit">
+      <AboutCard title="Spend limit">
         <!-- Supporting content -->
-      </KCard>
+      </AboutCard>
     </template>
 
     <div>Page content here</div>
   </PageLayout>
 </template>
-```
 
-#### With back button (string URL)
+<script setup lang="ts">
+import { AboutCard } from '@kong-ui-public/page-layout'
+import type { AboutCardRow } from '@kong-ui-public/page-layout'
 
-```html
-<template>
-  <PageLayout
-    back-to="/control-planes"
-    title="My Control Plane"
-  >
-    <div>Page content here</div>
-  </PageLayout>
-</template>
+const summaryRows: AboutCardRow[] = [
+  { key: 'region', label: 'Region', value: 'us-east-1' },
+]
+</script>
 ```
 
 #### Title only (no breadcrumbs, no tabs)
@@ -375,7 +356,7 @@ const breadcrumbs = [
 </template>
 ```
 
-#### Empty state (new appearance only)
+#### Empty state
 
 When neither a title nor breadcrumbs are provided, the header renders only its actions area and carries no bottom border, so the layout acts as a plain container. The [Ask Kai teleport target](#teleport-targets) stays available, and the `actions` slot still renders. Tabs passed in this state are not rendered: the `default` slot renders instead of `<router-view>`.
 
@@ -475,7 +456,7 @@ interface PageLayoutTab {
 
 A page whose content is one long scroll rather than a set of routes can give its header an anchor navigation bar instead of tabs: a row of section names that scroll the page to the matching section, and that highlights whichever section the reader is currently in.
 
-The bar renders inline in the header row, centred in the space between the breadcrumbs/title and the page actions. It requires the [new appearance](#new-appearance) and is ignored in the default one, which has no row to put it in.
+The bar renders inline in the header row, centred in the space between the breadcrumbs/title and the page actions.
 
 Because `PageLayout` only renders the `default` slot when `tabs` is empty, an anchored page is already a `default`-slot page — the sections live in the slot content and the bar points at them.
 
@@ -598,7 +579,7 @@ This behavior is automatic and requires no additional configuration — simply n
 | ----------------------------------- | ------------------------------------------------------------------ |
 | `[data-teleport-target="ask-kai"]`  | Page header actions area, after any `actions` slot content          |
 
-The target is always present, whether or not the `actions` slot is used, and in both appearances:
+The target is always present, whether or not the `actions` slot is used:
 
 ```html
 <template>
@@ -611,47 +592,16 @@ The target is always present, whether or not the `actions` slot is used, and in 
 
 The target only exists while a `PageLayout` is mounted, and a `PageLayout` that defers to a [nested PageLayout](#nested-pagelayout) does not render a header, so only the innermost layout provides it. Guard the teleport (e.g. with `v-if` or `:disabled`) so it is not mounted before a `PageLayout` is on screen.
 
-## New Appearance
+## Header Layout
 
-An opt-in page header appearance, enabled by the host application through injection rather than per page.
+The title is placed inline at the end of the breadcrumb row, separated from the last crumb by a caret (`&rsaquo;`). The title keeps its `<h1>` element but is scaled to match the breadcrumbs, set in a heavier weight and a stronger text color so it reads as the current item in the row.
 
-Instead of sitting on its own row beneath the breadcrumbs, the title is placed inline at the end of the breadcrumb row, separated from the last crumb by a caret (`&rsaquo;`). The title keeps its `<h1>` element but is scaled to match the breadcrumbs, set in a heavier weight and a stronger text color so it reads as the current item in the row.
-
-Other differences from the default appearance:
-
-- The back button (`backTo`) is **not** rendered, regardless of whether `backTo` is provided. The favorite star button behaves as it does in the default appearance -- see [Page Shortcuts](#page-shortcuts).
-- The header uses tighter padding (`--kui-space-40` rather than `--kui-space-60`), and the tab row's horizontal padding matches it so the tabs line up with the breadcrumbs above them.
+- The header uses `--kui-space-40` vertical and `--kui-space-60` horizontal padding, and the tab row's horizontal padding matches it so the tabs line up with the breadcrumbs above them.
 - The header is `position: sticky` at the top of its nearest scrolling ancestor, so it (and its tab row) stays in view while the page content scrolls beneath it.
 - When there are no tabs the header is a single row with a fixed height of `44px`, including its 1px bottom border, so it stays consistent whatever the row holds. With tabs the header has to grow to fit the tab row, so no height is set.
 - The title is capped at `40ch` and truncates with an ellipsis below that, shrinking to whatever space the row leaves it. The breadcrumbs and the `title-after` slot keep their full width, so the title is the element that gives up space as the row narrows.
-- The [`aside` slot](#aside) is rendered. It is ignored in the default appearance.
-- The [anchor navigation bar](#anchor-navigation) is rendered when `anchors` is provided and `tabs` is not. It is ignored in the default appearance.
+- The [anchor navigation bar](#anchor-navigation) is rendered in the same row when `anchors` is provided and `tabs` is not.
 - When neither a title nor breadcrumbs are provided, the header renders **only its actions area**: the breadcrumb/title row, the [anchor navigation bar](#anchor-navigation) and the tab row are omitted, and the bottom border is dropped. This accommodates empty-state screens — the layout becomes a plain container that still hosts the [Ask Kai teleport target](#teleport-targets). Tabs passed in this state are not rendered either: the `default` slot renders instead of `<router-view>`, so a page must not rely on its tab routes while it is empty.
-
-Tabs, the `title-after` slot and the `actions` slot are otherwise unaffected.
-
-### `page-layout:new-appearance` injection
-
-- type: `boolean | Ref<boolean> | () => boolean`
-- required: `false`
-
-Enables the new appearance when it resolves to `true`. A plain boolean, a ref or a getter are all accepted; refs and getters let the host switch appearance reactively. When the injection is missing or resolves to anything else, the default appearance is rendered.
-
-The injection key is exported from the package:
-
-```ts
-import { NEW_APPEARANCE_INJECTION_KEY } from '@kong-ui-public/page-layout'
-```
-
-```html
-<script setup lang="ts">
-import { provide } from 'vue'
-import { NEW_APPEARANCE_INJECTION_KEY } from '@kong-ui-public/page-layout'
-
-// Usually provided once at the app root so every PageLayout below it opts in
-provide(NEW_APPEARANCE_INJECTION_KEY, true)
-</script>
-```
 
 ## Page Shortcuts
 

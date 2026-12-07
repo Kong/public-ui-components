@@ -1,7 +1,6 @@
 <template>
   <div
     class="kong-ui-public-page-layout"
-    :class="{ 'new-appearance': newAppearance }"
     data-testid="kong-ui-public-page-layout"
   >
     <div
@@ -23,10 +22,7 @@
             item-max-width="25ch"
             :items="breadcrumbs"
           >
-            <template
-              v-if="newAppearance"
-              #divider
-            >
+            <template #divider>
               <ChevronRightIcon
                 decorative
                 :size="`var(--kui-icon-size-30, ${KUI_ICON_SIZE_30})`"
@@ -34,22 +30,6 @@
             </template>
           </KBreadcrumbs>
           <div class="title-container">
-            <component
-              :is="isBackToString ? 'a' : 'router-link'"
-              v-if="backTo && !newAppearance"
-              v-bind="isBackToString ? { href: backTo } : { to: backTo }"
-              :aria-label="t('back_button')"
-              class="navigate-back"
-              data-testid="page-layout-navigate-back"
-              tabindex="0"
-              @click.prevent="navigateBack"
-              @keydown.enter.prevent="navigateBack"
-            >
-              <ArrowTopLeftIcon
-                decorative
-                :size="`var(--kui-icon-size-30, ${KUI_ICON_SIZE_30})`"
-              />
-            </component>
             <span
               v-if="hasTitle()"
               class="page-layout-title-wrapper"
@@ -132,7 +112,7 @@
       :class="{ 'has-nested-page-layout': hasNestedPageLayout }"
     >
       <div
-        v-if="newAppearance && $slots.aside"
+        v-if="$slots.aside"
         class="page-layout-aside-container"
         data-testid="page-layout-aside"
       >
@@ -151,22 +131,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, provide, inject, onUnmounted, toValue, useTemplateRef, watch, useSlots } from 'vue'
-import type { DeepReadonly, MaybeRefOrGetter, Reactive } from 'vue'
+import { computed, ref, provide, inject, onUnmounted, useTemplateRef, watch, useSlots } from 'vue'
+import type { DeepReadonly, Reactive } from 'vue'
 import type { PageLayoutProps, PageLayoutSlots, PageShortcutData } from '../types'
 import PageLayoutTabs from './PageLayoutTabs.vue'
 import PageLayoutAnchorNavigation from './PageLayoutAnchorNavigation.vue'
-import { NEW_APPEARANCE_INJECTION_KEY, nestedPageLayoutInjectionKey } from '../symbols'
-import { ArrowTopLeftIcon, StarIcon, StarFillIcon, ChevronRightIcon } from '@kong/icons'
+import { nestedPageLayoutInjectionKey } from '../symbols'
+import { StarIcon, StarFillIcon, ChevronRightIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_30, KUI_SPACE_60 } from '@kong/design-tokens'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useDebounceFn, useElementSize } from '@vueuse/core'
 import composables from '../composables'
 
 const {
   breadcrumbs = [],
   title,
-  backTo,
   tabs = [],
   anchors = [],
   pageShortcutData,
@@ -174,15 +153,10 @@ const {
 
 defineSlots<PageLayoutSlots>()
 
-const navigateTo = inject<((to: string) => Promise<void>) | null>('app:navigateTo', null)
-// The host application opts whole sections of its UI into the new appearance, so this is
-// injected rather than set per page.
-const newAppearanceInjection = inject<MaybeRefOrGetter<boolean> | null>(NEW_APPEARANCE_INJECTION_KEY, null)
 const pageShortcutsContext = inject<DeepReadonly<Reactive<unknown>> | null>('app:pageShortcutsContext', null)
 
 const { i18n: { t } } = composables.useI18n()
 
-const router = useRouter()
 const route = useRoute()
 const slots = useSlots()
 
@@ -195,25 +169,18 @@ const hasBreadcrumbs = computed((): boolean => !!(breadcrumbs && breadcrumbs.len
 
 const hasTabs = computed((): boolean => !!(tabs && tabs.length))
 
-const isBackToString = computed((): boolean => typeof backTo === 'string')
-
-// `toValue` lets the host provide a plain boolean, a ref or a getter
-const newAppearance = computed((): boolean => toValue(newAppearanceInjection) === true)
-
 // Empty-state page: without a title and without breadcrumbs the header renders only its
 // actions area, so the layout acts as a plain container that still hosts the Ask Kai
-// teleport target. New appearance only. A function, like `hasTitle`, so the slot presence
-// is re-read at render time.
-const isEmptyHeader = (): boolean => newAppearance.value && !hasTitle() && !hasBreadcrumbs.value
+// teleport target. A function, like `hasTitle`, so the slot presence is re-read at render time.
+const isEmptyHeader = (): boolean => !hasTitle() && !hasBreadcrumbs.value
 
 // Gates both the tab row and the router-view it enables: the two must switch together,
 // or an empty page would route to tab content with no tab bar to switch it with.
 const renderTabs = (): boolean => hasTabs.value && !isEmptyHeader()
 
 // The header carries either tabs or an anchor navigation bar, never both: tabs own the row they
-// render, and a page that declares both is treated as a tabbed page. The bar is part of the new
-// appearance's single-row header, so it is not rendered in the default appearance at all.
-const hasAnchorNavigation = computed((): boolean => newAppearance.value && !hasTabs.value && !!(anchors && anchors.length))
+// render, and a page that declares both is treated as a tabbed page.
+const hasAnchorNavigation = computed((): boolean => !hasTabs.value && !!(anchors && anchors.length))
 
 // The sticky aside must clear the sticky header, whose height changes with the tab row.
 // The extra space keeps the gap the content container's padding gives it at rest.
@@ -229,28 +196,6 @@ const isFavorite = computed((): boolean =>
   (('isFavorite' in pageShortcutsContext &&
   typeof pageShortcutsContext.isFavorite === 'function' &&
   pageShortcutsContext.isFavorite(pageShortcutData) === true)))
-
-/** Handle navigation back via the backTo prop */
-const navigateBack = async () => {
-  if (!backTo) {
-    return
-  }
-
-  // If backTo is a RouteLocationRaw
-  if (typeof backTo === 'object') {
-    router.push(backTo)
-    return
-  }
-
-  // backTo is a string
-  // If navigateTo is undefined
-  if (typeof navigateTo !== 'function') {
-    window.location.href = backTo
-    return
-  }
-
-  await navigateTo(backTo)
-}
 
 /**
  * PageLayout supports nesting: when a child PageLayout is rendered inside a parent,
@@ -313,7 +258,7 @@ watch([() => pageShortcutData, () => route?.fullPath], () => {
 // Roughly 1.6x the 25ch cap already applied to each breadcrumb item, so a long title
 // stays the most prominent item in the row without swallowing it.
 $page-layout-title-max-width: 40ch;
-// Height of the new appearance's single-row header. Only applied when there are no tabs.
+// Height of the single-row header. Only applied when there are no tabs.
 $page-layout-header-height: 44px;
 
 .kong-ui-public-page-layout {
@@ -326,22 +271,42 @@ $page-layout-header-height: 44px;
   container-type: inline-size;
   font-family: var(--kui-font-family-text, $kui-font-family-text);
 
+  // Keep the header (and its tab row) in view while the page content scrolls beneath
+  // it. The header already paints its own background, so content does not show through.
   .page-layout-header {
     background-color: var(--kui-color-background, $kui-color-background);
     display: flex;
     flex-direction: column;
     gap: var(--kui-space-40, $kui-space-40);
+    position: sticky;
+    top: 0;
+    z-index: 3;
 
     .page-header-container {
-      align-items: flex-end;
+      align-items: center;
       display: flex;
       gap: var(--kui-space-30, $kui-space-30);
       justify-content: space-between;
-      padding: var(--kui-space-60, $kui-space-60) var(--kui-space-60, $kui-space-60) var(--kui-space-0, $kui-space-0) var(--kui-space-60, $kui-space-60);
+      padding: var(--kui-space-40, $kui-space-40) var(--kui-space-60, $kui-space-60) var(--kui-space-0, $kui-space-0) var(--kui-space-60, $kui-space-60);
 
+      // The title sits in the breadcrumb row, after the caret that KBreadcrumbs renders
+      // following the last crumb.
       .page-header-start {
+        align-items: center;
+        display: flex;
+        // Mirrors the spacing Kongponents puts between a divider and the crumb that
+        // follows it, so the title keeps the row's rhythm. Only applies when there are
+        // breadcrumbs to sit next to.
+        gap: var(--kui-space-20, $kui-space-20);
         // Allow this flex item to shrink below its content size so the title can truncate
         min-width: 0;
+
+        // Keep the breadcrumbs and any title-after content intact; the title is the
+        // element that gives up space when the row runs out of room.
+        .header-breadcrumbs,
+        .title-after-container {
+          flex-shrink: 0;
+        }
 
         .header-breadcrumbs {
           &:deep(.breadcrumbs-item-container) {
@@ -360,41 +325,42 @@ $page-layout-header-height: 44px;
         }
 
         .title-container {
-          align-items: flex-end;
+          align-items: center;
           display: flex;
           gap: var(--kui-space-20, $kui-space-20);
+          // As a flex item the title container defaults to `min-width: auto`, which
+          // refuses to shrink below its content. Without this a long title pushes the
+          // header wider than its container and runs under the page actions instead of
+          // truncating.
+          min-width: 0;
 
-          .navigate-back,
-          .favorite-button {
-            background-color: var(--kui-color-background-transparent, $kui-color-background-transparent);
-            border: none;
-            border-radius: var(--kui-border-radius-20, $kui-border-radius-20);
-            color: var(--kui-color-text-neutral, $kui-color-text-neutral);
-            cursor: pointer;
-            outline: none;
-            padding: var(--kui-space-20, $kui-space-20);
-            transition: background-color 0.2s ease-in, color 0.2s ease-in;
-
-            &:hover {
-              color: var(--kui-color-text, $kui-color-text);
-            }
-
-            &:focus-visible {
-              box-shadow: var(--kui-shadow-focus, $kui-shadow-focus);
-            }
-          }
-
+          // The title reads as the last item in the breadcrumb row: same size as the
+          // crumbs (whose scale comes from Kongponents), just heavier and darker.
           .page-layout-title-wrapper {
+            // The `> *` rule below covers both the default `<h1>` and any element slotted
+            // into `#title`, but a slot holding a bare text node has no element to match.
+            // Repeating the scale, cap and truncation here keeps raw text in parity, and
+            // also makes the `ch` cap resolve against the same font size either way.
+            color: var(--kui-color-text, $kui-color-text);
+            font-size: var(--kui-font-size-20, $kui-font-size-20);
+            font-weight: var(--kui-font-weight-semibold, $kui-font-weight-semibold);
+            line-height: var(--kui-line-height-20, $kui-line-height-20);
+            max-width: $page-layout-title-max-width;
             // Allow this flex item to shrink so its child title can truncate with an ellipsis
             min-width: 0;
             overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
 
             > * {
               color: var(--kui-color-text, $kui-color-text);
-              font-size: var(--kui-font-size-50, $kui-font-size-50);
+              font-size: var(--kui-font-size-20, $kui-font-size-20);
               font-weight: var(--kui-font-weight-semibold, $kui-font-weight-semibold);
-              line-height: var(--kui-line-height-40, $kui-line-height-40);
+              line-height: var(--kui-line-height-20, $kui-line-height-20);
               margin: var(--kui-space-0, $kui-space-0);
+              // Cap the title so it cannot crowd out the breadcrumbs on a wide viewport.
+              // Below this it truncates to whatever space the row leaves it.
+              max-width: $page-layout-title-max-width;
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
@@ -407,11 +373,21 @@ $page-layout-header-height: 44px;
             margin-left: var(--kui-space-20, $kui-space-20);
 
             .favorite-button {
+              background-color: var(--kui-color-background-transparent, $kui-color-background-transparent);
+              border: none;
+              border-radius: var(--kui-border-radius-20, $kui-border-radius-20);
               color: var(--kui-color-text-neutral-weak, $kui-color-text-neutral-weak);
+              cursor: pointer;
+              outline: none;
               padding: var(--kui-space-0, $kui-space-0);
+              transition: background-color 0.2s ease-in, color 0.2s ease-in;
 
               &:hover {
                 color: var(--kui-color-text-neutral, $kui-color-text-neutral);
+              }
+
+              &:focus-visible {
+                box-shadow: var(--kui-shadow-focus, $kui-shadow-focus);
               }
 
               &.active {
@@ -436,89 +412,10 @@ $page-layout-header-height: 44px;
       }
     }
 
-    // No tabs: border the header's bottom. An empty-state header (no title, no
-    // breadcrumbs, new appearance) skips the border, so the layout reads as a plain container.
-    &:not(:has(.page-layout-tabs)):not(.is-empty) {
-      .page-header-container {
-        border-bottom: var(--kui-border-width-10, $kui-border-width-10) solid var(--kui-color-border, $kui-color-border);
-        padding: var(--kui-space-60, $kui-space-60);
-      }
-    }
-  }
-
-  // New appearance: the title moves up into the breadcrumb row, sitting after the caret
-  // that KBreadcrumbs renders following the last crumb.
-  &.new-appearance {
-    // Keep the header (and its tab row) in view while the page content scrolls beneath
-    // it. The header already paints its own background, so content does not show through.
-    .page-layout-header {
-      position: sticky;
-      top: 0;
-      z-index: 3;
-    }
-
-    // Selectors mirror the default appearance's nesting depth so these rules win on
-    // specificity rather than relying on source order.
-    .page-layout-header .page-header-container {
-      align-items: center;
-      padding: var(--kui-space-40, $kui-space-40) var(--kui-space-60, $kui-space-60) var(--kui-space-0, $kui-space-0) var(--kui-space-60, $kui-space-60);
-
-      .page-header-start {
-        align-items: center;
-        display: flex;
-        // Mirrors the spacing Kongponents puts between a divider and the crumb that
-        // follows it, so the title keeps the row's rhythm. Only applies when there are
-        // breadcrumbs to sit next to.
-        gap: var(--kui-space-20, $kui-space-20);
-
-        .title-container {
-          align-items: center;
-          // As a flex item the title container defaults to `min-width: auto`, which
-          // refuses to shrink below its content. Without this a long title pushes the
-          // header wider than its container and runs under the page actions instead of
-          // truncating.
-          min-width: 0;
-
-          // The title reads as the last item in the breadcrumb row: same size as the
-          // crumbs (whose scale comes from Kongponents), just heavier and darker.
-          .page-layout-title-wrapper {
-            // The `> *` rule below covers both the default `<h1>` and any element slotted
-            // into `#title`, but a slot holding a bare text node has no element to match.
-            // Repeating the scale, cap and truncation here keeps raw text in parity, and
-            // also makes the `ch` cap resolve against the same font size either way.
-            color: var(--kui-color-text, $kui-color-text);
-            font-size: var(--kui-font-size-20, $kui-font-size-20);
-            font-weight: var(--kui-font-weight-semibold, $kui-font-weight-semibold);
-            line-height: var(--kui-line-height-20, $kui-line-height-20);
-            max-width: $page-layout-title-max-width;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-
-            > * {
-              font-size: var(--kui-font-size-20, $kui-font-size-20);
-              line-height: var(--kui-line-height-20, $kui-line-height-20);
-              // Cap the title so it cannot crowd out the breadcrumbs on a wide viewport.
-              // Below this it truncates to whatever space the row leaves it; the ellipsis
-              // itself comes from the default appearance's rules.
-              max-width: $page-layout-title-max-width;
-            }
-          }
-        }
-
-        // Keep the breadcrumbs and any title-after content intact; the title is the
-        // element that gives up space when the row runs out of room.
-        .header-breadcrumbs,
-        .title-after-container {
-          flex-shrink: 0;
-        }
-      }
-    }
-
     // Without tabs the header is a single row, fixed to the height of the top bar it
     // mirrors so it stays consistent whatever the row holds. With tabs it has to grow to
     // fit the tab row, so no height is set there.
-    // Mirrors the default appearance's own `:not(:has())` rule so this wins on specificity.
-    .page-layout-header:not(:has(.page-layout-tabs)) {
+    &:not(:has(.page-layout-tabs)) {
       // Set on the container rather than the header: the container is what carries the
       // bottom border and the padding in this case, so sizing the header alone would
       // just let the container overflow it.
@@ -528,22 +425,24 @@ $page-layout-header-height: 44px;
         height: $page-layout-header-height;
         padding: var(--kui-space-40, $kui-space-40) var(--kui-space-60, $kui-space-60);
       }
+
+      // An empty-state header (no title, no breadcrumbs) skips the border, so the layout
+      // reads as a plain container.
+      &:not(.is-empty) .page-header-container {
+        border-bottom: var(--kui-border-width-10, $kui-border-width-10) solid var(--kui-color-border, $kui-color-border);
+      }
     }
 
     // The empty-state row holds only the actions area; `space-between` pins a lone
     // child to the start, so it needs `flex-end` to stay on the right.
-    .page-layout-header.is-empty .page-header-container {
+    &.is-empty .page-header-container {
       justify-content: flex-end;
       padding-bottom: var(--kui-space-0, $kui-space-0);
-    }
-
-    .page-layout-content-container {
-      background-color: var(--kui-color-background, $kui-color-background);
     }
   }
 
   .page-layout-content-container {
-    background-color: var(--kui-color-background-neutral-weakest, $kui-color-background-neutral-weakest);
+    background-color: var(--kui-color-background, $kui-color-background);
     display: flex;
     // Aside is first in the DOM so its heading (usually AboutCard's) ranks early in the
     // outline; reversing puts it back after the content visually — below it at this width.

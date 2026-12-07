@@ -1,11 +1,12 @@
 import { ref, shallowRef } from 'vue'
 import MeteringAndBillingForm from './MeteringAndBillingForm.vue'
 import { FORMS_CONFIG } from '../../const'
+import { FEATURE_FLAGS } from '../../../../constants'
 import { PLUGIN_FORM_FIELD_ERRORS } from '../../field-errors'
 import type { FieldError, FormSchema } from '@kong-ui-public/freeform'
 import type { PluginFormFieldErrors } from '../../field-errors'
 
-const createSchema = (): FormSchema => ({
+const createSchema = ({ advanced = true }: { advanced?: boolean } = {}): FormSchema => ({
   type: 'record',
   fields: [{
     config: {
@@ -24,11 +25,12 @@ const createSchema = (): FormSchema => ({
           subject: {
             type: 'record',
             fields: [
-              { look_up_value_in: { type: 'string', one_of: ['header', 'query', 'uri_captures', 'shared_variables', 'route_tags'] } },
+              { look_up_value_in: { type: 'string', default: 'consumer', one_of: ['consumer', 'header', 'query', 'uri_captures', 'shared_variables', 'route_tags'] } },
               { field: { type: 'string' } },
             ],
           },
         },
+        ...(advanced ? [{ subject_advanced: { type: 'string', required: false, len_min: 1, len_max: 256, expressible: true } }] : []),
         {
           queue: {
             type: 'record',
@@ -43,8 +45,16 @@ const createSchema = (): FormSchema => ({
         { attributes: { type: 'array', elements: { type: 'record', fields: [{ look_up_value_in: { type: 'string' } }, { event_property_name: { type: 'string' } }] } } },
       ],
     },
-  }],
-})
+  }, ...(advanced
+    ? [{
+      expressions: {
+        type: 'record',
+        required: false,
+        fields: [{ subject_advanced: { type: 'string', expressible_kong_type: 'string', len_max: 1024, len_min: 0 } }],
+      },
+    }]
+    : [])],
+} as FormSchema)
 
 const mountForm = (options: {
   isEditing?: boolean
@@ -52,16 +62,36 @@ const mountForm = (options: {
   geoApiServerUrl?: string
   app?: 'konnect' | 'kongManager'
   fieldErrors?: PluginFormFieldErrors
+  /** Whether the schema carries `subject_advanced` and its `expressions` twin, as a Gateway that has the field does */
+  advancedSchema?: boolean
+  /** The CEL editor feature (a Konnect flag, or Kong Manager's own setting) */
+  celEditor?: boolean
+  dataPlaneVersions?: string[]
+  gatewayVersion?: string
 }) => {
-  const { isEditing = false, model = {}, geoApiServerUrl, app = 'konnect', fieldErrors } = options
+  const {
+    isEditing = false, model = {}, geoApiServerUrl, app = 'konnect', fieldErrors,
+    advancedSchema = true, celEditor = false, dataPlaneVersions, gatewayVersion,
+  } = options
 
   const formsConfig = app === 'konnect'
-    ? { app: 'konnect' as const, apiBaseUrl: '/us/kong-api', controlPlaneId: '123', ...(geoApiServerUrl ? { geoApiServerUrl } : {}) }
-    : { app: 'kongManager' as const, apiBaseUrl: '/kong-manager' }
+    ? {
+      app: 'konnect' as const,
+      apiBaseUrl: '/us/kong-api',
+      controlPlaneId: '123',
+      ...(geoApiServerUrl ? { geoApiServerUrl } : {}),
+      ...(dataPlaneVersions ? { dataPlaneVersions } : {}),
+    }
+    : {
+      app: 'kongManager' as const,
+      apiBaseUrl: '/kong-manager',
+      enableCelEditor: celEditor,
+      ...(gatewayVersion ? { gatewayInfo: { edition: 'enterprise', version: gatewayVersion } } : {}),
+    }
 
   cy.mount(MeteringAndBillingForm, {
     props: {
-      schema: createSchema(),
+      schema: createSchema({ advanced: advancedSchema }),
       model,
       isEditing,
       pluginName: 'metering-and-billing',
@@ -70,6 +100,7 @@ const mountForm = (options: {
     global: {
       provide: {
         [FORMS_CONFIG]: formsConfig,
+        [FEATURE_FLAGS.KM_PLUGINS_CEL_EXPRESSION_EDITOR]: celEditor,
         ...(fieldErrors ? { [PLUGIN_FORM_FIELD_ERRORS]: fieldErrors } : {}),
       },
     },
@@ -174,5 +205,280 @@ describe('MeteringAndBillingForm - collapsible sections', () => {
       errors.value = [{ path: 'config.ingest_endpoint', message: 'invalid URL' }]
     })
     cy.getTestId('ff-config.ingest_endpoint').should('be.visible').and('have.focus')
+  })
+})
+
+describe('MeteringAndBillingForm - subject', () => {
+  const MODE = 'ff-config.subject.look_up_value_in'
+  const pickMode = (value: string) => {
+    cy.getTestId(MODE).click()
+    cy.getTestId('ff-enum-config.subject.look_up_value_in-items').findTestId(`select-item-${value}`).click()
+  }
+  const lastFormChange = () => cy.get('@onFormChange').its('lastCall.args.0')
+
+  describe('the advanced option', () => {
+    it('is offered next to the lookups when the schema has subject_advanced', () => {
+      mountForm({})
+
+      cy.getTestId(MODE).click()
+      cy.getTestId('ff-enum-config.subject.look_up_value_in-items').within(() => {
+        cy.getTestId('select-item-consumer').should('exist')
+        cy.getTestId('select-item-header').should('exist')
+        cy.getTestId('select-item-__advanced').should('contain.text', 'Advanced expression')
+      })
+    })
+
+    it('is not offered when the schema has no subject_advanced', () => {
+      mountForm({ advancedSchema: false })
+
+      cy.getTestId(MODE).click()
+      cy.getTestId('ff-enum-config.subject.look_up_value_in-items').within(() => {
+        cy.getTestId('select-item-header').should('exist')
+        cy.getTestId('select-item-__advanced').should('not.exist')
+      })
+    })
+
+    it('shows the field name only for a lookup by header or query', () => {
+      mountForm({})
+
+      cy.getTestId('ff-config.subject.field').should('not.exist')
+      pickMode('header')
+      cy.getTestId('ff-config.subject.field').should('be.visible')
+      pickMode('uri_captures')
+      cy.getTestId('ff-config.subject.field').should('not.exist')
+    })
+  })
+
+  describe('switching modes', () => {
+    it('hides the lookups and shows the expression and the fallback subject', () => {
+      mountForm({})
+      pickMode('header')
+      cy.getTestId('ff-config.subject.field').type('x-customer-id')
+
+      pickMode('__advanced')
+
+      cy.getTestId('ff-config.subject.field').should('not.exist')
+      cy.getTestId('ff-expressions.subject_advanced').should('be.visible')
+      cy.getTestId('ff-config.subject_advanced').should('be.visible').and('have.value', 'unattributed')
+      // The fallback has no collapsed expression editor of its own
+      cy.getTestId('ff-expression-config.subject_advanced').should('not.exist')
+      cy.getTestId(MODE).should('have.value', 'Advanced expression')
+    })
+
+    it('resets the basic subject to its default while the expression is on', () => {
+      mountForm({})
+      pickMode('header')
+      cy.getTestId('ff-config.subject.field').type('x-customer-id')
+
+      pickMode('__advanced')
+
+      lastFormChange().should((payload: any) => {
+        // Its hidden fields are still validated by the Gateway, so none may be left half-filled
+        expect(payload.config.subject.look_up_value_in).to.equal('consumer')
+        expect(payload.config.subject.field ?? null).to.equal(null)
+        expect(payload.config.subject_advanced).to.equal('unattributed')
+      })
+    })
+
+    it('restores the basic subject and clears both halves of the expression when switching back', () => {
+      mountForm({})
+      pickMode('header')
+      cy.getTestId('ff-config.subject.field').type('x-customer-id')
+      pickMode('__advanced')
+      cy.getTestId('ff-expressions.subject_advanced').type('consumer.username')
+      cy.getTestId('ff-config.subject_advanced').clear()
+      cy.getTestId('ff-config.subject_advanced').type('billing-fallback')
+
+      pickMode('header')
+
+      cy.getTestId('ff-expressions.subject_advanced').should('not.exist')
+      cy.getTestId('ff-config.subject.field').should('have.value', 'x-customer-id')
+      lastFormChange().should((payload: any) => {
+        expect(payload.config.subject).to.deep.include({ look_up_value_in: 'header', field: 'x-customer-id' })
+        expect(payload.config.subject_advanced ?? null).to.equal(null)
+        expect(payload.expressions?.subject_advanced ?? null).to.equal(null)
+      })
+    })
+  })
+
+  describe('editing a saved plugin', () => {
+    it('opens in advanced mode when it has a subject_advanced', () => {
+      mountForm({
+        isEditing: true,
+        model: {
+          config: { subject_advanced: 'acme-fallback', subject: { look_up_value_in: 'consumer' } },
+          expressions: { subject_advanced: 'http.headers.x_tenant_id' },
+        },
+      })
+
+      cy.getTestId(MODE).should('have.value', 'Advanced expression')
+      cy.getTestId('ff-config.subject_advanced').should('have.value', 'acme-fallback')
+      cy.getTestId('ff-expressions.subject_advanced').should('be.visible')
+      cy.getTestId('ff-config.subject.field').should('not.exist')
+    })
+
+    it('opens in basic mode without one, keeping the saved lookup', () => {
+      mountForm({
+        isEditing: true,
+        model: { config: { subject: { look_up_value_in: 'header', field: 'x-customer-id' } } },
+      })
+
+      cy.getTestId(MODE).should('have.value', 'header')
+      cy.getTestId('ff-config.subject.field').should('have.value', 'x-customer-id')
+      cy.getTestId('ff-expressions.subject_advanced').should('not.exist')
+    })
+
+    it('stays in basic mode on a schema without subject_advanced', () => {
+      mountForm({
+        advancedSchema: false,
+        isEditing: true,
+        model: { config: { subject_advanced: 'acme-fallback', subject: { look_up_value_in: 'consumer' } } },
+      })
+
+      cy.getTestId(MODE).should('not.have.value', 'Advanced expression')
+      cy.getTestId('ff-config.subject_advanced').should('not.exist')
+    })
+  })
+
+  describe('payload', () => {
+    it('puts the expression at the root, beside config, not under it', () => {
+      mountForm({ celEditor: false })
+      pickMode('__advanced')
+
+      cy.getTestId('ff-expressions.subject_advanced').type('consumer.username')
+      cy.getTestId('ff-config.subject_advanced').clear()
+      cy.getTestId('ff-config.subject_advanced').type('billing-fallback')
+
+      lastFormChange().should((payload: any) => {
+        expect(payload.config.subject_advanced).to.equal('billing-fallback')
+        expect(payload.expressions.subject_advanced).to.equal('consumer.username')
+        expect(payload.config).to.not.have.property('expressions')
+        expect(payload.config).to.not.have.property('subject_advanced_expression')
+      })
+    })
+
+    it('submits a fallback subject on its own, with no expression', () => {
+      mountForm({})
+      pickMode('__advanced')
+
+      lastFormChange().should((payload: any) => {
+        expect(payload.config.subject_advanced).to.equal('unattributed')
+        expect(payload.expressions?.subject_advanced ?? null).to.equal(null)
+      })
+    })
+
+    it('marks the fallback subject required, and flags it when an expression has none', () => {
+      mountForm({})
+      pickMode('__advanced')
+
+      // The expression is optional: only the fallback is marked
+      cy.getTestId('ff-config.subject_advanced').closest('.k-input').find('.required, [class*="required"]').should('exist')
+      cy.getTestId('ff-expressions.subject_advanced').closest('.cel-input, .k-input').find('.required').should('not.exist')
+
+      cy.getTestId('ff-expressions.subject_advanced').type('consumer.username')
+      cy.getTestId('ff-config.subject_advanced').clear()
+      cy.contains('Enter a fallback subject').should('be.visible')
+    })
+  })
+
+  describe('examples', () => {
+    it('replaces the expression with an example', () => {
+      mountForm({})
+      pickMode('__advanced')
+      cy.getTestId('ff-expressions.subject_advanced').type('route.name')
+
+      cy.getTestId('ff-mb-subject-examples').contains('button', 'Tenant header, else consumer').click()
+
+      lastFormChange().its('expressions.subject_advanced')
+        .should('equal', 'http.headers.x_tenant_id != null ? http.headers.x_tenant_id : consumer.username')
+      cy.getTestId('ff-expressions.subject_advanced').should('have.value', 'http.headers.x_tenant_id != null ? http.headers.x_tenant_id : consumer.username')
+    })
+
+    // Kong Identity principals are a Konnect concept, so an example built on
+    // `principal.*` would be dead wording in Kong Manager. Nothing here is
+    // host-specific, so no example needs a host of its own.
+    it('offers no example that only applies to one host', () => {
+      mountForm({})
+      pickMode('__advanced')
+
+      cy.getTestId('ff-mb-subject-examples').should('not.contain.text', 'Konnect principal')
+    })
+  })
+
+  describe('the CEL editor feature', () => {
+    it('edits the expression in the CEL editor when it is on', () => {
+      mountForm({ celEditor: true })
+      pickMode('__advanced')
+
+      cy.get('.cel-input').should('have.length', 1)
+      cy.getTestId('ff-expressions.subject_advanced').should('have.class', 'cel-input')
+    })
+
+    it('degrades the expression to a plain string input when it is off', () => {
+      mountForm({ celEditor: false })
+      pickMode('__advanced')
+
+      cy.get('.cel-input').should('not.exist')
+      cy.getTestId('ff-expressions.subject_advanced').should('be.visible').and('not.have.class', 'cel-input')
+        .type('consumer.username')
+      lastFormChange().its('expressions.subject_advanced').should('equal', 'consumer.username')
+    })
+
+    it('does the same in Kong Manager, where the setting is its own', () => {
+      mountForm({ app: 'kongManager', celEditor: false })
+      pickMode('__advanced')
+
+      cy.get('.cel-input').should('not.exist')
+      cy.getTestId('ff-expressions.subject_advanced').should('be.visible')
+    })
+  })
+
+  describe('data plane version warning', () => {
+    const WARNING = 'ff-mb-subject-dp-version-alert'
+
+    it('warns when a data plane is on 3.16', () => {
+      mountForm({ dataPlaneVersions: ['3.16'] })
+      pickMode('__advanced')
+
+      cy.getTestId(WARNING).should('be.visible').and('contain.text', 'Needs data plane 3.17 or later')
+    })
+
+    it('warns when any one of several data planes is older', () => {
+      mountForm({ dataPlaneVersions: ['3.17.0.0', '3.15.1.0'] })
+      pickMode('__advanced')
+
+      cy.getTestId(WARNING).should('be.visible')
+    })
+
+    it('does not warn when every data plane is on 3.17', () => {
+      mountForm({ dataPlaneVersions: ['3.17', '3.17.0.1'] })
+      pickMode('__advanced')
+
+      cy.getTestId('ff-config.subject_advanced').should('be.visible')
+      cy.getTestId(WARNING).should('not.exist')
+    })
+
+    it('does not warn without a known data plane', () => {
+      mountForm({})
+      pickMode('__advanced')
+
+      cy.getTestId('ff-config.subject_advanced').should('be.visible')
+      cy.getTestId(WARNING).should('not.exist')
+    })
+
+    it('warns in Kong Manager on a Gateway older than 3.17', () => {
+      mountForm({ app: 'kongManager', gatewayVersion: '3.16.0.0' })
+      pickMode('__advanced')
+
+      cy.getTestId(WARNING).should('be.visible')
+    })
+
+    it('does not warn in Kong Manager on 3.17', () => {
+      mountForm({ app: 'kongManager', gatewayVersion: '3.17.0.0' })
+      pickMode('__advanced')
+
+      cy.getTestId('ff-config.subject_advanced').should('be.visible')
+      cy.getTestId(WARNING).should('not.exist')
+    })
   })
 })

@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.18.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-keys%403.18.10...%40kong-ui-public%2Fentities-keys%403.18.11) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/entities-keys
+
+
+
+
+
+## [3.18.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-keys%403.18.9...%40kong-ui-public%2Fentities-keys%403.18.10) (2026-12-03)
+
+**Note:** Version bump only for package @kong-ui-public/entities-keys
+
+
+
+
+
+## [3.18.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-keys%403.18.8...%40kong-ui-public%2Fentities-keys%403.18.9) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [3.18.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-keys%403.18.7...%40kong-ui-public%2Fentities-keys%403.18.8) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/entities-keys
+
+
+
+
+
 ## [3.18.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-keys%403.18.6...%40kong-ui-public%2Fentities-keys%403.18.7) (2026-11-25)
 
 ### Bug Fixes

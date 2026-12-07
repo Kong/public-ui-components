@@ -1,20 +1,20 @@
-import { cloneDeep, isEqual, isFunction, omit } from 'lodash-es'
+import { cloneDeep, get, isEqual, isFunction, omit } from 'lodash-es'
 import { createInjectionState } from '@vueuse/core'
-import { createRenderRuleRegistry } from './render-rules'
+import { createRenderRuleRegistry, meetsDependency } from './render-rules'
 import { FIELD_RENDERER_SLOTS, FIELD_RENDERERS } from './constants'
-import { computed, provide, reactive, ref, toRef, toValue, useSlots, watch } from 'vue'
+import { computed, onBeforeUpdate, provide, reactive, ref, toRef, toValue, useSlots, watch } from 'vue'
 import { useSchemaHelpers } from './schema'
 import { findExpressionSourceRecord, toSourcePath } from './expression-paths'
 import * as utils from '../utils'
 import { useKeyIdMap } from './key-id-map'
 import { createFieldReveal } from './reveal'
 import { createFieldErrors } from './errors'
-import { coversFieldPath, flattenRevealTree, matchesContainer, scanRevealTree } from './reveal-tree'
+import { scanRevealTree } from './reveal-tree'
 
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
 import type { EmptyValue, FieldError, FormConfig, MatchMap, RenderRules } from '../types'
 import type { FormSchema, UnionFieldSchema } from '../form-schema'
-import type { RevealContainerQuery, RevealNode } from './reveal-tree'
+import type { FieldCover } from './reveal-tree'
 
 export const [provideFormShared, useOptionalFormShared] = createInjectionState(
   function createFormShared<T extends Record<string, any> = Record<string, any>>(options: {
@@ -182,51 +182,94 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
     }
 
     /**
-     * The fields the form's content renders and the containers they sit in,
-     * mounted or not, see `scanRevealTree`. Empty when the form renders the
-     * fields of its schema itself.
+     * The fields the form's content renders, mounted or not, see
+     * `scanRevealTree`. Empty when the form renders the fields of its schema
+     * itself.
      */
-    const revealTree = computed<RevealNode[]>(() => {
+    // The slots are not reactive: a parent that renders again passes new ones
+    // (e.g. a field name it picks before the slot), and the form updates
+    const slotsVersion = ref(0)
+    onBeforeUpdate(() => {
+      slotsVersion.value++
+    })
+    // While the content's slots run to scan them: what they read of the tree
+    // then is not part of the tree
+    let scanning = false
+    const revealTree = computed<FieldCover[]>(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      slotsVersion.value
       if (!slots.default) {
         return []
       }
-      return scanRevealTree(slots.default({}))
+      scanning = true
+      try {
+        return scanRevealTree(slots.default({}))
+      } finally {
+        scanning = false
+      }
     })
-    const treeFields = computed(() => flattenRevealTree(revealTree.value))
+
+    /**
+     * Whether the render rules of a field of the tree hide the field at
+     * `fieldPath`. A field (e.g. an `ObjectField` with `renderRules`) registers
+     * its rules only as it mounts: until then, e.g. in a closed tab, they are
+     * read from the tree, so its hidden children don't count or open it.
+     */
+    function isHiddenByTreeRules(fieldPath: string): boolean {
+      if (scanning) {
+        return false
+      }
+      const parts = utils.toArray(fieldPath)
+      if (!parts.length) {
+        return false
+      }
+      const fieldName = parts[parts.length - 1]
+      const parentPath = utils.resolve(...parts.slice(0, -1))
+      return revealTree.value.some((field) => {
+        const dependency = field.path === parentPath ? field.renderRules?.dependencies?.[fieldName] : undefined
+        if (!dependency) {
+          return false
+        }
+        const [depName, expected] = dependency
+        return !meetsDependency(get(innerData, utils.toArray(utils.resolve(parentPath, depName))), expected)
+      })
+    }
+
+    /**
+     * Whether rules hide a field, for matching its errors and revealing it. The
+     * rules of fields that have not mounted count too, see `isHiddenByTreeRules`;
+     * they don't change the value the form submits.
+     */
+    function isHiddenForReveal(fieldPath: string): boolean {
+      return isPrunedAsHidden(fieldPath) || isHiddenByTreeRules(fieldPath)
+    }
+
+    function isHiddenForErrors(fieldPath: string): boolean {
+      return isFieldHidden(fieldPath) || isHiddenByTreeRules(fieldPath)
+    }
 
     const {
-      revealTarget, registerFieldElement, rememberField, findAnchor, getAnchoredFields,
-      isFieldRendered, findCoveringElement, reveal,
+      revealTarget, registerFieldElement, rememberField, findAnchor, onFieldMounted, fieldMounted,
+      onFieldUnmounting, fieldUnmounting,
+      containerTarget, containerOpened, isFieldRendered, findCoveringField, findCoveringElement, reveal,
     } = createFieldReveal({
       formData: innerData,
       getSchema: (path) => schemaHelpers.getSchema(path),
       getKey: keyIdMap.getKey,
-      getTreeFields: () => treeFields.value,
-      isFieldHidden: isPrunedAsHidden,
+      getTreeFields: () => revealTree.value,
+      isFieldHidden: isHiddenForReveal,
     })
 
-    const { getFieldErrors, getErrorsWhere, unmatchedErrors, onArrayItemRemoved, onMapKeyRenamed, onMapKeyRemoved } = createFieldErrors({
+    const { getFieldErrors, unmatchedErrors, onArrayItemRemoved, onArrayItemInserted, onMapKeyRenamed, onMapKeyRemoved } = createFieldErrors({
       errors: propsErrors,
       onChange: onErrorsChange,
       formData: innerData,
       getData: () => keyIdMap.deserialize(innerData),
       getSchema: (path) => schemaHelpers.getSchema(path),
       getKey: keyIdMap.getKey,
-      isFieldHidden,
+      isFieldHidden: isHiddenForErrors,
       isFieldRendered,
     })
-
-    /**
-     * The errors of the fields in the containers `query` picks, e.g. to show how
-     * many errors an inactive tab holds
-     */
-    function getContainerErrors(query: RevealContainerQuery): FieldError[] {
-      const treeCovers = treeFields.value.filter(field => field.containers.some(node => matchesContainer(node, query)))
-      // A field the tree doesn't hold sits in the containers of its anchor
-      const anchored = getAnchoredFields().filter(field => treeCovers.some(cover => coversFieldPath(cover, field.anchor)))
-      const covers = [...treeCovers, ...anchored]
-      return covers.length ? getErrorsWhere(path => covers.some(cover => coversFieldPath(cover, path))) : []
-    }
 
     return {
       /**
@@ -251,9 +294,15 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       registerFieldElement,
       rememberField,
       findAnchor,
+      onFieldMounted,
+      fieldMounted,
+      onFieldUnmounting,
+      fieldUnmounting,
+      containerTarget,
+      containerOpened,
+      findCoveringField,
       findCoveringElement,
       revealTree,
-      getContainerErrors,
       /**
        * Reveals the field at a data path, see `createFieldReveal`
        */
@@ -261,6 +310,7 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       getFieldErrors,
       unmatchedErrors,
       onArrayItemRemoved,
+      onArrayItemInserted,
       onMapKeyRenamed,
       onMapKeyRemoved,
     }

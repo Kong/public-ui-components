@@ -21,8 +21,7 @@
 
     <!-- The mode decides `config.principals`, which the API may reject, e.g. its directory -->
     <FieldControl
-      v-slot="{ errors }"
-      :exclude="['error_on_miss']"
+      v-slot="{ ownErrors }"
       name="config.principals"
     >
       <div>
@@ -59,7 +58,7 @@
         </div>
 
         <FieldErrors
-          :errors="errors"
+          :errors="ownErrors"
           path="config.principals"
         />
       </div>

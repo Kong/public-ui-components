@@ -3,6 +3,43 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.31.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.3...%40kong-ui-public%2Fentities-gateway-services%403.31.4) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/entities-gateway-services
+
+
+
+
+
+## [3.31.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.2...%40kong-ui-public%2Fentities-gateway-services%403.31.3) (2026-12-03)
+
+### Bug Fixes
+
+* **entities-shared:** send size to Konnect /search endpoints [KM-3821] ([#4150](https://github.com/Kong/public-ui-components/issues/4150)) ([e707b11](https://github.com/Kong/public-ui-components/commit/e707b11dbe7f7e9fc4ae28753d92304fe9dd0569))
+
+
+## [3.31.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.1...%40kong-ui-public%2Fentities-gateway-services%403.31.2) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [3.31.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.0...%40kong-ui-public%2Fentities-gateway-services%403.31.1) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/entities-gateway-services
+
+
+
+
+
+# [3.31.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.30.6...%40kong-ui-public%2Fentities-gateway-services%403.31.0) (2026-11-26)
+
+### Features
+
+* **entities-gateway-services:** add upstream HTTP version to service form ([#4129](https://github.com/Kong/public-ui-components/issues/4129)) ([8c6bdca](https://github.com/Kong/public-ui-components/commit/8c6bdcac4737ddc8f354964702dcf8c290b1e1d7))
+
+
 ## [3.30.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.30.5...%40kong-ui-public%2Fentities-gateway-services%403.30.6) (2026-11-23)
 
 **Note:** Version bump only for package @kong-ui-public/entities-gateway-services

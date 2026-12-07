@@ -42,12 +42,7 @@ export default function useFetcher(
       state.value = initialLoad.value ? { status: FetcherStatus.InitialLoad } : { status: FetcherStatus.Loading }
       initialLoad.value = false
 
-      let requestUrl = buildFetchUrl(fetcherParams)
-
-      // support for new filtering
-      if (requestUrl.includes('filter[name]')) {
-        requestUrl = `${requestUrl}&page[size]=${fetcherParams.pageSize}&page[number]=${fetcherParams.page}`
-      }
+      const requestUrl = withFilterPagination(buildFetchUrl(fetcherParams), fetcherParams)
 
       const res = await axiosInstance.get(requestUrl)
       // If the host app treats 4xx and 5xx responses as resolved through its validateStatus,
@@ -128,6 +123,28 @@ export default function useFetcher(
   const fetcherCacheKey = useFetcherCacheKey(cacheId)
 
   return { fetcher, fetcherState: state, fetcherCacheKey }
+}
+
+/**
+ * Add `page[size]`/`page[number]` to a name-filtered request.
+ *
+ * Konnect `/search` endpoints (KSearch) ignore these params and page with `size` and an
+ * `offset` cursor instead, which the url builder adds, so `/search` requests are left as-is.
+ */
+export function withFilterPagination(requestUrl: string, { pageSize, page }: TableDataFetcherParams): string {
+  if (!requestUrl.includes('filter[name]')) {
+    return requestUrl
+  }
+
+  try {
+    if (new URL(requestUrl, window.location.origin).pathname.endsWith('/search')) {
+      return requestUrl
+    }
+  } catch {
+    // Not a parseable URL: fall through to the legacy behavior
+  }
+
+  return `${requestUrl}&page[size]=${pageSize}&page[number]=${page}`
 }
 
 export function useFetcherCacheKey(cacheId?: string) {

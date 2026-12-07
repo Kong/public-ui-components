@@ -1,4 +1,5 @@
 // Cypress component test spec file
+import { defineComponent, h } from 'vue'
 import type { Router } from 'vue-router'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { type KongManagerPluginFormConfig, type KonnectPluginFormConfig } from '../types'
@@ -1568,6 +1569,132 @@ describe('<PluginForm />', () => {
 
         cy.getTestId('form-error').should('contain.text', 'name must be unique')
         cy.getTestId('ff-error-summary').should('not.exist')
+      })
+
+      describe('sticky actions', () => {
+        // `getTestId` yields a jQuery object, typed as an element
+        const getRect = (el: JQuery<HTMLElement> | Element) => Cypress.$(el)[0].getBoundingClientRect()
+
+        it('keeps the actions at the bottom of the viewport while the form scrolls', () => {
+          mountCors({ [FEATURE_FLAGS.KM_3728_PLUGIN_FORM_FIELD_ERRORS]: true })
+
+          cy.getTestId('form-actions').should('have.css', 'position', 'sticky')
+            .and('have.css', 'border-top-style', 'solid')
+          // The form is taller than the viewport, yet its actions show at the bottom
+          cy.getTestId('form-content').then(form => expect(getRect(form).bottom).to.be.greaterThan(Cypress.config('viewportHeight')))
+          cy.getTestId('form-actions').then(actions => expect(getRect(actions).bottom).to.be.closeTo(Cypress.config('viewportHeight'), 1))
+          cy.getTestId('plugin-create-form-submit').should('be.visible')
+        })
+
+        it('keeps the actions in place when the flag is off', () => {
+          mountCors({})
+
+          cy.getTestId('form-actions').should('have.css', 'position', 'static')
+        })
+
+        it('keeps the error summary above the actions', () => {
+          interceptKonnectCreatePlugin({ status: 400, mockData: validationErrors })
+          mountCors({ [FEATURE_FLAGS.KM_3728_PLUGIN_FORM_FIELD_ERRORS]: true })
+          submit()
+
+          cy.getTestId('ff-error-summary').should('be.visible')
+          cy.window().then(win => win.scrollTo(0, 0))
+          cy.getTestId('ff-error-summary').then((summary) => {
+            cy.getTestId('form-actions').then((actions) => {
+              expect(getRect(summary).bottom).to.be.closeTo(getRect(actions).top, 1)
+            })
+          })
+          // The summary sits right on the actions, so they drop their border
+          cy.getTestId('form-actions').should('have.css', 'border-top-style', 'none')
+            .and('have.css', 'margin-top', '0px')
+        })
+
+        it('keeps the one message of a failed save above the actions', () => {
+          interceptKonnectCreatePlugin({ status: 409, mockData: { message: 'name must be unique' } })
+          mountCors({ [FEATURE_FLAGS.KM_3728_PLUGIN_FORM_FIELD_ERRORS]: true })
+          submit()
+
+          cy.getTestId('form-error').should('contain.text', 'name must be unique')
+          // Saved from the top of the form: the message shows there, right on the actions
+          cy.window().then(win => win.scrollTo(0, 0))
+          cy.getTestId('form-error').then((error) => {
+            cy.getTestId('form-actions').then((actions) => {
+              expect(getRect(error).top).to.be.lessThan(getRect(actions).top)
+              expect(getRect(error).bottom).to.be.closeTo(getRect(actions).top, 1)
+            })
+          })
+          cy.getTestId('form-actions').should('have.css', 'border-top-style', 'none')
+            .and('have.css', 'margin-top', '0px')
+        })
+
+        describe('scroll padding', () => {
+          // The form in a scroll container with a padding of its own, like a host's layout
+          const ScrollHost = defineComponent({
+            props: { showForm: { type: Boolean, default: true } },
+            setup: props => () => h('div', {
+              'data-testid': 'scroll-host',
+              style: { height: '100vh', overflowY: 'auto', scrollPaddingBottom: '4px' },
+            }, props.showForm ? [h(PluginForm, { config: baseConfigKonnect, pluginType: 'cors' })] : []),
+          })
+
+          let setProps: ((props: { showForm: boolean }) => Promise<void>) | undefined
+
+          const mountInScrollHost = () => {
+            interceptKonnectSchema()
+            cy.mount(ScrollHost, {
+              global: { provide: { [FEATURE_FLAGS.KM_3728_PLUGIN_FORM_FIELD_ERRORS]: true } },
+              router,
+            }).then(({ wrapper }) => {
+              setProps = props => wrapper.setProps(props)
+            })
+            cy.wait('@getPluginSchema')
+          }
+
+          const getPadding = (host: JQuery<HTMLElement> | Element) => (Cypress.$(host)[0] as HTMLElement).style.scrollPaddingBottom
+
+          /** Checks the scroll container is padded by the height of the given sticky layers */
+          const shouldPadBy = (...selectors: string[]) => {
+            cy.getTestId('scroll-host').should((host) => {
+              const expected = selectors.reduce((sum, selector) => sum + getRect(Cypress.$(host).find(selector)[0]).height, 0)
+              expect(expected).to.be.greaterThan(0)
+              expect(parseFloat(getPadding(host))).to.be.closeTo(expected, 1)
+            })
+          }
+
+          it('pads the scroll container by the actions, so a focused field stops above them', () => {
+            mountInScrollHost()
+
+            shouldPadBy('[data-testid="form-actions"]')
+          })
+
+          it('pads the scroll container by the actions and the one message of a failed save', () => {
+            interceptKonnectCreatePlugin({ status: 409, mockData: { message: 'name must be unique' } })
+            mountInScrollHost()
+            submit()
+
+            cy.getTestId('form-error').should('contain.text', 'name must be unique')
+            shouldPadBy('[data-testid="form-actions"]', '[data-testid="form-error"]')
+          })
+
+          it('pads the scroll container by the actions and the error summary', () => {
+            interceptKonnectCreatePlugin({ status: 400, mockData: validationErrors })
+            mountInScrollHost()
+            submit()
+
+            cy.getTestId('ff-error-summary').should('be.visible')
+            // The container holds the sticky position: measure it, not the summary in it
+            shouldPadBy('[data-testid="form-actions"]', '.ff-error-summary-container')
+          })
+
+          it('gives the scroll container its own padding back once the form goes', () => {
+            mountInScrollHost()
+            shouldPadBy('[data-testid="form-actions"]')
+
+            cy.then(() => setProps?.({ showForm: false }))
+            cy.getTestId('form-actions').should('not.exist')
+            cy.getTestId('scroll-host').should(host => expect(getPadding(host)).to.equal('4px'))
+          })
+        })
       })
     })
 

@@ -64,8 +64,8 @@
       </FieldRenderer>
     </template>
 
-    <!-- `v-model` lets a reveal switch to the tab of a field (see `reveal-adapters.ts`) -->
-    <KTabs
+    <!-- `RevealTabs` switches to the tab of a field the form reveals -->
+    <RevealTabs
       v-model="activeTab"
       :tabs="TABS"
     >
@@ -152,18 +152,18 @@
           />
         </div>
       </template>
-    </KTabs>
+    </RevealTabs>
   </DynamicLayout>
 </template>
 
 <script setup lang="ts">
 import { AUTOFILL_SLOT, AUTOFILL_SLOT_NAME, FORMS_CONFIG } from '../../const'
-import { KExternalLink, KTabs } from '@kong/kongponents'
+import { KExternalLink } from '@kong/kongponents'
 import { computed, inject, onMounted, provide, ref } from 'vue'
 import useI18n from '../../../../composables/useI18n'
 import { FEATURE_FLAGS } from '../../../../constants'
 import DynamicLayout from '../../layout/DynamicLayout.vue'
-import { ArrayField, Field, FieldRenderer, ObjectField, StringField, generateCredentialSecret } from '@kong-ui-public/freeform'
+import { ArrayField, Field, FieldRenderer, ObjectField, RevealTabs, StringField, generateCredentialSecret } from '@kong-ui-public/freeform'
 import type { FormConfig, FormSchema, RenderRules } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
 import { usePluginContext } from '../../plugin-context'
@@ -172,7 +172,6 @@ import { isSingularClaimDeprecated, migrateDeprecatedClaim } from './useDeprecat
 import AuthMethodsField from './AuthMethodsField.vue'
 import ClientJwkField from './ClientJwkField.vue'
 import PrincipalsSection from './PrincipalsSection.vue'
-import './reveal-adapters'
 import VerifySignatureField from './VerifySignatureField.vue'
 
 import type { KongManagerBaseFormConfig, KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'

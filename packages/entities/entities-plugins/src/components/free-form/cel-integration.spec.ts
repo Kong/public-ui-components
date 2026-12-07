@@ -8,7 +8,7 @@ import { FORMS_CONFIG } from './const'
 import { FEATURE_FLAGS } from '../../constants'
 import schema from '../../../fixtures/schemas/acl'
 import rateLimitingSchema from '../../../fixtures/schemas/rate-limiting'
-import circuitBreakerSchema from '../../../fixtures/schemas/kong-circuit-breaker'
+import entitlementEnforcementSchema from '../../../fixtures/schemas/entitlement-enforcement'
 import { CelInput, Form, NumberField } from '@kong-ui-public/freeform'
 import { getCelCallables, getCelHint, getCelSubjectValues, getCelSuggestions } from '@kong-ui-public/monaco-editor/languages/cel'
 import type { CelKind } from '@kong-ui-public/monaco-editor/languages/cel'
@@ -212,14 +212,14 @@ describe('plugin form CEL rollout', () => {
     const wrapper = mount(PluginEntityForm, {
       props: {
         config: { ...config, dataPlaneVersions: ['3.17.0.0'] },
-        pluginName: 'kong-circuit-breaker',
-        rawSchema: { type: 'record', ...circuitBreakerSchema },
+        pluginName: 'entitlement-enforcement',
+        rawSchema: { type: 'record', ...entitlementEnforcementSchema },
         record: {},
       },
       global: { ...global, provide: { ...global.provide, [FEATURE_FLAGS.KM_2306_CONDITION_FIELD_314]: true } },
     })
     await vi.waitFor(() => expect(wrapper.get('[data-testid="ff-condition"]').classes()).toContain('cel-input'))
-    expect(wrapper.getComponent(Form).emitted('change')?.at(-1)?.[0]).toMatchObject({ config: { policy_circuit: { enabled: true } } })
+    expect(wrapper.getComponent(Form).emitted('change')?.at(-1)?.[0]).toMatchObject({ config: { entitlement_access_endpoint: expect.any(String) } })
   })
 
   it('selects CEL explicitly for MCP default and tool ACL rows', async () => {
