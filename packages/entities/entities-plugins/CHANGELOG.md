@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.14.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.13.3...%40kong-ui-public%2Fentities-plugins%4011.14.0) (2026-12-07)
+
+### Features
+
+* **entities-plugins:** add use_cluster_proxy to metering-and-billing ([#4162](https://github.com/Kong/public-ui-components/issues/4162)) ([ade194f](https://github.com/Kong/public-ui-components/commit/ade194f91e431ff831be02729d189b90b813ed74))
+
+
 ## [11.13.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.13.2...%40kong-ui-public%2Fentities-plugins%4011.13.3) (2026-12-07)
 
 **Note:** Version bump only for package @kong-ui-public/entities-plugins
