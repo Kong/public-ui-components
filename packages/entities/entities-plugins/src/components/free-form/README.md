@@ -245,6 +245,7 @@ Field-component and framework-composable tests (`free-form-basic.cy.ts`, `expres
 3. Add `component` only if the plugin needs a dedicated Vue form component; otherwise `CommonForm` is used automatically
 4. Add `fieldRenderers` for flat renderer overrides
 5. Add `renderRules` in the plugin config when free-form layout rules are needed
+6. If the plugin has a custom `component`, make it show field errors, or opt out with `fieldErrors: false` — see [Field errors](plugins/README.md#field-errors)
 
 Adding a new generic field type (not plugin-specific) is now done in `@kong-ui-public/freeform` — see its [Filler](../../../../../core/freeform/docs/filler.md#adding-a-new-field-type) doc.
 
@@ -283,3 +284,4 @@ When the field needs to write an "empty" value (the user clears it, or a mode sw
 | `KM_2262_CODE_MODE` | Enable form/code editor toggle in StandardLayout (applies to all plugins unless they opt out via `hide-editor-mode-switcher`) |
 | `KM_2306_CONDITION_FIELD_314` | Show the `condition` field in plugin forms |
 | `KM_2446_DATAKIT_JWT_NODES` | Show the Authentication group in the Datakit flow editor node panel |
+| `KM_3728_PLUGIN_FORM_FIELD_ERRORS` | Show a failed save's errors on the fields, listed in an error summary that reveals each field, and keep the form actions at the bottom of the viewport while the form scrolls (unless the form is a wizard step or the host teleports them). Credentials and plugins that opt out with `fieldErrors: false` (Datakit) keep the single error message |
