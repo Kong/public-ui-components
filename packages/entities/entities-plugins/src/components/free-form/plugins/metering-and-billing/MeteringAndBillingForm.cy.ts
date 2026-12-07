@@ -6,7 +6,7 @@ import { PLUGIN_FORM_FIELD_ERRORS } from '../../field-errors'
 import type { FieldError, FormSchema } from '@kong-ui-public/freeform'
 import type { PluginFormFieldErrors } from '../../field-errors'
 
-const createSchema = ({ advanced = true }: { advanced?: boolean } = {}): FormSchema => ({
+const createSchema = ({ advanced = true, clusterProxy = true }: { advanced?: boolean, clusterProxy?: boolean } = {}): FormSchema => ({
   type: 'record',
   fields: [{
     config: {
@@ -18,6 +18,7 @@ const createSchema = ({ advanced = true }: { advanced?: boolean } = {}): FormSch
         { meter_api_requests: { type: 'boolean', default: true } },
         { meter_ai_token_usage: { type: 'boolean', default: false } },
         { ssl_verify: { type: 'boolean', default: true } },
+        ...(clusterProxy ? [{ use_cluster_proxy: { type: 'boolean', default: false } }] : []),
         { timeout: { type: 'integer', default: 10000 } },
         { keepalive: { type: 'integer', default: 60000 } },
         { allow_status_codes: { type: 'array', elements: { type: 'string' } } },
@@ -64,6 +65,8 @@ const mountForm = (options: {
   fieldErrors?: PluginFormFieldErrors
   /** Whether the schema carries `subject_advanced` and its `expressions` twin, as a Gateway that has the field does */
   advancedSchema?: boolean
+  /** Whether the schema carries `use_cluster_proxy`, as a Gateway that has the field does */
+  clusterProxySchema?: boolean
   /** The CEL editor feature (a Konnect flag, or Kong Manager's own setting) */
   celEditor?: boolean
   dataPlaneVersions?: string[]
@@ -71,7 +74,7 @@ const mountForm = (options: {
 }) => {
   const {
     isEditing = false, model = {}, geoApiServerUrl, app = 'konnect', fieldErrors,
-    advancedSchema = true, celEditor = false, dataPlaneVersions, gatewayVersion,
+    advancedSchema = true, clusterProxySchema = true, celEditor = false, dataPlaneVersions, gatewayVersion,
   } = options
 
   const formsConfig = app === 'konnect'
@@ -91,7 +94,7 @@ const mountForm = (options: {
 
   cy.mount(MeteringAndBillingForm, {
     props: {
-      schema: createSchema({ advanced: advancedSchema }),
+      schema: createSchema({ advanced: advancedSchema, clusterProxy: clusterProxySchema }),
       model,
       isEditing,
       pluginName: 'metering-and-billing',
@@ -114,6 +117,7 @@ describe('MeteringAndBillingForm - schema defaults', () => {
     cy.getTestId('ff-config.ingest_endpoint').should('have.value', 'https://us.api.konghq.com/v3/openmeter/events')
     cy.getTestId('ff-config.meter_api_requests').should('be.checked')
     cy.getTestId('ff-config.ssl_verify').should('be.checked')
+    cy.getTestId('ff-config.use_cluster_proxy').should('not.be.checked')
     cy.getTestId('ff-config.timeout').should('have.value', '10000')
     cy.getTestId('ff-config.keepalive').should('have.value', '60000')
   })
@@ -123,8 +127,25 @@ describe('MeteringAndBillingForm - schema defaults', () => {
 
     cy.getTestId('ff-config.meter_api_requests').should('be.checked')
     cy.getTestId('ff-config.ssl_verify').should('be.checked')
+    cy.getTestId('ff-config.use_cluster_proxy').should('not.be.checked')
     cy.getTestId('ff-config.timeout').should('have.value', '10000')
     cy.getTestId('ff-config.keepalive').should('have.value', '60000')
+  })
+})
+
+describe('MeteringAndBillingForm - use_cluster_proxy', () => {
+  it('renders the field when the schema has use_cluster_proxy', () => {
+    mountForm({})
+
+    cy.getTestId('ff-config.use_cluster_proxy').should('exist').and('not.be.checked')
+  })
+
+  it('does not render the field, or an error alert, when the schema has no use_cluster_proxy', () => {
+    mountForm({ clusterProxySchema: false })
+
+    cy.getTestId('ff-config.ssl_verify').should('exist')
+    cy.getTestId('ff-config.use_cluster_proxy').should('not.exist')
+    cy.get('.k-alert').should('not.exist')
   })
 })
 

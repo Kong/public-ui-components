@@ -35,6 +35,15 @@
       </FieldRenderer>
       <FieldRenderer
         v-slot="slotProps"
+        :match="({ path }: { path: string }) => path === 'config.use_cluster_proxy'"
+      >
+        <BooleanField
+          v-bind="slotProps"
+          :description="t('plugins.free-form.metering-and-billing.fields.use_cluster_proxy.description')"
+        />
+      </FieldRenderer>
+      <FieldRenderer
+        v-slot="slotProps"
         :match="({ path }: { path: string }) => path === 'config.timeout'"
       >
         <NumberField
@@ -154,6 +163,10 @@
       />
       <Field name="config.api_token" />
       <Field name="config.ssl_verify" />
+      <Field
+        v-if="supportsClusterProxy"
+        name="config.use_cluster_proxy"
+      />
       <div class="ff-metering-billing-inline-row">
         <Field name="config.timeout" />
         <Field name="config.keepalive" />
@@ -185,6 +198,7 @@ import { computed, inject, provide, ref } from 'vue'
 import type { KonnectBaseFormConfig, KongManagerBaseFormConfig } from '@kong-ui-public/entities-shared'
 import { KLabel } from '@kong/kongponents'
 import DynamicLayout from '../../layout/DynamicLayout.vue'
+import type { RecordFieldSchema } from '@kong-ui-public/freeform'
 import { FieldRenderer, Field, BooleanField, NumberField, ArrayField, ObjectField, StringField } from '@kong-ui-public/freeform'
 import AdvancedFields from '../../components/AdvancedFields.vue'
 import CollapsibleSection from '../../components/CollapsibleSection.vue'
@@ -228,6 +242,12 @@ const formConfig = {
     return data
   },
 }
+
+// Older control planes return a schema without `use_cluster_proxy`: don't render the field
+const supportsClusterProxy = computed(() => {
+  const configSchema = props.schema?.fields?.find((field) => 'config' in field)?.config as RecordFieldSchema | undefined
+  return !!configSchema?.fields?.some((field) => 'use_cluster_proxy' in field)
+})
 
 const meteringExpanded = ref(true)
 const attributesExpanded = ref(true)

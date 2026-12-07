@@ -1322,6 +1322,9 @@
             "label": "Verify TLS certificate",
             "description": "Disable only for local development with self-signed certificates."
           },
+          "use_cluster_proxy": {
+            "description": "Send usage events through the data plane's proxy server when cluster proxy is enabled. Only http:// proxy servers are supported."
+          },
           "timeout": {
             "label": "Request timeout (ms)"
           },
