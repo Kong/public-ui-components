@@ -1,5 +1,11 @@
 import { RedisType, OauthAuthMethod, OauthClientSecretJwtAlg, OauthGrantType } from './types'
 
+/**
+ * The form config, provided by the host (e.g. `PluginEntityForm` in `@kong-ui-public/entities-plugins`).
+ * The same string key as in `@kong-ui-public/forms` and `@kong-ui-public/entities-plugins`, so it must not change.
+ */
+export const FORMS_CONFIG = 'kong-ui-forms-config'
+
 // Developer docs: Konnect-managed Redis
 export const MANAGED_CACHE_FOR_REDIS_DOC_URL = 'https://developer.konghq.com/dedicated-cloud-gateways/reference/#managed-cache-for-redis'
 

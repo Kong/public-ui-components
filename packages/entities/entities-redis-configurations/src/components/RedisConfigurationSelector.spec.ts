@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
-import { FORMS_CONFIG } from '@kong-ui-public/forms'
+import { FORMS_CONFIG } from '../constants'
 import RedisConfigurationSelector from './RedisConfigurationSelector.vue'
 
 const EXISTING_ID = 'redis-existing'

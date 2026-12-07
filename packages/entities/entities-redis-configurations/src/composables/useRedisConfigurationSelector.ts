@@ -4,7 +4,7 @@
  * Otherwise (KM/ legacy Konnect)- flat list with type badges on every row
  */
 import { computed, inject, onBeforeMount } from 'vue'
-import { FORMS_CONFIG } from '@kong-ui-public/forms'
+import { FORMS_CONFIG } from '../constants'
 import { getRedisType, inferRedisPartialManagedSource } from '../helpers'
 import {
   useDebouncedFilter,
