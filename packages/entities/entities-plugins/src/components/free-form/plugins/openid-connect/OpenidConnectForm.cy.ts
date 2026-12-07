@@ -400,6 +400,118 @@ describe('OpenidConnectForm', () => {
     })
   })
 
+  describe('field errors on the custom controls', () => {
+    const authMethodsError: FieldError = { path: 'config.auth_methods', message: 'unsupported auth method' }
+
+    it('shows an auth methods error on the multiselect and links to it (Konnect)', () => {
+      mountForm({ fieldErrors: [authMethodsError] })
+
+      cy.getTestId('auth-methods-multiselect').closest('.k-multiselect').should('contain.text', 'unsupported auth method')
+      clickTab('advanced')
+      cy.getTestId('ff-error-summary-item-config.auth_methods').find('.ff-error-summary-link').click()
+      cy.getTestId('auth-methods-multiselect').should('be.visible')
+      cy.getTestId('auth-methods-multiselect').closest('.k-multiselect').find(':focus').should('exist')
+    })
+
+    it('shows an auth methods error below the checkboxes and links to them (Kong Manager)', () => {
+      mountForm({ app: 'kongManager', fieldErrors: [authMethodsError] })
+
+      cy.getTestId('ff-field-errors-config.auth_methods').should('contain.text', 'unsupported auth method')
+      clickTab('advanced')
+      cy.getTestId('ff-error-summary-item-config.auth_methods').find('.ff-error-summary-link').click()
+      cy.getTestId(`auth-method-checkbox-${AUTH_METHOD_VALUES[0]}`).should('have.focus')
+    })
+
+    describe('principals', () => {
+      // Lookup on, so the settings are not disabled and a reveal can focus them. With a
+      // claim, so the form doesn't prefill one, which would drop its errors.
+      const lookupOnModel = (principals: Record<string, any> = {}) => createPrincipalsModel({
+        principals: { ...DEFAULT_PRINCIPALS_MODEL, enabled: true, principal_claim: ['sub'], ...principals },
+      })
+
+      it('shows a directory error on the mode cards and links to them', () => {
+        mountPrincipalsForm({
+          fieldErrors: [{ path: 'config.principals.directory', message: 'directory not found' }],
+        })
+
+        cy.getTestId('ff-field-errors-config.principals').should('contain.text', 'directory not found')
+        cy.getTestId('ff-error-summary-item-config.principals.directory').find('.ff-error-summary-link').click()
+        cy.getTestId('oidc-auth-mode-kong-identity').should('have.focus')
+      })
+
+      it('shows the principal lookup errors on their controls in the collapsed settings', () => {
+        const errors: FieldError[] = [
+          { path: 'config.principals.enabled', message: 'enabled error' },
+          { path: 'config.principals.principal_claim', message: 'length must be at least 1' },
+          { path: 'config.principals.error_on_miss', message: 'error on miss error' },
+          { path: 'config.principals.match_consumer', message: 'match consumer error' },
+          { path: 'config.principals.match_consumer_groups', message: 'match consumer groups error' },
+        ]
+        mountPrincipalsForm({ model: lookupOnModel(), fieldErrors: errors })
+
+        cy.getTestId('principals-token-claim').should('not.be.visible')
+        cy.getTestId('principals-token-claim').closest('.k-input').should('contain.text', 'length must be at least 1')
+        for (const path of ['enabled', 'error_on_miss', 'match_consumer', 'match_consumer_groups']) {
+          cy.getTestId(`ff-field-errors-config.principals.${path}`).should('contain.text', `${path.replace(/_/g, ' ')} error`)
+        }
+        for (const error of errors) {
+          cy.getTestId(`ff-error-summary-item-${error.path}`).find('.ff-error-summary-link').should('exist')
+        }
+      })
+
+      it('opens the collapsed settings to reveal a field in them', () => {
+        mountPrincipalsForm({
+          model: lookupOnModel(),
+          fieldErrors: [
+            { path: 'config.principals.match_consumer_groups', message: 'match consumer groups error' },
+            { path: 'config.principals.principal_claim', message: 'length must be at least 1' },
+          ],
+        })
+
+        cy.getTestId('principals-match-consumer-groups').should('not.be.visible')
+        cy.getTestId('ff-error-summary-item-config.principals.match_consumer_groups').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-match-consumer-groups').should('be.visible').and('have.focus')
+
+        // From another tab, too
+        clickTab('authorization')
+        cy.getTestId('ff-error-summary-item-config.principals.principal_claim').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-token-claim').should('be.visible').and('have.focus')
+      })
+
+      it('shows a custom identity name error on its input', () => {
+        mountPrincipalsForm({
+          model: lookupOnModel({ principal_by: 'my-identity', principal_claim: ['sub'] }),
+          isEditing: true,
+          fieldErrors: [{ path: 'config.principals.principal_by', message: 'unknown identity' }],
+        })
+
+        cy.getTestId('principals-custom-identity-name').closest('.k-input').should('contain.text', 'unknown identity')
+        cy.getTestId('ff-error-summary-item-config.principals.principal_by').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-custom-identity-name').should('be.visible').and('have.focus')
+      })
+
+      it('shows the jit errors on the cards and the claims input', () => {
+        mountPrincipalsForm({
+          withJit: true,
+          model: lookupOnModel({ jit: { all_claims: false, claims: ['email'] } }),
+          fieldErrors: [
+            { path: 'config.principals.jit', message: 'claims should not be set when all_claims is true' },
+            { path: 'config.principals.jit.claims', message: 'unsupported claims' },
+            { path: 'config.principals.jit.claims.0', message: 'unknown claim' },
+          ],
+        })
+
+        cy.getTestId('ff-field-errors-config.principals.jit').should('contain.text', 'claims should not be set when all_claims is true')
+        // The input shows the claims as a whole, so it gets the errors of the items too
+        cy.getTestId('principals-jit-claims').closest('.k-input')
+          .should('contain.text', 'unsupported claims')
+          .and('contain.text', 'unknown claim')
+        cy.getTestId('ff-error-summary-item-config.principals.jit.claims').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-jit-claims').should('be.visible').and('have.focus')
+      })
+    })
+  })
+
   // ── E: Common tab field distribution ─────────────────────────────────────
 
   describe('Common tab', () => {

@@ -1,19 +1,30 @@
 <template>
+  <!--
+    Every control here writes `config.auth_methods`. Its errors show on the methods: a
+    reveal lands there and focuses the first one, not the session controls.
+  -->
   <!-- Konnect: multiselect + explicit "Use sessions / Do not use sessions" radios -->
   <div
     v-if="isKonnect"
     class="oidc-auth-methods"
   >
     <KLabel>{{ t('plugins.free-form.openid-connect.auth_methods.label') }}</KLabel>
-    <KMultiselect
-      :key="principalsMode ?? 'initial'"
-      class="auth-methods-multiselect"
-      data-testid="auth-methods-multiselect"
-      :items="authMethodItems"
-      :model-value="selectedAuthMethods"
-      :placeholder="t('plugins.free-form.openid-connect.auth_methods.placeholder')"
-      @update:model-value="handleMethodsSelect"
-    />
+    <FieldControl
+      v-slot="{ error, errorMessage }"
+      name="config.auth_methods"
+    >
+      <KMultiselect
+        :key="principalsMode ?? 'initial'"
+        class="auth-methods-multiselect"
+        data-testid="auth-methods-multiselect"
+        :error="error"
+        :help="errorMessage || undefined"
+        :items="authMethodItems"
+        :model-value="selectedAuthMethods"
+        :placeholder="t('plugins.free-form.openid-connect.auth_methods.placeholder')"
+        @update:model-value="handleMethodsSelect"
+      />
+    </FieldControl>
     <p class="auth-methods-hint">
       {{ t('plugins.free-form.openid-connect.auth_methods.hint') }}
     </p>
@@ -47,21 +58,32 @@
     class="oidc-auth-methods"
   >
     <KLabel>{{ t('plugins.free-form.openid-connect.auth_methods.km_label') }}</KLabel>
-    <div class="auth-method-container">
-      <div
-        v-for="item in authMethodItems"
-        :key="item.value"
-        class="auth-method"
-      >
-        <KCheckbox
-          :data-testid="`auth-method-checkbox-${item.value}`"
-          :model-value="selectedAuthMethods.includes(item.value)"
-          @update:model-value="(checked: boolean) => handleMethodToggle(item.value, checked)"
-        >
-          {{ item.label }}
-        </KCheckbox>
+    <FieldControl
+      v-slot="{ ownErrors }"
+      name="config.auth_methods"
+    >
+      <div>
+        <div class="auth-method-container">
+          <div
+            v-for="item in authMethodItems"
+            :key="item.value"
+            class="auth-method"
+          >
+            <KCheckbox
+              :data-testid="`auth-method-checkbox-${item.value}`"
+              :model-value="selectedAuthMethods.includes(item.value)"
+              @update:model-value="(checked: boolean) => handleMethodToggle(item.value, checked)"
+            >
+              {{ item.label }}
+            </KCheckbox>
+          </div>
+        </div>
+        <FieldErrors
+          :errors="ownErrors"
+          path="config.auth_methods"
+        />
       </div>
-    </div>
+    </FieldControl>
     <KInputSwitch
       data-testid="session-management-switch"
       :label="t('plugins.free-form.openid-connect.auth_methods.session.switch_label')"
@@ -99,7 +121,8 @@ import { computed, inject } from 'vue'
 import { KCheckbox, KInputSwitch, KLabel, KMultiselect, KRadio } from '@kong/kongponents'
 import { FORMS_CONFIG } from '../../const'
 import useI18n from '../../../../composables/useI18n'
-import { useFormShared } from '@kong-ui-public/freeform'
+import { FieldErrors, useFormShared } from '@kong-ui-public/freeform'
+import FieldControl from '../../components/FieldControl.vue'
 
 import type { KongManagerBaseFormConfig, KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'
 import type { FreeFormPluginData } from '../../types'

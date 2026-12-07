@@ -13,45 +13,65 @@
       </KExternalLink>
     </div>
 
-    <div
-      class="oidc-auth-mode-radio-group"
-      data-testid="oidc-auth-mode-radio-group"
+    <!--
+      The mode decides `config.principals`, e.g. its directory, which the form sets and
+      no control shows, so the errors of the record and of the directory show here
+    -->
+    <FieldControl
+      v-slot="{ ownErrors: principalsErrors }"
+      name="config.principals"
     >
-      <KRadio
-        v-model="selectedMode"
-        card
-        card-orientation="horizontal"
-        data-testid="oidc-auth-mode-kong-identity"
-        :selected-value="MODE_KONG_IDENTITY"
+      <FieldControl
+        v-slot="{ ownErrors: directoryErrors }"
+        name="directory"
       >
-        <div class="auth-mode-card-content">
-          <KeyIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
-          <div class="auth-mode-card-label">
-            {{ t('plugins.free-form.openid-connect.principals.kong_identity_label') }}
+        <div class="oidc-auth-mode">
+          <div
+            class="oidc-auth-mode-radio-group"
+            data-testid="oidc-auth-mode-radio-group"
+          >
+            <KRadio
+              v-model="selectedMode"
+              card
+              card-orientation="horizontal"
+              data-testid="oidc-auth-mode-kong-identity"
+              :selected-value="MODE_KONG_IDENTITY"
+            >
+              <div class="auth-mode-card-content">
+                <KeyIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
+                <div class="auth-mode-card-label">
+                  {{ t('plugins.free-form.openid-connect.principals.kong_identity_label') }}
+                </div>
+                <div class="auth-mode-card-description">
+                  {{ kongIdentityDescription }}
+                </div>
+              </div>
+            </KRadio>
+            <KRadio
+              v-model="selectedMode"
+              card
+              card-orientation="horizontal"
+              data-testid="oidc-auth-mode-external"
+              :selected-value="MODE_EXTERNAL"
+            >
+              <div class="auth-mode-card-content">
+                <WorldIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
+                <div class="auth-mode-card-label">
+                  {{ t('plugins.free-form.openid-connect.principals.external_label') }}
+                </div>
+                <div class="auth-mode-card-description">
+                  {{ t('plugins.free-form.openid-connect.principals.external_description') }}
+                </div>
+              </div>
+            </KRadio>
           </div>
-          <div class="auth-mode-card-description">
-            {{ kongIdentityDescription }}
-          </div>
+          <FieldErrors
+            :errors="[...principalsErrors, ...directoryErrors]"
+            path="config.principals"
+          />
         </div>
-      </KRadio>
-      <KRadio
-        v-model="selectedMode"
-        card
-        card-orientation="horizontal"
-        data-testid="oidc-auth-mode-external"
-        :selected-value="MODE_EXTERNAL"
-      >
-        <div class="auth-mode-card-content">
-          <WorldIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
-          <div class="auth-mode-card-label">
-            {{ t('plugins.free-form.openid-connect.principals.external_label') }}
-          </div>
-          <div class="auth-mode-card-description">
-            {{ t('plugins.free-form.openid-connect.principals.external_description') }}
-          </div>
-        </div>
-      </KRadio>
-    </div>
+      </FieldControl>
+    </FieldControl>
 
     <!-- While the first directory/principals lookup is in flight, show a skeleton in place of
          the guide (cold fetch only — cached refreshes stay silent). -->
@@ -451,7 +471,7 @@ import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
 import useI18n from '../../../../composables/useI18n'
 import { USE_SECRET_INPUT_KEY } from '../../../../constants'
-import { Field, useFormShared } from '@kong-ui-public/freeform'
+import { Field, FieldErrors, useFormShared } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
 import { usePluginContext } from '../../plugin-context'
 import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
@@ -956,11 +976,14 @@ watch(selectedMode, (newMode, oldMode) => {
   margin-top: var(--kui-space-20, $kui-space-20);
 }
 
+.oidc-auth-mode {
+  margin-bottom: var(--kui-space-60, $kui-space-60);
+}
+
 .oidc-auth-mode-radio-group {
   display: flex;
   flex-direction: row;
   gap: var(--kui-space-40, $kui-space-40);
-  margin-bottom: var(--kui-space-60, $kui-space-60);
 }
 
 .create-action {
