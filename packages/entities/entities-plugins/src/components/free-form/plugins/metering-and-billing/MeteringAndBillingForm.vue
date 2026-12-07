@@ -40,7 +40,6 @@
         <BooleanField
           v-bind="slotProps"
           :description="t('plugins.free-form.metering-and-billing.fields.use_cluster_proxy.description')"
-          :label="t('plugins.free-form.metering-and-billing.fields.use_cluster_proxy.label')"
         />
       </FieldRenderer>
       <FieldRenderer
