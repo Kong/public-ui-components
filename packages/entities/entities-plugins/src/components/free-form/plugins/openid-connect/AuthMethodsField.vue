@@ -63,7 +63,7 @@
       v-slot="{ errors }"
       name="config.auth_methods"
     >
-      <div>
+      <div class="auth-method-list">
         <div class="auth-method-container">
           <div
             v-for="item in authMethodItems"
@@ -236,10 +236,20 @@ function handleSessionChange(enabled: boolean) {
   gap: var(--kui-space-40, $kui-space-40);
 }
 
+// The space below the checkboxes comes after their errors, so the errors stay with the
+// checkboxes and not with the session switch below. The last row of checkboxes has its
+// own space below, so the errors don't add more above.
+.auth-method-list {
+  margin-bottom: var(--kui-space-40, $kui-space-40);
+
+  :deep(.ff-field-errors) {
+    margin-top: 0;
+  }
+}
+
 .auth-method-container {
   display: flex;
   flex-wrap: wrap;
-  margin-bottom: var(--kui-space-40, $kui-space-40);
 
   .auth-method {
     margin-bottom: var(--kui-space-30, $kui-space-30);
