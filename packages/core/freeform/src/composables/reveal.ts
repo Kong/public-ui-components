@@ -652,7 +652,7 @@ function highlight(element: Element, duration: number) {
 function focusWithin(element: Element) {
   for (const selector of [FIELD_CONTROL_SELECTOR, FOCUSABLE_SELECTOR]) {
     const candidates = element.matches(selector) ? [element] : element.querySelectorAll(selector)
-    const focusable = Array.from(candidates).find(found => found instanceof HTMLElement && found.getClientRects().length > 0)
+    const focusable = Array.from(candidates).find(found => found instanceof HTMLElement && isVisible(found))
     if (focusable instanceof HTMLElement) {
       focusable.focus({ preventScroll: true })
       return
