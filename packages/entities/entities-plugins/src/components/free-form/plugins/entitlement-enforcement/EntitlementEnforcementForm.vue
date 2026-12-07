@@ -335,7 +335,8 @@ const denyUnknownCustomersOptions = computed(() => [
 
 <style lang="scss" scoped>
 // `as-child` ObjectField renders the subject fields without a header; lay the
-// two fields (look_up_value_in + field) out side by side on one row.
+// two fields (look_up_value_in + field) out side by side on one row. The errors
+// of the record itself (e.g. a failed entity check) take a row of their own above.
 .ff-entitlement-enforcement-subject :deep(.ff-object-field-as-child) {
   display: flex;
   flex-direction: row;
@@ -345,6 +346,11 @@ const denyUnknownCustomersOptions = computed(() => [
   > * {
     flex: 1 1 calc(50% - var(--kui-space-60, $kui-space-60));
     min-width: 0;
+  }
+
+  > .ff-field-errors {
+    flex-basis: 100%;
+    margin-top: 0;
   }
 }
 

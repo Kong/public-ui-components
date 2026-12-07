@@ -85,6 +85,27 @@ describe('EntitlementEnforcementForm - field errors', () => {
       .first()
       .should('have.focus')
   })
+
+  it('shows the errors of the customer record on a row of their own, above its fields', () => {
+    mountForm({
+      model: { config: { customer: { look_up_value_in: 'header' } } },
+      fieldErrors: [{ path: 'config.customer', message: 'failed conditional validation given value of field \'look_up_value_in\'' }],
+    })
+
+    cy.getTestId('ff-field-errors-config.customer').should('contain.text', 'failed conditional validation')
+    cy.get('[data-testid="ff-field-errors-config.customer"]').then(($errors) => {
+      cy.getTestId('ff-config.customer.look_up_value_in').closest('.ff-object-field-as-child > *').then(($lookUp) => {
+        cy.getTestId('ff-config.customer.field').closest('.ff-object-field-as-child > *').then(($field) => {
+          const errors = $errors[0].getBoundingClientRect()
+          const lookUp = $lookUp[0].getBoundingClientRect()
+          const field = $field[0].getBoundingClientRect()
+          expect(lookUp.top, 'the fields below the errors').to.be.at.least(errors.bottom)
+          expect(field.top, 'the fields on one row').to.equal(lookUp.top)
+          expect(field.left, 'field right of look_up_value_in').to.be.greaterThan(lookUp.left)
+        })
+      })
+    })
+  })
 })
 
 describe('EntitlementEnforcementForm - response mapping', () => {
