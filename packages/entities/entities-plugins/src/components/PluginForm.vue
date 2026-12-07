@@ -1,7 +1,13 @@
 <template>
   <div
     class="kong-ui-entities-plugin-form-container"
-    :class="{ 'new-form-layout': usesFreeformLayout }"
+    :class="{
+      'new-form-layout': usesFreeformLayout,
+      'sticky-form-actions': stickyActions,
+      'has-error-summary': stickyActions && fieldErrors.hasErrors.value,
+      'has-form-error': stickyActions && !!errorMessage,
+    }"
+    :style="stickyActionsStyle"
   >
     <KSkeleton
       v-if="schemaLoading"
@@ -82,7 +88,10 @@
           v-else
           :teleport-target="actionsTeleportTarget"
         >
-          <div class="plugin-form-actions">
+          <div
+            ref="actions"
+            class="plugin-form-actions"
+          >
             <KButton
               v-if="!hideViewConfigAction"
               appearance="tertiary"
@@ -202,7 +211,7 @@ import {
 import '@kong-ui-public/entities-shared/dist/style.css'
 import type { Tab } from '@kong/kongponents'
 import { isAxiosError, type AxiosError, type AxiosResponse } from 'axios'
-import { computed, onBeforeMount, provide, reactive, ref, toRef, type PropType, inject } from 'vue'
+import { computed, onBeforeMount, provide, reactive, ref, toRef, useTemplateRef, type PropType, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import composables from '../composables'
 import { CREDENTIAL_METADATA, CREDENTIAL_SCHEMAS, PLUGIN_METADATA } from '../definitions/metadata'
@@ -231,7 +240,7 @@ import cloneDeep from 'lodash-es/cloneDeep'
 import isEqual from 'lodash-es/isEqual'
 import unset from 'lodash-es/unset'
 import { REDIS_PARTIAL_INFO } from '../components/free-form/const'
-import type { GlobalAction } from '@kong-ui-public/freeform'
+import { useStickyLayers, type GlobalAction } from '@kong-ui-public/freeform'
 import { BEFORE_SAVE_KEY } from './const'
 import { PLUGIN_FORM_LAYOUT_STATE } from '@kong-ui-public/entities-shared'
 import { FEATURE_FLAGS as PLUGIN_FEATURE_FLAGS, USE_SECRET_INPUT_KEY } from '../constants'
@@ -400,6 +409,11 @@ const enableFieldErrors = inject<boolean>(PLUGIN_FEATURE_FLAGS.KM_3728_PLUGIN_FO
 const fieldErrors = usePluginFormFieldErrors(() => enableFieldErrors
   && !treatAsCredential.value
   && getPluginConfig(clonedSourcePlugin.value ?? props.pluginType)?.fieldErrors !== false)
+
+// With the field errors, the actions stay at the bottom of the viewport while the form scrolls,
+// unless the host renders them elsewhere
+const stickyActions = computed(() => enableFieldErrors && !props.isWizardStep && !props.actionsTeleportTarget)
+const actionsRef = useTemplateRef<HTMLElement>('actions')
 
 // Used by both the plugin form (`PluginEntityForm`) and the credential form
 provide(USE_SECRET_INPUT_KEY, toRef(props, 'useSecretInput'))
@@ -718,6 +732,29 @@ const clientSideErrors = ref(new Map<string, Error | string>())
 const errorMessage = computed((): string => {
   return [form.clientErrorMessage, form.serverErrorMessage].filter(Boolean).join('; ')
 })
+
+// The sticky actions can save from anywhere in a long form, so the one message of a failed
+// save (`form-error`) stays right on them, and the error summary right on it
+const { bottoms: stickyBottoms } = useStickyLayers({
+  enabled: stickyActions,
+  root: () => actionsRef.value?.closest('form'),
+  layers: [
+    { selector: ':scope > .form-actions' },
+    { selector: ':scope > .form-error', shows: () => !!errorMessage.value },
+    { selector: '.ff-error-summary-container', shows: () => fieldErrors.hasErrors.value },
+  ],
+})
+const stickyActionsStyle = computed(() => {
+  if (!stickyActions.value) {
+    return undefined
+  }
+  const [, formErrorBottom, errorSummaryBottom] = stickyBottoms.value
+  return {
+    '--kong-ui-plugin-form-actions-height': `${formErrorBottom}px`,
+    '--kong-ui-plugin-form-error-summary-bottom': `${errorSummaryBottom}px`,
+  }
+})
+
 const handleValidityChange = (event: PluginValidityChangeEvent) => {
   if (event.valid) {
     clientSideErrors.value.delete(event.model)
@@ -1019,6 +1056,37 @@ async function getClonedPlugin(clonedPluginName: string): Promise<void> {
     flex-direction: row;
     justify-content: flex-end;
     margin-bottom: var(--kui-space-60, $kui-space-60);
+  }
+
+  &.sticky-form-actions {
+    :deep(.form-actions) {
+      background-color: var(--kui-color-background, $kui-color-background);
+      border-top: var(--kui-border-width-10, $kui-border-width-10) solid var(--kui-color-border, $kui-color-border);
+      bottom: 0;
+      position: sticky;
+      z-index: 10;
+    }
+
+    .plugin-form-actions {
+      padding-bottom: var(--kui-space-70, $kui-space-70);
+      padding-top: var(--kui-space-70, $kui-space-70);
+    }
+
+    // A failed save the fields cannot show keeps its one message right on the actions
+    :deep(form > .form-error) {
+      bottom: var(--kong-ui-plugin-form-actions-height, 0);
+      position: sticky;
+      z-index: 10;
+    }
+
+    // The error summary or the message sits right on the actions, and is border enough
+    &.has-error-summary,
+    &.has-form-error {
+      :deep(form > .form-actions) {
+        border-top: none;
+        margin-top: 0;
+      }
+    }
   }
 }
 </style>

@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.36.25](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.24...%40kong-ui-public%2Fforms%404.36.25) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/forms
+
+
+
+
+
+## [4.36.24](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.23...%40kong-ui-public%2Fforms%404.36.24) (2026-12-04)
+
+### Bug Fixes
+
+* **deps:** override dompurify to 3.5.1 to fix SAFE_FOR_TEMPLATES bypass (GHSA-hrxw-jjj6-2g2j) ([#4159](https://github.com/Kong/public-ui-components/issues/4159)) ([b31dff0](https://github.com/Kong/public-ui-components/commit/b31dff0ebb5b55e03d881cbe611d4183099903ce))
+
+
+## [4.36.23](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.22...%40kong-ui-public%2Fforms%404.36.23) (2026-12-03)
+
+**Note:** Version bump only for package @kong-ui-public/forms
+
+
+
+
+
+## [4.36.22](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.21...%40kong-ui-public%2Fforms%404.36.22) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [4.36.21](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.20...%40kong-ui-public%2Fforms%404.36.21) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/forms
+
+
+
+
+
 ## [4.36.20](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.19...%40kong-ui-public%2Fforms%404.36.20) (2026-11-23)
 
 **Note:** Version bump only for package @kong-ui-public/forms

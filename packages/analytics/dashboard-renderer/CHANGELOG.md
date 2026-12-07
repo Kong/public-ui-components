@@ -3,6 +3,59 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.10.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.10.0...%40kong-ui-public%2Fdashboard-renderer%4010.10.1) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/dashboard-renderer
+
+
+
+
+
+# [10.10.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.9.1...%40kong-ui-public%2Fdashboard-renderer%4010.10.0) (2026-12-03)
+
+### Features
+
+* **dashboard-renderer:** render preview chart tiles from data without a query [MA-5690] ([#4153](https://github.com/Kong/public-ui-components/issues/4153)) ([f0d384e](https://github.com/Kong/public-ui-components/commit/f0d384e914253e5323e3754fe806eb2a7fd05616))
+
+
+## [10.9.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.9.0...%40kong-ui-public%2Fdashboard-renderer%4010.9.1) (2026-12-03)
+
+**Note:** Version bump only for package @kong-ui-public/dashboard-renderer
+
+
+
+
+
+# [10.9.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.8.4...%40kong-ui-public%2Fdashboard-renderer%4010.9.0) (2026-12-02)
+
+### Features
+
+* **dashboard-renderer:** add sankey tile [OLLY-1519] ([#4127](https://github.com/Kong/public-ui-components/issues/4127)) ([f93b868](https://github.com/Kong/public-ui-components/commit/f93b868261080c7d494dc33d1cc318b23023e76c))
+
+
+## [10.8.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.8.3...%40kong-ui-public%2Fdashboard-renderer%4010.8.4) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [10.8.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.8.2...%40kong-ui-public%2Fdashboard-renderer%4010.8.3) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/dashboard-renderer
+
+
+
+
+
+## [10.8.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.8.1...%40kong-ui-public%2Fdashboard-renderer%4010.8.2) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/dashboard-renderer
+
+
+
+
+
 ## [10.8.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.8.0...%40kong-ui-public%2Fdashboard-renderer%4010.8.1) (2026-11-25)
 
 **Note:** Version bump only for package @kong-ui-public/dashboard-renderer

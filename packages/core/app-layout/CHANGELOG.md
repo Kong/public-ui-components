@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.1.14](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fapp-layout%405.1.13...%40kong-ui-public%2Fapp-layout%405.1.14) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/app-layout
+
+
+
+
+
+## [5.1.13](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fapp-layout%405.1.12...%40kong-ui-public%2Fapp-layout%405.1.13) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [5.1.12](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fapp-layout%405.1.11...%40kong-ui-public%2Fapp-layout%405.1.12) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/app-layout
+
+
+
+
+
 ## [5.1.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fapp-layout%405.1.10...%40kong-ui-public%2Fapp-layout%405.1.11) (2026-11-23)
 
 **Note:** Version bump only for package @kong-ui-public/app-layout

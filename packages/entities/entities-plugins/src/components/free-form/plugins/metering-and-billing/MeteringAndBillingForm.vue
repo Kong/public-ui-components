@@ -35,27 +35,6 @@
       </FieldRenderer>
       <FieldRenderer
         v-slot="slotProps"
-        :match="({ path }: { path: string }) => path === 'config.subject.look_up_value_in'"
-      >
-        <EnumField
-          v-bind="slotProps"
-          :help="t('plugins.free-form.metering-and-billing.fields.look_up_value_in.help')"
-          :label="t('plugins.free-form.metering-and-billing.fields.look_up_value_in.label')"
-        />
-      </FieldRenderer>
-      <FieldRenderer
-        v-slot="slotProps"
-        :match="({ path }: { path: string }) => path === 'config.subject.field'"
-      >
-        <StringField
-          v-bind="slotProps"
-          :help="t('plugins.free-form.metering-and-billing.fields.subject_field.help')"
-          :label="t('plugins.free-form.metering-and-billing.fields.subject_field.label')"
-          :placeholder="t('plugins.free-form.metering-and-billing.fields.subject_field.placeholder')"
-        />
-      </FieldRenderer>
-      <FieldRenderer
-        v-slot="slotProps"
         :match="({ path }: { path: string }) => path === 'config.timeout'"
       >
         <NumberField
@@ -150,19 +129,7 @@
       </ArrayField>
     </CollapsibleSection>
 
-    <!-- Subject — ObjectField native collapse, 2-column content -->
-    <div class="ff-mb-subject">
-      <ObjectField
-        :label="t('plugins.free-form.metering-and-billing.sections.subject.title')"
-        name="config.subject"
-        :render-rules="{
-          dependencies: {
-            field: ['look_up_value_in', ['query', 'header']],
-          },
-        }"
-        reset-label-path="reset"
-      />
-    </div>
+    <SubjectSection />
 
     <!-- Attributes -->
     <CollapsibleSection
@@ -218,9 +185,10 @@ import { computed, inject, provide, ref } from 'vue'
 import type { KonnectBaseFormConfig, KongManagerBaseFormConfig } from '@kong-ui-public/entities-shared'
 import { KLabel } from '@kong/kongponents'
 import DynamicLayout from '../../layout/DynamicLayout.vue'
-import { FieldRenderer, Field, BooleanField, EnumField, NumberField, ArrayField, ObjectField, StringField } from '@kong-ui-public/freeform'
+import { FieldRenderer, Field, BooleanField, NumberField, ArrayField, ObjectField, StringField } from '@kong-ui-public/freeform'
 import AdvancedFields from '../../components/AdvancedFields.vue'
 import CollapsibleSection from '../../components/CollapsibleSection.vue'
+import SubjectSection from './SubjectSection.vue'
 import useI18n from '../../../../composables/useI18n'
 
 import type { PluginFormLayoutProps as Props } from '../../layout/provider'
@@ -269,18 +237,6 @@ const ingestionExpanded = ref(true)
 </script>
 
 <style lang="scss" scoped>
-.ff-mb-subject :deep(.ff-object-field-content) {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--kui-space-60, $kui-space-60);
-
-  > * {
-    flex: 1 1 calc(50% - var(--kui-space-60, $kui-space-60));
-    min-width: 0;
-  }
-}
-
 .ff-mb-attributes {
   :deep(.ff-object-field-as-child) {
     display: flex;

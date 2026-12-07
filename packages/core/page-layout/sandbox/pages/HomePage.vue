@@ -2,7 +2,6 @@
   <div class="page-layout-sandbox-wrapper">
     <PageLayout
       :anchors="showAnchorNavigation ? anchors : []"
-      back-to="/"
       :breadcrumbs="showEmptyState ? undefined : breadcrumbs"
       :page-shortcut-data="showFavoriteButton ? pageShortcutData : undefined"
       :tabs="showTabs ? tabs : []"
@@ -100,7 +99,7 @@
         </AboutCard>
 
         <!-- A second card, to show that every element in the aside sticks, in order -->
-        <KCard title="Spend limit">
+        <AboutCard title="Spend limit">
           <p>$62,400 of $100,000</p>
           <KBadge appearance="info">
             62% consumed
@@ -110,7 +109,7 @@
             <AddIcon decorative />
             Set spend limit
           </KButton>
-        </KCard>
+        </AboutCard>
       </template>
     </PageLayout>
 
@@ -129,7 +128,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, provide, reactive, ref, useTemplateRef } from 'vue'
-import { AboutCard, NEW_APPEARANCE_INJECTION_KEY, PageLayout, PageLayoutTabs } from '../../src'
+import { AboutCard, PageLayout, PageLayoutTabs } from '../../src'
 import type { AboutCardRow, PageLayoutAnchor, PageLayoutTab, PageShortcutData } from '../../src'
 import { AddIcon, MoreIcon } from '@kong/icons'
 import NestedPage from './NestedPage.vue'
@@ -137,7 +136,7 @@ import AnchorSections from './AnchorSections.vue'
 import { buildSandboxAnchors } from '../anchors'
 import { useSandboxControls } from '../composables/useSandboxControls'
 
-const { newAppearance, showEmptyState, showTabs, showSlottedTabs, showAnchorNavigation, showFavoriteButton, showTitleAfter, showAside, showAskKaiButton, aboutCardIsLoading } = useSandboxControls()
+const { showEmptyState, showTabs, showSlottedTabs, showAnchorNavigation, showFavoriteButton, showTitleAfter, showAside, showAskKaiButton, aboutCardIsLoading } = useSandboxControls()
 
 // One section is targeted by its element rather than by a selector, so the anchors are rebuilt
 // once the sections have mounted and handed their refs up. PageLayout picks the change up on its
@@ -248,10 +247,6 @@ const pageShortcutsContext = reactive({
 })
 
 provide('app:pageShortcutsContext', pageShortcutsContext)
-
-// The host app owns the appearance: PageLayout reads it through inject. Providing the
-// ref itself keeps it reactive to the sandbox toggle.
-provide(NEW_APPEARANCE_INJECTION_KEY, newAppearance)
 
 const pageShortcutData: PageShortcutData = {
   label: 'Home',

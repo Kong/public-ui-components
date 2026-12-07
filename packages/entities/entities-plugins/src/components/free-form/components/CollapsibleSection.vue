@@ -44,7 +44,7 @@ import { useTemplateRef } from 'vue'
 import { KLabel } from '@kong/kongponents'
 import { ChevronRightIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
-import { SlideTransition, useRevealOpen } from '@kong-ui-public/freeform'
+import { SlideTransition, useRevealContainer } from '@kong-ui-public/freeform'
 
 /**
  * A section that hides its content while collapsed, but keeps it mounted, so it
@@ -60,8 +60,11 @@ const expanded = defineModel<boolean>('expanded', { default: true })
 
 const root = useTemplateRef<HTMLElement>('root')
 
-useRevealOpen(root, () => {
-  expanded.value = true
+useRevealContainer({
+  el: root,
+  open: () => {
+    expanded.value = true
+  },
 })
 </script>
 

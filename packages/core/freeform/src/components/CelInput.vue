@@ -44,11 +44,16 @@
     >
       {{ hintText }}
     </p>
+    <!--
+      An error message takes the help's place. An error with none (e.g. a field
+      that lists its errors below the input) keeps the help, in the error color,
+      as `KTextArea` does
+    -->
     <p
-      v-if="error ? errorMessage : (help || $slots.help)"
+      v-if="(error && errorMessage) || help || $slots.help"
       class="cel-input-help"
     >
-      <template v-if="error">
+      <template v-if="error && errorMessage">
         {{ errorMessage }}
       </template>
       <slot

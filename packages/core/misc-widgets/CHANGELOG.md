@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.7.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmisc-widgets%402.7.10...%40kong-ui-public%2Fmisc-widgets%402.7.11) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/misc-widgets
+
+
+
+
+
+## [2.7.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmisc-widgets%402.7.9...%40kong-ui-public%2Fmisc-widgets%402.7.10) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [2.7.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmisc-widgets%402.7.8...%40kong-ui-public%2Fmisc-widgets%402.7.9) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/misc-widgets
+
+
+
+
+
 ## [2.7.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmisc-widgets%402.7.7...%40kong-ui-public%2Fmisc-widgets%402.7.8) (2026-11-22)
 
 **Note:** Version bump only for package @kong-ui-public/misc-widgets

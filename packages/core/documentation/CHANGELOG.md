@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.8.23](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocumentation%401.8.22...%40kong-ui-public%2Fdocumentation%401.8.23) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/documentation
+
+
+
+
+
+## [1.8.22](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocumentation%401.8.21...%40kong-ui-public%2Fdocumentation%401.8.22) (2026-12-03)
+
+**Note:** Version bump only for package @kong-ui-public/documentation
+
+
+
+
+
+## [1.8.21](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocumentation%401.8.20...%40kong-ui-public%2Fdocumentation%401.8.21) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [1.8.20](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocumentation%401.8.19...%40kong-ui-public%2Fdocumentation%401.8.20) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/documentation
+
+
+
+
+
 ## [1.8.19](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdocumentation%401.8.18...%40kong-ui-public%2Fdocumentation%401.8.19) (2026-11-23)
 
 **Note:** Version bump only for package @kong-ui-public/documentation
