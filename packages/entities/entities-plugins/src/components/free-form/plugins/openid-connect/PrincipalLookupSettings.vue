@@ -1,8 +1,6 @@
 <template>
-  <!-- Keeps its content mounted while collapsed, so a reveal of a field in it opens it -->
-  <KCollapse
-    ref="collapse"
-    v-model="collapsed"
+  <!-- Opens when the form reveals a field in it, e.g. from the error summary -->
+  <RevealCollapse
     class="principals-advanced-settings"
     data-testid="principals-advanced-settings"
     :trigger-label="t('plugins.free-form.openid-connect.lookup.collapse_label')"
@@ -298,14 +296,14 @@
          settings" section instead of multiple collapses. Always rendered — unrelated
          to principals fields. -->
     <slot />
-  </KCollapse>
+  </RevealCollapse>
 </template>
 <script setup lang="ts">
-import { computed, inject, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { isEqual } from 'lodash-es'
-import { KAlert, KCheckbox, KCollapse, KInput, KInputSwitch, KLabel, KRadio, KSelect } from '@kong/kongponents'
+import { KAlert, KCheckbox, KInput, KInputSwitch, KLabel, KRadio, KSelect } from '@kong/kongponents'
 import useI18n from '../../../../composables/useI18n'
-import { FieldErrors, useFormShared, useRevealContainer } from '@kong-ui-public/freeform'
+import { FieldErrors, RevealCollapse, useFormShared } from '@kong-ui-public/freeform'
 import FieldControl from '../../components/FieldControl.vue'
 import type { EmptyValue, RecordFieldSchema } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
@@ -331,17 +329,6 @@ const { showPrincipalsFields = true, ...props } = defineProps<{
 const { i18n: { t } } = useI18n()
 
 const isEditingRef = inject<ComputedRef<boolean> | undefined>(FORM_EDITING, undefined)
-
-// The collapse keeps its content mounted (`v-show`), so a reveal of a field in it (e.g.
-// from the error summary) finds the field and opens the collapse.
-const collapsed = ref(true)
-const collapse = useTemplateRef<InstanceType<typeof KCollapse>>('collapse')
-useRevealContainer({
-  el: () => collapse.value?.$el,
-  open: () => {
-    collapsed.value = false
-  },
-})
 
 // Read/write formData directly instead of useFormData(): the latter provides its own
 // field path to descendants, which would corrupt relative path resolution for the

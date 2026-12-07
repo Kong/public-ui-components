@@ -58,8 +58,9 @@
     class="oidc-auth-methods"
   >
     <KLabel>{{ t('plugins.free-form.openid-connect.auth_methods.km_label') }}</KLabel>
+    <!-- The checkboxes write the whole list, so the errors of its items show here too -->
     <FieldControl
-      v-slot="{ ownErrors }"
+      v-slot="{ errors }"
       name="config.auth_methods"
     >
       <div>
@@ -79,7 +80,7 @@
           </div>
         </div>
         <FieldErrors
-          :errors="ownErrors"
+          :errors="errors"
           path="config.auth_methods"
         />
       </div>

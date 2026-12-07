@@ -422,6 +422,15 @@ describe('OpenidConnectForm', () => {
       cy.getTestId(`auth-method-checkbox-${AUTH_METHOD_VALUES[0]}`).should('have.focus')
     })
 
+    it('shows the errors of an auth method below the checkboxes (Kong Manager)', () => {
+      mountForm({
+        app: 'kongManager',
+        fieldErrors: [{ path: 'config.auth_methods.0', message: 'expected one of the auth methods' }],
+      })
+
+      cy.getTestId('ff-field-errors-config.auth_methods').should('contain.text', 'expected one of the auth methods')
+    })
+
     describe('principals', () => {
       // Lookup on, so the settings are not disabled and a reveal can focus them. With a
       // claim, so the form doesn't prefill one, which would drop its errors.
