@@ -35,6 +35,16 @@
       </FieldRenderer>
       <FieldRenderer
         v-slot="slotProps"
+        :match="({ path }: { path: string }) => path === 'config.use_cluster_proxy'"
+      >
+        <BooleanField
+          v-bind="slotProps"
+          :description="t('plugins.free-form.metering-and-billing.fields.use_cluster_proxy.description')"
+          :label="t('plugins.free-form.metering-and-billing.fields.use_cluster_proxy.label')"
+        />
+      </FieldRenderer>
+      <FieldRenderer
+        v-slot="slotProps"
         :match="({ path }: { path: string }) => path === 'config.timeout'"
       >
         <NumberField
@@ -154,6 +164,7 @@
       />
       <Field name="config.api_token" />
       <Field name="config.ssl_verify" />
+      <Field name="config.use_cluster_proxy" />
       <div class="ff-metering-billing-inline-row">
         <Field name="config.timeout" />
         <Field name="config.keepalive" />

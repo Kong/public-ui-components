@@ -18,6 +18,7 @@ const createSchema = ({ advanced = true }: { advanced?: boolean } = {}): FormSch
         { meter_api_requests: { type: 'boolean', default: true } },
         { meter_ai_token_usage: { type: 'boolean', default: false } },
         { ssl_verify: { type: 'boolean', default: true } },
+        { use_cluster_proxy: { type: 'boolean', default: false } },
         { timeout: { type: 'integer', default: 10000 } },
         { keepalive: { type: 'integer', default: 60000 } },
         { allow_status_codes: { type: 'array', elements: { type: 'string' } } },
@@ -114,6 +115,7 @@ describe('MeteringAndBillingForm - schema defaults', () => {
     cy.getTestId('ff-config.ingest_endpoint').should('have.value', 'https://us.api.konghq.com/v3/openmeter/events')
     cy.getTestId('ff-config.meter_api_requests').should('be.checked')
     cy.getTestId('ff-config.ssl_verify').should('be.checked')
+    cy.getTestId('ff-config.use_cluster_proxy').should('not.be.checked')
     cy.getTestId('ff-config.timeout').should('have.value', '10000')
     cy.getTestId('ff-config.keepalive').should('have.value', '60000')
   })
@@ -123,6 +125,7 @@ describe('MeteringAndBillingForm - schema defaults', () => {
 
     cy.getTestId('ff-config.meter_api_requests').should('be.checked')
     cy.getTestId('ff-config.ssl_verify').should('be.checked')
+    cy.getTestId('ff-config.use_cluster_proxy').should('not.be.checked')
     cy.getTestId('ff-config.timeout').should('have.value', '10000')
     cy.getTestId('ff-config.keepalive').should('have.value', '60000')
   })
