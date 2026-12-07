@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.14.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.0...%40kong-ui-public%2Fentities-plugins%4011.14.1) (2026-12-07)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on custom plugin form controls [KM-3795] ([#4125](https://github.com/Kong/public-ui-components/issues/4125)) ([3878429](https://github.com/Kong/public-ui-components/commit/38784291f2536f78252ebc461f86b4677bb99a48))
+
+
 # [11.14.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.13.3...%40kong-ui-public%2Fentities-plugins%4011.14.0) (2026-12-07)
 
 ### Features

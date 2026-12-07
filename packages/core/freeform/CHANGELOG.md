@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.17.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.1...%40kong-ui-public%2Ffreeform%400.17.2) (2026-12-07)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on custom plugin form controls [KM-3795] ([#4125](https://github.com/Kong/public-ui-components/issues/4125)) ([3878429](https://github.com/Kong/public-ui-components/commit/38784291f2536f78252ebc461f86b4677bb99a48))
+
+
 ## [0.17.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.0...%40kong-ui-public%2Ffreeform%400.17.1) (2026-12-07)
 
 **Note:** Version bump only for package @kong-ui-public/freeform
