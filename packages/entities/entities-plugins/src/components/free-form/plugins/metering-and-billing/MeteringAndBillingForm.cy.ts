@@ -229,6 +229,42 @@ describe('MeteringAndBillingForm - collapsible sections', () => {
   })
 })
 
+describe('MeteringAndBillingForm - record errors', () => {
+  /** The errors of the record at `path` show above its fields, which keep their row */
+  const expectErrorsAboveRow = (path: string, message: string) => {
+    cy.get(`[data-testid="ff-field-errors-${path}"]`).should('be.visible').and('contain.text', message).then(($errors) => {
+      cy.get(`[data-testid="ff-object-${path}"] .ff-object-field-as-child`).first().children().then(($fields) => {
+        const errors = $errors[0].getBoundingClientRect()
+        const first = $fields[0].getBoundingClientRect()
+        const second = $fields[1].getBoundingClientRect()
+        expect(first.top, 'the fields below the errors').to.be.at.least(errors.bottom)
+        expect(second.top, 'the first two fields on one row').to.equal(first.top)
+        expect(second.left, 'the second field right of the first').to.be.greaterThan(first.left)
+      })
+    })
+  }
+
+  it('shows the errors of the queue above its fields', () => {
+    const errors = ref<FieldError[]>([])
+    mountForm({ fieldErrors: { enabled: ref(true), errors, schema: shallowRef() } })
+
+    // The error summary reveals the error as it shows up, which opens the advanced fields
+    cy.then(() => {
+      errors.value = [{ path: 'config.queue', message: 'queue error' }]
+    })
+    expectErrorsAboveRow('config.queue', 'queue error')
+  })
+
+  it('shows the errors of an attribute above its fields', () => {
+    mountForm({
+      model: { config: { attributes: [{ look_up_value_in: 'header', event_property_name: 'region' }] } },
+      fieldErrors: { enabled: ref(true), errors: ref([{ path: 'config.attributes.0', message: 'attribute error' }]), schema: shallowRef() },
+    })
+
+    expectErrorsAboveRow('config.attributes.0', 'attribute error')
+  })
+})
+
 describe('MeteringAndBillingForm - subject', () => {
   const MODE = 'ff-config.subject.look_up_value_in'
   const pickMode = (value: string) => {

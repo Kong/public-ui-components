@@ -8,18 +8,23 @@
     :message="field.error.message"
   />
 
-  <!-- only render children, no wrapper -->
-  <template v-else-if="asChild">
-    <div
-      v-show="!hide"
-      class="ff-object-field ff-object-field-as-child"
-      v-bind="$attrs"
-      :data-testid="`ff-object-${field.path.value}`"
-    >
-      <FieldErrors
-        :errors="field.ownFieldErrors?.value"
-        :path="field.path?.value"
-      />
+  <!-- only render children, no header -->
+  <div
+    v-else-if="asChild"
+    v-show="!hide"
+    class="ff-object-field ff-object-field-as-child-wrapper"
+    v-bind="$attrs"
+    :data-testid="`ff-object-${field.path.value}`"
+  >
+    <!--
+      Only this field's own errors, outside the container of the children: a form may lay
+      the children out (e.g. side by side), and the errors are not one of them
+    -->
+    <FieldErrors
+      :errors="field.ownFieldErrors?.value"
+      :path="field.path?.value"
+    />
+    <div class="ff-object-field-as-child">
       <slot>
         <EntityChecksAlert
           :entity-checks="field.schema.value?.entity_checks"
@@ -33,7 +38,7 @@
         />
       </slot>
     </div>
-  </template>
+  </div>
 
   <!-- render children with wrapper -->
   <div
@@ -372,6 +377,7 @@ $indent-guide-top-offset: 20px;
     margin-left: max(0px, calc(var(--kui-space-70, $kui-space-70) - var(--kong-ui-ff-map-entry-padding-left)));
   }
 
+  &-as-child-wrapper,
   &-as-child {
     display: flex;
     flex-direction: column;
