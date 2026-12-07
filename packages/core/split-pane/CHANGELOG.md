@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.6.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fsplit-pane%400.6.10...%40kong-ui-public%2Fsplit-pane%400.6.11) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/split-pane
+
+
+
+
+
 ## [0.6.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fsplit-pane%400.6.9...%40kong-ui-public%2Fsplit-pane%400.6.10) (2026-12-01)
 
 **Note:** Version bump only for package @kong-ui-public/split-pane

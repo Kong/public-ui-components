@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.16.24](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.23...%40kong-ui-public%2Fentities-snis%403.16.24) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/entities-snis
+
+
+
+
+
 ## [3.16.23](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.22...%40kong-ui-public%2Fentities-snis%403.16.23) (2026-12-03)
 
 **Note:** Version bump only for package @kong-ui-public/entities-snis

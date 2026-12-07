@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.10.29](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-geo-map%401.10.28...%40kong-ui-public%2Fanalytics-geo-map%401.10.29) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/analytics-geo-map
+
+
+
+
+
 ## [1.10.28](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-geo-map%401.10.27...%40kong-ui-public%2Fanalytics-geo-map%401.10.28) (2026-12-02)
 
 **Note:** Version bump only for package @kong-ui-public/analytics-geo-map

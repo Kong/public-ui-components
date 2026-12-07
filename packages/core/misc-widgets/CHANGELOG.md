@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.7.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmisc-widgets%402.7.10...%40kong-ui-public%2Fmisc-widgets%402.7.11) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/misc-widgets
+
+
+
+
+
 ## [2.7.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmisc-widgets%402.7.9...%40kong-ui-public%2Fmisc-widgets%402.7.10) (2026-12-01)
 
 ### Bug Fixes

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.5.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fi18n%402.5.1...%40kong-ui-public%2Fi18n%402.5.2) (2026-12-07)
+
+### Bug Fixes
+
+* **deps:** update formatjs monorepo ([#4149](https://github.com/Kong/public-ui-components/issues/4149)) ([bcd3e5f](https://github.com/Kong/public-ui-components/commit/bcd3e5f56d022bf7d61849bd89fadfb79d7382bd))
+
+
 ## [2.5.1](https://github.com/Kong/public-ui-components/compare/@kong-ui-public/i18n@2.5.0...@kong-ui-public/i18n@2.5.1) (2026-08-14)
 
 **Note:** Version bump only for package @kong-ui-public/i18n
