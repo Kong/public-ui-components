@@ -9,13 +9,11 @@
   "requestModal": {
     "title": "Add a request",
     "help": "Supported protocols: {protocols}",
-    "noneSelectedText": "Nothing Selected...",
     "methodInputPlaceholder": "Enter a Method",
-    "headersInputPlaceholder": "Enter header name",
-    "headerButtonLabel": "Header Values",
-    "headerHint": "e.g. my-header",
+    "headersInputPlaceholder": "Enter header name, e.g. my-header",
+    "addHeader": "Add header",
+    "removeHeader": "Remove header {name}",
     "headerValueInputPlaceholder": "Comma separated list of header values",
-    "headerValueHint": "e.g. value1, value2, value 3",
     "sniPlaceholder": "Enter an SNI",
     "invalidRequest": "Invalid request: {err}",
     "unsupportedProtocol": "Unsupported protocol. (Supported protocols: {protocols})"

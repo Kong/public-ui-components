@@ -835,9 +835,6 @@ importers:
       '@kong-ui-public/core':
         specifier: workspace:^
         version: link:../core
-      '@kong-ui-public/forms':
-        specifier: workspace:^
-        version: link:../forms
       '@kong-ui-public/i18n':
         specifier: workspace:^
         version: link:../i18n

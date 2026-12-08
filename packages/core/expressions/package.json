@@ -64,7 +64,6 @@
     "errorLimit": "2048KB"
   },
   "peerDependencies": {
-    "@kong-ui-public/forms": "workspace:^",
     "@kong-ui-public/monaco-editor": "workspace:^",
     "@kong/kongponents": "^9.64.0",
     "monaco-editor": "^0.55.1",
@@ -72,7 +71,6 @@
   },
   "dependencies": {
     "@kong-ui-public/core": "workspace:^",
-    "@kong-ui-public/forms": "workspace:^",
     "@kong-ui-public/i18n": "workspace:^",
     "@kong/icons": "^1.65.0",
     "uuid": "^14.0.2"
