@@ -126,6 +126,23 @@ describe('<RequestModal />', () => {
     cy.getTestId('header-add-button').should('be.disabled')
   })
 
+  it('accepts header names that exist on Object.prototype', () => {
+    mountModal()
+
+    cy.getTestId('url-input').type('http://localhost/')
+    cy.getTestId('header-name-input').type('constructor{enter}')
+    cy.getTestId('header-value-constructor').type('a')
+    cy.getTestId('header-name-input').type('__proto__{enter}')
+    cy.getTestId('header-value-__proto__').type('b')
+    cy.getTestId('modal-action-button').click()
+
+    getAddedRequest().then((request) => {
+      expect(Object.keys(request.headers!)).to.deep.equal(['constructor', '__proto__'])
+      expect(Object.hasOwn(request.headers!, '__proto__')).to.equal(true)
+      expect(request.headers!.constructor).to.equal('a')
+    })
+  })
+
   it('shows an error and does not add the request when the URL is invalid', () => {
     mountModal()
 

@@ -132,8 +132,11 @@ const errorMessage = ref<string | undefined>(undefined)
 const location = reactive<Partial<Pick<Request, 'protocol' | 'host' | 'port' | 'path'>>>({})
 
 const method = ref<string>('GET')
-/** Header name -> raw value; comma separated values are split by `transformCheckRequest`. */
-const headers = reactive<Record<string, string>>({})
+/**
+ * Header name -> raw value; comma separated values are split by `transformCheckRequest`.
+ * Prototype-less, so names like `constructor` or `__proto__` are stored as plain keys.
+ */
+const headers = reactive<Record<string, string>>(Object.create(null))
 const newHeaderName = ref('')
 const sni = ref('')
 
@@ -152,7 +155,7 @@ const addHeader = () => {
     return
   }
 
-  if (!(name in headers)) {
+  if (!Object.hasOwn(headers, name)) {
     headers[name] = ''
   }
   newHeaderName.value = ''
