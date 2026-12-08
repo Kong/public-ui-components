@@ -18,12 +18,80 @@
       placeholder="URL"
     />
 
-    <VueFormGenerator
-      class="request-form"
-      :model="model"
-      :options="options"
-      :schema="ADD_REQUEST_SCHEMA"
-    />
+    <div class="request-form">
+      <KSelect
+        v-if="showMethod"
+        v-model="method"
+        data-testid="request-method"
+        :items="methodItems"
+        :label="i18n.t('request.Method')"
+        :placeholder="i18n.t('requestModal.methodInputPlaceholder')"
+        required
+      />
+
+      <div
+        v-if="showHeaders"
+        class="request-headers"
+        data-testid="request-headers"
+      >
+        <KLabel>{{ i18n.t('request.Headers') }}</KLabel>
+
+        <div
+          v-for="name in headerNames"
+          :key="name"
+          class="header-row"
+          :data-testid="`header-row-${name}`"
+        >
+          <span
+            class="header-name"
+            :title="name"
+          >{{ name }}</span>
+          <KInput
+            v-model="headers[name]"
+            class="header-value"
+            :data-testid="`header-value-${name}`"
+            :help="i18n.t('requestModal.headerValueHint')"
+            :placeholder="i18n.t('requestModal.headerValueInputPlaceholder')"
+          />
+          <KButton
+            appearance="tertiary"
+            :aria-label="i18n.t('requestModal.removeHeader', { name })"
+            :data-testid="`header-remove-${name}`"
+            icon
+            @click="removeHeader(name)"
+          >
+            <TrashIcon />
+          </KButton>
+        </div>
+
+        <div class="header-add">
+          <KInput
+            v-model="newHeaderName"
+            class="header-name-input"
+            data-testid="header-name-input"
+            :help="i18n.t('requestModal.headerHint')"
+            :placeholder="i18n.t('requestModal.headersInputPlaceholder')"
+            @keydown.enter.prevent="addHeader"
+          />
+          <KButton
+            appearance="secondary"
+            data-testid="header-add-button"
+            :disabled="!newHeaderName.trim()"
+            @click="addHeader"
+          >
+            {{ i18n.t('requestModal.addHeader') }}
+          </KButton>
+        </div>
+      </div>
+
+      <KInput
+        v-if="showSni"
+        v-model="sni"
+        data-testid="request-sni"
+        :label="i18n.t('request.SNI')"
+        :placeholder="i18n.t('requestModal.sniPlaceholder')"
+      />
+    </div>
 
     <KAlert
       v-if="errorMessage"
@@ -35,94 +103,16 @@
 </template>
 
 <script setup lang="ts">
+import { computed, reactive, ref, watch } from 'vue'
+import { TrashIcon } from '@kong/icons'
 import { HTTP_PROTOCOLS, SUPPORTED_PROTOCOLS, SECURED_PROTOCOLS, type Request } from '../definitions'
-import { reactive, ref, watch } from 'vue'
 import { transformCheckRequest } from '../utils'
-import { VueFormGenerator } from '@kong-ui-public/forms'
 import composables from '../composables'
-import '@kong-ui-public/forms/dist/style.css'
 
 const { i18n } = composables.useI18n()
 
-const options = {
-  'noneSelectedText': i18n.t('requestModal.noneSelectedText'),
-  'helpAsHtml': true,
-}
-
-const ADD_REQUEST_SCHEMA = {
-  fields: [{
-    label: i18n.t('request.Method'),
-    type: 'select',
-    inputType: 'text',
-    required: true,
-    default: 'GET',
-    selectOptions: {
-      hideNoneSelectedText: true,
-    },
-    placeholder: i18n.t('requestModal.methodInputPlaceholder'),
-    values: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-    id: 'method',
-    model: 'method',
-    order: 0,
-    visible: (model: Partial<Request>) => {
-      const isVisible = model.protocol !== undefined && HTTP_PROTOCOLS.has(model.protocol)
-      if (!isVisible) {
-        model.method = undefined
-      }
-
-      return isVisible
-    },
-  },
-  {
-    label: i18n.t('request.Headers'),
-    type: 'object-advanced',
-    submitWhenNull: true,
-    placeholder: i18n.t('requestModal.headersInputPlaceholder'),
-    buttonLabel: i18n.t('requestModal.headerButtonLabel'),
-    hintText: i18n.t('requestModal.headerHint'),
-    fields: [
-      {
-        schema: {
-          type: 'input',
-          inputType: 'text',
-          valueType: 'array',
-          placeholder: i18n.t('requestModal.headerValueInputPlaceholder'),
-          hint: i18n.t('requestModal.headerValueHint'),
-        },
-      },
-    ],
-    id: 'headers',
-    model: 'headers',
-    order: 0,
-    visible: (model: Partial<Request>) => {
-      const isVisible = model.protocol !== undefined && SUPPORTED_PROTOCOLS.has(model.protocol)
-      if (!isVisible) {
-        model.headers = undefined
-      }
-
-      return isVisible
-    },
-  },
-  {
-    label: i18n.t('request.SNI'),
-    name: 'sni',
-    type: 'input',
-    inputType: 'text',
-    submitWhenNull: true,
-    placeholder: i18n.t('requestModal.sniPlaceholder'),
-    id: 'sni',
-    model: 'sni',
-    order: 0,
-    visible: (model: Partial<Request>) => {
-      const isVisible = model.protocol !== undefined && SECURED_PROTOCOLS.has(model.protocol)
-      if (!isVisible) {
-        model.sni = undefined
-      }
-
-      return isVisible
-    },
-  }],
-}
+const HTTP_METHODS = ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
+const methodItems = HTTP_METHODS.map((value) => ({ label: value, value }))
 
 const supportedProtocols = new Set(['http', 'https', 'grpc', 'grpcs', 'ws', 'wss'])
 
@@ -137,19 +127,57 @@ const emit = defineEmits<{
 
 const url = ref('')
 const errorMessage = ref<string | undefined>(undefined)
-const model = reactive<Partial<Request>>({})
+
+/** Parsed from the URL input. */
+const location = reactive<Partial<Pick<Request, 'protocol' | 'host' | 'port' | 'path'>>>({})
+
+const method = ref<string>('GET')
+/** Header name -> raw value; comma separated values are split by `transformCheckRequest`. */
+const headers = reactive<Record<string, string>>({})
+const newHeaderName = ref('')
+const sni = ref('')
+
+const showMethod = computed(() => location.protocol !== undefined && HTTP_PROTOCOLS.has(location.protocol))
+const showHeaders = computed(() => location.protocol !== undefined && SUPPORTED_PROTOCOLS.has(location.protocol))
+const showSni = computed(() => location.protocol !== undefined && SECURED_PROTOCOLS.has(location.protocol))
+
+const headerNames = computed(() => Object.keys(headers))
 
 const urlHasError = ref<boolean>(false)
 const urlErrorMessage = ref<string | undefined>(undefined)
 
+const addHeader = () => {
+  const name = newHeaderName.value.trim()
+  if (!name) {
+    return
+  }
+
+  if (!(name in headers)) {
+    headers[name] = ''
+  }
+  newHeaderName.value = ''
+}
+
+const removeHeader = (name: string) => {
+  delete headers[name]
+}
+
 const handleProceed = () => {
   try {
-    const err = transformCheckRequest(model)
+    // Fields that do not apply to the current protocol are left out of the request
+    const request: Partial<Request> = {
+      ...location,
+      method: showMethod.value ? method.value : undefined,
+      headers: showHeaders.value ? { ...headers } : undefined,
+      sni: showSni.value && sni.value ? sni.value : undefined,
+    }
+
+    const err = transformCheckRequest(request)
     if (err !== undefined) {
       throw new Error(i18n.t('requestModal.invalidRequest', { err }))
     }
 
-    emit('addRequest', model as Request)
+    emit('addRequest', request as Request)
     emit('dismiss', true)
 
   } catch (err: unknown) {
@@ -170,19 +198,19 @@ watch(url, (url) => {
       u = new URL(`http:${u.pathname}`)
     }
 
-    model.protocol = protocol
-    model.host = u.hostname
-    model.port = u.port ? Number.parseInt(u.port) : ['https', 'grpcs', 'wss'].includes(protocol) ? 443 : 80
-    model.path = u.pathname
+    location.protocol = protocol
+    location.host = u.hostname
+    location.port = u.port ? Number.parseInt(u.port) : ['https', 'grpcs', 'wss'].includes(protocol) ? 443 : 80
+    location.path = u.pathname
 
     urlHasError.value = false
     urlErrorMessage.value = undefined
 
   } catch (e: any) {
-    model.protocol = undefined
-    model.host = undefined
-    model.port = undefined
-    model.path = undefined
+    location.protocol = undefined
+    location.host = undefined
+    location.port = undefined
+    location.path = undefined
 
     urlErrorMessage.value = e.message
     urlHasError.value = true
@@ -197,9 +225,41 @@ watch(url, (url) => {
 }
 
 .request-form {
-  :deep(fieldset) {
-    border: 0;
-    padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kui-space-70, $kui-space-70);
+  margin-bottom: var(--kui-space-70, $kui-space-70);
+}
+
+.request-headers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kui-space-40, $kui-space-40);
+
+  :deep(.k-label) {
+    margin-bottom: 0;
   }
+}
+
+.header-row,
+.header-add {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--kui-space-40, $kui-space-40);
+}
+
+.header-name {
+  flex: 0 0 30%;
+  font-weight: var(--kui-font-weight-semibold, $kui-font-weight-semibold);
+  line-height: var(--kui-line-height-60, $kui-line-height-60);
+  overflow: hidden;
+  padding-top: var(--kui-space-20, $kui-space-20);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-value,
+.header-name-input {
+  flex: 1;
 }
 </style>
