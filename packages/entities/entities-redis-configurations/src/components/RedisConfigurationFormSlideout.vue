@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { FORMS_CONFIG } from '@kong-ui-public/forms'
+import { FORMS_CONFIG } from '../constants'
 import { computed, inject } from 'vue'
 import { useErrors, type KongManagerBaseFormConfig, type KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'
 import type { AxiosError } from 'axios'

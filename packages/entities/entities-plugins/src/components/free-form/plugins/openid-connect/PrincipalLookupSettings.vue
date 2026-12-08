@@ -1,5 +1,6 @@
 <template>
-  <KCollapse
+  <!-- Opens when the form reveals a field in it, e.g. from the error summary -->
+  <RevealCollapse
     class="principals-advanced-settings"
     data-testid="principals-advanced-settings"
     :trigger-label="t('plugins.free-form.openid-connect.lookup.collapse_label')"
@@ -17,23 +18,32 @@
         :message="t('plugins.free-form.openid-connect.principals.dp_version_alert')"
         show-icon
       />
-      <div class="principals-field-group">
-        <KInputSwitch
-          data-testid="use-principal-lookup"
-          :disabled="disabled"
-          :model-value="lookupEnabled"
-          @update:model-value="handleEnableToggle"
-        >
-          <template #label>
-            <KLabel
-              :info="t('plugins.free-form.openid-connect.lookup.toggle_info')"
-              :tooltip-attributes="{ maxWidth: '300' }"
-            >
-              {{ t('plugins.free-form.openid-connect.lookup.toggle_label') }}
-            </KLabel>
-          </template>
-        </KInputSwitch>
-      </div>
+      <FieldControl
+        v-slot="{ ownErrors }"
+        name="config.principals.enabled"
+      >
+        <div class="principals-field-group">
+          <KInputSwitch
+            data-testid="use-principal-lookup"
+            :disabled="disabled"
+            :model-value="lookupEnabled"
+            @update:model-value="handleEnableToggle"
+          >
+            <template #label>
+              <KLabel
+                :info="t('plugins.free-form.openid-connect.lookup.toggle_info')"
+                :tooltip-attributes="{ maxWidth: '300' }"
+              >
+                {{ t('plugins.free-form.openid-connect.lookup.toggle_label') }}
+              </KLabel>
+            </template>
+          </KInputSwitch>
+          <FieldErrors
+            :errors="ownErrors"
+            path="config.principals.enabled"
+          />
+        </div>
+      </FieldControl>
       <div class="principals-field-group">
         <KSelect
           class="principals-lookup-method-select"
@@ -58,163 +68,227 @@
           </template>
         </KSelect>
 
-        <KInput
+        <FieldControl
           v-if="selectedLookupMethod === 'custom-identity'"
-          class="principals-custom-identity-name-input"
-          data-testid="principals-custom-identity-name"
-          :disabled="fieldsDisabled"
-          :help="t('plugins.free-form.openid-connect.lookup.custom_identity_name.help')"
-          :label="t('plugins.free-form.openid-connect.lookup.custom_identity_name.label')"
-          :model-value="principalBy ?? undefined"
-          :placeholder="t('plugins.free-form.openid-connect.lookup.custom_identity_name.placeholder')"
-          @update:model-value="principalBy = $event"
-        />
-
-        <KInput
-          class="principals-token-claim-input"
-          data-testid="principals-token-claim"
-          :disabled="fieldsDisabled"
-          :help="tokenClaimHelp"
-          :label="t('plugins.free-form.openid-connect.lookup.token_claim.label')"
-          :model-value="tokenClaimInput"
-          :placeholder="t('plugins.free-form.openid-connect.lookup.token_claim.placeholder')"
-          @update:model-value="handleTokenClaimChange"
-        />
-      </div>
-      <div class="principals-field-group">
-        <KLabel>{{ t('plugins.free-form.openid-connect.lookup.error_on_miss.label') }}</KLabel>
-        <KRadio
-          data-testid="principals-error-on-miss-true"
-          :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_description')"
-          :disabled="fieldsDisabled"
-          :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_label')"
-          :model-value="errorOnMiss ?? null"
-          :selected-value="true"
-          @change="errorOnMiss = true"
-        />
-        <KRadio
-          data-testid="principals-error-on-miss-false"
-          :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_description')"
-          :disabled="fieldsDisabled"
-          :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_label')"
-          :model-value="errorOnMiss ?? null"
-          :selected-value="false"
-          @change="errorOnMiss = false"
-        />
-      </div>
-
-      <div class="principals-field-group">
-        <KCheckbox
-          data-testid="principals-match-consumer"
-          :disabled="fieldsDisabled"
-          :model-value="matchConsumer ?? false"
-          @update:model-value="matchConsumer = $event"
+          v-slot="{ error, errorMessage }"
+          name="config.principals.principal_by"
         >
-          {{ t('plugins.free-form.openid-connect.lookup.match_consumer.label') }}
-          <template #description>
-            {{ t('plugins.free-form.openid-connect.lookup.match_consumer.description') }}
-            <KExternalLink
-              class="principals-learn-more-link"
-              hide-icon
-              href="https://developer.konghq.com/identity/principals/"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {{ t('plugins.free-form.openid-connect.lookup.match_consumer.link') }}
-            </KExternalLink>
-          </template>
-        </KCheckbox>
-      </div>
+          <KInput
+            class="principals-custom-identity-name-input"
+            data-testid="principals-custom-identity-name"
+            :disabled="fieldsDisabled"
+            :error="error"
+            :error-message="errorMessage"
+            :help="t('plugins.free-form.openid-connect.lookup.custom_identity_name.help')"
+            :label="t('plugins.free-form.openid-connect.lookup.custom_identity_name.label')"
+            :model-value="principalBy ?? undefined"
+            :placeholder="t('plugins.free-form.openid-connect.lookup.custom_identity_name.placeholder')"
+            @update:model-value="principalBy = $event"
+          />
+        </FieldControl>
 
-      <div class="principals-field-group">
-        <KCheckbox
-          data-testid="principals-match-consumer-groups"
-          :disabled="fieldsDisabled"
-          :model-value="matchConsumerGroups ?? false"
-          @update:model-value="matchConsumerGroups = $event"
+        <FieldControl
+          v-slot="{ error, errorMessage }"
+          name="config.principals.principal_claim"
         >
-          {{ t('plugins.free-form.openid-connect.lookup.match_consumer_groups.label') }}
-          <template #description>
-            {{ t('plugins.free-form.openid-connect.lookup.match_consumer_groups.description') }}
-            <KExternalLink
-              class="principals-learn-more-link"
-              hide-icon
-              href="https://developer.konghq.com/identity/principals/"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {{ t('plugins.free-form.openid-connect.lookup.match_consumer_groups.link') }}
-            </KExternalLink>
-          </template>
-        </KCheckbox>
+          <KInput
+            class="principals-token-claim-input"
+            data-testid="principals-token-claim"
+            :disabled="fieldsDisabled"
+            :error="error"
+            :error-message="errorMessage"
+            :help="tokenClaimHelp"
+            :label="t('plugins.free-form.openid-connect.lookup.token_claim.label')"
+            :model-value="tokenClaimInput"
+            :placeholder="t('plugins.free-form.openid-connect.lookup.token_claim.placeholder')"
+            @update:model-value="handleTokenClaimChange"
+          />
+        </FieldControl>
       </div>
+      <FieldControl
+        v-slot="{ ownErrors }"
+        name="config.principals.error_on_miss"
+      >
+        <div class="principals-field-group">
+          <KLabel>{{ t('plugins.free-form.openid-connect.lookup.error_on_miss.label') }}</KLabel>
+          <KRadio
+            data-testid="principals-error-on-miss-true"
+            :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_description')"
+            :disabled="fieldsDisabled"
+            :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_label')"
+            :model-value="errorOnMiss ?? null"
+            :selected-value="true"
+            @change="errorOnMiss = true"
+          />
+          <KRadio
+            data-testid="principals-error-on-miss-false"
+            :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_description')"
+            :disabled="fieldsDisabled"
+            :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_label')"
+            :model-value="errorOnMiss ?? null"
+            :selected-value="false"
+            @change="errorOnMiss = false"
+          />
+          <FieldErrors
+            :errors="ownErrors"
+            path="config.principals.error_on_miss"
+          />
+        </div>
+      </FieldControl>
+
+      <FieldControl
+        v-slot="{ ownErrors }"
+        name="config.principals.match_consumer"
+      >
+        <div class="principals-field-group">
+          <KCheckbox
+            data-testid="principals-match-consumer"
+            :disabled="fieldsDisabled"
+            :model-value="matchConsumer ?? false"
+            @update:model-value="matchConsumer = $event"
+          >
+            {{ t('plugins.free-form.openid-connect.lookup.match_consumer.label') }}
+            <template #description>
+              {{ t('plugins.free-form.openid-connect.lookup.match_consumer.description') }}
+              <KExternalLink
+                class="principals-learn-more-link"
+                hide-icon
+                href="https://developer.konghq.com/identity/principals/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {{ t('plugins.free-form.openid-connect.lookup.match_consumer.link') }}
+              </KExternalLink>
+            </template>
+          </KCheckbox>
+          <FieldErrors
+            :errors="ownErrors"
+            path="config.principals.match_consumer"
+          />
+        </div>
+      </FieldControl>
+
+      <FieldControl
+        v-slot="{ ownErrors }"
+        name="config.principals.match_consumer_groups"
+      >
+        <div class="principals-field-group">
+          <KCheckbox
+            data-testid="principals-match-consumer-groups"
+            :disabled="fieldsDisabled"
+            :model-value="matchConsumerGroups ?? false"
+            @update:model-value="matchConsumerGroups = $event"
+          >
+            {{ t('plugins.free-form.openid-connect.lookup.match_consumer_groups.label') }}
+            <template #description>
+              {{ t('plugins.free-form.openid-connect.lookup.match_consumer_groups.description') }}
+              <KExternalLink
+                class="principals-learn-more-link"
+                hide-icon
+                href="https://developer.konghq.com/identity/principals/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {{ t('plugins.free-form.openid-connect.lookup.match_consumer_groups.link') }}
+              </KExternalLink>
+            </template>
+          </KCheckbox>
+          <FieldErrors
+            :errors="ownErrors"
+            path="config.principals.match_consumer_groups"
+          />
+        </div>
+      </FieldControl>
 
       <!-- principals.jit — the claims are shared with the Kong Identity
            principal lookup, so the fields follow the lookup toggle above and
-           the min_ai_gateway_version lock. -->
-      <div
+           the min_ai_gateway_version lock. The cards set `all_claims`, so the
+           errors of the record and of `all_claims` show under them; `claims`
+           shows its own on its input. -->
+      <FieldControl
         v-if="showJitSettings"
-        class="principals-field-group"
+        v-slot="{ ownErrors: jitErrors }"
+        name="config.principals.jit"
       >
-        <KLabel
-          data-testid="principals-jit-label"
-          :info="t('plugins.free-form.openid-connect.jit.section_info')"
-          :tooltip-attributes="{ maxWidth: '300' }"
-        >
-          {{ t('plugins.free-form.openid-connect.jit.section_label') }}
-        </KLabel>
+        <div class="principals-field-group">
+          <KLabel
+            data-testid="principals-jit-label"
+            :info="t('plugins.free-form.openid-connect.jit.section_info')"
+            :tooltip-attributes="{ maxWidth: '300' }"
+          >
+            {{ t('plugins.free-form.openid-connect.jit.section_label') }}
+          </KLabel>
 
-        <div class="principals-jit-card-group">
-          <KRadio
-            card
-            card-orientation="horizontal"
-            data-testid="principals-jit-all-claims"
-            :description="t('plugins.free-form.openid-connect.jit.all_claims.description')"
-            :disabled="jitDisabled"
-            :label="t('plugins.free-form.openid-connect.jit.all_claims.label')"
-            :label-attributes="jitVersionLabelAttributes"
-            :model-value="jitSharingMode"
-            selected-value="all"
-            @change="handleJitSharingChange('all')"
-          />
-          <KRadio
-            card
-            card-orientation="horizontal"
-            data-testid="principals-jit-subset-claims"
-            :description="t('plugins.free-form.openid-connect.jit.subset_claims.description')"
-            :disabled="jitDisabled"
-            :label="t('plugins.free-form.openid-connect.jit.subset_claims.label')"
-            :label-attributes="jitVersionLabelAttributes"
-            :model-value="jitSharingMode"
-            selected-value="subset"
-            @change="handleJitSharingChange('subset')"
-          />
-          <KRadio
-            card
-            card-orientation="horizontal"
-            data-testid="principals-jit-custom-claims"
-            :description="t('plugins.free-form.openid-connect.jit.custom_claims.description')"
-            :disabled="jitDisabled"
-            :label="t('plugins.free-form.openid-connect.jit.custom_claims.label')"
-            :label-attributes="jitVersionLabelAttributes"
-            :model-value="jitSharingMode"
-            selected-value="custom"
-            @change="handleJitSharingChange('custom')"
-          />
+          <FieldControl
+            v-slot="{ ownErrors: allClaimsErrors }"
+            name="all_claims"
+          >
+            <div>
+              <div class="principals-jit-card-group">
+                <KRadio
+                  card
+                  card-orientation="horizontal"
+                  data-testid="principals-jit-all-claims"
+                  :description="t('plugins.free-form.openid-connect.jit.all_claims.description')"
+                  :disabled="jitDisabled"
+                  :label="t('plugins.free-form.openid-connect.jit.all_claims.label')"
+                  :label-attributes="jitVersionLabelAttributes"
+                  :model-value="jitSharingMode"
+                  selected-value="all"
+                  @change="handleJitSharingChange('all')"
+                />
+                <KRadio
+                  card
+                  card-orientation="horizontal"
+                  data-testid="principals-jit-subset-claims"
+                  :description="t('plugins.free-form.openid-connect.jit.subset_claims.description')"
+                  :disabled="jitDisabled"
+                  :label="t('plugins.free-form.openid-connect.jit.subset_claims.label')"
+                  :label-attributes="jitVersionLabelAttributes"
+                  :model-value="jitSharingMode"
+                  selected-value="subset"
+                  @change="handleJitSharingChange('subset')"
+                />
+                <KRadio
+                  card
+                  card-orientation="horizontal"
+                  data-testid="principals-jit-custom-claims"
+                  :description="t('plugins.free-form.openid-connect.jit.custom_claims.description')"
+                  :disabled="jitDisabled"
+                  :label="t('plugins.free-form.openid-connect.jit.custom_claims.label')"
+                  :label-attributes="jitVersionLabelAttributes"
+                  :model-value="jitSharingMode"
+                  selected-value="custom"
+                  @change="handleJitSharingChange('custom')"
+                />
+              </div>
+              <FieldErrors
+                :errors="[...jitErrors, ...allClaimsErrors]"
+                path="config.principals.jit"
+              />
+            </div>
+          </FieldControl>
+          <FieldControl
+            v-if="jitSharingMode === 'custom'"
+            v-slot="{ error, errorMessage }"
+            name="claims"
+          >
+            <KInput
+              class="principals-jit-claims-input"
+              data-testid="principals-jit-claims"
+              :disabled="jitDisabled"
+              :error="error"
+              :error-message="errorMessage"
+              :help="t('plugins.free-form.openid-connect.jit.claims.help')"
+              :label="t('plugins.free-form.openid-connect.jit.claims.label')"
+              :label-attributes="jitVersionLabelAttributes"
+              :model-value="claimsInput"
+              :placeholder="t('plugins.free-form.openid-connect.jit.claims.placeholder')"
+              @update:model-value="handleClaimsChange"
+            />
+          </FieldControl>
         </div>
-        <KInput
-          v-if="jitSharingMode === 'custom'"
-          class="principals-jit-claims-input"
-          data-testid="principals-jit-claims"
-          :disabled="jitDisabled"
-          :help="t('plugins.free-form.openid-connect.jit.claims.help')"
-          :label="t('plugins.free-form.openid-connect.jit.claims.label')"
-          :label-attributes="jitVersionLabelAttributes"
-          :model-value="claimsInput"
-          :placeholder="t('plugins.free-form.openid-connect.jit.claims.placeholder')"
-          @update:model-value="handleClaimsChange"
-        />
-      </div>
+      </FieldControl>
     </template>
 
     <!-- Host slot for sibling advanced settings (the OIDC auth methods + session
@@ -222,15 +296,15 @@
          settings" section instead of multiple collapses. Always rendered — unrelated
          to principals fields. -->
     <slot />
-  </KCollapse>
+  </RevealCollapse>
 </template>
-
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { isEqual } from 'lodash-es'
-import { KAlert, KCheckbox, KCollapse, KInput, KInputSwitch, KLabel, KRadio, KSelect } from '@kong/kongponents'
+import { KAlert, KCheckbox, KInput, KInputSwitch, KLabel, KRadio, KSelect } from '@kong/kongponents'
 import useI18n from '../../../../composables/useI18n'
-import { useFormShared } from '@kong-ui-public/freeform'
+import { FieldErrors, RevealCollapse, useFormShared } from '@kong-ui-public/freeform'
+import FieldControl from '../../components/FieldControl.vue'
 import type { EmptyValue, RecordFieldSchema } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
 

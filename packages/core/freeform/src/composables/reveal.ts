@@ -644,13 +644,18 @@ function highlight(element: Element, duration: number) {
  * Focuses the field's control, or else the first focusable element (e.g. a
  * record's toggle). The label comes first in the field, so the first focusable
  * element may be a tooltip trigger in it.
+ *
+ * Only an element that renders can take focus, so one that doesn't is skipped,
+ * e.g. the search input in the closed dropdown of a `KMultiselect`, whose
+ * trigger takes focus instead.
  */
 function focusWithin(element: Element) {
-  const focusable = [FIELD_CONTROL_SELECTOR, FOCUSABLE_SELECTOR]
-    .map(selector => element.matches(selector) ? element : element.querySelector(selector))
-    .find(found => found instanceof HTMLElement)
-
-  if (focusable instanceof HTMLElement) {
-    focusable.focus({ preventScroll: true })
+  for (const selector of [FIELD_CONTROL_SELECTOR, FOCUSABLE_SELECTOR]) {
+    const candidates = element.matches(selector) ? [element] : element.querySelectorAll(selector)
+    const focusable = Array.from(candidates).find(found => found instanceof HTMLElement && isVisible(found))
+    if (focusable instanceof HTMLElement) {
+      focusable.focus({ preventScroll: true })
+      return
+    }
   }
 }
