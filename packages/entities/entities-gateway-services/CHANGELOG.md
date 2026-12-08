@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.31.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.5...%40kong-ui-public%2Fentities-gateway-services%403.31.6) (2026-12-08)
+
+### Bug Fixes
+
+* **entities-gateway-services:** clear http_version for non-http protocols [KM-3858] ([#4168](https://github.com/Kong/public-ui-components/issues/4168)) ([16c7345](https://github.com/Kong/public-ui-components/commit/16c7345d6e372eda3fe4b887b4fe3731fd9ab4b4))
+
+
 ## [3.31.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.4...%40kong-ui-public%2Fentities-gateway-services%403.31.5) (2026-12-07)
 
 **Note:** Version bump only for package @kong-ui-public/entities-gateway-services
