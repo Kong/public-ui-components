@@ -1,19 +1,30 @@
 <template>
+  <!--
+    Every control here writes `config.auth_methods`. Its errors show on the methods: a
+    reveal lands there and focuses the first one, not the session controls.
+  -->
   <!-- Konnect: multiselect + explicit "Use sessions / Do not use sessions" radios -->
   <div
     v-if="isKonnect"
     class="oidc-auth-methods"
   >
     <KLabel>{{ t('plugins.free-form.openid-connect.auth_methods.label') }}</KLabel>
-    <KMultiselect
-      :key="principalsMode ?? 'initial'"
-      class="auth-methods-multiselect"
-      data-testid="auth-methods-multiselect"
-      :items="authMethodItems"
-      :model-value="selectedAuthMethods"
-      :placeholder="t('plugins.free-form.openid-connect.auth_methods.placeholder')"
-      @update:model-value="handleMethodsSelect"
-    />
+    <FieldControl
+      v-slot="{ error, errorMessage }"
+      name="config.auth_methods"
+    >
+      <KMultiselect
+        :key="principalsMode ?? 'initial'"
+        class="auth-methods-multiselect"
+        data-testid="auth-methods-multiselect"
+        :error="error"
+        :help="errorMessage || undefined"
+        :items="authMethodItems"
+        :model-value="selectedAuthMethods"
+        :placeholder="t('plugins.free-form.openid-connect.auth_methods.placeholder')"
+        @update:model-value="handleMethodsSelect"
+      />
+    </FieldControl>
     <p class="auth-methods-hint">
       {{ t('plugins.free-form.openid-connect.auth_methods.hint') }}
     </p>
@@ -47,21 +58,33 @@
     class="oidc-auth-methods"
   >
     <KLabel>{{ t('plugins.free-form.openid-connect.auth_methods.km_label') }}</KLabel>
-    <div class="auth-method-container">
-      <div
-        v-for="item in authMethodItems"
-        :key="item.value"
-        class="auth-method"
-      >
-        <KCheckbox
-          :data-testid="`auth-method-checkbox-${item.value}`"
-          :model-value="selectedAuthMethods.includes(item.value)"
-          @update:model-value="(checked: boolean) => handleMethodToggle(item.value, checked)"
-        >
-          {{ item.label }}
-        </KCheckbox>
+    <!-- The checkboxes write the whole list, so the errors of its items show here too -->
+    <FieldControl
+      v-slot="{ errors }"
+      name="config.auth_methods"
+    >
+      <div class="auth-method-list">
+        <div class="auth-method-container">
+          <div
+            v-for="item in authMethodItems"
+            :key="item.value"
+            class="auth-method"
+          >
+            <KCheckbox
+              :data-testid="`auth-method-checkbox-${item.value}`"
+              :model-value="selectedAuthMethods.includes(item.value)"
+              @update:model-value="(checked: boolean) => handleMethodToggle(item.value, checked)"
+            >
+              {{ item.label }}
+            </KCheckbox>
+          </div>
+        </div>
+        <FieldErrors
+          :errors="errors"
+          path="config.auth_methods"
+        />
       </div>
-    </div>
+    </FieldControl>
     <KInputSwitch
       data-testid="session-management-switch"
       :label="t('plugins.free-form.openid-connect.auth_methods.session.switch_label')"
@@ -99,7 +122,8 @@ import { computed, inject } from 'vue'
 import { KCheckbox, KInputSwitch, KLabel, KMultiselect, KRadio } from '@kong/kongponents'
 import { FORMS_CONFIG } from '../../const'
 import useI18n from '../../../../composables/useI18n'
-import { useFormShared } from '@kong-ui-public/freeform'
+import { FieldErrors, useFormShared } from '@kong-ui-public/freeform'
+import FieldControl from '../../components/FieldControl.vue'
 
 import type { KongManagerBaseFormConfig, KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'
 import type { FreeFormPluginData } from '../../types'
@@ -212,10 +236,20 @@ function handleSessionChange(enabled: boolean) {
   gap: var(--kui-space-40, $kui-space-40);
 }
 
+// The space below the checkboxes comes after their errors, so the errors stay with the
+// checkboxes and not with the session switch below. The last row of checkboxes has its
+// own space below, so the errors don't add more above.
+.auth-method-list {
+  margin-bottom: var(--kui-space-40, $kui-space-40);
+
+  :deep(.ff-field-errors) {
+    margin-top: 0;
+  }
+}
+
 .auth-method-container {
   display: flex;
   flex-wrap: wrap;
-  margin-bottom: var(--kui-space-40, $kui-space-40);
 
   .auth-method {
     margin-bottom: var(--kui-space-30, $kui-space-30);

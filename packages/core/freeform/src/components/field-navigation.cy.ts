@@ -50,6 +50,8 @@ const schema: FormSchema = {
         fields: [{ ttl: { type: 'integer' } }],
       },
     },
+    // Rendered by `HiddenSearchPicker`, see below
+    { picker: { type: 'string' } },
     {
       rate_limit: {
         type: 'record',
@@ -92,6 +94,21 @@ const RendersNothing = defineComponent({
   },
 })
 
+/**
+ * A field component whose input doesn't render, as in a closed dropdown, and
+ * whose trigger takes focus (e.g. `KMultiselect`)
+ */
+const HiddenSearchPicker = defineComponent({
+  props: { name: { type: String, required: true } },
+  setup(props) {
+    useField(() => props.name)
+    return () => h('div', [
+      h('input', { 'data-testid': 'picker-search', style: { display: 'none' } }),
+      h('div', { 'data-testid': 'picker-trigger', tabindex: 0 }, 'Pick'),
+    ])
+  },
+})
+
 /** What the test needs from the form's exposed API */
 type RevealingForm = { reveal: (path: string, options?: RevealOptions) => Promise<RevealResult | null> }
 
@@ -105,6 +122,9 @@ function mountForm() {
         }),
         h(FieldRenderer, { match: ({ path }: { path: string }) => path === 'note' }, {
           default: (props: Record<string, unknown>) => h(RendersNothing, props as { name: string }),
+        }),
+        h(FieldRenderer, { match: ({ path }: { path: string }) => path === 'picker' }, {
+          default: (props: Record<string, unknown>) => h(HiddenSearchPicker, props as { name: string }),
         }),
       ],
     },
@@ -239,6 +259,12 @@ describe('Field navigation', () => {
   it('returns null for a malformed path', () => {
     mountForm()
     reveal('headers["x.y"').should('equal', null)
+  })
+
+  it('focuses a control that renders, not a hidden one before it', () => {
+    mountForm()
+    reveal('picker').should('deep.equal', { path: 'picker', exact: true })
+    cy.getTestId('picker-trigger').should('have.focus')
   })
 
   it('does not land on the next field when a field renders no element', () => {
