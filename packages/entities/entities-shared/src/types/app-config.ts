@@ -28,6 +28,12 @@ export interface KonnectConfig extends BaseAppConfig {
   controlPlaneName?: string
   /** Geo server API URL, e.g. https://us.api.konghq.tech */
   geoApiServerUrl?: string
+  /**
+   * The region Konnect is currently operating in (e.g. 'us', 'eu'), as resolved by the Konnect
+   * App Shell. Used by fields that need the current region directly, such as the key-auth
+   * identity realms field, instead of inferring one from `apiBaseUrl`/`geoApiServerUrl`.
+   */
+  activeRegion?: string
 }
 
 /** Base config properties for Kong Manager. All entity configs should extend this interface for the app. */
