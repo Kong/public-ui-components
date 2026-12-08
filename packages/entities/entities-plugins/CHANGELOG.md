@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.14.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.1...%40kong-ui-public%2Fentities-plugins%4011.14.2) (2026-12-08)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on the OpenID Connect custom controls [KM-3857] ([#4165](https://github.com/Kong/public-ui-components/issues/4165)) ([5e8cd13](https://github.com/Kong/public-ui-components/commit/5e8cd139eb0161cd1199693d7b3ad97e61b9c92f))
+
+
 ## [11.14.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.0...%40kong-ui-public%2Fentities-plugins%4011.14.1) (2026-12-07)
 
 ### Bug Fixes
