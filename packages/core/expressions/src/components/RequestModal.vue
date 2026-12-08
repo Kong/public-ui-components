@@ -50,7 +50,6 @@
             v-model="headers[name]"
             class="header-value"
             :data-testid="`header-value-${name}`"
-            :help="i18n.t('requestModal.headerValueHint')"
             :placeholder="i18n.t('requestModal.headerValueInputPlaceholder')"
           />
           <KButton
@@ -69,7 +68,6 @@
             v-model="newHeaderName"
             class="header-name-input"
             data-testid="header-name-input"
-            :help="i18n.t('requestModal.headerHint')"
             :placeholder="i18n.t('requestModal.headersInputPlaceholder')"
             @keydown.enter.prevent="addHeader"
           />
@@ -246,7 +244,7 @@ watch(url, (url) => {
 
 .header-row,
 .header-add {
-  align-items: flex-start;
+  align-items: center;
   display: flex;
   gap: var(--kui-space-40, $kui-space-40);
 }
@@ -254,9 +252,7 @@ watch(url, (url) => {
 .header-name {
   flex: 0 0 30%;
   font-weight: var(--kui-font-weight-semibold, $kui-font-weight-semibold);
-  line-height: var(--kui-line-height-60, $kui-line-height-60);
   overflow: hidden;
-  padding-top: var(--kui-space-20, $kui-space-20);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

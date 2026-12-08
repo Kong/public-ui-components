@@ -10,12 +10,10 @@
     "title": "Add a request",
     "help": "Supported protocols: {protocols}",
     "methodInputPlaceholder": "Enter a Method",
-    "headersInputPlaceholder": "Enter header name",
+    "headersInputPlaceholder": "Enter header name, e.g. my-header",
     "addHeader": "Add header",
     "removeHeader": "Remove header {name}",
-    "headerHint": "e.g. my-header",
     "headerValueInputPlaceholder": "Comma separated list of header values",
-    "headerValueHint": "e.g. value1, value2, value 3",
     "sniPlaceholder": "Enter an SNI",
     "invalidRequest": "Invalid request: {err}",
     "unsupportedProtocol": "Unsupported protocol. (Supported protocols: {protocols})"
