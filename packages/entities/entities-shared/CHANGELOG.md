@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.74.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.73.11...%40kong-ui-public%2Fentities-shared%403.74.0) (2026-12-08)
+
+### Features
+
+* **entities-plugins:** add `activeRegion` to the konnect config ([#4171](https://github.com/Kong/public-ui-components/issues/4171)) ([db53b11](https://github.com/Kong/public-ui-components/commit/db53b111c5333a403a55614ae63246d483fd92ff))
+
+
 ## [3.73.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.73.10...%40kong-ui-public%2Fentities-shared%403.73.11) (2026-12-07)
 
 **Note:** Version bump only for package @kong-ui-public/entities-shared
