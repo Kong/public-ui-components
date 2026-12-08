@@ -24,7 +24,6 @@ const config = mergeConfig(sharedViteConfig, defineConfig({
         'lodash-es',
         'marked',
         'dompurify',
-        '@kong-ui-public/forms',
         '@vueuse/core',
         '@kong/design-tokens',
       ],

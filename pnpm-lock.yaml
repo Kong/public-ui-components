@@ -934,9 +934,6 @@ importers:
         specifier: ^18.3.0
         version: 18.4.0
     devDependencies:
-      '@kong-ui-public/forms':
-        specifier: workspace:^
-        version: link:../forms
       '@kong-ui-public/i18n':
         specifier: workspace:^
         version: link:../i18n
@@ -1512,9 +1509,6 @@ importers:
       '@kong-ui-public/entities-vaults':
         specifier: workspace:^
         version: link:../entities-vaults
-      '@kong-ui-public/forms':
-        specifier: workspace:^
-        version: link:../../core/forms
       '@kong-ui-public/i18n':
         specifier: workspace:^
         version: link:../../core/i18n

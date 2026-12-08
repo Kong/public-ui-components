@@ -1,5 +1,5 @@
 import { h } from 'vue'
-import { AUTOFILL_SLOT } from '@kong-ui-public/forms'
+import { VAULT_SECRET_PICKER_SLOT } from '../vault-secret-picker'
 import Form from './Form.vue'
 import StringField from './StringField.vue'
 import type { FormSchema, StringFieldSchema } from '../form-schema'
@@ -219,7 +219,7 @@ describe('StringField', () => {
         },
         global: {
           provide: {
-            [AUTOFILL_SLOT]: fakePicker,
+            [VAULT_SECRET_PICKER_SLOT]: fakePicker,
           },
         },
       })
