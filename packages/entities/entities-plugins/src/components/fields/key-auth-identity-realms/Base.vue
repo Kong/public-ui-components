@@ -43,13 +43,14 @@ const kCurrentCPSelectItem = {
 const formConfig = inject<KonnectBaseFormConfig | KongManagerBaseFormConfig | undefined>(FORMS_CONFIG)
 const { axiosInstance } = useAxios(formConfig?.axiosRequestConfig)
 
-// workaround for the fact that the DP does not support the region: null now
-// we should remove this line when the DP supports it
-const guessRegion = () => {
+// workaround for data planes that still reject `region: null` for realm-scoped identity realms.
+// `activeRegion` is the host app's own current region (e.g. from the Konnect App Shell), so
+// there is nothing to infer here; omitted entirely when the host app hasn't provided one.
+const resolveRegion = () => {
   if (formConfig?.app === 'konnect') {
-    const regionMatch = /\b(us|eu|au|me|in|sg|uk)\b/.exec(formConfig?.apiBaseUrl || '')
-    if (regionMatch) {
-      return { region: regionMatch[1] }
+    const activeRegion = (formConfig as KonnectBaseFormConfig).activeRegion
+    if (activeRegion) {
+      return { region: activeRegion }
     }
   }
   return {}
@@ -108,7 +109,7 @@ const onRealmsUpdate = (currentSelected: string[]) => {
     ? currentKonnectRealmSelection.filter((realmId) => !prevKonnectRealmSelection.includes(realmId))
     : currentKonnectRealmSelection
 
-  const nextKonnectRealms = nextKonnectRealmId.map((id) => ({ ...guessRegion(), scope: 'realm', id } as const))
+  const nextKonnectRealms = nextKonnectRealmId.map((id) => ({ ...resolveRegion(), scope: 'realm', id } as const))
 
   model.value = [
     ...nextCPSlice,
