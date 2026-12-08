@@ -1345,8 +1345,10 @@ const getPayload = computed((): Record<string, any> => {
     requestBody.path = null
   }
 
-  if (isHttpVersionApplicable.value) {
-    requestBody.http_version = form.fields.http_version
+  // `http_version` must be explicitly nulled for other protocols, otherwise an edit keeps the
+  // stored value and the API rejects it (see the schema's conditional entity check)
+  if (props.isHttpVersionEnabled) {
+    requestBody.http_version = isHttpVersionApplicable.value ? form.fields.http_version : null
   }
 
   if (formType.value === 'create') {

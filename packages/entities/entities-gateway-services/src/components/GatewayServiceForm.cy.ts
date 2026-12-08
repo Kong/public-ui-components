@@ -425,7 +425,7 @@ describe('<GatewayServiceForm />', { viewportHeight: 800, viewportWidth: 700 }, 
       cy.wait('@createService').its('request.body.http_version').should('equal', '2')
     })
 
-    it('should omit http_version when the upstream protocol is not http or https', () => {
+    it('should send a null http_version when the upstream protocol is not http or https', () => {
       cy.intercept(
         {
           method: 'POST',
@@ -447,7 +447,53 @@ describe('<GatewayServiceForm />', { viewportHeight: 800, viewportWidth: 700 }, 
       cy.getTestId('gateway-service-host-input').type('api.kong-air.com')
       cy.getTestId('service-create-form-submit').click()
 
+      cy.wait('@createService').its('request.body').should('have.property', 'http_version', null)
+    })
+
+    it('should not send http_version at all when the feature is disabled', () => {
+      cy.intercept(
+        {
+          method: 'POST',
+          url: `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/services`,
+        },
+        { statusCode: 201, body: gatewayService1 },
+      ).as('createService')
+
+      cy.mount(GatewayServiceForm, {
+        props: {
+          config: baseConfigKonnect,
+          // isHttpVersionEnabled defaults to false
+        },
+      })
+
+      cy.getTestId('gateway-service-url-input').type('https://api.kong-air.com/flights')
+      cy.getTestId('service-create-form-submit').click()
+
       cy.wait('@createService').its('request.body').should('not.have.property', 'http_version')
+    })
+
+    it('should clear http_version when the protocol is switched away from http on edit', () => {
+      interceptKonnect({ mockData: { ...gatewayService1, protocol: 'http', http_version: '2' } })
+      interceptUpdate()
+
+      cy.mount(GatewayServiceForm, {
+        props: {
+          config: baseConfigKonnect,
+          gatewayServiceId: gatewayService1.id,
+          isHttpVersionEnabled: true,
+        },
+      })
+
+      cy.wait('@getGatewayService')
+      cy.getTestId('gateway-service-http-version-select').should('have.value', 'HTTP/2')
+
+      cy.getTestId('gateway-service-protocol-select').click()
+      cy.getTestId('select-item-tcp').click()
+      cy.getTestId('gateway-service-http-version-select').should('not.exist')
+
+      cy.getTestId('service-edit-form-submit').click()
+
+      cy.wait('@updateService').its('request.body').should('have.property', 'http_version', null)
     })
 
     it('should handle error state - failed to load Gateway Service', () => {
