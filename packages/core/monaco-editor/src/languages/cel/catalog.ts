@@ -91,6 +91,30 @@ export const defineCelKind = (plugins: readonly CelPlugin[], options: Pick<CelKi
 
 const DYN: CelType = { kind: 'dyn' }
 
+/** Index accesses in a chain segment, as in `actors[0]`. */
+const CEL_INDEXES = /\[[^[\]]*\]/g
+
+/** The name a segment reads, without its index accesses: `actors[0][key]` becomes `actors`. */
+export const getCelSegmentName = (segment: string): string => segment.replace(CEL_INDEXES, '')
+
+const celIndexCount = (segment: string): number => segment.match(CEL_INDEXES)?.length ?? 0
+
+/** The type one index access produces: a list item, a map value, or dyn. */
+const getCelIndexedType = (type: CelType): CelType | undefined => {
+  if (type.kind === 'list') return type.of
+  if (type.kind === 'map') return type.value
+  if (type.kind === 'dyn') return type
+}
+
+/** Applies the index accesses a segment carries to the type its name resolved to. */
+const celApplyIndexes = (type: CelType | undefined, segment: string): CelType | undefined => {
+  let resolved = type
+  for (let count = celIndexCount(segment); resolved && count > 0; count--) {
+    resolved = getCelIndexedType(resolved)
+  }
+  return resolved
+}
+
 /** The type of `name` selected from a value of type `type`. A map key selects its value. */
 export const getCelMember = (type: CelType, name: string): CelType | undefined => {
   if (type.kind === 'record') return type.fields[name]
@@ -101,11 +125,11 @@ export const getCelMember = (type: CelType, name: string): CelType | undefined =
 /** The docs for a variable path, such as `consumer.id` or `plugins.key_auth.priority`. */
 export const getCelDescription = (path: string, kind: CelKind): string | undefined => {
   const [root, ...members] = path.split('.')
-  let type: CelType | undefined = kind.variables[root]
+  let type: CelType | undefined = celApplyIndexes(kind.variables[getCelSegmentName(root)], root)
   const pattern = [root]
   for (const member of members) {
     pattern.push(type?.kind === 'map' ? '*' : member)
-    type = type && getCelMember(type, member)
+    type = celApplyIndexes(type && getCelMember(type, getCelSegmentName(member)), member)
   }
   return kind.descriptions[path] ?? kind.descriptions[pattern.join('.')]
 }
@@ -213,7 +237,7 @@ export const getCelCallFrames = (before: string): CelCallFrame[] => {
   for (let index = 0; index < code.length; index++) {
     if ('([{'.includes(code[index])) {
       const before = code.slice(0, index)
-      const name = code[index] === '(' ? before.match(/(?:(\b[a-zA-Z_]\w*(?:\s*\.\s*[a-zA-Z_]\w*)*)\s*\.\s*)?([a-zA-Z_]\w*)\s*$/) : null
+      const name = code[index] === '(' ? before.match(/(?:(\b[a-zA-Z_]\w*(?:\[[^[\]]*\])?(?:\s*\.\s*[a-zA-Z_]\w*(?:\[[^[\]]*\])?)*)\s*\.\s*)?([a-zA-Z_]\w*)\s*$/) : null
       stack.push({
         name: name?.[2] ?? '',
         receiver: name?.[1]?.replace(/\s+/g, '') ?? '',
@@ -238,10 +262,11 @@ export const getCelCallFrames = (before: string): CelCallFrame[] => {
 /** The type of a dotted chain such as `principal.groups` or `g.id`, or undefined when it names nothing. */
 export const resolveCelChain = (chain: string, locals: ReadonlyMap<string, CelType>, kind: CelKind): CelType | undefined => {
   const [root, ...members] = chain.split('.')
-  let type: CelType | undefined = locals.get(root) ?? kind.variables[root]
+  const name = getCelSegmentName(root)
+  let type: CelType | undefined = celApplyIndexes(locals.get(name) ?? kind.variables[name], root)
   for (const member of members) {
     if (!type) return
-    type = getCelMember(type, member)
+    type = celApplyIndexes(getCelMember(type, getCelSegmentName(member)), member)
   }
   return type
 }

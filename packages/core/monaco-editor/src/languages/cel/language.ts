@@ -18,7 +18,8 @@ export const getCelCompletionContext = (source: string, cursor = source.length +
   // Don't suggest variables inside a string or comment.
   if (endsInCelLiteral(before)) return undefined
   const line = before.slice(before.lastIndexOf('\n') + 1)
-  const match = line.match(/(?:\b([a-zA-Z_]\w*(?:\s*\.\s*[a-zA-Z_]\w*)*)\s*\.\s*)?([a-zA-Z_]\w*)?$/)
+  // A receiver may index its values, as in `actors[0].`, so brackets belong to the segment.
+  const match = line.match(/(?:\b([a-zA-Z_]\w*(?:\[[^[\]]*\])?(?:\s*\.\s*[a-zA-Z_]\w*(?:\[[^[\]]*\])?)*)\s*\.\s*)?([a-zA-Z_]\w*)?$/)
   // Only dotted identifiers are resolved; an indexed or called receiver must
   // not fall back to global suggestions after its trailing dot.
   if (!match || /\.\s*$/.test(line.slice(0, match.index))) return undefined

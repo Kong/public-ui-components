@@ -14,6 +14,32 @@ const typeOf = (chain: string, kind = full) => {
   return type && formatCelType(type)
 }
 
+describe('index access', () => {
+  it('resolves a list item, then the item members', () => {
+    expect(typeOf('principal.groups[0]')).toBe('{ id, type }')
+    expect(typeOf('principal.groups[0].id')).toBe('string')
+    expect(typeOf('principal.groups[1].type')).toBe('string')
+  })
+
+  it('resolves an index on a list of primitives', () => {
+    expect(typeOf('http.path_segments[0]')).toBe('string')
+    expect(typeOf('http.path_segments[0].startsWith')).toBeUndefined()
+  })
+
+  it('stops at an index on a value that cannot be indexed, or an unknown member', () => {
+    expect(typeOf('principal.groups[0].id[0]')).toBeUndefined()
+    expect(typeOf('principal.groups[0].missing')).toBeUndefined()
+    expect(typeOf('principal.groups[0][0]')).toBeUndefined()
+  })
+
+  it('describes a path that indexes before its member', () => {
+    const indexed = defineCelKind([kongPrincipal(), { descriptions: { 'principal.groups[0].id': 'The first group id.' } }])
+
+    expect(getCelDescription('principal.groups[0].id', indexed)).toBe('The first group id.')
+    expect(getCelDescription('principal.groups[0].id', full)).toBeUndefined()
+  })
+})
+
 describe('global types', () => {
   it('declares the roots of the plugins it enables', () => {
     expect(Object.keys(full.variables)).toEqual(['http', 'net', 'consumer', 'consumer_group', 'route', 'service', 'principal', 'kong', 'plugins'])
@@ -107,7 +133,8 @@ describe('getCelLocals', () => {
   })
 
   it('resolves nested macros through outer variables', () => {
-    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'dyn' })
+    // Indexing the outer list yields the map, so the inner variable is the map's value.
+    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'string' })
     expect(locals('principal.groups.exists(g, [g.id].exists(id, ')).toEqual({ g: '{ id, type }', id: 'dyn' })
   })
 

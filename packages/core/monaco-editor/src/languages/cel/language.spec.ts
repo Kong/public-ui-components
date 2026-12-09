@@ -26,6 +26,27 @@ describe('getCelCompletionContext', () => {
   })
 })
 
+describe('index access', () => {
+  it('splits an indexed receiver from the typed identifier', () => {
+    expect(getCelCompletionContext('principal.groups[0].')).toEqual({ receiver: 'principal.groups[0]', prefix: '', startColumn: 21 })
+    expect(getCelCompletionContext('principal.groups[0].i')).toEqual({ receiver: 'principal.groups[0]', prefix: 'i', startColumn: 21 })
+  })
+
+  it('suggests the item members after an index', () => {
+    expect(labels('principal.groups[0].')).toEqual(['id', 'type'])
+    expect(detail('principal.groups[0].', 'id')).toBe('principal.groups[0].id · string')
+    expect(labels('principal.groups[0].missing.')).toEqual([])
+  })
+
+  it('types a macro variable bound to an indexed list', () => {
+    const nested = defineCelKind([{
+      variables: { matrix: { kind: 'list', of: { kind: 'list', of: { kind: 'record', fields: { id: { kind: 'string' } } } } } },
+    }])
+
+    expect(getCelSuggestions('matrix[0].exists(row, row.', nested).map(suggestion => suggestion.label)).toEqual(['id'])
+  })
+})
+
 describe('getCelSuggestions', () => {
   it('suppresses completions inside multiline strings and resumes after the closing delimiter', () => {
     expect(labels('"""first line\npri')).toEqual([])
@@ -77,8 +98,11 @@ describe('getCelSuggestions', () => {
     expect(labels('consumer.name.')).toEqual([])
   })
 
-  it('does not offer globals as members of indexed or called receivers', () => {
-    for (const receiver of ['http.headers["x_tenant"]', 'consumer_group.ids.map(id, id)', '(consumer.username)']) {
+  it('resolves indexed receivers to their member type instead of globals', () => {
+    // A map index yields the map value, so its string members are offered.
+    expect(labels('http.headers["x_tenant"].')).toEqual(['contains', 'startsWith', 'endsWith', 'matches', 'size'])
+    // A receiver that is a call or a group still resolves to nothing, never to globals.
+    for (const receiver of ['consumer_group.ids.map(id, id)', '(consumer.username)']) {
       expect(labels(`${receiver}.`)).toEqual([])
       expect(labels(`${receiver}.ser`)).toEqual([])
       expect(labels(`${receiver}.nested.`)).toEqual([])
