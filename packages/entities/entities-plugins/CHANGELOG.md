@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.15.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.2...%40kong-ui-public%2Fentities-plugins%4011.15.3) (2026-12-09)
+
+### Bug Fixes
+
+* **entities-plugins:** drop the label of errors on the whole config in the error summary [KM-3899] ([#4176](https://github.com/Kong/public-ui-components/issues/4176)) ([3ab1dad](https://github.com/Kong/public-ui-components/commit/3ab1dad3608bb54d2415bb0f27052867d9c33faa))
+
+
 ## [11.15.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.1...%40kong-ui-public%2Fentities-plugins%4011.15.2) (2026-12-09)
 
 ### Bug Fixes
