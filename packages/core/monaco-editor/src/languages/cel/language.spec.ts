@@ -139,6 +139,15 @@ describe('getCelSuggestions', () => {
 })
 
 describe('getCelHover', () => {
+  it('resolves the hovered member after an index', () => {
+    const source = 'principal.groups[0].id == "x"'
+    const offset = source.indexOf('id ==')
+    const hover = getCelHover(source, offset, full)
+
+    expect(hover?.title).toBe('principal.groups[0].id: string')
+  })
+
+
   /** Hover at `|`. */
   const hover = (marked: string) => {
     const offset = marked.indexOf('|')

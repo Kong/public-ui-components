@@ -20,8 +20,7 @@ export const getCelCompletionContext = (source: string, cursor = source.length +
   const line = before.slice(before.lastIndexOf('\n') + 1)
   // A receiver may index its values, as in `actors[0].`, so brackets belong to the segment.
   const match = line.match(/(?:\b([a-zA-Z_]\w*(?:\[[^[\]]*\])?(?:\s*\.\s*[a-zA-Z_]\w*(?:\[[^[\]]*\])?)*)\s*\.\s*)?([a-zA-Z_]\w*)?$/)
-  // Only dotted identifiers are resolved; an indexed or called receiver must
-  // not fall back to global suggestions after its trailing dot.
+  // A receiver the pattern did not match, such as a call or a group, returns nothing here.
   if (!match || /\.\s*$/.test(line.slice(0, match.index))) return undefined
   return { receiver: match[1]?.replace(/\s+/g, '') ?? '', prefix: match[2] ?? '', startColumn: line.length + 1 - (match[2]?.length ?? 0) }
 }
@@ -97,7 +96,8 @@ export const getCelHover = (source: string, offset: number, kind: CelKind) => {
   if (!/^[A-Za-z_]\w*$/.test(word)) return
   const before = code.slice(0, start)
   const after = code.slice(end)
-  const receiver = before.match(/(?<![\w.])([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)\s*\.\s*$/)?.[1]?.replace(/\s+/g, '') ?? ''
+  // Index accesses belong to the receiver segment, so a hover resolves at `groups[0].id`.
+  const receiver = before.match(/(?<![\w.])([A-Za-z_]\w*(?:\[[^[\]]*\])?(?:\s*\.\s*[A-Za-z_]\w*(?:\[[^[\]]*\])?)*)\s*\.\s*$/)?.[1]?.replace(/\s+/g, '') ?? ''
   if (/\.\s*$/.test(before) && !receiver) return
   // A macro's first argument declares its variable, which is in scope after the comma.
   const declaration = /\.\s*\w+\s*\(\s*$/.test(before) && /^\s*,/.test(after)
