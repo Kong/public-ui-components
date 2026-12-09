@@ -32,6 +32,11 @@ describe('index access', () => {
     expect(getCelCompletionContext('principal.groups[0].i')).toEqual({ receiver: 'principal.groups[0]', prefix: 'i', startColumn: 21 })
   })
 
+  it('documents a member reached through a bracket map key', () => {
+    expect(getCelSuggestions('plugins["key_auth"].', full).find(s => s.label === 'priority')?.documentation)
+      .toBe('The priority of the plugin. Null when the plugin does not match.')
+  })
+
   it('suggests the item members after an index', () => {
     expect(labels('principal.groups[0].')).toEqual(['id', 'type'])
     expect(detail('principal.groups[0].', 'id')).toBe('principal.groups[0].id · string')
@@ -44,6 +49,7 @@ describe('index access', () => {
     }])
 
     expect(getCelSuggestions('matrix[0].exists(row, row.', nested).map(suggestion => suggestion.label)).toEqual(['id'])
+    expect(getCelSuggestions('matrix[0][1].', nested).map(suggestion => suggestion.label)).toEqual(['id'])
   })
 })
 

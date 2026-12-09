@@ -26,6 +26,13 @@ describe('index access', () => {
     expect(typeOf('http.path_segments[0].startsWith')).toBeUndefined()
   })
 
+  it('resolves consecutive indexes', () => {
+    const matrix = defineCelKind([{ variables: { matrix: { kind: 'list', of: { kind: 'list', of: { kind: 'record', fields: { id: { kind: 'string' } } } } } } }])
+
+    expect(typeOf('matrix[0][1]', matrix)).toBe('{ id }')
+    expect(typeOf('matrix[0][1].id', matrix)).toBe('string')
+  })
+
   it('stops at an index on a value that cannot be indexed, or an unknown member', () => {
     expect(typeOf('principal.groups[0].id[0]')).toBeUndefined()
     expect(typeOf('principal.groups[0].missing')).toBeUndefined()
@@ -33,10 +40,19 @@ describe('index access', () => {
   })
 
   it('describes a path that indexes before its member', () => {
-    const indexed = defineCelKind([kongPrincipal(), { descriptions: { 'principal.groups[0].id': 'The first group id.' } }])
+    const indexed = defineCelKind([kongPrincipal(), {
+      descriptions: { 'principal.groups[*].id': 'A group id.', 'principal.groups[0].id': 'The first group id.' },
+    }])
 
+    // An exact key wins; any other index reads the `[*]` pattern.
     expect(getCelDescription('principal.groups[0].id', indexed)).toBe('The first group id.')
+    expect(getCelDescription('principal.groups[3].id', indexed)).toBe('A group id.')
     expect(getCelDescription('principal.groups[0].id', full)).toBeUndefined()
+  })
+
+  it('describes a bracket map key as its dotted form', () => {
+    expect(getCelDescription('plugins["key_auth"].priority', full)).toBe(getCelDescription('plugins.key_auth.priority', full))
+    expect(getCelDescription('plugins["key_auth"].priority', full)).toBeDefined()
   })
 })
 
@@ -133,7 +149,7 @@ describe('getCelLocals', () => {
   })
 
   it('resolves nested macros through outer variables', () => {
-    // Indexing the outer list yields the map, so the inner variable is the map's value.
+    // Indexing the map yields the list of header values, so the inner variable is the list's item.
     expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'string' })
     expect(locals('principal.groups.exists(g, [g.id].exists(id, ')).toEqual({ g: '{ id, type }', id: 'dyn' })
   })

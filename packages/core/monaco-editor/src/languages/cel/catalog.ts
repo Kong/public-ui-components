@@ -48,7 +48,7 @@ export interface CelCallable {
  */
 export interface CelPlugin {
   variables?: Record<string, CelType>
-  /** What the docs say about a variable path. `*` stands for any map key, as in `http.headers.*`. */
+  /** What the docs say about a variable path. `*` stands for any map key, as in `http.headers.*`, and `[*]` for any list index, as in `principal.groups[*].id`. */
   descriptions?: Record<string, string>
   functions?: readonly CelCallable[]
   /** Plural or near-miss roots people type, and the variable they mean. */
@@ -95,7 +95,7 @@ const DYN: CelType = { kind: 'dyn' }
 const CEL_INDEXES = /\[[^[\]]*\]/g
 
 /** The name a segment reads, without its index accesses: `actors[0][key]` becomes `actors`. */
-export const getCelSegmentName = (segment: string): string => segment.replace(CEL_INDEXES, '')
+const getCelSegmentName = (segment: string): string => segment.replace(CEL_INDEXES, '')
 
 const celIndexCount = (segment: string): number => segment.match(CEL_INDEXES)?.length ?? 0
 
@@ -106,11 +106,17 @@ const getCelIndexedType = (type: CelType): CelType | undefined => {
   if (type.kind === 'dyn') return type
 }
 
-/** Applies the index accesses a segment carries to the type its name resolved to. */
-const celApplyIndexes = (type: CelType | undefined, segment: string): CelType | undefined => {
+/**
+ * Applies the index accesses a segment carries to the type its name resolved to.
+ * With `pattern`, also records each access the way descriptions name it:
+ * a map key as `*`, as in its dotted form, and a list index as `[*]`.
+ */
+const celApplyIndexes = (type: CelType | undefined, segment: string, pattern?: string[]): CelType | undefined => {
   let resolved = type
-  for (let count = celIndexCount(segment); resolved && count > 0; count--) {
-    resolved = getCelIndexedType(resolved)
+  for (let count = celIndexCount(segment); count > 0; count--) {
+    if (pattern && resolved?.kind === 'map') pattern.push('*')
+    else if (pattern) pattern[pattern.length - 1] += '[*]'
+    resolved = resolved && getCelIndexedType(resolved)
   }
   return resolved
 }
@@ -122,14 +128,20 @@ export const getCelMember = (type: CelType, name: string): CelType | undefined =
   if (type.kind === 'dyn') return DYN
 }
 
-/** The docs for a variable path, such as `consumer.id` or `plugins.key_auth.priority`. */
+/**
+ * The docs for a variable path, such as `consumer.id` or `plugins.key_auth.priority`.
+ * An exact key wins; otherwise the path is matched as a pattern, so
+ * `plugins["key_auth"].priority` reads `plugins.*.priority` and
+ * `principal.groups[1].id` reads `principal.groups[*].id`.
+ */
 export const getCelDescription = (path: string, kind: CelKind): string | undefined => {
   const [root, ...members] = path.split('.')
-  let type: CelType | undefined = celApplyIndexes(kind.variables[getCelSegmentName(root)], root)
-  const pattern = [root]
+  const pattern = [getCelSegmentName(root)]
+  let type = celApplyIndexes(kind.variables[pattern[0]], root, pattern)
   for (const member of members) {
-    pattern.push(type?.kind === 'map' ? '*' : member)
-    type = celApplyIndexes(type && getCelMember(type, getCelSegmentName(member)), member)
+    const name = getCelSegmentName(member)
+    pattern.push(type?.kind === 'map' ? '*' : name)
+    type = celApplyIndexes(type && getCelMember(type, name), member, pattern)
   }
   return kind.descriptions[path] ?? kind.descriptions[pattern.join('.')]
 }
@@ -237,7 +249,7 @@ export const getCelCallFrames = (before: string): CelCallFrame[] => {
   for (let index = 0; index < code.length; index++) {
     if ('([{'.includes(code[index])) {
       const before = code.slice(0, index)
-      const name = code[index] === '(' ? before.match(/(?:(\b[a-zA-Z_]\w*(?:\[[^[\]]*\])?(?:\s*\.\s*[a-zA-Z_]\w*(?:\[[^[\]]*\])?)*)\s*\.\s*)?([a-zA-Z_]\w*)\s*$/) : null
+      const name = code[index] === '(' ? before.match(/(?:(\b[a-zA-Z_]\w*(?:\[[^[\]]*\])*(?:\s*\.\s*[a-zA-Z_]\w*(?:\[[^[\]]*\])*)*)\s*\.\s*)?([a-zA-Z_]\w*)\s*$/) : null
       stack.push({
         name: name?.[2] ?? '',
         receiver: name?.[1]?.replace(/\s+/g, '') ?? '',
