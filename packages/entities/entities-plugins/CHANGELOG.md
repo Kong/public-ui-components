@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.15.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.0...%40kong-ui-public%2Fentities-plugins%4011.15.1) (2026-12-09)
+
+### Bug Fixes
+
+* **entities-plugins:** keep datakit preview overlay below sticky form actions [KM-3898] ([#4175](https://github.com/Kong/public-ui-components/issues/4175)) ([e5ec5cb](https://github.com/Kong/public-ui-components/commit/e5ec5cb439c6baa1d623b396f03d14b9e40f97f4))
+
+
 # [11.15.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.4...%40kong-ui-public%2Fentities-plugins%4011.15.0) (2026-12-08)
 
 ### Features
