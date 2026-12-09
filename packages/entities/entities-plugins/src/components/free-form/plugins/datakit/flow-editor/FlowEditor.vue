@@ -78,6 +78,8 @@ useLeaveConfirmation({ enabled: modalOpen })
     border: var(--kui-border-width-10, $kui-border-width-10) solid var(--kui-color-border, $kui-color-border);
     border-radius: var(--kui-border-radius-30, $kui-border-radius-30);
     height: 560px;
+    // Contain the preview's z-indexes (overlay, panels) so they can't stack above the sticky form actions
+    isolation: isolate;
     overflow: hidden;
     position: relative;
 
