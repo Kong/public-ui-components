@@ -33,8 +33,15 @@
         />
       </FieldRenderer>
 
-      <FieldRenderer :match="({ path }) => path === redisPartialInfo?.redisPath?.value">
-        <RedisSelector :is-konnect-managed-redis-enabled="props.isKonnectManagedRedisEnabled ?? false" />
+      <!-- A Redis partial selector at each path a Redis partial can be linked at -->
+      <FieldRenderer
+        v-slot="{ name }"
+        :match="({ path }) => isRedisPartialPath(path)"
+      >
+        <RedisSelector
+          :is-konnect-managed-redis-enabled="props.isKonnectManagedRedisEnabled ?? false"
+          :redis-path="name"
+        />
       </FieldRenderer>
 
       <slot name="field-renderers" />
@@ -100,6 +107,14 @@ const instanceId = useId()
 const formRef = useTemplateRef('form')
 
 const redisPartialInfo = inject(REDIS_PARTIAL_INFO, undefined)
+
+/** Whether a Redis partial can be linked at the field at `path` */
+const isRedisPartialPath = (path: string): boolean => {
+  const redisPartials = redisPartialInfo?.redisPartials?.value
+  return redisPartials
+    ? redisPartials.some(partial => partial.path === path)
+    : path === redisPartialInfo?.redisPath?.value
+}
 
 const configFieldRenderers = computed<FieldRendererRule[]>(() => props.fieldRenderers ?? [])
 

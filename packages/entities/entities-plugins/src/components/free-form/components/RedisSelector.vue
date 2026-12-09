@@ -62,6 +62,7 @@
       <!-- The selector is the field at `partials`: its errors (e.g. a partial that no longer exists) show here -->
       <FieldControl
         v-slot="{ error, errorMessage }"
+        :exclude="otherPartialIndexes"
         name="$.partials"
       >
         <div
@@ -128,6 +129,7 @@ import { createI18n } from '@kong-ui-public/i18n'
 import { useAxios, useErrors, type KongManagerBaseFormConfig, type KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'
 import type { RedisPartialType, Redis } from '../types'
 import { FORMS_CONFIG, partialEndpoints, REDIS_PARTIAL_INFO } from '../const'
+import { findPartialAt, isPartialAt, setPartialAt, type LinkedPartial } from '../redis-partials'
 import { RedisConfigurationSelector } from '@kong-ui-public/entities-redis-configurations'
 import '@kong-ui-public/entities-redis-configurations/dist/style.css'
 import { useToaster } from '../../../composables/useToaster'
@@ -169,15 +171,15 @@ const redisRenderRules: RenderRules = {
 
 interface RedisSelectorProps {
   defaultRedisConfigItem?: string
+  /** The partial type, by default the one of `redisPath` in the plugin schema's `supported_partials` */
   redisType?: RedisPartialType
+  /** The field path of the Redis record, e.g. `$.config.redis`, by default the first Redis partial path */
   redisPath?: string
   /** Set by parent from plugin form config */
   isKonnectManagedRedisEnabled?: boolean
   /** Render the partial UI in a plain `div` instead of a collapsible record field */
   borderless?: boolean
 }
-
-type PartialArray = Array<{ id: string, path?: string | undefined }>
 
 const props = withDefaults(defineProps<RedisSelectorProps>(), {
   isKonnectManagedRedisEnabled: false,
@@ -196,9 +198,15 @@ const formRedisPath = computed(() => {
   }
   return '$.config.redis'
 })
-const redisType = props.redisType || redisPartialInfo?.redisType?.value
+// The path of the plugin config the partial is linked at, e.g. `config.redis`
+const partialPath = computed(() => formRedisPath.value.replace(/^\$\./, ''))
+// The number of Redis partial paths of the plugin: with several, each partial is linked with its path
+const partialPathCount = computed(() => redisPartialInfo?.redisPartials?.value.length ?? 1)
+const redisType = computed(() => props.redisType
+  || redisPartialInfo?.redisPartials?.value.find(partial => partial.path === partialPath.value)?.type
+  || redisPartialInfo?.redisType?.value)
 // controls the visibility of the redis partial selector
-const useRedisPartial = computed(() => !!redisPartialInfo?.redisType?.value)
+const useRedisPartial = computed(() => !!redisType.value)
 const selectedRedisConfig = ref(null)
 const usePartial = ref(!isFormEditing)
 const { getMessageFromError } = useErrors()
@@ -207,10 +215,24 @@ const selectedRedisConfigItem = ref<string | undefined>(props.defaultRedisConfig
 // cache redis partial/redis fields in edition
 // so that they are reusable when the user switches between partials
 const redisFieldsSaved = ref<Redis>({})
-const partialsSaved = ref<PartialArray | undefined>()
+const partialIdSaved = ref<string | undefined>()
 
 // initialize getter and setter for redis partial/redis fields
-const { value: partialValue } = useFormData<PartialArray | null | undefined>('$.partials')
+// `partials` may link other partials at the other Redis partial paths of the plugin:
+// only the one at this path is read and written here
+const { value: partialValue } = useFormData<LinkedPartial[] | null | undefined>('$.partials')
+const ownPartialId = computed(() => findPartialAt(partialValue.value, partialPath.value, partialPathCount.value)?.id)
+
+// The indexes in `partials` of the partials at the other paths: their errors aren't about this selector
+const otherPartialIndexes = computed(() => (partialValue.value ?? []).flatMap((partial, index) =>
+  isPartialAt(partial, partialPath.value, partialPathCount.value) ? [] : [String(index)]))
+
+/** Link the partial `id` at this path, or unlink the partial at this path without an `id` */
+const setOwnPartial = (id: string | undefined) => {
+  const partials = setPartialAt(partialValue.value, partialPath.value, id, partialPathCount.value)
+  // An omitted field doesn't unlink the partials of an existing plugin: `null` does
+  partialValue.value = partials.length ? partials : (isFormEditing ? null : undefined)
+}
 
 const { value: redisFieldsValue, hide, ownFieldErrors, path: redisFieldPath } = useField<Redis | undefined>(formRedisPath)
 
@@ -292,9 +314,9 @@ const { axiosInstance } = useAxios(formConfig?.axiosRequestConfig)
 const handleFormRedisPartialData = () => {
   if (usePartial.value) {
     // when redis partial is selected, update the form field
-    if (partialsSaved.value) {
-      partialValue!.value = partialsSaved.value
-      selectedRedisConfigItem.value = partialsSaved.value[0].id
+    if (partialIdSaved.value) {
+      setOwnPartial(partialIdSaved.value)
+      selectedRedisConfigItem.value = partialIdSaved.value
       // unset redis fields in the form
       redisFieldsValue!.value = undefined
     }
@@ -307,11 +329,11 @@ const handleFormRedisPartialData = () => {
       redisFieldsValue!.value = redisFieldsSaved.value
     }
     // save redis partial
-    if (partialValue?.value) {
-      partialsSaved.value = partialValue.value as PartialArray
+    if (ownPartialId.value) {
+      partialIdSaved.value = ownPartialId.value
     }
     // unset redis partial value in the form
-    partialValue!.value = isFormEditing ? null : undefined
+    setOwnPartial(undefined)
   }
 }
 
@@ -320,13 +342,13 @@ const redisConfigSelected = async (val: string | undefined) => {
   if (!val) {
     selectedRedisConfigItem.value = undefined
     selectedRedisConfig.value = null
-    partialValue!.value = isFormEditing ? null : undefined
+    setOwnPartial(undefined)
     return
   }
 
   selectedRedisConfigItem.value = val
-  partialValue!.value = [{ id: val }]
-  partialsSaved.value = [{ id: val }]
+  setOwnPartial(val)
+  partialIdSaved.value = val
 
   // unset redis fields in the form
   redisFieldsValue!.value = undefined
@@ -348,8 +370,8 @@ watch(() => usePartial.value, () => {
 })
 
 onBeforeMount(() => {
-  if (props.defaultRedisConfigItem || partialValue?.value) {
-    const defaultRedisConfigItem = props.defaultRedisConfigItem || partialValue?.value?.[0].id
+  if (props.defaultRedisConfigItem || ownPartialId.value) {
+    const defaultRedisConfigItem = props.defaultRedisConfigItem || ownPartialId.value
     redisConfigSelected(defaultRedisConfigItem)
     usePartial.value = true
   } else if (redisFieldsValue?.value) {
@@ -361,14 +383,13 @@ watch(() => hide?.value, (newHide) => {
   // If not using partial, do nothing
   if (!usePartial.value) return
 
-  if (newHide && partialValue.value) {
+  if (newHide && ownPartialId.value) {
     // If the field is being hidden, clear the partial value
-    partialValue.value = isFormEditing ? null : undefined
+    setOwnPartial(undefined)
   } else if (!newHide) {
     // If the field is being shown again, restore the partial value
-    if (partialsSaved.value) {
-      partialValue.value = partialsSaved.value
-      redisConfigSelected(partialsSaved.value[0].id)
+    if (partialIdSaved.value) {
+      redisConfigSelected(partialIdSaved.value)
     }
   }
 })
