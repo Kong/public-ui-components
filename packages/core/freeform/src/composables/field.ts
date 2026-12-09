@@ -4,7 +4,7 @@ import { get, set, uniqueId } from 'lodash-es'
 import { useFieldAncestors } from './ancestors'
 import { useFieldPath, useFieldRenderer } from './field-path'
 import { useFormShared } from './form-context'
-import { getVNodeElement } from './reveal'
+import { getVNodeElement, toDataPath } from './reveal'
 import * as utils from '../utils'
 
 import type { FormSchema, UnionFieldSchema } from '../form-schema'
@@ -35,7 +35,7 @@ export function useField<TData = unknown, TSchema extends UnionFieldSchema = Uni
 ) {
   const {
     getSchema, isFieldHidden, getEmptyOrDefault, getEmptyValue, getFieldVersionInfo,
-    revealTarget: formRevealTarget, registerFieldElement, rememberField, findAnchor, fieldMounted, fieldUnmounting, getFieldErrors,
+    revealTarget: formRevealTarget, registerFieldElement, rememberField, findAnchor, fieldMounted, fieldUnmounting, getFieldErrors, keyIdMap,
   } = useFormShared()
   const fieldPath = useFieldPath(name)
   const renderer = useFieldRenderer(fieldPath)
@@ -85,7 +85,34 @@ export function useField<TData = unknown, TSchema extends UnionFieldSchema = Uni
    * leaves the rest to the children.
    */
   const fieldErrors = computed(() => getFieldErrors(fieldPath.value))
-  const ownFieldErrors = computed(() => getFieldErrors(fieldPath.value, false))
+  /**
+   * A record may be rendered by several components that leave out each other's
+   * fields (e.g. its required and its advanced fields, each with `omit`). An error
+   * that names fields (`FieldError.fields`) shows where at least one of them does,
+   * not in each of them.
+   */
+  const ownFieldErrors = computed(() => {
+    const errors = getFieldErrors(fieldPath.value, false)
+    const exclude = toValue(options.exclude)
+    if (!exclude?.length) {
+      return errors
+    }
+
+    const base = utils.parseDataPath(toDataPath(fieldPath.value, keyIdMap.getKey))
+    const isExcluded = (field: string) => {
+      let segments: string[]
+      try {
+        segments = utils.parseDataPath(field)
+      } catch {
+        return false
+      }
+      return segments.length > base.length
+        && base.every((segment, index) => segments[index] === segment)
+        && exclude.includes(segments[base.length])
+    }
+
+    return errors.filter(error => !error.fields?.length || !error.fields.every(isExcluded))
+  })
   /** `fieldErrors` as one line, for controls that take a single message */
   const fieldErrorMessage = computed(() => fieldErrors.value.map(error => error.message).join('; '))
 

@@ -88,6 +88,24 @@ describe('Fields split across records with omit', () => {
     cy.then(() => form().unmatchedErrors).should('deep.equal', [errors[2]])
   })
 
+  it('shows an error on the split record where the fields it names are rendered', () => {
+    const advancedOnly = { path: 'config', message: 'advanced check', fields: ['config.timeout', 'config.redis.host'] }
+    const both = { path: 'config', message: 'mixed check', fields: ['config.host', 'config.timeout'] }
+    const unnamed = { path: 'config', message: 'record check' }
+    mountSplitForm([advancedOnly, both, unnamed])
+
+    cy.getTestId('advanced-section').find('[data-testid="ff-field-errors-config"]')
+      .should('contain.text', 'advanced check')
+      .and('contain.text', 'mixed check')
+      .and('contain.text', 'record check')
+    // The default fields leave out every field the first check names
+    cy.get('[data-testid="ff-field-errors-config"]').first()
+      .should('not.contain.text', 'advanced check')
+      .and('contain.text', 'mixed check')
+      // Naming no fields, an error is on the whole record, so each part shows it
+      .and('contain.text', 'record check')
+  })
+
   it('matches an error again once the field that renders it mounts', () => {
     const error = { path: 'config.timeout', message: 'must be positive' }
     const showAdvanced = ref(false)
