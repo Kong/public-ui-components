@@ -102,9 +102,23 @@ export interface RedisClusterNode {
   port?: number | null
 }
 
+/** A path of the plugin config a Redis partial can be linked at, e.g. `config.redis` */
+export interface RedisPartialPath {
+  type: RedisPartialType
+  path: string
+}
+
 export type PartialInfo = {
+  /** The type of the first Redis partial path */
   redisType: Ref<RedisPartialType | undefined>
+  /** The first Redis partial path */
   redisPath: Ref<string | undefined>
+  /**
+   * Every Redis partial path of the plugin, from its schema's `supported_partials`.
+   * A plugin can have several, e.g. basic-auth's `config.brute_force_protection.redis`
+   * (`redis-ce`) and `config.principals_cache.redis` (`redis-ee`).
+   */
+  redisPartials?: Ref<RedisPartialPath[]>
   isEditing: boolean
 }
 

@@ -218,7 +218,6 @@ import { CREDENTIAL_METADATA, CREDENTIAL_SCHEMAS, PLUGIN_METADATA } from '../def
 import endpoints from '../plugins-endpoints'
 import {
   PluginScope,
-  PluginPartialType,
   type KongManagerPluginFormConfig,
   type KonnectPluginFormConfig,
   type PluginFormFields,
@@ -228,7 +227,7 @@ import {
   type PluginValidityChangeEvent,
   type EntityCreateEvent,
 } from '../types'
-import type { FreeFormPluginData } from './free-form/types'
+import type { FreeFormPluginData, RedisPartialPath } from './free-form/types'
 import type { PluginScopeEntityField, PluginScopeName, PluginScopeOptions } from './free-form/types'
 import { REFERENCE_FIELD_CONFIG } from '../composables/useReferenceEntityNames'
 import CredentialConfigurationForm from './CredentialConfigurationForm.vue'
@@ -240,6 +239,7 @@ import cloneDeep from 'lodash-es/cloneDeep'
 import isEqual from 'lodash-es/isEqual'
 import unset from 'lodash-es/unset'
 import { REDIS_PARTIAL_INFO } from '../components/free-form/const'
+import { findPartialAt, getRedisPartialPaths, type LinkedPartial } from './free-form/redis-partials'
 import { useStickyLayers, type GlobalAction } from '@kong-ui-public/freeform'
 import { BEFORE_SAVE_KEY } from './const'
 import { PLUGIN_FORM_LAYOUT_STATE } from '@kong-ui-public/entities-shared'
@@ -397,8 +397,10 @@ const formType = computed((): EntityBaseFormType => props.pluginId ? EntityBaseF
 const loadedSchema = ref<Record<string, any> | undefined>(undefined)
 const treatAsCredential = computed((): boolean => !!(props.credential && props.config.entityId))
 const record = ref<Record<string, any> | undefined>(undefined)
-const pluginPartialType = ref<PluginPartialType | undefined>() // specify whether the plugin is a CE/EE for applying partial
-const pluginRedisPath = ref<string | undefined>() // specify the path to the redis partial
+// The paths of the plugin config a Redis partial can be linked at, with their partial type (CE/EE)
+const pluginRedisPartials = ref<RedisPartialPath[]>([])
+const pluginPartialType = computed(() => pluginRedisPartials.value[0]?.type)
+const pluginRedisPath = computed<string | undefined>(() => pluginRedisPartials.value[0]?.path)
 
 const clonedSourcePlugin = ref<string | null>(null)
 
@@ -421,6 +423,7 @@ provide(USE_SECRET_INPUT_KEY, toRef(props, 'useSecretInput'))
 provide(REDIS_PARTIAL_INFO, {
   redisType: pluginPartialType,
   redisPath: pluginRedisPath,
+  redisPartials: pluginRedisPartials,
   isEditing: isEditing.value,
 })
 
@@ -834,10 +837,13 @@ const getRequestBody = computed((): Record<string, any> => {
     }
   }
 
-  // if a partial value is passed, set the redis path of requestBody to null, in this way we override the redis fields
-  if (submitPayload.value.partials && pluginRedisPath.value) {
-    unset(requestBody, pluginRedisPath.value)
-  }
+  // Drop the Redis fields at each path a partial is linked at, so the partial provides them.
+  // The other paths keep their dedicated Redis fields.
+  const linkedPartials: LinkedPartial[] | null | undefined = submitPayload.value.partials
+  const pathCount = pluginRedisPartials.value.length
+  pluginRedisPartials.value
+    .filter(({ path }) => findPartialAt(linkedPartials, path, pathCount))
+    .forEach(({ path }) => unset(requestBody, path))
 
   return requestBody
 })
@@ -966,8 +972,7 @@ onBeforeMount(async () => {
 
       if (data) {
         if (data.supported_partials) {
-          pluginPartialType.value = Object.keys(data.supported_partials).find(key => [PluginPartialType.REDIS_CE, PluginPartialType.REDIS_EE].includes(key as PluginPartialType)) as PluginPartialType
-          pluginRedisPath.value = data.supported_partials[pluginPartialType.value]?.[0]
+          pluginRedisPartials.value = getRedisPartialPaths(data.supported_partials)
         }
       }
     }
