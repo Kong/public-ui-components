@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.17.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.3...%40kong-ui-public%2Ffreeform%400.17.4) (2026-12-09)
+
+### Bug Fixes
+
+* **freeform:** show a record error only where the fields it names are rendered [KM-3900] ([#4177](https://github.com/Kong/public-ui-components/issues/4177)) ([925d107](https://github.com/Kong/public-ui-components/commit/925d10753022f2b7e37415db32be51f67294bae5))
+
+
 ## [0.17.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.2...%40kong-ui-public%2Ffreeform%400.17.3) (2026-12-08)
 
 ### Bug Fixes
