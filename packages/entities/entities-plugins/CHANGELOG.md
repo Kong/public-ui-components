@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.15.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.1...%40kong-ui-public%2Fentities-plugins%4011.15.2) (2026-12-09)
+
+### Bug Fixes
+
+* **entities-plugins:** render a Redis partial selector at each partial path [KM-3896] ([#4174](https://github.com/Kong/public-ui-components/issues/4174)) ([c3d8baa](https://github.com/Kong/public-ui-components/commit/c3d8baaec5b16fa56a98d2b92e430fab400b50d1))
+
+
 ## [11.15.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.0...%40kong-ui-public%2Fentities-plugins%4011.15.1) (2026-12-09)
 
 ### Bug Fixes

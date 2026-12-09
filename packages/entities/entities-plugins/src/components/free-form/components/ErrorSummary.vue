@@ -61,20 +61,23 @@
               :key="index"
               :data-testid="`ff-error-summary-item-${error.path}`"
             >
-              <button
-                v-if="isLinked(error)"
-                class="ff-error-summary-link"
-                :title="error.path || undefined"
-                type="button"
-                @click="emit('select', error)"
-              >
-                {{ getLabel(error) }}
-              </button>
-              <span
-                v-else
-                class="ff-error-summary-label"
-                :title="error.path || undefined"
-              >{{ getLabel(error) }}</span>:
+              <!-- An error on the whole config is on the whole form: its message alone says it -->
+              <template v-if="!isOnConfig(error)">
+                <button
+                  v-if="isLinked(error)"
+                  class="ff-error-summary-link"
+                  :title="error.path || undefined"
+                  type="button"
+                  @click="emit('select', error)"
+                >
+                  {{ getLabel(error) }}
+                </button>
+                <span
+                  v-else
+                  class="ff-error-summary-label"
+                  :title="error.path || undefined"
+                >{{ getLabel(error) }}</span>:
+              </template>
               <!-- The fields the message names (e.g. those of an entity check) show their labels and link to them too -->
               <template
                 v-for="(part, partIndex) in getMessageParts(error.message, error.path, schema)"
@@ -145,7 +148,18 @@ function getLabel(error: FieldError) {
   return getErrorLabel(error.path, props.schema) || i18n.t('plugins.form.error_summary.entity')
 }
 
+/**
+ * Whether the error is on `config` itself, e.g. an entity check across its fields.
+ * The form is the config, so the error has no field to label or take the user to.
+ */
+function isOnConfig(error: FieldError) {
+  return error.path === 'config'
+}
+
 function isLinked(error: FieldError) {
+  if (isOnConfig(error)) {
+    return false
+  }
   // The host may pass reactive copies of some lists and raw ones of others
   return !props.unmatchedErrors?.some(unmatched => toRaw(unmatched) === toRaw(error))
 }
