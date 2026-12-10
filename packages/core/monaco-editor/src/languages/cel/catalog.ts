@@ -13,8 +13,10 @@ export type CelType =
   /**
    * `keys`: where the map's known keys come from, so plugins can suggest them.
    * `guarded`: reading a missing key is a runtime error, so check it with `has()` first.
+   * `dotted`: the host reads only dotted keys (`http.headers.x_tenant`), so an index
+   * such as `http.headers["x_tenant"]` names nothing.
    */
-  | { kind: 'map', key: CelType, value: CelType, nullable?: boolean, keys?: string, guarded?: boolean }
+  | { kind: 'map', key: CelType, value: CelType, nullable?: boolean, keys?: string, guarded?: boolean, dotted?: boolean }
   /**
    * `namespace`: a qualified-name prefix such as `http` or `net.src`. It is not a
    * value, so it has no methods, and `has()` cannot test its fields.
@@ -99,10 +101,10 @@ const getCelSegmentName = (segment: string): string => segment.replace(CEL_INDEX
 
 const celIndexCount = (segment: string): number => segment.match(CEL_INDEXES)?.length ?? 0
 
-/** The type one index access produces: a list item, a map value, or dyn. */
+/** The type one index access produces: a list item, a map value, or dyn. A dotted map has none. */
 const getCelIndexedType = (type: CelType): CelType | undefined => {
   if (type.kind === 'list') return type.of
-  if (type.kind === 'map') return type.value
+  if (type.kind === 'map') return type.dotted ? undefined : type.value
   if (type.kind === 'dyn') return type
 }
 
@@ -131,7 +133,7 @@ export const getCelMember = (type: CelType, name: string): CelType | undefined =
 /**
  * The docs for a variable path, such as `consumer.id` or `plugins.key_auth.priority`.
  * An exact key wins; otherwise the path is matched as a pattern, so
- * `plugins["key_auth"].priority` reads `plugins.*.priority` and
+ * `principal.metadata["team"]` reads `principal.metadata.*` and
  * `principal.groups[1].id` reads `principal.groups[*].id`.
  */
 export const getCelDescription = (path: string, kind: CelKind): string | undefined => {

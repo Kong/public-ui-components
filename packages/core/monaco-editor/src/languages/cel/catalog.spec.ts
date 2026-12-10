@@ -51,8 +51,17 @@ describe('index access', () => {
   })
 
   it('describes a bracket map key as its dotted form', () => {
-    expect(getCelDescription('plugins["key_auth"].priority', full)).toBe(getCelDescription('plugins.key_auth.priority', full))
-    expect(getCelDescription('plugins["key_auth"].priority', full)).toBeDefined()
+    expect(getCelDescription('principal.metadata["team"]', full)).toBe(getCelDescription('principal.metadata.team', full))
+    expect(getCelDescription('principal.metadata["team"]', full)).toBeDefined()
+  })
+
+  it('resolves nothing through an index the Gateway rejects', () => {
+    // Kong Gateway reads these maps only by dotted key, and `principal` is a namespace, not a map.
+    expect(typeOf('plugins.key_auth.priority')).toBe('int | null')
+    expect(typeOf('plugins["key_auth"]')).toBeUndefined()
+    expect(typeOf('http.headers["x_tenant"]')).toBeUndefined()
+    expect(typeOf('principal["metadata"]')).toBeUndefined()
+    expect(typeOf('principal.metadata["team"]')).toBe('dyn')
   })
 })
 
@@ -149,8 +158,7 @@ describe('getCelLocals', () => {
   })
 
   it('resolves nested macros through outer variables', () => {
-    // Indexing the map yields the list of header values, so the inner variable is the list's item.
-    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'string' })
+    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'dyn' })
     expect(locals('principal.groups.exists(g, [g.id].exists(id, ')).toEqual({ g: '{ id, type }', id: 'dyn' })
   })
 

@@ -115,6 +115,23 @@ describe('getCelSubjectSuggestions', () => {
     expect(suggest('route.name == "|"')).toEqual({ suggestions: [], inLiteral: true })
     expect(suggest('http.path == |').suggestions).toEqual([])
   })
+
+  it('offers the keys of a map inside its index, including keys a dot cannot select', () => {
+    const { suggestions, inLiteral } = suggest('principal.metadata["|"]')
+    expect(inLiteral).toBe(true)
+    expect(suggestions.map(s => s.insertText)).toEqual(['"bad-key"', '"level"', '"tags"', '"team"'])
+    expect(suggestions.find(s => s.label === 'team')).toEqual({
+      label: 'team', detail: 'principal.metadata["team"] · string', insertText: '"team"', filterText: '"team', start: 19, end: 21,
+    })
+    expect(suggest("principal.metadata['te|']").suggestions.map(s => s.insertText)).toEqual(["'team'"])
+    // Right after `[`, before any quote.
+    expect(suggest('principal.metadata[|]').suggestions.map(s => s.insertText)).toEqual(['"bad-key"', '"level"', '"tags"', '"team"'])
+  })
+
+  it('offers no keys where the Gateway rejects the index', () => {
+    expect(suggest('principal["|"]').suggestions).toEqual([])
+    expect(suggest('http.headers["|"]').suggestions).toEqual([])
+  })
 })
 
 describe('getCelHoveredSubject', () => {

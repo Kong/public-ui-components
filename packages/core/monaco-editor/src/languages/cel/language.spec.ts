@@ -32,11 +32,6 @@ describe('index access', () => {
     expect(getCelCompletionContext('principal.groups[0].i')).toEqual({ receiver: 'principal.groups[0]', prefix: 'i', startColumn: 21 })
   })
 
-  it('documents a member reached through a bracket map key', () => {
-    expect(getCelSuggestions('plugins["key_auth"].', full).find(s => s.label === 'priority')?.documentation)
-      .toBe('The priority of the plugin. Null when the plugin does not match.')
-  })
-
   it('suggests the item members after an index', () => {
     expect(labels('principal.groups[0].')).toEqual(['id', 'type'])
     expect(detail('principal.groups[0].', 'id')).toBe('principal.groups[0].id · string')
@@ -104,11 +99,10 @@ describe('getCelSuggestions', () => {
     expect(labels('consumer.name.')).toEqual([])
   })
 
-  it('resolves indexed receivers to their member type instead of globals', () => {
-    // A map index yields the map value, so its string members are offered.
-    expect(labels('http.headers["x_tenant"].')).toEqual(['contains', 'startsWith', 'endsWith', 'matches', 'size'])
-    // A receiver that is a call or a group still resolves to nothing, never to globals.
-    for (const receiver of ['consumer_group.ids.map(id, id)', '(consumer.username)']) {
+  it('does not offer globals as members of indexed or called receivers', () => {
+    // The Gateway reads http.headers and plugins only by dotted key, and principal is a namespace.
+    const receivers = ['http.headers["x_tenant"]', 'plugins["key_auth"]', 'principal["metadata"]', 'consumer_group.ids.map(id, id)', '(consumer.username)']
+    for (const receiver of receivers) {
       expect(labels(`${receiver}.`)).toEqual([])
       expect(labels(`${receiver}.ser`)).toEqual([])
       expect(labels(`${receiver}.nested.`)).toEqual([])
@@ -153,6 +147,10 @@ describe('getCelHover', () => {
     expect(hover?.title).toBe('principal.groups[0].id: string')
   })
 
+  it('shows the keys of an indexed receiver as written', () => {
+    const source = 'kong.ctx.shared[ "the ticket" ].id == "1"'
+    expect(getCelHover(source, source.indexOf('id =='), full)?.title).toBe('kong.ctx.shared["the ticket"].id: dyn')
+  })
 
   /** Hover at `|`. */
   const hover = (marked: string) => {
