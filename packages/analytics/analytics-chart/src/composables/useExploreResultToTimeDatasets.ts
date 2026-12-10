@@ -3,7 +3,7 @@ import { color } from '@kong-ui-public/analytics-utilities/coordination'
 import type { Ref } from 'vue'
 import type { Dataset, KChartData, ExploreToDatasetDeps, DatasetLabel } from '../types'
 
-import { computed } from 'vue'
+import { computed, toRaw } from 'vue'
 import { parseISO } from 'date-fns'
 import { getCountryName } from '@kong-ui-public/analytics-utilities'
 import {
@@ -72,7 +72,7 @@ export default function useExploreResultToTimeDataset(
   const chartData: Ref<KChartData> = computed(() => {
     try {
       if (exploreResult.value && 'meta' in exploreResult.value && 'data' in exploreResult.value) {
-        const records = exploreResult.value.data as AnalyticsExploreRecord[]
+        const records = toRaw(exploreResult.value.data) as AnalyticsExploreRecord[]
         const { display, metric_names: metricNames, metric_units: metricUnits, start, end } = exploreResult.value.meta
         const startMs = new Date(start).getTime()
         const endMs = new Date(end).getTime()
