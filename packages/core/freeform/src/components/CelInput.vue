@@ -153,6 +153,11 @@ function hintMessage(value: CelHint) {
   if (value.kind === 'plugin-state') return t('cel.plugin_state_hint')
   if (value.kind === 'header-name') return t('cel.header_name_hint', { typed: value.typed, expected: value.expected })
   if (value.kind === 'unguarded') return t('cel.unguarded_hint', { field: value.field })
+  if (value.kind === 'dotted-index') {
+    return value.expected
+      ? t('cel.dotted_index_expected_hint', { field: value.field, expected: value.expected })
+      : t('cel.dotted_index_hint', { field: value.field })
+  }
   if (value.kind === 'default') return t('cel.default_hint')
   if (value.kind === 'unknown-member') return t('cel.unknown_member_hint', { field: value.field, base: value.base, type: value.type })
   if (value.kind === 'unknown-field') return t('cel.unknown_field_hint', { field: value.field })
