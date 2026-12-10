@@ -65,6 +65,33 @@ export const conditionalDataTotal = (chart: Chart, data: BarChartData) =>
     }
   }, 0)
 
+export interface VisibleBarTotals {
+  byLabelIndex: number[]
+  grandTotal: number
+}
+
+export const visibleBarTotals = (chart: Chart, data: BarChartData): VisibleBarTotals => {
+  const byLabelIndex = new Array<number>(data.labels?.length ?? 0).fill(0)
+  let grandTotal = 0
+
+  data.datasets.forEach((ds, i) => {
+    if (!chart.isDatasetVisible(i)) {
+      return
+    }
+
+    (ds.data as number[]).forEach((val, labelIndex) => {
+      if (isNaN(val)) {
+        return
+      }
+
+      byLabelIndex[labelIndex] = (byLabelIndex[labelIndex] ?? 0) + val
+      grandTotal += val
+    })
+  })
+
+  return { byLabelIndex, grandTotal }
+}
+
 export const drawPercentage = (value: number, total: number) => {
   if (total === 0) {
     return ' (0.0%)'
