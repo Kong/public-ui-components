@@ -55,13 +55,39 @@ describe('index access', () => {
     expect(getCelDescription('principal.metadata["team"]', full)).toBeDefined()
   })
 
-  it('resolves nothing through an index the Gateway rejects', () => {
-    // Kong Gateway reads these maps only by dotted key, and `principal` is a namespace, not a map.
-    expect(typeOf('plugins.key_auth.priority')).toBe('int | null')
-    expect(typeOf('plugins["key_auth"]')).toBeUndefined()
-    expect(typeOf('http.headers["x_tenant"]')).toBeUndefined()
-    expect(typeOf('principal["metadata"]')).toBeUndefined()
-    expect(typeOf('principal.metadata["team"]')).toBe('dyn')
+  it('indexes an open map with any key, and a strict object by its field names', () => {
+    // A dotted-only map still types, so the editor can follow it; the hints point at the dotted form.
+    expect(typeOf('plugins["key_auth"]')).toBe('{ is_matched, priority, access_has_executed }')
+    expect(typeOf('http.headers["X-Tenant"]')).toBe('string | null')
+    expect(typeOf('principal.metadata["any key"]')).toBe('dyn')
+    expect(typeOf('principal["metadata"]')).toBe('map<string, dyn> | null')
+    expect(typeOf('principal["metadata"]["team"]')).toBe('dyn')
+    expect(typeOf('principal["missing"]')).toBeUndefined()
+    expect(typeOf('principal[consumer.id]')).toBeUndefined()
+    expect(typeOf('http[0]')).toBeUndefined()
+    expect(typeOf('principal["constructor"]')).toBeUndefined()
+  })
+
+  it('falls back to dyn when the item type is unknown', () => {
+    expect(typeOf('kong.ctx.shared["tickets"][0].id')).toBe('dyn')
+    expect(typeOf('[1, 2][0]')).toBe('dyn')
+  })
+
+  it('indexes what a call or a group returns, with any expression as the key', () => {
+    expect(typeOf('principal.groups.filter(g, g.type == "team")[0].id')).toBe('string')
+    expect(typeOf('http.headers.filter(k, k.startsWith("x_"))[0]')).toBe('string')
+    expect(typeOf('consumer_group.ids.map(id, id)[0]')).toBe('dyn')
+    expect(typeOf('(principal.groups)[0]')).toBe('{ id, type }')
+    expect(typeOf('principal.groups[size(principal.groups) - 1].id')).toBe('string')
+    expect(typeOf('principal.groups[[0][0]].type')).toBe('string')
+    expect(typeOf('kong.ctx.shared["a.b"]')).toBe('dyn')
+    expect(typeOf('size(principal.groups)')).toBe('int')
+  })
+
+  it('describes an index on a strict object or a dotted-only map as its dotted form', () => {
+    expect(getCelDescription('http.headers["x_tenant"]', full)).toBe('The first value of the header, or null when it is absent.')
+    expect(getCelDescription('plugins.key_auth["priority"]', full)).toBe(getCelDescription('plugins.key_auth.priority', full))
+    expect(getCelDescription('principal.groups.filter(g, true)[0].id', full)).toBeUndefined()
   })
 })
 
@@ -158,8 +184,14 @@ describe('getCelLocals', () => {
   })
 
   it('resolves nested macros through outer variables', () => {
-    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'dyn' })
+    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'string' })
     expect(locals('principal.groups.exists(g, [g.id].exists(id, ')).toEqual({ g: '{ id, type }', id: 'dyn' })
+  })
+
+  it('types a macro variable over an indexed, called or grouped receiver', () => {
+    expect(locals('principal["groups"].exists(g, ')).toEqual({ g: '{ id, type }' })
+    expect(locals('principal.groups.filter(g, g.type == "team").exists(h, ')).toEqual({ h: '{ id, type }' })
+    expect(locals('(consumer.tags).all(tag, ')).toEqual({ tag: 'string' })
   })
 
   it('has no variable before the first argument ends, or after the macro closes', () => {

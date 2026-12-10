@@ -36,8 +36,8 @@ const DYN: CelType = { kind: 'dyn' }
 const STRINGS: CelType = { kind: 'list', of: STRING, nullable: true }
 const namespace = (fields: Record<string, CelType>): CelType => ({ kind: 'record', fields, namespace: true })
 // Kong Gateway reads these maps one dotted key at a time (`http.headers.x_tenant`,
-// `plugins.key_auth.priority`). An index reaches it as the bare map, which it
-// rejects as an unsupported variable: `plugins["key_auth"]` is `plugins`.
+// `plugins.key_auth.priority`) and rejects an index as an unsupported variable:
+// `plugins["key_auth"]` is `plugins`. The editor still types an index, and hints at the dotted form.
 const dottedMap = (value: CelType): CelType => ({ kind: 'map', key: STRING, value, dotted: true })
 const subject = (kind: string, nullable?: boolean): CelType => ({ kind: 'string', subject: kind, nullable })
 const subjects = (kind: string): CelType => ({ kind: 'list', of: subject(kind), nullable: true })

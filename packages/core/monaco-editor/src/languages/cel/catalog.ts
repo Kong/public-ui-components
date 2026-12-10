@@ -2,22 +2,27 @@
 // macro-variable analysis that completion, hover and hints share. What an
 // expression can read comes from plugins: a host picks the ones its
 // expressions support (see `kong.ts` for Kong Gateway's).
-import { maskCelLiterals } from './tokens'
+import { getCelChainStart, parseCelChainExact, skipCelSpaceBack } from './chain'
+import type { CelChainStep, CelIndexKey } from './chain'
+import { compactCelSource, maskCelLiterals } from './tokens'
 import type { CelDiagnostic, CelHint } from './hints'
 
 export type CelType =
   /** `subject`: the kind of record the string names, so plugins can suggest its values. */
   | { kind: 'string', nullable?: boolean, subject?: string }
   | { kind: 'int' | 'bool' | 'dyn', nullable?: boolean }
+  /** A list. An index reads one item; when the item type is unknown, it is `dyn`. */
   | { kind: 'list', of: CelType, nullable?: boolean }
   /**
+   * An open object: any key reads `value`, so an index may use a key the editor does not know.
    * `keys`: where the map's known keys come from, so plugins can suggest them.
    * `guarded`: reading a missing key is a runtime error, so check it with `has()` first.
-   * `dotted`: the host reads only dotted keys (`http.headers.x_tenant`), so an index
-   * such as `http.headers["x_tenant"]` names nothing.
+   * `dotted`: the host reads only dotted keys (`http.headers.x_tenant`). An index such as
+   * `http.headers["x_tenant"]` still types as the value, and the hints warn that it reads nothing.
    */
   | { kind: 'map', key: CelType, value: CelType, nullable?: boolean, keys?: string, guarded?: boolean, dotted?: boolean }
   /**
+   * A strict object: only its `fields` exist, so an index needs a literal key naming one.
    * `namespace`: a qualified-name prefix such as `http` or `net.src`. It is not a
    * value, so it has no methods, and `has()` cannot test its fields.
    */
@@ -92,60 +97,71 @@ export const defineCelKind = (plugins: readonly CelPlugin[], options: Pick<CelKi
 })
 
 const DYN: CelType = { kind: 'dyn' }
+const BOOL: CelType = { kind: 'bool' }
+const INT: CelType = { kind: 'int' }
 
-/** Index accesses in a chain segment, as in `actors[0]`. */
-const CEL_INDEXES = /\[[^[\]]*\]/g
-
-/** The name a segment reads, without its index accesses: `actors[0][key]` becomes `actors`. */
-const getCelSegmentName = (segment: string): string => segment.replace(CEL_INDEXES, '')
-
-const celIndexCount = (segment: string): number => segment.match(CEL_INDEXES)?.length ?? 0
-
-/** The type one index access produces: a list item, a map value, or dyn. A dotted map has none. */
-const getCelIndexedType = (type: CelType): CelType | undefined => {
-  if (type.kind === 'list') return type.of
-  if (type.kind === 'map') return type.dotted ? undefined : type.value
-  if (type.kind === 'dyn') return type
-}
+const hasField = (fields: Record<string, CelType>, name: string) => Object.prototype.hasOwnProperty.call(fields, name)
 
 /**
- * Applies the index accesses a segment carries to the type its name resolved to.
- * With `pattern`, also records each access the way descriptions name it:
- * a map key as `*`, as in its dotted form, and a list index as `[*]`.
+ * The type an index reads: a list item, the value of an open map for any key,
+ * dyn from dyn, or the field a literal key names in a strict object.
  */
-const celApplyIndexes = (type: CelType | undefined, segment: string, pattern?: string[]): CelType | undefined => {
-  let resolved = type
-  for (let count = celIndexCount(segment); count > 0; count--) {
-    if (pattern && resolved?.kind === 'map') pattern.push('*')
-    else if (pattern) pattern[pattern.length - 1] += '[*]'
-    resolved = resolved && getCelIndexedType(resolved)
-  }
-  return resolved
+export const getCelIndexedType = (type: CelType, key: CelIndexKey): CelType | undefined => {
+  if (type.kind === 'list') return type.of
+  if (type.kind === 'map') return type.value
+  if (type.kind === 'dyn') return DYN
+  if (type.kind === 'record' && key.kind === 'string' && hasField(type.fields, key.value)) return type.fields[key.value]
 }
 
 /** The type of `name` selected from a value of type `type`. A map key selects its value. */
 export const getCelMember = (type: CelType, name: string): CelType | undefined => {
-  if (type.kind === 'record') return type.fields[name]
+  if (type.kind === 'record') return hasField(type.fields, name) ? type.fields[name] : undefined
   if (type.kind === 'map') return type.value
   if (type.kind === 'dyn') return DYN
+}
+
+const BOOLEAN_METHODS = new Set(['all', 'exists', 'contains', 'startsWith', 'endsWith', 'matches'])
+
+/** The type a standard function or macro returns, or undefined for other calls. */
+const getCelCallType = (name: string, receiver: CelType | undefined, method: boolean): CelType | undefined => {
+  if (!method) return name === 'size' ? INT : name === 'has' || name === 'matches' ? BOOL : undefined
+  if (!receiver) return
+  if (name === 'size') return INT
+  if (BOOLEAN_METHODS.has(name)) return BOOL
+  // `filter` keeps the items it is true for; on a map, it keeps keys.
+  if (name === 'filter') return { kind: 'list', of: receiver.kind === 'list' ? receiver.of : getCelElement(receiver) }
+  if (name === 'map') return { kind: 'list', of: DYN }
 }
 
 /**
  * The docs for a variable path, such as `consumer.id` or `plugins.key_auth.priority`.
  * An exact key wins; otherwise the path is matched as a pattern, so
- * `principal.metadata["team"]` reads `principal.metadata.*` and
- * `principal.groups[1].id` reads `principal.groups[*].id`.
+ * `principal.metadata["team"]` reads `principal.metadata.*`,
+ * `principal.groups[1].id` reads `principal.groups[*].id`, and a strict object's
+ * key reads its field: `plugins.key_auth["priority"]` is `plugins.*.priority`.
  */
 export const getCelDescription = (path: string, kind: CelKind): string | undefined => {
-  const [root, ...members] = path.split('.')
-  const pattern = [getCelSegmentName(root)]
-  let type = celApplyIndexes(kind.variables[pattern[0]], root, pattern)
-  for (const member of members) {
-    const name = getCelSegmentName(member)
-    pattern.push(type?.kind === 'map' ? '*' : name)
-    type = celApplyIndexes(type && getCelMember(type, name), member, pattern)
+  const exact = kind.descriptions[path]
+  if (exact) return exact
+  const [root, ...steps] = parseCelChainExact(path) ?? []
+  if (root?.kind !== 'name') return
+  const pattern = [root.name]
+  let type: CelType | undefined = kind.variables[root.name]
+  for (const step of steps) {
+    if (step.kind === 'name') {
+      pattern.push(type?.kind === 'map' ? '*' : step.name)
+      type = type && getCelMember(type, step.name)
+    } else if (step.kind === 'index') {
+      if (type?.kind === 'map') pattern.push('*')
+      else if (type?.kind === 'record' && step.key.kind === 'string') pattern.push(step.key.value)
+      else pattern[pattern.length - 1] += '[*]'
+      type = type && getCelIndexedType(type, step.key)
+    } else {
+      // What a call returns has no description.
+      return
+    }
   }
-  return kind.descriptions[path] ?? kind.descriptions[pattern.join('.')]
+  return kind.descriptions[pattern.join('.')]
 }
 
 /** The type a macro variable takes: a list item, or a map key. */
@@ -250,15 +266,20 @@ export const getCelCallFrames = (before: string): CelCallFrame[] => {
   const stack: CelCallFrame[] = []
   for (let index = 0; index < code.length; index++) {
     if ('([{'.includes(code[index])) {
-      const before = code.slice(0, index)
-      const name = code[index] === '(' ? before.match(/(?:(\b[a-zA-Z_]\w*(?:\[[^[\]]*\])*(?:\s*\.\s*[a-zA-Z_]\w*(?:\[[^[\]]*\])*)*)\s*\.\s*)?([a-zA-Z_]\w*)\s*$/) : null
-      stack.push({
-        name: name?.[2] ?? '',
-        receiver: name?.[1]?.replace(/\s+/g, '') ?? '',
-        method: !!name && /\.\s*[a-zA-Z_]\w*\s*$/.test(before),
-        argument: 0,
-        start: index,
-      })
+      const frame: CelCallFrame = { name: '', receiver: '', method: false, argument: 0, start: index }
+      const nameEnd = skipCelSpaceBack(code, index)
+      const name = code[index] === '(' ? code.slice(0, nameEnd).match(/(?<!\w)[A-Za-z_]\w*$/)?.[0] : undefined
+      if (name) {
+        frame.name = name
+        const dot = skipCelSpaceBack(code, nameEnd - name.length)
+        if (code[dot - 1] === '.') {
+          frame.method = true
+          const start = getCelChainStart(code, dot - 1)
+          // As written, so a literal key still selects a strict object's field.
+          if (start !== undefined) frame.receiver = compactCelSource(before.slice(start, dot - 1))
+        }
+      }
+      stack.push(frame)
     } else if (')]}'.includes(code[index])) {
       stack.pop()
     } else if (code[index] === ',' && stack.length) {
@@ -273,16 +294,27 @@ export const getCelCallFrames = (before: string): CelCallFrame[] => {
   return stack
 }
 
-/** The type of a dotted chain such as `principal.groups` or `g.id`, or undefined when it names nothing. */
-export const resolveCelChain = (chain: string, locals: ReadonlyMap<string, CelType>, kind: CelKind): CelType | undefined => {
-  const [root, ...members] = chain.split('.')
-  const name = getCelSegmentName(root)
-  let type: CelType | undefined = celApplyIndexes(locals.get(name) ?? kind.variables[name], root)
-  for (const member of members) {
+/** The type a chain's steps read, or undefined when they name nothing. */
+export const resolveCelSteps = (steps: readonly CelChainStep[], locals: ReadonlyMap<string, CelType>, kind: CelKind): CelType | undefined => {
+  let type: CelType | undefined
+  for (const [index, step] of steps.entries()) {
+    if (step.kind === 'name') type = index ? type && getCelMember(type, step.name) : locals.get(step.name) ?? kind.variables[step.name]
+    else if (step.kind === 'index') type = type && getCelIndexedType(type, step.key)
+    else if (step.kind === 'call') type = getCelCallType(step.name, type, step.method)
+    else if (step.kind === 'group') type = resolveCelChain(step.inner, locals, kind)
+    else type = { kind: 'list', of: DYN }
     if (!type) return
-    type = celApplyIndexes(getCelMember(type, getCelSegmentName(member)), member)
   }
   return type
+}
+
+/**
+ * The type of a chain such as `principal.groups`, `g.id`, `principal.groups[0].id`
+ * or `principal.groups.filter(g, g.type == "team")[0]`, or undefined when it names nothing.
+ */
+export const resolveCelChain = (chain: string, locals: ReadonlyMap<string, CelType>, kind: CelKind): CelType | undefined => {
+  const steps = parseCelChainExact(chain)
+  return steps && resolveCelSteps(steps, locals, kind)
 }
 
 /**

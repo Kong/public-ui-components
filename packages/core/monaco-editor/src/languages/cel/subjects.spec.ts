@@ -128,9 +128,16 @@ describe('getCelSubjectSuggestions', () => {
     expect(suggest('principal.metadata[|]').suggestions.map(s => s.insertText)).toEqual(['"bad-key"', '"level"', '"tags"', '"team"'])
   })
 
-  it('offers no keys where the Gateway rejects the index', () => {
-    expect(suggest('principal["|"]').suggestions).toEqual([])
+  it('offers the fields of a strict object inside its index, and nothing for an open map without known keys', () => {
+    expect(suggest('principal["|"]').suggestions.map(s => s.insertText)).toEqual(['"id"', '"display_name"', '"type"', '"metadata"', '"groups"'])
+    expect(suggest('principal["|"]').suggestions.find(s => s.label === 'metadata')?.detail).toBe('principal["metadata"] · map<string, dyn> | null')
+    expect(suggest('principal.groups.filter(g, true)[0][|]').suggestions.map(s => s.insertText)).toEqual(['"id"', '"type"'])
     expect(suggest('http.headers["|"]').suggestions).toEqual([])
+  })
+
+  it('names the record an indexed path is compared with', () => {
+    expect(getCelComparedSubject('principal.groups[0].id == ""', 26, 28, full)).toBe('principal-group-id')
+    expect(getCelComparedSubject('"" == principal["groups"][0].id', 0, 2, full)).toBe('principal-group-id')
   })
 })
 
