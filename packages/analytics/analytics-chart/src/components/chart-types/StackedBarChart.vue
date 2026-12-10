@@ -59,7 +59,7 @@ import type { ChartOptions } from 'chart.js'
 import type { Ref } from 'vue'
 import type { EventContext } from 'chartjs-plugin-annotation'
 import type { InteractionCoordinator } from '@kong-ui-public/analytics-utilities'
-import type { BarChartData } from '../../utils'
+import type { BarChartData, VisibleBarTotals } from '../../utils'
 import type {
   AxesTooltipState,
   ChartLegendSortFn,
@@ -82,7 +82,6 @@ import ChartLegend from '../chart-plugins/ChartLegend.vue'
 import { HighlightPlugin } from '../chart-plugins/HighlightPlugin'
 import { CoordinatorPlugin } from '../chart-plugins/CoordinatorPlugin'
 import {
-  conditionalDataTotal,
   drawPercentage,
   formatNumber,
   generateLegendItems,
@@ -90,6 +89,7 @@ import {
   getTextWidth,
   MAX_LABEL_LENGTH,
   toSparseBarData,
+  visibleBarTotals,
 } from '../../utils'
 import composables from '../../composables'
 import { ChartLegendPosition } from '../../enums'
@@ -149,19 +149,18 @@ const AXIS_RIGHT_PADDING = 1
 
 const chartParentRef = useTemplateRef<HTMLDivElement>('chartParent')
 
+let barTotals: VisibleBarTotals | undefined
+
+const getBarTotals = (chart: Chart) => {
+  barTotals ??= visibleBarTotals(chart, props.chartData as BarChartData)
+
+  return barTotals
+}
+
 const totalValueOfDataset = ({ chart }: EventContext, label: string) => {
-  const chartData = props.chartData as BarChartData
-  const labelIndex = chartData.labels?.indexOf(label) as number
+  const labelIndex = props.chartData.labels?.indexOf(label) ?? -1
 
-  return chartData.datasets.reduce<number>((acc: number, current, idx: number) => {
-    if (chart.isDatasetVisible(idx)) {
-      const val = current.data[labelIndex] as number
-
-      return isNaN(val) ? acc : acc + val
-    } else {
-      return acc
-    }
-  }, 0)
+  return getBarTotals(chart).byLabelIndex[labelIndex] ?? 0
 }
 
 const makeAnnotations = (data: BarChartData, label: string, unit: string, orientation: string) => {
@@ -188,7 +187,7 @@ const makeAnnotations = (data: BarChartData, label: string, unit: string, orient
 
   const percentAnnotation = {
     ...commonProps,
-    content: (ctx: EventContext) => drawPercentage(totalValueOfDataset(ctx, label), conditionalDataTotal(ctx.chart, data)),
+    content: (ctx: EventContext) => drawPercentage(totalValueOfDataset(ctx, label), getBarTotals(ctx.chart).grandTotal),
     position: isHorizontal
       ? { x: 'start', y: 'center' }
       : { x: 'center', y: 'end' },
@@ -264,6 +263,9 @@ const htmlLegendPlugin = {
 
 const reactiveAnnotationsPlugin = {
   id: reactiveAnnotationsID,
+  beforeUpdate() {
+    barTotals = undefined
+  },
   afterUpdate(chart: Chart) {
     // @ts-ignore - ChartJS types are incomplete
     chart.options.plugins.annotation.annotations = props.annotations ? configureAnnotations() : {}
