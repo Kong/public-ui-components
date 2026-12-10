@@ -16,9 +16,9 @@ describe('getCelHint', () => {
       'principal.groups.exists(g, g.id == "x" && g.type == "group")',
       'has(principal.metadata.team) && principal.metadata.team == "ai"',
       'has(kong.ctx.shared.tier) && kong.ctx.shared.tier == "gold"',
-      'principal.metadata["any key"] == "a" || principal["metadata"]["team"] == "b"',
+      'principal.metadata["any key"] == "a" || principal.metadata["team"] == "b"',
       'principal.groups[0].id == "a" && principal.groups.filter(g, g.type == "team")[0].type == "team"',
-      'kong.ctx.shared["tickets"][0].id == "x" && principal[consumer.id] == "y"',
+      'kong.ctx.shared["tickets"][0].id == "x" && principal.groups[0]["id"] == "y"',
       'default("gold" in consumer_group.names, false)',
       'plugins.key_auth.is_matched',
       '"consumers.id" == route.name // consumers here is text',
@@ -60,11 +60,17 @@ describe('getCelHint', () => {
       .toEqual({ kind: 'unknown-field', field: 'principal.groups.filter(g,true)[0].name' })
   })
 
-  it('points an index on a dotted-only map at its dotted form', () => {
+  it('points an index on a dotted-only map or a namespace at its dotted form', () => {
     expect(getCelHint('http.headers["x_tenant"] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'http.headers', expected: 'http.headers.x_tenant' })
     expect(getCelHint('plugins["key_auth"].is_matched', full)).toEqual({ kind: 'dotted-index', field: 'plugins', expected: 'plugins.key_auth' })
+    expect(getCelHint('principal["metadata"]["team"] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'principal', expected: 'principal.metadata' })
+    expect(getCelHint('http["path"] == "/"', full)).toEqual({ kind: 'dotted-index', field: 'http', expected: 'http.path' })
     // A computed key has no dotted form.
     expect(getCelHint('http.queries[consumer.id] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'http.queries' })
+    expect(getCelHint('principal[consumer.id] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'principal' })
+    // Only the namespace index warns; a group item is a value, so its index is fine.
+    const diagnostics = [...getCelDiagnostics('principal["groups"][0]["id"] == "a"', full)]
+    expect(diagnostics.map(({ hint }) => hint)).toEqual([{ kind: 'dotted-index', field: 'principal', expected: 'principal.groups' }])
   })
 
   it('asks for lowercase header names with _ for -', () => {

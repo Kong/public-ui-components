@@ -24,7 +24,8 @@ export type CelType =
   /**
    * A strict object: only its `fields` exist, so an index needs a literal key naming one.
    * `namespace`: a qualified-name prefix such as `http` or `net.src`. It is not a
-   * value, so it has no methods, and `has()` cannot test its fields.
+   * value, so it has no methods, and `has()` cannot test its fields. An index such as
+   * `principal["metadata"]` still types as the field, and the hints warn that it reads nothing.
    */
   | { kind: 'record', fields: Record<string, CelType>, namespace?: boolean }
 

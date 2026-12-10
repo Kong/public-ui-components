@@ -7,8 +7,8 @@ import { CEL_ASSIGNMENT, compactCelSource, maskCelLiterals } from './tokens'
  * A hint for the host to word: a `kind`, with the values its message needs. The
  * core kinds are `assignment`, `alias` (`typed`, `expected`), `unknown-field`
  * (`field`), `unknown-member` (`field`, `base`, `type`), `unguarded` (`field`)
- * and `dotted-index` (`field`, and `expected` when the key has a dotted form);
- * plugins add their own.
+ * and `dotted-index` (`field`, and `expected` when the key has a dotted form) for
+ * an index on a dotted-only map or a namespace; plugins add their own.
  */
 export interface CelHint {
   kind: string
@@ -107,7 +107,8 @@ export function* getCelDiagnostics(expression: string, kind: CelKind): Generator
           yield { hint: unknown(key ? `${base}.${key}` : written(index)), range: { start: step.keyStart, end: step.keyEnd } }
           break
         }
-        if (type.kind === 'map' && type.dotted) {
+        // Kong Gateway reads dotted-only maps and namespaces one dotted key at a time, so it rejects an index on them.
+        if ((type.kind === 'map' && type.dotted) || (type.kind === 'record' && type.namespace)) {
           yield { hint: { kind: 'dotted-index', field: base, ...key ? { expected: `${base}.${key}` } : {} }, range: { start: step.start, end: step.end } }
         }
         const member = getCelIndexedType(type, step.key)
