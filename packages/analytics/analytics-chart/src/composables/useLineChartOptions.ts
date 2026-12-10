@@ -159,6 +159,8 @@ export default function useLineChartOptions(chartOptions: LineChartOptions) {
 
   const options = computed(() => {
     return {
+      // Only read by bar datasets, see useBarChartOptions
+      grouped: !chartOptions.stacked.value,
       hover: {
         mode: 'index',
         intersect: false,
