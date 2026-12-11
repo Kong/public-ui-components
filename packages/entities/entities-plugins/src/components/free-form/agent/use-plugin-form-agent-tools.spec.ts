@@ -48,7 +48,7 @@ afterEach(() => {
   delete (document as any).modelContext
 })
 
-function mountForm({ agent, validate, pluginName = 'rate-limiting' }: {
+async function mountForm({ agent, validate, pluginName = 'rate-limiting' }: {
   agent?: PluginFormAgentOptions
   validate?: PluginFormValidate
   pluginName?: string
@@ -68,18 +68,21 @@ function mountForm({ agent, validate, pluginName = 'rate-limiting' }: {
   if (validate) provide[PLUGIN_FORM_AGENT_VALIDATE as symbol] = validate
 
   const wrapper = mount(Host, { props: { pluginName }, global: { provide } })
+  // The form loads the plugin registry before it registers the tools
+  await vi.dynamicImportSettled()
+  await flushPromises()
   return { wrapper, onFormChange }
 }
 
 describe('usePluginFormAgentTools', () => {
-  it('registers no tools unless the host exposes its plugin forms', () => {
-    mountForm()
+  it('registers no tools unless the host exposes its plugin forms', async () => {
+    await mountForm()
 
     expect(registered.size).toBe(0)
   })
 
-  it('registers the tools while the form is mounted', () => {
-    const { wrapper } = mountForm({ agent: {} })
+  it('registers the tools while the form is mounted', async () => {
+    const { wrapper } = await mountForm({ agent: {} })
 
     expect([...registered.keys()]).toEqual([
       'kong_plugin_form.get_schema',
@@ -92,39 +95,39 @@ describe('usePluginFormAgentTools', () => {
     expect(registered.size).toBe(0)
   })
 
-  it('adds the validate tool of the plugin form that saves the form', () => {
-    mountForm({ agent: {}, validate: async () => ({ valid: true, errors: [] }) })
+  it('adds the validate tool of the plugin form that saves the form', async () => {
+    await mountForm({ agent: {}, validate: async () => ({ valid: true, errors: [] }) })
 
     expect(registered.has('kong_plugin_form.validate')).toBe(true)
   })
 
-  it('links the docs of a bundled plugin by default, and the host\'s docs instead', () => {
-    mountForm({ agent: {} })
+  it('links the docs of a bundled plugin by default, and the host\'s docs instead', async () => {
+    await mountForm({ agent: {} })
     expect(registered.get('kong_plugin_form.get_schema')!.description)
       .toContain('https://developer.konghq.com/plugins/rate-limiting/reference.md')
 
-    mountForm({
+    await mountForm({
       agent: { docs: name => ({ reference: `https://developer.konghq.com/ai-gateway/policies/${name}/reference.md` }) },
     })
     expect(registered.get('kong_plugin_form.get_schema')!.description)
       .toContain('https://developer.konghq.com/ai-gateway/policies/rate-limiting/reference.md')
   })
 
-  it('links no docs for a custom plugin', () => {
-    mountForm({ agent: {}, pluginName: 'my-custom-plugin' })
+  it('links no docs for a custom plugin', async () => {
+    await mountForm({ agent: {}, pluginName: 'my-custom-plugin' })
 
     expect(registered.get('kong_plugin_form.get_schema')!.description).not.toContain('developer.konghq.com')
   })
 
-  it('registers no tools for a plugin that opts out', () => {
-    mountForm({ agent: {}, pluginName: 'datakit' })
+  it('registers no tools for a plugin that opts out', async () => {
+    await mountForm({ agent: {}, pluginName: 'datakit' })
 
     expect(registered.size).toBe(0)
   })
 
-  it('registers the tools of the last form mounted', () => {
-    const first = mountForm({ agent: {} })
-    mountForm({ agent: {}, pluginName: 'cors' })
+  it('registers the tools of the last form mounted', async () => {
+    const first = await mountForm({ agent: {} })
+    await mountForm({ agent: {}, pluginName: 'cors' })
 
     expect(registered.get('kong_plugin_form.get_schema')!.description).toContain('"cors"')
 
@@ -134,7 +137,7 @@ describe('usePluginFormAgentTools', () => {
   })
 
   it('registers the tools again for another plugin', async () => {
-    const { wrapper } = mountForm({ agent: {} })
+    const { wrapper } = await mountForm({ agent: {} })
 
     await wrapper.setProps({ pluginName: 'cors' })
 
@@ -142,7 +145,7 @@ describe('usePluginFormAgentTools', () => {
   })
 
   it('fills the form through set_fields', async () => {
-    const { onFormChange } = mountForm({ agent: {} })
+    const { onFormChange } = await mountForm({ agent: {} })
     await flushPromises()
     onFormChange.mockClear()
 

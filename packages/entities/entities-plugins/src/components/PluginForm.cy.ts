@@ -1483,8 +1483,12 @@ describe('<PluginForm />', () => {
         cy.get('.kong-ui-entities-plugin-form-container').should('be.visible')
       }
 
-      const execute = (name: string, input: Record<string, unknown> = {}) =>
-        cy.then(() => tools.get(`kong_plugin_form.${name}`)!.execute(input))
+      const execute = (name: string, input: Record<string, unknown> = {}) => {
+        const toolName = `kong_plugin_form.${name}`
+        // The form registers its tools once it has loaded the plugin registry
+        cy.wrap(tools).should(registered => expect(registered.has(toolName)).to.equal(true))
+        return cy.then(() => tools.get(toolName)!.execute(input))
+      }
 
       it('fills the form', () => {
         mountCors()
