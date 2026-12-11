@@ -212,11 +212,11 @@ it('emits change', async () => {
 })
 ```
 
-Mock API requests with `mockRequest`, which replaces `cy.intercept` with a static response. It uses an [MSW](https://mswjs.io/) service worker, and the mocks only last for the current test. It returns the requests it answered, so you can wait for them or check what was sent:
+Mock API requests with `mockRequest`, which replaces `cy.intercept`: it answers with a static or computed JSON response, or only records the requests with `passthrough: true`. Its `url` is matched like a Cypress URL glob. It uses an [MSW](https://mswjs.io/) service worker, and the mocks only last for the current test. It returns the requests it handled, so you can wait for them or check what was sent:
 
 ```ts
 import { expect, it } from 'vitest'
-import { mockRequest, renderComponent } from '@test-utils/browser'
+import { mockRequest, renderComponent, waitForRequests } from '@test-utils/browser'
 
 it('creates the entity', async () => {
   const requests = await mockRequest({ method: 'post', url: '/us/kong-api/v2/entities', body: { id: 'entity-1' } })
@@ -225,12 +225,14 @@ it('creates the entity', async () => {
   await screen.getByTestId('name-input').fill('kai')
   await screen.getByTestId('submit').click()
 
-  await expect.poll(() => requests).toHaveLength(1)
+  await waitForRequests(requests)
   expect(requests[0].body).toMatchObject({ name: 'kai' })
 })
 ```
 
 For anything else, use the MSW worker directly. Start it first, or the handlers never run: `await startNetwork()`, then `network.use(http.get(url, resolver))`.
+
+To migrate a Cypress spec, follow [`vitest/browser/MIGRATING.md`](./vitest/browser/MIGRATING.md), and check the result with `node scripts/checkCypressMigration.mjs`.
 
 Install Chromium once before the first run:
 
