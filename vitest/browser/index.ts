@@ -4,3 +4,5 @@
  */
 export { renderComponent } from './render'
 export type { RenderComponentOptions } from './render'
+export { mockRequest, network } from './network'
+export type { MockedRequest, MockRequestOptions } from './network'
