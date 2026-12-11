@@ -1,4 +1,6 @@
 import { defineComponent, h } from 'vue'
+import { describe, expect, it } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
 import { Form } from '@kong-ui-public/freeform'
 import { FORMS_CONFIG } from '../../../../const'
 
@@ -51,7 +53,7 @@ function pluginSchema(supportsNonNil: boolean): FormSchema {
   } as unknown as FormSchema
 }
 
-function mountNodeForm({ supportsNonNil = true }: { supportsNonNil?: boolean } = {}) {
+async function mountNodeForm({ supportsNonNil = true }: { supportsNonNil?: boolean } = {}) {
   const pluginData = {
     config: {
       nodes: [{ name: 'PROP', type: 'property', property: 'kong.client.ip' }],
@@ -70,27 +72,27 @@ function mountNodeForm({ supportsNonNil = true }: { supportsNonNil?: boolean } =
     },
   })
 
-  return cy.mount(Harness, {
+  const screen = await renderComponent(Harness, {
     global: { provide: { [FORMS_CONFIG]: { app: 'konnect' } } },
-  }).then(() => store)
+  })
+
+  return { screen, store }
 }
 
 describe('<NodeFormProperty /> non_nil', () => {
-  it('saves the value to the node config', () => {
-    mountNodeForm().then((store) => {
-      cy.get('[data-testid="ff-non_nil"]').check({ force: true })
+  it('saves the value to the node config', async () => {
+    const { screen, store } = await mountNodeForm()
 
-      cy.wrap(store).should(() => {
-        expect(store.toConfigNodes()[0]).to.have.property('non_nil', true)
-      })
-    })
+    await screen.getByTestId('ff-non_nil').click({ force: true })
+
+    await expect.poll(() => store.toConfigNodes()[0]).toHaveProperty('non_nil', true)
   })
 
-  it('is hidden when the gateway does not support it', () => {
-    mountNodeForm({ supportsNonNil: false })
+  it('is hidden when the gateway does not support it', async () => {
+    const { screen } = await mountNodeForm({ supportsNonNil: false })
 
-    cy.get('[data-testid="ff-content_type"]').should('exist')
-    cy.get('[data-testid="ff-non_nil"]').should('not.exist')
-    cy.get('.k-alert.danger').should('not.exist')
+    await expect.element(screen.getByTestId('ff-content_type')).toBeInTheDocument()
+    await expect.element(screen.getByTestId('ff-non_nil')).not.toBeInTheDocument()
+    await expect.element(screen.getByCss('.k-alert.danger')).not.toBeInTheDocument()
   })
 })
