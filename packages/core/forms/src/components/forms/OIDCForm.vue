@@ -241,15 +241,6 @@ export default {
       type: Boolean,
       default: false,
     },
-    /**
-     * Identity Principals UI feature flag (khcp-20393). When false, behave as if the
-     * `principals` fields aren't in the schema — the Kong Identity principals section is
-     * hidden and the legacy common-fields form renders instead.
-     */
-    identityPrincipalsUiEnabled: {
-      type: Boolean,
-      default: false,
-    },
     showNewPartialModal: {
       type: Function,
       default: () => { },
@@ -299,8 +290,7 @@ export default {
     // Principal lookup settings, respectively) — this only decides whether the new UI
     // renders at all.
     hasPrincipalsFields() {
-      return this.identityPrincipalsUiEnabled
-        && this.formSchema.fields?.some((field) => PRINCIPALS_FIELD_MODELS.has(field.model))
+      return this.formSchema.fields?.some((field) => PRINCIPALS_FIELD_MODELS.has(field.model))
     },
     isKonnect() {
       return this.formsConfig?.app === 'konnect'

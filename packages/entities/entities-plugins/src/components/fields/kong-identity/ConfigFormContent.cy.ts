@@ -6,7 +6,6 @@ import ConfigFormContent from './ConfigFormContent.vue'
 import ConfigFormWithIdentity from './ConfigFormWithIdentity.vue'
 import { PLUGIN_FORM_FIELD_ERRORS } from '../../free-form/field-errors/context'
 import { BEFORE_SAVE_KEY } from '../../const'
-import { FEATURE_FLAGS } from '../../../constants'
 import { FORM_EDITING } from '../../free-form/const'
 import { PLUGIN_CONTEXT_KEY } from '../../free-form/plugin-context'
 
@@ -247,8 +246,6 @@ function mountContent(
   options: {
     isKonnect: boolean
     hasExistingRealms?: boolean
-    /** khcp-20393 Identity Principals UI flag. Defaults to on so the new-UI specs render it. */
-    identityPrincipalsUiEnabled?: boolean
     /** Host-resolved directory name (see KonnectPluginFormConfig); host now owns the /v2/directories lookup. */
     principalsDirectoryName?: string | null
     /** Host-precomputed "show the Add principals empty-state guide" signal; host now owns this check. */
@@ -299,9 +296,8 @@ function mountContent(
     global: {
       provide: {
         [FORMS_CONFIG]: formsConfig,
-        [FEATURE_FLAGS.KHCP_20393_IDENTITY_PRINCIPALS_UI]: options.identityPrincipalsUiEnabled !== false,
         [BEFORE_SAVE_KEY as symbol]: (cb: () => boolean) => {
-          beforeSaveCallbacks.push(cb); return () => {}
+          beforeSaveCallbacks.push(cb); return () => { }
         },
         ...(options.isEditing !== undefined
           ? { [FORM_EDITING as symbol]: computed(() => options.isEditing) }
@@ -355,36 +351,6 @@ describe('ConfigFormContent', () => {
         mountContent(schemaWithoutPrincipals, { isKonnect: true })
 
         cy.getTestId('ff-kong-identity-field').should('not.exist')
-      })
-
-      it('hides the Kong Identity principals UI when the feature flag is off, even with principals in schema', () => {
-        mountContent(schemaWithRealms, { isKonnect: true, identityPrincipalsUiEnabled: false })
-
-        // Legacy rendering: none of the new principals UI is shown
-        cy.getTestId('ff-kong-identity-field').should('not.exist')
-        cy.getTestId('kong-identity-principals-panel').should('not.exist')
-        cy.getTestId('ff-principals-error-on-miss-label').should('not.exist')
-      })
-
-      it('preserves an existing modified principals config (does not reset to default) when the flag is off', () => {
-        // Edit-load: the plugin was previously configured with Kong Identity principals while
-        // the flag was on. Re-opening it with the flag off must NOT clobber that saved config.
-        mountContent(schemaWithRealms, { isKonnect: true, identityPrincipalsUiEnabled: false }, {
-          config: {
-            principals: { enabled: true, directory: 'my-custom-dir', error_on_miss: false },
-            identity_realms: null,
-          },
-        })
-
-        // The principals UI is hidden...
-        cy.getTestId('ff-kong-identity-field').should('not.exist')
-
-        // ...but the saved principals is emitted unchanged — not replaced with the schema default.
-        cy.get('@onChangeSpy').should('have.been.calledWithMatch', Cypress.sinon.match((val: any) => {
-          return val.config?.principals?.enabled === true
-            && val.config?.principals?.directory === 'my-custom-dir'
-            && val.config?.principals?.error_on_miss === false
-        }))
       })
 
       it('defaults to "consumers" mode when no principals data', () => {
@@ -548,16 +514,6 @@ describe('ConfigFormContent', () => {
         cy.get('@onChangeSpy').should('not.have.been.calledWithMatch', Cypress.sinon.match((val: EmittedConfig) => {
           return val.config?.principals?.directory === 'host-directory'
         }))
-      })
-
-      it('does not prioritize principals when the identity principals UI flag is off', () => {
-        mountContent(schemaWithoutRealms, {
-          isKonnect: true,
-          prioritizePrincipals: true,
-          identityPrincipalsUiEnabled: false,
-        })
-
-        cy.getTestId('ff-kong-identity-field').should('not.exist')
       })
     })
 
@@ -967,7 +923,7 @@ describe('ConfigFormContent', () => {
       })
     })
     describe('Kong Identity principals panel', () => {
-    // Switch to Kong Identity mode, which is what reveals the principals panel
+      // Switch to Kong Identity mode, which is what reveals the principals panel
       const selectKongIdentity = () => {
         cy.getTestId('kong-identity-mode-kong-identity').closest('.k-radio').click()
       }
@@ -1098,7 +1054,6 @@ function mountFormWithErrors(model: Record<string, any>, fieldErrors: FieldError
     global: {
       provide: {
         [FORMS_CONFIG]: { app: 'konnect', apiBaseUrl: 'https://us.api.konghq.com', principalsCreationGuideVisible: false },
-        [FEATURE_FLAGS.KHCP_20393_IDENTITY_PRINCIPALS_UI]: true,
         [PLUGIN_FORM_FIELD_ERRORS as symbol]: { enabled: ref(true), errors: ref(fieldErrors), schema: shallowRef() },
       },
     },
