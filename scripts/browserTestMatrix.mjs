@@ -14,10 +14,11 @@
 import { readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
-// Spec files per job. Vitest shards by file, so a job takes at least as long as its slowest spec:
-// in entities-plugins (37 files), `OpenidConnectForm` alone takes most of the run, and two shards
-// finish no sooner than one while paying the job setup (about 75 s) twice.
-const DEFAULT_CAP = 40
+// Spec files per job. CI runners have 4 cores, so a job runs only a few spec files at a time and
+// its run grows with the number of files: around 14 files take 35-40 s in CI. Vitest shards by
+// file, so a job also takes at least as long as its slowest spec: split a much slower spec into
+// parts (see vitest/browser/MIGRATING.md) rather than lowering this.
+const DEFAULT_CAP = 14
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '__template__'])
 
