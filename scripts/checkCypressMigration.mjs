@@ -8,7 +8,7 @@
  *   - test titles: every `it('...')` title of the Cypress spec must still exist (error)
  *   - test count: the number of `it(` calls must not drop (error)
  *   - focus/skip: no `.only`, `.skip` or `.todo` in the new spec, and no `cy.` left (error)
- *   - assertion count: `.should(` / `.and(` / `expect(` against `expect(` / `expect.element(` /
+ *   - assertion count: `.should('...')` / `.and('...')` / `expect(` against `expect(` / `expect.element(` /
  *     `expect.poll(` (warning when it drops: explain it in the PR, or restore the assertions)
  *
  * Usage: node scripts/checkCypressMigration.mjs [--base <ref>]   (default base: origin/main)
@@ -44,7 +44,8 @@ const testTitles = (source) => {
 }
 
 const testCount = (source) => countMatches(source, /\bit(?:\.each\s*\([\s\S]*?\))?\s*\(/g)
-const cypressAssertions = (source) => countMatches(source, /\.should\(|\.and\(|\bexpect\(/g)
+// `.should(callback)` only wraps the `expect` calls inside it, so only chainer strings count
+const cypressAssertions = (source) => countMatches(source, /\.(?:should|and)\(\s*['"`]|\bexpect\(/g)
 const vitestAssertions = (source) => countMatches(source, /\bexpect(?:\.element|\.poll)?\(/g)
 
 let errors = 0

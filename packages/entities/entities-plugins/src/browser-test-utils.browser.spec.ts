@@ -109,3 +109,13 @@ describe('locators', () => {
     await expect.element(card).toHaveAttribute('data-testid', 'card')
   })
 })
+
+describe('harmless errors', () => {
+  it('ignores the Canceled rejections of a disposed Monaco editor', async () => {
+    const canceled = new Error('Canceled')
+    canceled.name = 'Canceled'
+    void Promise.reject(canceled)
+    // Let the rejection go unhandled before the test ends
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  })
+})
