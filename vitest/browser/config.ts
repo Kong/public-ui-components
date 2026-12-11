@@ -6,8 +6,11 @@ import type { PluginOption, UserConfig } from 'vite'
 
 const browserDir = path.dirname(fileURLToPath(import.meta.url))
 
-/** Component specs that run in Vitest Browser Mode. Every other `*.spec.ts` keeps running in jsdom. */
-export const BROWSER_SPEC_PATTERN = 'src/**/*.browser.spec.ts'
+/**
+ * Component specs that run in Vitest Browser Mode. Every other `*.spec.ts` keeps running in jsdom.
+ * Keep it in sync with the jsdom exclude in `vite.config.shared.ts` and the package scan in CI.
+ */
+export const BROWSER_SPEC_PATTERN = '**/*.browser.spec.ts'
 
 // Plugins that only make sense for the dev server. Vue DevTools also registers a global devtools hook
 // that @vue/test-utils wraps on every mount, which double-records `emitted()` events.

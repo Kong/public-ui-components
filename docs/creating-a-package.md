@@ -155,7 +155,8 @@ The following scripts should be defined within your package so that it's properl
 - `lint` to validate your code style/formatting via ESLint
 - `lint:fix` to automatically resolve basic code style/formatting issues with ESLint
 - `typecheck` to validate typecheck the code
-- `test:component` - to run Cypress component tests (if applicable)
+- `test:browser` - to run Vitest Browser Mode component tests (if applicable, see [Component Tests](#component-tests))
+- `test:component` - to run legacy Cypress component tests (if applicable)
 - `test:unit` - to run Vitest unit tests (if applicable)
 
 Your `scripts` section may also contain as many additional scripts as you'd like. However, please note that:
@@ -324,7 +325,9 @@ By convention, all unit tests MUST be included in the `src/` directory and follo
 
 ### Component Tests
 
-By convention, component tests MUST be included in the `src/` directory and follow the `*.cy.ts` filename pattern. A component test can be defined as any test that DOES require a visual UI running. All components within this monorepo should have good component test coverage. Component tests are run via [Cypress Component Test Runner](https://docs.cypress.io/guides/component-testing/writing-your-first-component-test).
+By convention, component tests MUST be included in the `src/` directory and follow the `*.browser.spec.ts` filename pattern. A component test can be defined as any test that DOES require a visual UI running. All components within this monorepo should have good component test coverage. Component tests are run via [Vitest Browser Mode](https://vitest.dev/guide/browser/) in Chromium. See [Vitest Browser Mode component tests](../README.md#vitest-browser-mode-component-tests) for how to enable them in a package and write them.
+
+Existing component tests named `*.cy.ts` run via [Cypress Component Test Runner](https://docs.cypress.io/guides/component-testing/writing-your-first-component-test). They are being migrated to Vitest Browser Mode, so don't add new ones.
 
 ## Integrate with CI
 

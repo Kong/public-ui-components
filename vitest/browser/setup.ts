@@ -4,7 +4,9 @@ import 'vue'
 import { afterEach } from 'vitest'
 import { assertNoVueErrors } from './vue-errors'
 
-// Same base styles as the Cypress component test page (`cypress/support/component-index.html`)
+// Same base styles as the Cypress component test page (`cypress/support/component-index.html`).
+// The Inter web font itself isn't loaded, so text falls back to the default sans-serif font when Inter isn't installed.
+document.body.style.fontFamily = "'Inter', sans-serif"
 document.body.style.margin = '0'
 document.body.style.padding = '0'
 
