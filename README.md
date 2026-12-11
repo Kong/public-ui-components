@@ -230,7 +230,7 @@ it('creates the entity', async () => {
 })
 ```
 
-For anything else, use the MSW worker directly: `network.use(http.get(url, resolver))`.
+For anything else, use the MSW worker directly. Start it first, or the handlers never run: `await startNetwork()`, then `network.use(http.get(url, resolver))`.
 
 Install Chromium once before the first run:
 

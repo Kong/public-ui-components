@@ -6,13 +6,15 @@ import type { JsonBodyType } from 'msw'
  * The MSW service worker for the specs. Its script is served by the `msw/vite` plugin in `config.ts`.
  * It's started by the first `mockRequest` of a spec file, so specs that don't mock requests don't pay for it.
  *
- * Use it directly for what `mockRequest` doesn't cover: `network.use(http.get(url, resolver))`.
+ * Use it directly for what `mockRequest` doesn't cover, after starting it:
+ * `await startNetwork()`, then `network.use(http.get(url, resolver))`.
  */
 export const network = setupWorker()
 
 let starting: Promise<unknown> | undefined
 
-const startNetwork = (): Promise<unknown> => {
+/** Start the worker once. `mockRequest` calls it; a spec that uses `network` directly must await it first. */
+export const startNetwork = (): Promise<unknown> => {
   starting ??= network.start({
     quiet: true,
     // Same as Cypress: requests without a mock go through to the test server
