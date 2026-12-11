@@ -36,6 +36,7 @@
     "@types/node": "^24.19.2",
     "@vitejs/plugin-vue": "^6.0.10",
     "@vitejs/plugin-vue-jsx": "^5.1.6",
+    "@vitest/browser-playwright": "^4.1.11",
     "@vitest/ui": "^4.1.11",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
@@ -49,6 +50,7 @@
     "jsdom": "^31.0.1",
     "lerna": "^10.1.1",
     "npm-run-all2": "^9.1.0",
+    "playwright": "^1.65.1",
     "postcss": "^8.5.29",
     "postcss-custom-properties": "^15.0.4",
     "postcss-html": "^2.0.0",
@@ -72,6 +74,7 @@
     "vite-plugin-externals": "^0.6.2",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vitest": "^4.1.11",
+    "vitest-browser-vue": "^3.1.0",
     "vue": "^3.5.43",
     "vue-router": "^5.5.1",
     "vue-tsc": "^3.3.11"
