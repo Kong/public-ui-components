@@ -3,7 +3,9 @@
  * Checks that Cypress component specs migrated to Vitest Browser Mode kept their tests.
  *
  * For every `*.cy.ts` deleted since the base ref, the `*.browser.spec.ts` with the same
- * directory and file stem must have been added. For each pair, it compares:
+ * directory and file stem must have been added. A big spec may be split into parts named
+ * `<stem>.<part>.browser.spec.ts` in the same directory: they are checked together. For each pair,
+ * it compares:
  *
  *   - test titles: every `it('...')` title of the Cypress spec must still exist (error)
  *   - test count: the number of `it(` calls must not drop (error)
@@ -15,7 +17,8 @@
  * Exits with 1 when there's an error.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 
 const args = process.argv.slice(2)
 const baseIndex = args.indexOf('--base')
@@ -52,16 +55,32 @@ let errors = 0
 let warnings = 0
 const rows = []
 
+// `<stem>.browser.spec.ts`, or its parts `<stem>.<part>.browser.spec.ts`, next to `<stem>.cy.ts`
+const migratedSpecs = (cyPath) => {
+  const dir = dirname(cyPath)
+  const stem = basename(cyPath, '.cy.ts')
+  if (!existsSync(dir)) {
+    return []
+  }
+  return readdirSync(dir)
+    .filter((name) => name === `${stem}.browser.spec.ts` || (name.startsWith(`${stem}.`) && name.endsWith('.browser.spec.ts')))
+    .sort()
+    .map((name) => join(dir, name))
+}
+
 for (const cyPath of deletedCy) {
-  const specPath = cyPath.replace(/\.cy\.ts$/, '.browser.spec.ts')
-  if (!existsSync(specPath)) {
+  const specPaths = migratedSpecs(cyPath)
+  const specPath = specPaths.length > 1
+    ? join(dirname(cyPath), `${basename(cyPath, '.cy.ts')}.*.browser.spec.ts`)
+    : specPaths[0] ?? cyPath.replace(/\.cy\.ts$/, '.browser.spec.ts')
+  if (!specPaths.length) {
     console.error(`✖ ${cyPath} was deleted, but ${specPath} does not exist`)
     errors++
     continue
   }
 
   const before = git('show', `${mergeBase}:${cyPath}`)
-  const after = readFileSync(specPath, 'utf8')
+  const after = specPaths.map((path) => readFileSync(path, 'utf8')).join('\n')
   const problems = []
 
   const afterTitles = new Set(testTitles(after))
