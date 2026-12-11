@@ -124,7 +124,8 @@ Run Component or Unit tests.
 #### File naming conventions
 
 - Unit test files should be named `*.spec.ts` and will be run with Vitest
-- Component test files should be named `*.cy.ts` and will be run with Cypress component test runner.
+- Component test files should be named `*.browser.spec.ts` and will be run with [Vitest Browser Mode](#vitest-browser-mode-component-tests) in Chromium. New component tests should use this.
+- Legacy component test files are named `*.cy.ts` and are run with the Cypress component test runner. They are being migrated to Vitest Browser Mode.
 
 ```sh
 # Component tests
@@ -156,6 +157,59 @@ The helper is added to both `VueWrapper` and `DOMWrapper` prototypes, so it also
 
 ```ts
 wrapper.getTestId('parent').getTestId('child')
+```
+
+#### Vitest Browser Mode component tests
+
+`*.browser.spec.ts` files run in headless Chromium through Vitest Browser Mode, with the package's own Vite config. They are excluded from the jsdom `test:unit` run. The shared config and helpers live in [`vitest/browser/`](./vitest/browser/).
+
+To enable them in a package:
+
+1. Add a `vitest.browser.config.ts` to the package:
+
+    ```ts
+    import { createBrowserTestConfig } from '../../../vitest/browser/config'
+    import viteConfig from './vite.config'
+
+    export default createBrowserTestConfig(viteConfig)
+    ```
+
+2. Add the scripts to the package's `package.json`:
+
+    ```json
+    "test:browser": "cross-env FORCE_COLOR=1 vitest run -c vitest.browser.config.ts",
+    "test:browser:open": "cross-env FORCE_COLOR=1 VITEST_BROWSER_HEADLESS=false VITEST_BROWSER_UI=true vitest -c vitest.browser.config.ts"
+    ```
+
+3. Map `@test-utils/browser` in the package's `tsconfig.json`:
+
+    ```json
+    "paths": {
+      "@test-utils/browser": ["../../../vitest/browser/index.ts"]
+    }
+    ```
+
+Render components with `renderComponent` from `@test-utils/browser`. It installs the same globals as the Cypress `cy.mount` command (Kongponents, a stubbed router, an isolated swrv cache, no transitions), and fails the test if a component throws. Query elements with locators and assert with `expect.element()`, which retries until the assertion passes:
+
+```ts
+import { expect, it, vi } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
+import MyComponent from './MyComponent.vue'
+
+it('emits change', async () => {
+  const onChange = vi.fn()
+  const screen = await renderComponent(MyComponent, { props: { onChange } })
+
+  await screen.getByTestId('my-toggle').click()
+  await expect.element(screen.getByTestId('my-toggle')).toBeChecked()
+  await expect.poll(() => onChange.mock.lastCall?.[0]).toBe(true)
+})
+```
+
+Install Chromium once before the first run:
+
+```sh
+pnpm exec playwright install chromium
 ```
 
 ### Preview sandbox build

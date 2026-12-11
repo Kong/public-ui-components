@@ -75,6 +75,7 @@ jobs:
             ./vite.config.shared.ts
             ./cypress.config.ts
             ./cypress/**
+            ./vitest/**
             ./package.json
             ./pnpm-workspace.yaml
             ./eslintrc.cjs
@@ -137,6 +138,7 @@ jobs:
 
           changedPkgs=()
           unitTestPkgs=()
+          browserTestPkgs=()
           componentTestPkgs=()
 
           lernaOutput=$(pnpm --silent lerna ${lernaCommand} --l --json 2>lerna_error.txt| jq -r '.[].location' || true)
@@ -162,14 +164,21 @@ jobs:
 
             # we will keep the list of packages that do require unit tests based on the fact that we
             # detecting UT files
-            findRes=$(find "${pkgFolder}" -name "*.spec.ts" || true)
+            findRes=$(find "${pkgFolder}" -name "*.spec.ts" -not -name "*.browser.spec.ts" || true)
             if [[ -n "${findRes}" ]]; then
                 unitTestPkgs+=("${pkgFolder}")
+            fi
+
+            # component tests running in Vitest Browser Mode, see vitest/browser/config.ts
+            findRes=$(find "${pkgFolder}" -name "*.browser.spec.ts" || true)
+            if [[ -n "${findRes}" ]]; then
+                browserTestPkgs+=("${pkgFolder}")
             fi
           done
 
           if [[ "${{steps.run-tests.outputs.run-tests}}" != "true" ]]; then
             unitTestPkgs=()
+            browserTestPkgs=()
             componentTestPkgs=()
           fi
 
@@ -191,6 +200,7 @@ jobs:
           # `...{<path>}...` selects the package together with its dependencies and dependents
           buildFilter=$(selectors '...{./' '}...' "${changedPkgs[@]}")
           unitTestFilter=$(selectors './' '' "${unitTestPkgs[@]}")
+          browserTestFilter=$(selectors './' '' "${browserTestPkgs[@]}")
 
           # One package is one job as long as it stays within the spec budget. Bigger packages
           # are split, so a single package can no longer monopolise the critical path.
@@ -203,6 +213,7 @@ jobs:
           echo "filter=${filter}"
           echo "buildFilter=${buildFilter}"
           echo "unitTestFilter=${unitTestFilter}"
+          echo "browserTestFilter=${browserTestFilter}"
           echo "componentTestMatrix=${componentTestMatrix}"
 
           # this is to pass to `pnpm` to run a command on all changed packages
@@ -213,6 +224,9 @@ jobs:
 
           # this is changed packages that do have unit tests - to be passed to `pnpm`
           echo "unitTestFilter=${unitTestFilter}" >> $GITHUB_OUTPUT
+
+          # changed packages that do have Vitest Browser Mode component tests - to be passed to `pnpm`
+          echo "browserTestFilter=${browserTestFilter}" >> $GITHUB_OUTPUT
 
           # this is component tests in the format json.parse understands
           echo "componentTestMatrix=${componentTestMatrix}" >> $GITHUB_OUTPUT
@@ -310,6 +324,16 @@ jobs:
         env:
           PNPM_FILTER: ${{ steps.changed_packages.outputs.unitTestFilter }}
         run: pnpm --fail-if-no-match --parallel --stream $PNPM_FILTER run test:unit
+
+      - name: Install Playwright Chromium
+        if: ${{ steps.changed_packages.outputs.browserTestFilter != '' }}
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Browser Component Tests
+        if: ${{ steps.changed_packages.outputs.browserTestFilter != '' }}
+        env:
+          PNPM_FILTER: ${{ steps.changed_packages.outputs.browserTestFilter }}
+        run: pnpm --fail-if-no-match --stream $PNPM_FILTER run test:browser
 
       - name: Save Build Artifacts
         if: ${{ steps.changed_packages.outputs.filter != '' }}
