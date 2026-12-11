@@ -14,6 +14,83 @@ const typeOf = (chain: string, kind = full) => {
   return type && formatCelType(type)
 }
 
+describe('index access', () => {
+  it('resolves a list item, then the item members', () => {
+    expect(typeOf('principal.groups[0]')).toBe('{ id, type }')
+    expect(typeOf('principal.groups[0].id')).toBe('string')
+    expect(typeOf('principal.groups[1].type')).toBe('string')
+  })
+
+  it('resolves an index on a list of primitives', () => {
+    expect(typeOf('http.path_segments[0]')).toBe('string')
+    expect(typeOf('http.path_segments[0].startsWith')).toBeUndefined()
+  })
+
+  it('resolves consecutive indexes', () => {
+    const matrix = defineCelKind([{ variables: { matrix: { kind: 'list', of: { kind: 'list', of: { kind: 'record', fields: { id: { kind: 'string' } } } } } } }])
+
+    expect(typeOf('matrix[0][1]', matrix)).toBe('{ id }')
+    expect(typeOf('matrix[0][1].id', matrix)).toBe('string')
+  })
+
+  it('stops at an index on a value that cannot be indexed, or an unknown member', () => {
+    expect(typeOf('principal.groups[0].id[0]')).toBeUndefined()
+    expect(typeOf('principal.groups[0].missing')).toBeUndefined()
+    expect(typeOf('principal.groups[0][0]')).toBeUndefined()
+  })
+
+  it('describes a path that indexes before its member', () => {
+    const indexed = defineCelKind([kongPrincipal(), {
+      descriptions: { 'principal.groups[*].id': 'A group id.', 'principal.groups[0].id': 'The first group id.' },
+    }])
+
+    // An exact key wins; any other index reads the `[*]` pattern.
+    expect(getCelDescription('principal.groups[0].id', indexed)).toBe('The first group id.')
+    expect(getCelDescription('principal.groups[3].id', indexed)).toBe('A group id.')
+    expect(getCelDescription('principal.groups[0].id', full)).toBeUndefined()
+  })
+
+  it('describes a bracket map key as its dotted form', () => {
+    expect(getCelDescription('principal.metadata["team"]', full)).toBe(getCelDescription('principal.metadata.team', full))
+    expect(getCelDescription('principal.metadata["team"]', full)).toBeDefined()
+  })
+
+  it('indexes an open map with any key, and a strict object by its field names', () => {
+    // A dotted-only map still types, so the editor can follow it; the hints point at the dotted form.
+    expect(typeOf('plugins["key_auth"]')).toBe('{ is_matched, priority, access_has_executed }')
+    expect(typeOf('http.headers["X-Tenant"]')).toBe('string | null')
+    expect(typeOf('principal.metadata["any key"]')).toBe('dyn')
+    expect(typeOf('principal["metadata"]')).toBe('map<string, dyn> | null')
+    expect(typeOf('principal["metadata"]["team"]')).toBe('dyn')
+    expect(typeOf('principal["missing"]')).toBeUndefined()
+    expect(typeOf('principal[consumer.id]')).toBeUndefined()
+    expect(typeOf('http[0]')).toBeUndefined()
+    expect(typeOf('principal["constructor"]')).toBeUndefined()
+  })
+
+  it('falls back to dyn when the item type is unknown', () => {
+    expect(typeOf('kong.ctx.shared["tickets"][0].id')).toBe('dyn')
+    expect(typeOf('[1, 2][0]')).toBe('dyn')
+  })
+
+  it('indexes what a call or a group returns, with any expression as the key', () => {
+    expect(typeOf('principal.groups.filter(g, g.type == "team")[0].id')).toBe('string')
+    expect(typeOf('http.headers.filter(k, k.startsWith("x_"))[0]')).toBe('string')
+    expect(typeOf('consumer_group.ids.map(id, id)[0]')).toBe('dyn')
+    expect(typeOf('(principal.groups)[0]')).toBe('{ id, type }')
+    expect(typeOf('principal.groups[size(principal.groups) - 1].id')).toBe('string')
+    expect(typeOf('principal.groups[[0][0]].type')).toBe('string')
+    expect(typeOf('kong.ctx.shared["a.b"]')).toBe('dyn')
+    expect(typeOf('size(principal.groups)')).toBe('int')
+  })
+
+  it('describes an index on a strict object or a dotted-only map as its dotted form', () => {
+    expect(getCelDescription('http.headers["x_tenant"]', full)).toBe('The first value of the header, or null when it is absent.')
+    expect(getCelDescription('plugins.key_auth["priority"]', full)).toBe(getCelDescription('plugins.key_auth.priority', full))
+    expect(getCelDescription('principal.groups.filter(g, true)[0].id', full)).toBeUndefined()
+  })
+})
+
 describe('global types', () => {
   it('declares the roots of the plugins it enables', () => {
     expect(Object.keys(full.variables)).toEqual(['http', 'net', 'consumer', 'consumer_group', 'route', 'service', 'principal', 'kong', 'plugins'])
@@ -107,8 +184,14 @@ describe('getCelLocals', () => {
   })
 
   it('resolves nested macros through outer variables', () => {
-    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'dyn' })
+    expect(locals('http.headers_list.exists(k, http.headers_list[k].exists(v, ')).toEqual({ k: 'string', v: 'string' })
     expect(locals('principal.groups.exists(g, [g.id].exists(id, ')).toEqual({ g: '{ id, type }', id: 'dyn' })
+  })
+
+  it('types a macro variable over an indexed, called or grouped receiver', () => {
+    expect(locals('principal["groups"].exists(g, ')).toEqual({ g: '{ id, type }' })
+    expect(locals('principal.groups.filter(g, g.type == "team").exists(h, ')).toEqual({ h: '{ id, type }' })
+    expect(locals('(consumer.tags).all(tag, ')).toEqual({ tag: 'string' })
   })
 
   it('has no variable before the first argument ends, or after the macro closes', () => {

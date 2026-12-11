@@ -5,24 +5,36 @@ import {
   isCelMacroEnabled, isCelPresenceRoot, resolveCelChain,
 } from './catalog'
 import type { CelCallable, CelKind, CelSubjectValue, CelType } from './catalog'
-import { endsInCelLiteral, maskCelLiterals } from './tokens'
+import { getCelChainRoot, getCelChainStart, skipCelSpaceBack } from './chain'
+import { compactCelSource, endsInCelLiteral, maskCelLiterals } from './tokens'
 import type { CelDiagnostic, CelHint } from './hints'
 import { getCelHoveredSubject, getCelKeys, getCelSubjectSuggestions } from './subjects'
 
 export const CEL_LANGUAGE_ID = 'kong-cel'
 const SUGGEST_ARGUMENTS_COMMAND = `${CEL_LANGUAGE_ID}.suggestArguments`
 
+/**
+ * The chain that ends before the dot at `dot` in masked `code`, as written in `source`,
+ * such as `actors[0]` or `principal.groups.filter(g, g.type == "team")[0]`.
+ */
+const receiverBefore = (source: string, code: string, dot: number) => {
+  const start = getCelChainStart(code, dot)
+  return start === undefined ? undefined : { start, receiver: compactCelSource(source.slice(start, dot)) }
+}
+
 /** Only replace the current identifier, preserving its receiver and following text. */
 export const getCelCompletionContext = (source: string, cursor = source.length + 1) => {
   const before = source.slice(0, cursor - 1)
   // Don't suggest variables inside a string or comment.
   if (endsInCelLiteral(before)) return undefined
-  const line = before.slice(before.lastIndexOf('\n') + 1)
-  const match = line.match(/(?:\b([a-zA-Z_]\w*(?:\s*\.\s*[a-zA-Z_]\w*)*)\s*\.\s*)?([a-zA-Z_]\w*)?$/)
-  // Only dotted identifiers are resolved; an indexed or called receiver must
-  // not fall back to global suggestions after its trailing dot.
-  if (!match || /\.\s*$/.test(line.slice(0, match.index))) return undefined
-  return { receiver: match[1]?.replace(/\s+/g, '') ?? '', prefix: match[2] ?? '', startColumn: line.length + 1 - (match[2]?.length ?? 0) }
+  const code = maskCelLiterals(before)
+  const prefix = code.match(/(?<!\w)[A-Za-z_]\w*$/)?.[0] ?? ''
+  const startColumn = before.length - before.lastIndexOf('\n') - prefix.length
+  const dot = skipCelSpaceBack(code, code.length - prefix.length)
+  if (code[dot - 1] !== '.') return { receiver: '', prefix, startColumn }
+  // The receiver may index, call or group, and span lines, as in `actors[0]\n  .`.
+  const receiver = receiverBefore(before, code, dot - 1)?.receiver
+  return receiver === undefined ? undefined : { receiver, prefix, startColumn }
 }
 
 export interface CelSuggestion {
@@ -69,7 +81,8 @@ export const getCelSuggestions = (before: string, kind: CelKind, context = getCe
 
   const type = resolveCelChain(context.receiver, locals, kind)
   if (!type) return []
-  const global = !locals.has(context.receiver.split('.')[0])
+  const root = getCelChainRoot(context.receiver)
+  const global = root !== undefined && !locals.has(root)
   const suggestions = getCelFields(type, presenceOnly)
     .map(([name, member]) => field(name, member, 'field', `${context.receiver}.${name}`, global))
   if (type.kind === 'map' && type.keys) {
@@ -96,11 +109,17 @@ export const getCelHover = (source: string, offset: number, kind: CelKind) => {
   if (!/^[A-Za-z_]\w*$/.test(word)) return
   const before = code.slice(0, start)
   const after = code.slice(end)
-  const receiver = before.match(/(?<![\w.])([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)\s*\.\s*$/)?.[1]?.replace(/\s+/g, '') ?? ''
-  if (/\.\s*$/.test(before) && !receiver) return
+  // The receiver may index, call or group, so a hover resolves at `groups[0].id`.
+  const dot = skipCelSpaceBack(code, start)
+  let receiver = ''
+  if (code[dot - 1] === '.') {
+    const found = receiverBefore(source, code, dot - 1)
+    if (!found) return
+    receiver = found.receiver
+  }
   // A macro's first argument declares its variable, which is in scope after the comma.
   const declaration = /\.\s*\w+\s*\(\s*$/.test(before) && /^\s*,/.test(after)
-  const locals = getCelLocals(declaration ? code.slice(0, end + after.indexOf(',') + 1) : before, kind)
+  const locals = getCelLocals(declaration ? source.slice(0, end + after.indexOf(',') + 1) : source.slice(0, start), kind)
 
   if (/^\s*\(/.test(after)) {
     const receiverType = receiver ? resolveCelChain(receiver, locals, kind) : undefined
@@ -112,12 +131,13 @@ export const getCelHover = (source: string, offset: number, kind: CelKind) => {
   const path = receiver ? `${receiver}.${word}` : word
   const type = resolveCelChain(path, locals, kind)
   if (!type) return
-  const local = locals.has(path.split('.')[0])
+  const root = getCelChainRoot(path)
   const namespace = type.kind === 'record' && type.namespace
+  // The title shows the keys as written, as in `kong.ctx.shared["ticket"].id`.
   return {
     start, end,
     title: namespace ? path : `${path}: ${formatCelType(type)}`,
-    description: local ? undefined : getCelDescription(path, kind),
+    description: root === undefined || locals.has(root) ? undefined : getCelDescription(path, kind),
   }
 }
 
@@ -178,8 +198,9 @@ const register = () => {
       },
     }),
     monaco.languages.registerCompletionItemProvider(CEL_LANGUAGE_ID, {
-      // `=` and space open record values right after `consumer.id ==` or `consumer.id = `.
-      triggerCharacters: ['.', '(', '"', "'", '=', ' '],
+      // `=` and space open record values right after `consumer.id ==` or `consumer.id = `,
+      // and `[` opens map keys, as in `principal.metadata[`.
+      triggerCharacters: ['.', '(', '"', "'", '=', ' ', '['],
       provideCompletionItems(model, position, completionContext) {
         const editorContext = contexts.get(model)
         if (!editorContext) return { suggestions: [] }
@@ -197,10 +218,10 @@ const register = () => {
             range: { startLineNumber: from.lineNumber, startColumn: from.column, endLineNumber: to.lineNumber, endColumn: to.column },
           }
         })
-        // Inside a string literal, only record values apply. So after `=` or a space,
-        // which would otherwise open the variable list on every space.
+        // Inside a string literal, only record values and map keys apply. So after `=`,
+        // a space or `[`, which would otherwise open the variable list on every one.
         const valuesOnly = completionContext.triggerKind === monaco.languages.CompletionTriggerKind.TriggerCharacter
-          && (completionContext.triggerCharacter === '=' || completionContext.triggerCharacter === ' ')
+          && ['=', ' ', '['].includes(completionContext.triggerCharacter ?? '')
         if (values.inLiteral || valuesOnly) return { suggestions: valueItems, incomplete: true }
         const lineText = model.getLineContent(position.lineNumber)
         const before = source.slice(0, offset)
@@ -288,7 +309,7 @@ export function setCelMarkers(model: editor.ITextModel, diagnostics: readonly Ce
     if (!message) continue
     const start = model.getPositionAt(range.start)
     const end = model.getPositionAt(range.end)
-    const advisory = hint.kind === 'unguarded' || hint.kind === 'header-name'
+    const advisory = hint.kind === 'unguarded' || hint.kind === 'header-name' || hint.kind === 'dotted-index'
     markers.push({
       message,
       severity: advisory ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Error,

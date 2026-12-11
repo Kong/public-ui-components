@@ -43,6 +43,8 @@
     "unknown_member_hint": "\"{field}\" does not exist. \"{base}\" is {type}.",
     "header_name_hint": "Header names are lowercase, with \"_\" for \"-\". Use \"{expected}\" instead of \"{typed}\".",
     "unguarded_hint": "A missing key is a runtime error. Check it first with \"has({field})\".",
+    "dotted_index_hint": "\"{field}\" is read one dotted key at a time, so an index reads nothing at runtime.",
+    "dotted_index_expected_hint": "\"{field}\" is read one dotted key at a time, so an index reads nothing at runtime. Use \"{expected}\" instead.",
     "assignment_hint": "Use \"==\" to compare. CEL has no \"=\" operator.",
     "default_hint": "\"default()\" is not allowed here. The value above is the fallback when the expression fails.",
     "hover": {

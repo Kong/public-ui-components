@@ -1,35 +1,43 @@
-import { getCelElement, getCelLocals, resolveCelChain } from './catalog'
+import { formatCelType, getCelElement, getCelLocals, resolveCelChain } from './catalog'
 import type { CelKind, CelSubjectValue, CelType } from './catalog'
-import { CEL_LITERALS_AND_COMMENTS, endsInCelLiteral } from './tokens'
+import { decodeCelString, getCelChainStart, isCelSelectableKey, parseCelChain, skipCelSpaceBack } from './chain'
+import { CEL_LITERALS_AND_COMMENTS, compactCelSource, endsInCelLiteral, maskCelLiterals } from './tokens'
 
 /** The values a string with this `subject` can take, from the plugins that supply them. */
 export const getCelSubjectValues = (kind: CelKind, subject: string): CelSubjectValue[] =>
   kind.plugins.flatMap(plugin => plugin.values?.(subject) ?? [])
 
-// Keys that CEL can select with a dot: identifiers that are not reserved words.
-const CEL_RESERVED = new Set(['as', 'break', 'const', 'continue', 'else', 'false', 'for', 'function', 'if', 'import', 'in', 'let', 'loop', 'namespace', 'null', 'package', 'return', 'true', 'var', 'void', 'while'])
+/** The keys of a map with these `keys`, from the plugins that supply them. */
+const getCelMapKeys = (kind: CelKind, source: string) =>
+  kind.plugins.flatMap(plugin => plugin.keys?.(source) ?? []).sort((a, b) => a.key.localeCompare(b.key))
 
 /** The keys of a map with these `keys` that CEL can select with a dot, from the plugins that supply them. */
 export const getCelKeys = (kind: CelKind, source: string) =>
-  kind.plugins.flatMap(plugin => plugin.keys?.(source) ?? [])
-    .filter(({ key }) => /^[A-Za-z_]\w*$/.test(key) && !CEL_RESERVED.has(key))
-    .sort((a, b) => a.key.localeCompare(b.key))
-
-const CHAIN = '([A-Za-z_]\\w*(?:\\s*\\.\\s*[A-Za-z_]\\w*)*)'
-// The chain must end there: not a method call, a deeper member or an index.
-const CHAIN_END = '(?!\\s*[.(\\[\\w])'
-const COMPARED_BEFORE = new RegExp(`(?<![\\w.])${CHAIN}\\s*[=!]=\\s*$`)
-// A single `=`, which CEL does not have: people type it for `==`.
-const ASSIGNED_BEFORE = new RegExp(`(?<![\\w.])${CHAIN}\\s*=\\s*$`)
-const COMPARED_AFTER = new RegExp(`^\\s*[=!]=\\s*${CHAIN}${CHAIN_END}`)
-const MEMBER_OF = new RegExp(`^\\s*in\\s+${CHAIN}${CHAIN_END}`)
+  getCelMapKeys(kind, source).filter(({ key }) => isCelSelectableKey(key))
 
 const subjectOf = (type: CelType | undefined) => type?.kind === 'string' ? type.subject : undefined
 
+/** The chain that ends where `operator` matches at the end of `before`, as written. */
+const chainBefore = (before: string, operator: RegExp) => {
+  const code = maskCelLiterals(before)
+  const match = code.match(operator)
+  if (!match) return
+  const start = getCelChainStart(code, match.index!)
+  return start === undefined ? undefined : compactCelSource(before.slice(start, match.index))
+}
+
+/** The variable chain that follows where `operator` matches at the start of `after`, as written. */
+const chainAfter = (after: string, operator: RegExp) => {
+  const match = maskCelLiterals(after).match(operator)
+  const parsed = match ? parseCelChain(after, match[0].length) : undefined
+  return parsed?.steps[0].kind === 'name' ? compactCelSource(after.slice(match![0].length, parsed.end)) : undefined
+}
+
 /**
  * The record kind that a value at `start..end` is compared with: the other side
- * of `==`/`!=`, or the list after `in`. Macro variables count, so the literal in
- * `principal.groups.exists(g, g.id == "…")` names a principal group.
+ * of `==`/`!=`, or the list after `in`. Macro variables and indexes count, so the
+ * literals in `principal.groups.exists(g, g.id == "…")` and
+ * `principal.groups[0].id == "…"` name a principal group.
  */
 export const getCelComparedSubject = (source: string, start: number, end: number, kind: CelKind): string | undefined =>
   compared(source, start, end, kind)?.subject
@@ -39,16 +47,35 @@ const compared = (source: string, start: number, end: number, kind: CelKind): { 
   const before = source.slice(0, start)
   const after = source.slice(end)
   const locals = getCelLocals(before, kind)
-  const resolve = (chain: string) => resolveCelChain(chain.replace(/\s+/g, ''), locals, kind)
-  const left = before.match(COMPARED_BEFORE)?.[1]
+  const resolve = (chain: string | undefined) => chain === undefined ? undefined : resolveCelChain(chain, locals, kind)
+  const left = chainBefore(before, /[=!]=\s*$/)
   if (left) return { subject: subjectOf(resolve(left)) }
-  const assigned = before.match(ASSIGNED_BEFORE)?.[1]
+  // A single `=`, which CEL does not have: people type it for `==`.
+  const assigned = chainBefore(before, /(?<![=!<>])=\s*$/)
   if (assigned) return { subject: subjectOf(resolve(assigned)), assignAt: before.lastIndexOf('=') }
-  const right = after.match(COMPARED_AFTER)?.[1]
+  const right = chainAfter(after, /^\s*[=!]=\s*/)
   if (right) return { subject: subjectOf(resolve(right)) }
-  const list = after.match(MEMBER_OF)?.[1]
-  const listType = list ? resolve(list) : undefined
+  const listType = resolve(chainAfter(after, /^\s*in\s+/))
   if (listType) return { subject: subjectOf(getCelElement(listType)) }
+}
+
+/**
+ * The keys an index at `start` can take, and its receiver as written: the known
+ * keys of an open map, or the fields of a strict object.
+ */
+const indexKeys = (source: string, start: number, kind: CelKind) => {
+  const before = source.slice(0, start)
+  const code = maskCelLiterals(before)
+  const bracket = skipCelSpaceBack(code, code.length)
+  if (code[bracket - 1] !== '[') return
+  // Past a complete key, as in `principal.metadata["team" `, the index takes no other.
+  if (/\S/.test(before.slice(bracket))) return
+  const chainStart = getCelChainStart(code, bracket - 1)
+  if (chainStart === undefined) return
+  const receiver = compactCelSource(before.slice(chainStart, bracket - 1))
+  const type = resolveCelChain(receiver, getCelLocals(before, kind), kind)
+  if (type?.kind === 'record') return { receiver, keys: Object.entries(type.fields).map(([key, field]) => ({ key, types: [formatCelType(field)] })) }
+  if (type?.kind === 'map' && type.keys) return { receiver, keys: getCelMapKeys(kind, type.keys) }
 }
 
 /** The string literal that contains `offset`, with its quote and decoded value. */
@@ -65,20 +92,6 @@ const literalAt = (source: string, offset: number) => {
     // The cursor right after a closing quote is outside the literal.
     if (closed && offset === end) return
     return { start: token.index, end, quote, closed, body: text.slice(1, closed ? -1 : undefined) }
-  }
-}
-
-/** Decodes a literal body with the escapes CEL shares with JSON. */
-const decode = (body: string, quote: string) => {
-  const json = body.replace(/\\.|"/g, (char) => {
-    if (char === "\\'") return "'"
-    if (char === '"') return quote === '"' ? char : '\\"'
-    return char
-  })
-  try {
-    return JSON.parse('"' + json + '"') as string
-  } catch {
-    return undefined
   }
 }
 
@@ -100,6 +113,8 @@ export interface CelSubjectSuggestion {
  * Values to suggest at `offset`: inside a string literal compared with a record
  * variable, or where that literal would start, after `consumer.username == `.
  * After a single `=` (`consumer.id = `), a value also corrects it to `==`.
+ * In an index, the keys it can take: the known keys of a map, as in `principal.metadata["`,
+ * including those a dot cannot select, such as `team.name`, or the fields of a strict object.
  * `inLiteral` is true when the cursor is in a literal, where nothing else applies.
  */
 export const getCelSubjectSuggestions = (source: string, offset: number, kind: CelKind) => {
@@ -136,6 +151,12 @@ export const getCelSubjectSuggestions = (source: string, offset: number, kind: C
       start: from, end,
     })
   }
+  const index = indexKeys(source, start, kind)
+  for (const { key, types } of index?.keys ?? []) {
+    if (!key.toLowerCase().includes(typed.toLowerCase())) continue
+    const insertText = quoteAs(key, quote)
+    suggestions.push({ label: key, detail: `${index!.receiver}[${insertText}] · ${types.join(' | ')}`, insertText, filterText: typedBefore + key, start, end })
+  }
   return { suggestions, inLiteral: !!literal }
 }
 
@@ -144,7 +165,7 @@ export const getCelHoveredSubject = (source: string, offset: number, kind: CelKi
   const literal = literalAt(source, offset)
   if (!literal?.closed) return
   const subject = getCelComparedSubject(source, literal.start, literal.end, kind)
-  const value = subject && decode(literal.body, literal.quote)
+  const value = subject && decodeCelString(literal.body, literal.quote)
   const match = value === undefined ? undefined : getCelSubjectValues(kind, subject!).find(item => item.value === value)
   if (match) return { subject: match, start: literal.start, end: literal.end }
 }

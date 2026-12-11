@@ -26,6 +26,33 @@ describe('getCelCompletionContext', () => {
   })
 })
 
+describe('index access', () => {
+  it('splits an indexed receiver from the typed identifier', () => {
+    expect(getCelCompletionContext('principal.groups[0].')).toEqual({ receiver: 'principal.groups[0]', prefix: '', startColumn: 21 })
+    expect(getCelCompletionContext('principal.groups[0].i')).toEqual({ receiver: 'principal.groups[0]', prefix: 'i', startColumn: 21 })
+  })
+
+  it('suggests the item members after an index', () => {
+    expect(labels('principal.groups[0].')).toEqual(['id', 'type'])
+    expect(detail('principal.groups[0].', 'id')).toBe('principal.groups[0].id · string')
+    expect(labels('principal.groups[0].missing.')).toEqual([])
+  })
+
+  it('types a macro variable bound to an indexed list', () => {
+    const nested = defineCelKind([{
+      variables: { matrix: { kind: 'list', of: { kind: 'list', of: { kind: 'record', fields: { id: { kind: 'string' } } } } } },
+    }])
+
+    expect(getCelSuggestions('matrix[0].exists(row, row.', nested).map(suggestion => suggestion.label)).toEqual(['id'])
+    expect(getCelSuggestions('matrix[0][1].', nested).map(suggestion => suggestion.label)).toEqual(['id'])
+  })
+
+  it('reads a receiver that spans lines', () => {
+    expect(getCelCompletionContext('principal.groups[0]\n  .')).toEqual({ receiver: 'principal.groups[0]', prefix: '', startColumn: 4 })
+    expect(labels('principal.groups\n  [0]\n  .ty')).toEqual(['id', 'type'])
+  })
+})
+
 describe('getCelSuggestions', () => {
   it('suppresses completions inside multiline strings and resumes after the closing delimiter', () => {
     expect(labels('"""first line\npri')).toEqual([])
@@ -77,10 +104,19 @@ describe('getCelSuggestions', () => {
     expect(labels('consumer.name.')).toEqual([])
   })
 
-  it('does not offer globals as members of indexed or called receivers', () => {
-    for (const receiver of ['http.headers["x_tenant"]', 'consumer_group.ids.map(id, id)', '(consumer.username)']) {
-      expect(labels(`${receiver}.`)).toEqual([])
-      expect(labels(`${receiver}.ser`)).toEqual([])
+  it('offers the members of whatever an index, call or group reads', () => {
+    expect(labels('http.headers["x_tenant"].')).toEqual(['contains', 'startsWith', 'endsWith', 'matches', 'size'])
+    expect(labels('plugins["key_auth"].')).toEqual(['is_matched', 'priority', 'access_has_executed'])
+    expect(labels('principal["groups"][0].')).toEqual(['id', 'type'])
+    expect(labels('principal.groups.filter(g, g.type == "team")[0].')).toEqual(['id', 'type'])
+    expect(labels('(principal.groups)[0].')).toEqual(['id', 'type'])
+    expect(labels('principal.groups[size(principal.groups) - 1].')).toEqual(['id', 'type'])
+    expect(labels('consumer_group.ids.map(id, id).')).toEqual(['all', 'exists', 'map', 'filter', 'size'])
+  })
+
+  it('does not offer globals as members of a receiver it cannot type', () => {
+    for (const receiver of ['principal["missing"]', 'consumer_group.ids.map(id, id)[0]', 'unknown(1)', '(consumer.username)']) {
+      expect(labels(`${receiver}.ser`)).not.toContain('service')
       expect(labels(`${receiver}.nested.`)).toEqual([])
     }
   })
@@ -115,6 +151,19 @@ describe('getCelSuggestions', () => {
 })
 
 describe('getCelHover', () => {
+  it('resolves the hovered member after an index', () => {
+    const source = 'principal.groups[0].id == "x"'
+    const offset = source.indexOf('id ==')
+    const hover = getCelHover(source, offset, full)
+
+    expect(hover?.title).toBe('principal.groups[0].id: string')
+  })
+
+  it('shows the keys of an indexed receiver as written', () => {
+    const source = 'kong.ctx.shared[ "the ticket" ].id == "1"'
+    expect(getCelHover(source, source.indexOf('id =='), full)?.title).toBe('kong.ctx.shared["the ticket"].id: dyn')
+  })
+
   /** Hover at `|`. */
   const hover = (marked: string) => {
     const offset = marked.indexOf('|')
@@ -140,6 +189,16 @@ describe('getCelHover', () => {
   it('shows the signature and description of a function', () => {
     expect(hover('http.path.starts|With("/v1")')).toMatchObject({ title: 'startsWith(prefix)', description: 'Whether the string starts with the prefix.' })
     expect(hover('ha|s(kong.ctx.shared.x)')).toMatchObject({ title: 'has(field)' })
+  })
+
+  it('resolves the hovered member after an index on a strict object, a dotted-only map or a call', () => {
+    expect(hover('plugins["key_auth"].prio|rity')).toMatchObject({
+      title: 'plugins["key_auth"].priority: int | null',
+      description: 'The priority of the plugin. Null when the plugin does not match.',
+    })
+    expect(hover('principal.groups.filter(g, g.type == "team")[0].i|d')).toEqual({
+      start: 48, end: 50, title: 'principal.groups.filter(g,g.type=="team")[0].id: string', description: undefined,
+    })
   })
 
   it('shows nothing for literals, keywords or unknown names', () => {

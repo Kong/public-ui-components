@@ -16,7 +16,9 @@ describe('getCelHint', () => {
       'principal.groups.exists(g, g.id == "x" && g.type == "group")',
       'has(principal.metadata.team) && principal.metadata.team == "ai"',
       'has(kong.ctx.shared.tier) && kong.ctx.shared.tier == "gold"',
-      'http.headers["x_tenant"] == null || http.headers.x_tenant == "a"',
+      'principal.metadata["any key"] == "a" || (has(principal.metadata.team) && principal.metadata["team"] == "b")',
+      'principal.groups[0].id == "a" && principal.groups.filter(g, g.type == "team")[0].type == "team"',
+      'has(kong.ctx.shared.tickets) && kong.ctx.shared["tickets"][0].id == "x" && principal.groups[0]["id"] == "y"',
       'default("gold" in consumer_group.names, false)',
       'plugins.key_auth.is_matched',
       '"consumers.id" == route.name // consumers here is text',
@@ -48,6 +50,31 @@ describe('getCelHint', () => {
       .toEqual({ kind: 'unknown-member', field: 'service.id', base: 'service', type: 'string' })
   })
 
+  it('names a key that a strict object does not have, wherever it is indexed', () => {
+    expect(getCelHint('http["nope"] == "x"', full)).toEqual({ kind: 'unknown-field', field: 'http.nope' })
+    expect(getCelHint('principal["no-pe"] == "x"', full)).toEqual({ kind: 'unknown-field', field: 'principal["no-pe"]' })
+    expect(getCelHint('principal.groups[0]["name"] == "x"', full)).toEqual({ kind: 'unknown-field', field: 'principal.groups[0].name' })
+    expect(getCelHint('principal.groups.exists(g, g["name"] == "x")', full))
+      .toEqual({ kind: 'unknown-member', field: 'g.name', base: 'g', type: '{ id, type }' })
+    // A raw string key is a literal too.
+    expect(getCelHint('principal.groups[0][r"name"] == "x"', full)).toEqual({ kind: 'unknown-field', field: 'principal.groups[0].name' })
+    expect(getCelHint('principal.groups.filter(g, true)[0].name == "x"', full))
+      .toEqual({ kind: 'unknown-field', field: 'principal.groups.filter(g,true)[0].name' })
+  })
+
+  it('points an index on a dotted-only map or a namespace at its dotted form', () => {
+    expect(getCelHint('http.headers["x_tenant"] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'http.headers', expected: 'http.headers.x_tenant' })
+    expect(getCelHint('plugins["key_auth"].is_matched', full)).toEqual({ kind: 'dotted-index', field: 'plugins', expected: 'plugins.key_auth' })
+    expect(getCelHint('principal["metadata"]["team"] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'principal', expected: 'principal.metadata' })
+    expect(getCelHint('http["path"] == "/"', full)).toEqual({ kind: 'dotted-index', field: 'http', expected: 'http.path' })
+    // A computed key has no dotted form.
+    expect(getCelHint('http.queries[consumer.id] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'http.queries' })
+    expect(getCelHint('principal[consumer.id] == "a"', full)).toEqual({ kind: 'dotted-index', field: 'principal' })
+    // Only the namespace index warns; a group item is a value, so its index is fine.
+    const diagnostics = [...getCelDiagnostics('principal["groups"][0]["id"] == "a"', full)]
+    expect(diagnostics.map(({ hint }) => hint)).toEqual([{ kind: 'dotted-index', field: 'principal', expected: 'principal.groups' }])
+  })
+
   it('asks for lowercase header names with _ for -', () => {
     expect(getCelHint('http.headers.X_Tenant == "a"', full)).toEqual({ kind: 'header-name', typed: 'X_Tenant', expected: 'x_tenant' })
     expect(getCelHint('http.headers_list["X-Tenant"].size() > 0', full)).toEqual({ kind: 'header-name', typed: 'X-Tenant', expected: 'x_tenant' })
@@ -56,6 +83,9 @@ describe('getCelHint', () => {
   it('asks for has() before reading a key of kong.ctx.shared or principal.metadata', () => {
     expect(getCelHint('kong.ctx.shared.tier == "gold"', full)).toEqual({ kind: 'unguarded', field: 'kong.ctx.shared.tier' })
     expect(getCelHint('principal.metadata.team == "ai" && has(principal.metadata.org)', full)).toEqual({ kind: 'unguarded', field: 'principal.metadata.team' })
+    // An index reads the key as the dot does.
+    expect(getCelHint('kong.ctx.shared["tier"] == "gold"', full)).toEqual({ kind: 'unguarded', field: 'kong.ctx.shared.tier' })
+    expect(getCelHint('principal.metadata[ "team" ] == "ai"', full)).toEqual({ kind: 'unguarded', field: 'principal.metadata.team' })
   })
 
   it('rejects default() in an expressible field', () => {
@@ -87,7 +117,7 @@ it('locates simultaneous diagnostics in the original multiline expression', () =
     [hint.kind, expression.slice(range!.start, range!.end)])
   expect(tokens).toEqual([
     ['assignment', '='], ['header-name', 'X-List'], ['header-name', 'X-Other'], ['default', 'default'],
-    ['alias', 'consumers'], ['unknown-field', 'missing'], ['header-name', 'X_Flag'], ['unguarded', 'team'],
-    ['unknown-member', 'missing'], ['plugin-state', 'plugins.key_auth.is_matched'],
+    ['alias', 'consumers'], ['unknown-field', 'missing'], ['header-name', 'X_Flag'], ['dotted-index', '[ "X-List" ]'],
+    ['dotted-index', '["X-Other"]'], ['unguarded', 'team'], ['unknown-member', 'missing'], ['plugin-state', 'plugins.key_auth.is_matched'],
   ])
 })

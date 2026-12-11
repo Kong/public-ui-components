@@ -115,6 +115,33 @@ describe('getCelSubjectSuggestions', () => {
     expect(suggest('route.name == "|"')).toEqual({ suggestions: [], inLiteral: true })
     expect(suggest('http.path == |').suggestions).toEqual([])
   })
+
+  it('offers the keys of a map inside its index, including keys a dot cannot select', () => {
+    const { suggestions, inLiteral } = suggest('principal.metadata["|"]')
+    expect(inLiteral).toBe(true)
+    expect(suggestions.map(s => s.insertText)).toEqual(['"bad-key"', '"level"', '"tags"', '"team"'])
+    expect(suggestions.find(s => s.label === 'team')).toEqual({
+      label: 'team', detail: 'principal.metadata["team"] · string', insertText: '"team"', filterText: '"team', start: 19, end: 21,
+    })
+    expect(suggest("principal.metadata['te|']").suggestions.map(s => s.insertText)).toEqual(["'team'"])
+    // Right after `[`, before any quote.
+    expect(suggest('principal.metadata[|]').suggestions.map(s => s.insertText)).toEqual(['"bad-key"', '"level"', '"tags"', '"team"'])
+    // Past a complete key, the index takes no other.
+    expect(suggest('principal.metadata[ "team" |]').suggestions).toEqual([])
+    expect(suggest('principal.metadata["team"|]').suggestions).toEqual([])
+  })
+
+  it('offers the fields of a strict object inside its index, and nothing for an open map without known keys', () => {
+    expect(suggest('principal["|"]').suggestions.map(s => s.insertText)).toEqual(['"id"', '"display_name"', '"type"', '"metadata"', '"groups"'])
+    expect(suggest('principal["|"]').suggestions.find(s => s.label === 'metadata')?.detail).toBe('principal["metadata"] · map<string, dyn> | null')
+    expect(suggest('principal.groups.filter(g, true)[0][|]').suggestions.map(s => s.insertText)).toEqual(['"id"', '"type"'])
+    expect(suggest('http.headers["|"]').suggestions).toEqual([])
+  })
+
+  it('names the record an indexed path is compared with', () => {
+    expect(getCelComparedSubject('principal.groups[0].id == ""', 26, 28, full)).toBe('principal-group-id')
+    expect(getCelComparedSubject('"" == principal["groups"][0].id', 0, 2, full)).toBe('principal-group-id')
+  })
 })
 
 describe('getCelHoveredSubject', () => {
