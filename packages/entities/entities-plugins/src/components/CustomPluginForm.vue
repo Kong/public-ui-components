@@ -301,6 +301,12 @@
               </template>
             </i18nT>
           </p>
+          <KAlert
+            v-if="showClassificationWarning"
+            appearance="warning"
+            data-testid="custom-plugin-classification-alert"
+            :message="t('custom_plugin_form.step2_files.schema_file.classification_alert')"
+          />
           <KFileUpload
             :accept="['.lua']"
             :button-text="t('custom_plugin_form.step2_files.handler_file.button_text')"
@@ -500,6 +506,7 @@ import type { SelectGroup, SelectItem } from '@kong/kongponents'
 import { useRouter } from 'vue-router'
 import { usePluginMetaData } from '../composables/usePluginMeta'
 import { isPluginSchemaInUseError } from '../utils/customPluginErrors'
+import { schemaUsesClassification } from '../utils/custom-plugin-classification'
 
 // An entry with `flag` is only clonable when the consuming app provides that flag as enabled
 const DEFAULT_CLONABLE_PLUGINS: Array<string | { name: string, flag: string }> = [
@@ -736,6 +743,14 @@ const { getDisplayName } = usePluginMetaData()
 const featureFlags: Record<string, MaybeRef<boolean>> = {
   [FEATURE_FLAGS.KM_3444_GATEWAY_317]: inject<MaybeRef<boolean>>(FEATURE_FLAGS.KM_3444_GATEWAY_317, false),
 }
+
+// Streamed plugins ship their schema to data plane nodes in the config sync, and nodes
+// earlier than Kong Gateway 3.17 reject the whole sync when the schema uses `classification`.
+// Not gated by the 3.17 flag: the schema can be uploaded either way, and an older node can join later.
+const showClassificationWarning = computed<boolean>(() => {
+  return state.fields.pluginType === 'streamed'
+    && schemaUsesClassification(state.fields.schemaContent)
+})
 
 const clonablePluginItems = computed(() => {
   const plugins = props.config?.clonablePlugins ?? DEFAULT_CLONABLE_PLUGINS

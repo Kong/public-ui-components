@@ -1913,6 +1913,7 @@
         "placeholder": "No file selected",
         "placeholder_edit": "File not changed",
         "button_text": "Select File",
+        "classification_alert": "This schema uses classification. Data plane nodes earlier than Kong Gateway 3.17 can't load it and will stop receiving configuration updates until they are upgraded. To keep earlier nodes working, read the classification tiers inside pcall.",
         "help": {
           "text": "Only Lua based schemas are supported by Konnect. Other plugin modules can be in any language as desired. {link}",
           "link": "Learn more"

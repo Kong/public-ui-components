@@ -623,6 +623,91 @@ describe('<CustomPluginForm />', () => {
     })
   })
 
+  describe('classification warning', () => {
+    const classificationSchema = [
+      'local typedefs = require "kong.db.schema.typedefs"',
+      'return { name = "my-plugin", fields = { { config = { type = "record", fields = {',
+      '  { secret = { type = "string", classification = typedefs.classification.CONFIDENTIAL } },',
+      '} } } } }',
+    ].join('\n')
+
+    const mountWithFlag = (flag: boolean, props: Record<string, unknown> = {}): void => {
+      cy.mount(CustomPluginForm, {
+        props: { config: konnectConfig, ...props },
+        global: {
+          provide: { [FEATURE_FLAGS.KM_3444_GATEWAY_317]: flag },
+        },
+        router,
+      })
+    }
+
+    const uploadSchema = (contents: string): void => {
+      cy.getTestId('custom-plugin-schema-upload').find('input[type="file"]').selectFile({
+        contents: Cypress.Buffer.from(contents),
+        fileName: 'schema.lua',
+      }, { force: true })
+    }
+
+    it('should show the warning when a streamed schema uses classification', () => {
+      mountWithFlag(true)
+
+      cy.getTestId('custom-plugin-type-streamed').click()
+      uploadSchema(classificationSchema)
+
+      cy.getTestId('custom-plugin-classification-alert').should('be.visible')
+      cy.getTestId('custom-plugin-form-submit').should('exist')
+    })
+
+    it('should not show the warning when classification only appears in a comment', () => {
+      mountWithFlag(true)
+
+      cy.getTestId('custom-plugin-type-streamed').click()
+      uploadSchema('-- classification = CONFIDENTIAL\nreturn { name = "my-plugin", fields = {} }')
+
+      cy.getTestId('custom-plugin-schema-upload').should('exist')
+      cy.getTestId('custom-plugin-classification-alert').should('not.exist')
+    })
+
+    it('should not show the warning for installed plugins', () => {
+      mountWithFlag(true)
+
+      cy.getTestId('custom-plugin-type-installed').click()
+      uploadSchema(classificationSchema)
+
+      cy.getTestId('custom-plugin-schema-upload').should('exist')
+      cy.getTestId('custom-plugin-classification-alert').should('not.exist')
+    })
+
+    it('should show the warning when the Gateway 3.17 flag is off', () => {
+      mountWithFlag(false)
+
+      cy.getTestId('custom-plugin-type-streamed').click()
+      uploadSchema(classificationSchema)
+
+      cy.getTestId('custom-plugin-classification-alert').should('be.visible')
+    })
+
+    it('should show the warning when editing a streamed plugin whose schema uses classification', () => {
+      cy.intercept(
+        'GET',
+        `${konnectConfig.apiBaseUrl}/v2/control-planes/${konnectConfig.controlPlaneId}/core-entities/plugin-schemas/my-streamed`,
+        { statusCode: 404, body: { message: 'not found' } },
+      ).as('getInstalledPlugin')
+      cy.intercept(
+        'GET',
+        `${konnectConfig.apiBaseUrl}/v2/control-planes/${konnectConfig.controlPlaneId}/core-entities/custom-plugins/my-streamed`,
+        { statusCode: 200, body: { ...streamedPluginResponse, schema: classificationSchema } },
+      ).as('getStreamedPlugin')
+
+      mountWithFlag(true, { pluginName: 'my-streamed' })
+
+      cy.wait('@getInstalledPlugin')
+      cy.wait('@getStreamedPlugin')
+
+      cy.getTestId('custom-plugin-classification-alert').should('be.visible')
+    })
+  })
+
   describe('unsupportedTypes', () => {
     it('should hide type selection UI when only one supported type remains', () => {
       cy.mount(CustomPluginForm, {
