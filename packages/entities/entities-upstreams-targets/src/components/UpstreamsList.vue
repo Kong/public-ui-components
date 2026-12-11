@@ -298,8 +298,8 @@ const { defaultTablePreferences, tableHeaders } = useManagedByColumn(fields)
 /**
  * Fetcher & Filtering
  */
-const fetcherBaseUrl = computed((): string => {
-  let url: string = `${props.config.apiBaseUrl}${endpoints.list[props.config.app]}`
+const buildFetcherUrl = (endpoint: string): string => {
+  let url: string = `${props.config.apiBaseUrl}${endpoint}`
 
   if (props.config.app === 'konnect') {
     url = url.replace(/{controlPlaneId}/gi, props.config?.controlPlaneId || '')
@@ -307,6 +307,19 @@ const fetcherBaseUrl = computed((): string => {
 
   return url
     .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : '')
+}
+
+const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(endpoints.list[props.config.app]))
+
+const activeFetcherUrl = computed<string>(() => {
+  // The Konnect upstream list endpoint has no name filter, so searching goes
+  // through /upstreams/search, with or without a workspace. An exact match
+  // keeps the `/upstreams/{nameOrId}` lookup, which /search does not support.
+  if (props.config.app === 'konnect' && !props.config.isExactMatch && filterQuery.value) {
+    return buildFetcherUrl(endpoints.search.konnect)
+  }
+
+  return fetcherBaseUrl.value
 })
 
 const filterQuery = ref<string>('')
@@ -316,7 +329,8 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   if (isExactMatch) {
     return {
       isExactMatch,
-      placeholder: t('upstreams.search.placeholder'),
+      // force exact placeholder if `props.config.isExactMatch` is true
+      placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : props.config.app}`),
     } as ExactMatchFilterConfig
   }
 
@@ -334,7 +348,7 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl)
+} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), activeFetcherUrl)
 
 const clearFilter = (): void => {
   filterQuery.value = ''
