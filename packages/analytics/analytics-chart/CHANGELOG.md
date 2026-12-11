@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.3.17](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.16...%40kong-ui-public%2Fanalytics-chart%4013.3.17) (2026-12-11)
+
+### Bug Fixes
+
+* **analytics:** improve stacked bar chart rendering [MA-5518] ([#4180](https://github.com/Kong/public-ui-components/issues/4180)) ([b16426e](https://github.com/Kong/public-ui-components/commit/b16426ecb41348852af47d41e4115991f7fa0d76))
+
+
 ## [13.3.16](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.15...%40kong-ui-public%2Fanalytics-chart%4013.3.16) (2026-12-07)
 
 **Note:** Version bump only for package @kong-ui-public/analytics-chart
