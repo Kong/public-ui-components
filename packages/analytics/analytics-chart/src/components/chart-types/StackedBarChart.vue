@@ -163,7 +163,7 @@ const totalValueOfDataset = ({ chart }: EventContext, label: string) => {
   return getBarTotals(chart).byLabelIndex[labelIndex] ?? 0
 }
 
-const makeAnnotations = (data: BarChartData, label: string, unit: string, orientation: string) => {
+const makeAnnotations = (label: string, unit: string, orientation: string) => {
   const isHorizontal = orientation === 'horizontal'
 
   if (label === null) {
@@ -246,7 +246,7 @@ const { tooltipAbsoluteLeft, tooltipAbsoluteTop } = composables.useTooltipAbsolu
 const dependsOnChartUpdate = ref(0)
 
 const configureAnnotations = () => props.annotations && props.chartData.labels?.reduce((acc, label) =>
-  Object.assign(acc, makeAnnotations(props.chartData as BarChartData, label, unitsRef.value, props.orientation)),
+  Object.assign(acc, makeAnnotations(label, unitsRef.value, props.orientation)),
 {},
 )
 
@@ -509,7 +509,7 @@ watch(() => props.annotations, (value: boolean) => {
       delete chartInstance.value.options.plugins.annotation.annotations
     } else {
       // @ts-ignore - ChartJS types are incomplete
-      chartInstance.value.options.plugins.annotation.annotations = configureAnnotations(props.chartData as BarChartData)
+      chartInstance.value.options.plugins.annotation.annotations = configureAnnotations()
     }
   }
 })

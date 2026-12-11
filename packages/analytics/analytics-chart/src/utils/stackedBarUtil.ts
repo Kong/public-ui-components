@@ -51,20 +51,6 @@ export const getTextHeight = (): number => {
 
 }
 
-export const dataTotal = (data: BarChartData) =>
-  data.datasets.reduce((acc: number, ds) =>
-    acc + (ds.data as number[]).reduce((d: number, acc: number) => isNaN(acc) ? d : d + acc, 0), 0,
-  )
-
-export const conditionalDataTotal = (chart: Chart, data: BarChartData) =>
-  data.datasets.reduce((acc, ds, idx) => {
-    if (chart.isDatasetVisible(idx)) {
-      return acc + (ds.data as number[]).reduce((d, acc) => isNaN(acc) ? d : d + acc, 0)
-    } else {
-      return acc
-    }
-  }, 0)
-
 export interface VisibleBarTotals {
   byLabelIndex: number[]
   grandTotal: number
