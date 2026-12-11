@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
-import { closest, compileUrlPattern, mockRequest, network, renderComponent, startNetwork } from '@test-utils/browser'
+import { closest, compileUrlPattern, mockRequest, network, renderComponent, startNetwork, waitForRequests } from '@test-utils/browser'
 
 const matches = (pattern: string, url: string): boolean => compileUrlPattern(pattern)(new URL(url, location.origin))
 
@@ -117,5 +117,25 @@ describe('harmless errors', () => {
     void Promise.reject(canceled)
     // Let the rejection go unhandled before the test ends
     await new Promise((resolve) => setTimeout(resolve, 50))
+  })
+})
+
+describe('waitForRequests and storage', () => {
+  it('waits for at least that many requests', async () => {
+    const requests = await mockRequest({ method: 'get', url: '/zz/count' })
+    await Promise.all([fetch('/zz/count'), fetch('/zz/count'), fetch('/zz/count')])
+
+    await waitForRequests(requests, 2)
+    expect(requests).toHaveLength(3)
+  })
+
+  it('starts each test with empty storage (part 1)', () => {
+    localStorage.setItem('zz', '1')
+    sessionStorage.setItem('zz', '1')
+  })
+
+  it('starts each test with empty storage (part 2)', () => {
+    expect(localStorage.getItem('zz')).toBeNull()
+    expect(sessionStorage.getItem('zz')).toBeNull()
   })
 })

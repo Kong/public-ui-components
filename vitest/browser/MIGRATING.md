@@ -150,10 +150,10 @@ Every interaction is async: `await` it.
 | `cy.intercept(matcher, (req) => req.reply({ statusCode, body }))` | `mockRequest({ ..., status, body: (request) => ... })`. `request.query.get('size')` replaces `req.query.size`. |
 | a reply only for some requests (`if (...) req.reply(...)`) | `mockRequest({ ..., when: (request) => ... })`. Declined requests go to the previous mock. |
 | `cy.intercept(matcher).as('x')` without a response | `const x = await mockRequest({ ..., passthrough: true })` |
-| the 1st, 2nd, ... `cy.wait('@x')` | `await expect.poll(() => x).toHaveLength(1)`, then `toHaveLength(2)`, ... Each `cy.wait` waited for one more request. |
-| `cy.wait('@x').its('request.body')` | `x[i].body`, after waiting for it |
+| the 1st, 2nd, ... `cy.wait('@x')` | `await waitForRequests(x)`, then `await waitForRequests(x, 2)`, ... The nth `cy.wait` waited until there were at least n requests, so don't use `toHaveLength(n)` for it: it fails when one more has already arrived. |
+| `cy.wait('@x').its('request.body')` | `x[i].body`, after `await waitForRequests(x, i + 1)` |
 | `.its('request.url')` / `req.query` | `x[i].url.href` / `x[i].query` |
-| `cy.get('@x.all').should('have.length', n)` | `expect(x).toHaveLength(n)` (`expect.poll` if it has to wait) |
+| `cy.get('@x.all').should('have.length', n)` | `await expect.poll(() => x).toHaveLength(n)`: an exact count |
 
 For anything else, use the MSW worker: `await startNetwork()`, then `network.use(http.get(url, resolver))`.
 

@@ -1,7 +1,7 @@
 // Load `vue` before any spec module. Otherwise the pre-bundled `@kong/icons` chunk can be evaluated
 // before the `vue` chunk it depends on, and fails with "isFunction is not a function".
 import 'vue'
-import { afterEach } from 'vitest'
+import { afterEach, beforeEach } from 'vitest'
 import './locators'
 import { resetNetwork } from './network'
 import { assertNoVueErrors } from './vue-errors'
@@ -11,6 +11,12 @@ import { assertNoVueErrors } from './vue-errors'
 document.body.style.fontFamily = "'Inter', sans-serif"
 document.body.style.margin = '0'
 document.body.style.padding = '0'
+
+// Cypress clears the storage before each test, and some components persist preferences in it
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+})
 
 afterEach(() => {
   resetNetwork()

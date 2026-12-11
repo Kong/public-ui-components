@@ -1,3 +1,4 @@
+import { expect } from 'vitest'
 import { delay as wait, http, HttpResponse, passthrough as passThrough } from 'msw'
 import { setupWorker } from 'msw/browser'
 import type { JsonBodyType } from 'msw'
@@ -114,7 +115,7 @@ const toMockedRequest = async (request: Request): Promise<MockedRequest> => {
  * When several mocks match a request, the last one added wins, as in Cypress.
  *
  * Returns the requests it handled. Instead of `cy.wait('@alias')`, wait for them with
- * `await expect.poll(() => requests).toHaveLength(1)`, or just assert on what the component renders next.
+ * `await waitForRequests(requests)`, or just assert on what the component renders next.
  * `requests.length` replaces `cy.get('@alias.all')`.
  */
 export const mockRequest = async (options: MockRequestOptions): Promise<MockedRequest[]> => {
@@ -147,4 +148,13 @@ export const mockRequest = async (options: MockRequestOptions): Promise<MockedRe
   }))
 
   return requests
+}
+
+/**
+ * Wait until `requests` (from `mockRequest`) has at least `count` requests, like the `count`th
+ * `cy.wait('@alias')` on the same alias. It doesn't fail when more have arrived, as `cy.wait`
+ * didn't: assert an exact number with `expect(requests).toHaveLength(n)`, like `@alias.all`.
+ */
+export const waitForRequests = async (requests: MockedRequest[], count = 1): Promise<void> => {
+  await expect.poll(() => requests.length).toBeGreaterThanOrEqual(count)
 }

@@ -80,6 +80,9 @@ export const createBrowserTestConfig = (packageViteConfig: UserConfig, overrides
       exclude: ['**/node_modules/**', '**/dist/**', '**/__template__/**'],
       setupFiles: [path.resolve(browserDir, 'setup.ts')],
       onUnhandledError: (error) => isHarmlessError(error) ? false : undefined,
+      // How long `expect.element()` and `expect.poll()` retry: the Cypress `defaultCommandTimeout`.
+      // Vitest's 1 s default is too short when many spec files run at the same time.
+      expect: { poll: { timeout: 4000 } },
       // Keep failure screenshots and attachments out of `src/`, in an already ignored folder
       attachmentsDir: 'node_modules/.vitest/attachments',
       browser: {
