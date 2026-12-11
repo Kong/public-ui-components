@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { mockRequest, renderComponent } from '@test-utils/browser'
+import { mockRequest, renderComponent, waitForRequests } from '@test-utils/browser'
 import CreateConsumerCredentialForm from './CreateConsumerCredentialForm.vue'
 import type { KonnectPluginFormConfig } from '../types'
 
@@ -39,13 +39,13 @@ describe('<CreateConsumerCredentialForm />', () => {
 
     await screen.getByTestId('consumer-form-username').fill('kai')
     await screen.getByTestId('wizard-primary-action').click()
-    await expect.poll(() => consumerRequests).toHaveLength(1)
+    await waitForRequests(consumerRequests)
     expect(consumerRequests[0].body).toMatchObject({ username: 'kai' })
 
     await expect.element(screen.getByTestId('wizard-stepper')).toHaveTextContent('Credential')
     await screen.getByTestId('ff-key').getByTestId('sensitive-input').fill('kong-key')
     await screen.getByTestId('wizard-primary-action').click()
-    await expect.poll(() => credentialRequests).toHaveLength(1)
+    await waitForRequests(credentialRequests)
     expect(credentialRequests[0].body).toMatchObject({ key: 'kong-key' })
 
     await expect.poll(() => onSuccess).toHaveBeenCalledWith(expect.objectContaining({
@@ -63,7 +63,7 @@ describe('<CreateConsumerCredentialForm />', () => {
 
     await screen.getByTestId('consumer-form-username').fill('kai')
     await screen.getByTestId('wizard-primary-action').click()
-    await expect.poll(() => consumerRequests).toHaveLength(1)
+    await waitForRequests(consumerRequests)
 
     await expect.element(screen.getByTestId('wizard-error')).toBeVisible()
     await expect.element(screen.getByTestId('consumer-form-username')).toBeInTheDocument()
@@ -83,7 +83,7 @@ describe('<CreateConsumerCredentialForm />', () => {
 
     await screen.getByTestId('ff-key').getByTestId('sensitive-input').fill('kong-key')
     await screen.getByTestId('wizard-primary-action').click()
-    await expect.poll(() => credentialRequests).toHaveLength(1)
+    await waitForRequests(credentialRequests)
 
     await expect.element(screen.getByTestId('wizard-error')).toBeVisible()
     await expect.element(screen.getByTestId('ff-key')).toBeInTheDocument()

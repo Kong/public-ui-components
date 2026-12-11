@@ -216,7 +216,7 @@ Mock API requests with `mockRequest`, which replaces `cy.intercept`: it answers 
 
 ```ts
 import { expect, it } from 'vitest'
-import { mockRequest, renderComponent } from '@test-utils/browser'
+import { mockRequest, renderComponent, waitForRequests } from '@test-utils/browser'
 
 it('creates the entity', async () => {
   const requests = await mockRequest({ method: 'post', url: '/us/kong-api/v2/entities', body: { id: 'entity-1' } })
@@ -225,7 +225,7 @@ it('creates the entity', async () => {
   await screen.getByTestId('name-input').fill('kai')
   await screen.getByTestId('submit').click()
 
-  await expect.poll(() => requests).toHaveLength(1)
+  await waitForRequests(requests)
   expect(requests[0].body).toMatchObject({ name: 'kai' })
 })
 ```
