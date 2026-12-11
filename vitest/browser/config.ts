@@ -23,6 +23,15 @@ const excludedPluginNames = new Set([
   'vite-plugin-vue-devtools',
 ])
 
+/**
+ * Errors that don't mean a test is broken:
+ * - Chromium reports `ResizeObserver loop ...` when a ResizeObserver callback changes layout.
+ *   Cypress specs ignored it one by one with `cy.on('uncaught:exception', ...)`.
+ * - Monaco rejects pending work with a `Canceled` error when an editor is disposed, e.g. at unmount.
+ */
+const isHarmlessError = (error: { name?: string, message?: string }): boolean =>
+  /ResizeObserver loop/.test(error.message ?? '') || (error.name === 'Canceled' && error.message === 'Canceled')
+
 const filterPlugins = (plugins: PluginOption[] = []): PluginOption[] => plugins
   .flat(Infinity as 1)
   .filter((plugin) => {
@@ -70,9 +79,7 @@ export const createBrowserTestConfig = (packageViteConfig: UserConfig, overrides
       include: [BROWSER_SPEC_PATTERN],
       exclude: ['**/node_modules/**', '**/dist/**', '**/__template__/**'],
       setupFiles: [path.resolve(browserDir, 'setup.ts')],
-      // Chromium reports this when a ResizeObserver callback changes layout, which is harmless.
-      // Cypress specs ignored it one by one with `cy.on('uncaught:exception', ...)`.
-      onUnhandledError: (error) => /ResizeObserver loop/.test(error.message ?? '') ? false : undefined,
+      onUnhandledError: (error) => isHarmlessError(error) ? false : undefined,
       // Keep failure screenshots and attachments out of `src/`, in an already ignored folder
       attachmentsDir: 'node_modules/.vitest/attachments',
       browser: {

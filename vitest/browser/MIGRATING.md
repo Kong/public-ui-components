@@ -56,6 +56,8 @@ Import the helpers from `@test-utils/browser`, `page` / `userEvent` from `vitest
 
 Locators are lazy and find their element again every time they're used, so define them once and reuse them. `screen` finds elements anywhere in `document.body`, which includes teleported modals and popovers.
 
+Locators are strict: acting on or asserting about a locator that matches several elements fails, while Cypress used the first one or checked them all. Pick the one the test means with `.first()` / `.nth(n)`, a `:visible` CSS selector, or a scoped locator. For `contain.text` on several elements, Cypress checked their joined text, so compare against the elements' joined `textContent`.
+
 | Cypress | Vitest |
 | --- | --- |
 | `cy.getTestId(id)` | `screen.getByTestId(id)` |
@@ -65,7 +67,8 @@ Locators are lazy and find their element again every time they're used, so defin
 | `cy.contains(text)` | `screen.getByText(text)`. It's case-insensitive; pass `{ exact: true }` for a whole, case-sensitive match. |
 | `cy.contains(css, text)` | `screen.getByCss(css).filter({ hasText: text })` |
 | `.within(() => { ... })` | Find from a scoped locator: `const card = screen.getByTestId('card')`, then `card.getByTestId(...)` |
-| `.closest(css)` / `.parents(css)` | `await closest(locator, css)` from `@test-utils/browser` |
+| `.closest(css)` | `await closest(locator, css)` from `@test-utils/browser`. It returns the nearest matching ancestor (or the element itself) and throws when none matches. |
+| `.parents(css)` | `.parents` finds every matching ancestor and excludes the element itself, so `closest` doesn't fit a negative check or several matches. Select the ancestor by what it contains: `screen.getByCss('.k-input:has([data-testid="my-input"])')`. It retries and follows re-renders, so `.should('not.exist')` keeps its meaning as `.not.toBeInTheDocument()`. |
 | `.filter(css)` | `locator.and(screen.getByCss(css))` |
 | `.invoke('attr', name)` / `.invoke('text')` | After the element is there, `locator.element().getAttribute(name)` / `locator.element().textContent` |
 | `.then(($el) => ...)` | `locator.element()` gives the DOM element. Wait for it first with `await expect.element(locator).toBeInTheDocument()`, because `element()` doesn't retry. |
@@ -76,11 +79,12 @@ Every interaction is async: `await` it.
 
 | Cypress | Vitest |
 | --- | --- |
-| `.click()` / `.click({ force: true })` | `await locator.click()` / `await locator.click({ force: true })` |
+| `.click()` | `await locator.click()` |
+| `.click({ force: true })` | `await locator.click({ force: true })` skips the actionability checks but not the visibility check. On a hidden element (e.g. a visually hidden checkbox), wait for it, then `locator.element().click()`, which is what a forced Cypress click did. |
 | `.type(text)` into an empty field | `await locator.fill(text)` |
 | `.type(text)` that appends to a value, or types keys like `{enter}` | `await userEvent.type(locator, 'text{Enter}')` |
 | `.clear()` | `await locator.clear()` |
-| `.check()` / `.uncheck()` | `await locator.click()` |
+| `.check()` / `.uncheck()` | Click only when the state has to change, because `.check()` on a checked box did nothing: `if (!(locator.element() as HTMLInputElement).checked) await locator.click()` |
 | `.trigger('mouseenter')` / `mouseover` | `await locator.hover()` |
 | other `.trigger(event)` | `locator.element().dispatchEvent(new Event(event, { bubbles: true }))` |
 | `.focus()` / `.blur()` | `locator.element().focus()` / `locator.element().blur()` |
@@ -99,7 +103,7 @@ Every interaction is async: `await` it.
 | `'contain.text', t` / `'contain', t` / `'include.text', t` | `.toHaveTextContent(t)` (a substring match) |
 | `'have.text', t` | `.toHaveTextContent(/^exact text$/)` for a whole-text match (escape regular expression characters in `t`) |
 | `'match', /re/` on text | `.toHaveTextContent(/re/)` |
-| `'have.value', v` | `.toHaveValue(v)` |
+| `'have.value', v` | `.toHaveValue(v)`. On `<input type="number">` it compares numbers, so for `have.value '0'` use `await expect.poll(() => (locator.element() as HTMLInputElement).value).toBe('0')`. |
 | `'have.attr', name` / `'have.attr', name, value` | `.toHaveAttribute(name)` / `.toHaveAttribute(name, value)` |
 | `'have.class', c` | `.toHaveClass(c)` |
 | `'have.css', prop, value` | `.toHaveStyle({ [prop]: value })` |
@@ -158,6 +162,8 @@ For anything else, use the MSW worker: `await startNetwork()`, then `network.use
 | Cypress | Vitest |
 | --- | --- |
 | `cy.on('uncaught:exception', (err) => !err.message.includes('ResizeObserver loop'))` | Delete it: the shared config ignores that error everywhere |
+| Monaco's `Canceled` rejections, when an editor is disposed with work pending | Nothing to do: the shared config ignores them everywhere. Don't add waits or listeners for them. |
+| `wrapper.vm` / `findComponent(...).vm` | Not available. Assert on what the component renders or emits. If a test has to call an exposed method, render the component inside a wrapper with a template ref: `renderComponent(() => h(Comp, { ref: compRef }))`. |
 | `cy.then(() => ...)`, `.then(...)` chains, `cy.wrap(value)` | Plain `await` code and values |
 | `Cypress.Buffer.from(text)` | What the code under test needs, usually `new TextEncoder().encode(text)` or `new Blob([text])` |
 | `cy.window().then((win) => ...)` | `window` |
