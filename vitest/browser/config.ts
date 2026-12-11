@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { playwright } from '@vitest/browser-playwright'
@@ -69,6 +70,9 @@ export const createBrowserTestConfig = (packageViteConfig: UserConfig, overrides
       include: [BROWSER_SPEC_PATTERN],
       exclude: ['**/node_modules/**', '**/dist/**', '**/__template__/**'],
       setupFiles: [path.resolve(browserDir, 'setup.ts')],
+      // Chromium reports this when a ResizeObserver callback changes layout, which is harmless.
+      // Cypress specs ignored it one by one with `cy.on('uncaught:exception', ...)`.
+      onUnhandledError: (error) => /ResizeObserver loop/.test(error.message ?? '') ? false : undefined,
       // Keep failure screenshots and attachments out of `src/`, in an already ignored folder
       attachmentsDir: 'node_modules/.vitest/attachments',
       browser: {
@@ -77,7 +81,8 @@ export const createBrowserTestConfig = (packageViteConfig: UserConfig, overrides
         provider: playwright(),
         headless: process.env.VITEST_BROWSER_HEADLESS !== 'false',
         ui: process.env.VITEST_BROWSER_UI === 'true',
-        viewport: { width: 1440, height: 900 },
+        // Same as the Cypress component test default, so migrated specs see the same layout
+        viewport: { width: 500, height: 500 },
         instances: [{ browser: 'chromium' }],
       },
     },
