@@ -102,15 +102,15 @@ function collectPatternChecks(field: Record<string, any>): {
     : []
 
   const patterns: string[] = field.match_any?.patterns ?? []
+  const translated = patterns.map((pattern) => translateLuaPattern(pattern))
   const matchAny = field.match_any
     ? {
       err: field.match_any.err as string | undefined,
       patterns,
-      // A pattern that can't be translated is skipped client-side: the server
+      // Alternatives: one pattern that can't be translated skips the whole check,
+      // since the others would reject a value only that one allows. The server
       // remains the source of truth for it
-      regexes: patterns
-        .map((pattern) => translateLuaPattern(pattern))
-        .filter((regex): regex is RegExp => regex !== null),
+      regexes: translated.every((regex): regex is RegExp => regex !== null) ? translated : [],
     }
     : null
 

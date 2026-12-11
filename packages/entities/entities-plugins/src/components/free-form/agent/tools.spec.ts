@@ -119,6 +119,13 @@ describe('createPluginFormAgentTools', () => {
       expect(result).toEqual({ ok: true, value: { enabled: true, config: { minute: 5, policy: 'local', limits: [10] } } })
     })
 
+    it('rejects paths that are not an array', async () => {
+      expect(await setup().tool('get_value').execute({ paths: 'config.minute' })).toMatchObject({
+        ok: false,
+        errors: [{ code: 'INVALID_VALUE' }],
+      })
+    })
+
     it('returns the values at paths, `null` for a missing one', async () => {
       const result: any = await setup().tool('get_value').execute({ paths: ['config.minute', 'config.limits[0]', 'config.redis.host'] })
 
@@ -188,6 +195,24 @@ describe('createPluginFormAgentTools', () => {
 
       const result: any = await tool('set_fields').execute({ patches: [{ path: 'config.limits.5', value: 30 }] })
       expect(result.errors).toEqual([expect.objectContaining({ code: 'INVALID_PATH', path: 'config.limits.5' })])
+    })
+
+    it('rejects an index past the end of an array inside the path', async () => {
+      const { tool, setValue } = setup({
+        schema: {
+          fields: [{
+            config: {
+              type: 'record',
+              fields: [{ nodes: { type: 'array', elements: { type: 'record', fields: [{ host: { type: 'string' } }] } } }],
+            },
+          }],
+        },
+      })
+
+      const result: any = await tool('set_fields').execute({ patches: [{ path: 'config.nodes.2.host', value: '10.0.0.1' }] })
+
+      expect(result.errors).toEqual([expect.objectContaining({ code: 'INVALID_PATH', path: 'config.nodes.2' })])
+      expect(setValue).not.toHaveBeenCalled()
     })
 
     it('rejects a path with no field, or no path at all', async () => {

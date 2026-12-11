@@ -54,16 +54,28 @@ function describeDocs(docs: PluginFormDocs | undefined): string {
   return `\n${links}\nRead the docs with your own fetch tool: do not navigate this tab, or the form and its unsaved changes are lost. The docs describe the latest Gateway version: where they disagree with get_schema, get_schema wins.`
 }
 
+function indexPastEnd(array: unknown[], segments: string[], i: number): ToolError {
+  return {
+    code: 'INVALID_PATH',
+    message: `index ${segments[i]} is past the end of the array (length ${array.length}): append at index ${array.length}`,
+    path: formatDataPath(segments.slice(0, i + 1)),
+  }
+}
+
 /**
  * Sets `value` at the path in `data`, creating the records and arrays on the
  * way as the schema has them.
  *
- * @returns An error when an array index is past the end of the array
+ * @returns An error when an array index on the path is past the end of its
+ * array, which would leave holes in it
  */
 function setAtPath(data: Record<string, any>, segments: string[], value: unknown, schema: LuaFormSchema): ToolError | undefined {
   let current: any = data
   for (let i = 0; i < segments.length - 1; i++) {
     const segment = segments[i]
+    if (Array.isArray(current) && Number(segment) > current.length) {
+      return indexPastEnd(current, segments, i)
+    }
     if (current[segment] == null) {
       const field = findFieldAtPath(schema, segments.slice(0, i + 1))?.field
       current[segment] = field?.type === 'array' || field?.type === 'set' ? [] : {}
@@ -71,15 +83,11 @@ function setAtPath(data: Record<string, any>, segments: string[], value: unknown
     current = current[segment]
   }
 
-  const last = segments[segments.length - 1]
-  if (Array.isArray(current) && Number(last) > current.length) {
-    return {
-      code: 'INVALID_PATH',
-      message: `index ${last} is past the end of the array (length ${current.length}): append at index ${current.length}`,
-      path: formatDataPath(segments),
-    }
+  const last = segments.length - 1
+  if (Array.isArray(current) && Number(segments[last]) > current.length) {
+    return indexPastEnd(current, segments, last)
   }
-  current[last] = value
+  current[segments[last]] = value
   return undefined
 }
 
@@ -148,6 +156,9 @@ export function createPluginFormAgentTools(options: PluginFormAgentToolsOptions)
       const value = options.getValue()
       if (!paths) {
         return { ok: true, value }
+      }
+      if (!Array.isArray(paths)) {
+        return { ok: false, errors: [{ code: 'INVALID_VALUE', message: 'paths must be an array of strings' }] }
       }
 
       const values: Record<string, unknown> = {}

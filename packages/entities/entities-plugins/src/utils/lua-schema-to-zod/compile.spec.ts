@@ -80,6 +80,20 @@ describe('compileLuaSchema', () => {
       expect(schema.safeParse('中文').success).toBe(false)
     })
 
+    it('skips a `match_any` check with a pattern it can not translate', () => {
+      const { schema } = compileLuaField({ type: 'string', match_any: { patterns: ['%b()', '^a+$'] } }, 'name')
+
+      // Only the `%b()` alternative allows it: the server decides
+      expect(schema.safeParse('(x)').success).toBe(true)
+    })
+
+    it('enforces a `match_any` check it can translate', () => {
+      const { schema } = compileLuaField({ type: 'string', match_any: { patterns: ['^a+$', '^b+$'] } }, 'name')
+
+      expect(schema.safeParse('bb').success).toBe(true)
+      expect(schema.safeParse('ab').success).toBe(false)
+    })
+
     it('rejects an empty string unless `len_min` allows it', () => {
       expect(compileLuaField({ type: 'string' }, 'name').schema.safeParse('').success).toBe(false)
       expect(compileLuaField({ type: 'string', len_min: 0 }, 'name').schema.safeParse('').success).toBe(true)
