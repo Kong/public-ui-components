@@ -746,9 +746,9 @@ const featureFlags: Record<string, MaybeRef<boolean>> = {
 
 // Streamed plugins ship their schema to data plane nodes in the config sync, and nodes
 // earlier than Kong Gateway 3.17 reject the whole sync when the schema uses `classification`.
+// Not gated by the 3.17 flag: the schema can be uploaded either way, and an older node can join later.
 const showClassificationWarning = computed<boolean>(() => {
-  return !!unref(featureFlags[FEATURE_FLAGS.KM_3444_GATEWAY_317])
-    && state.fields.pluginType === 'streamed'
+  return state.fields.pluginType === 'streamed'
     && schemaUsesClassification(state.fields.schemaContent)
 })
 

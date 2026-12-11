@@ -678,14 +678,13 @@ describe('<CustomPluginForm />', () => {
       cy.getTestId('custom-plugin-classification-alert').should('not.exist')
     })
 
-    it('should not show the warning when the Gateway 3.17 flag is off', () => {
+    it('should show the warning when the Gateway 3.17 flag is off', () => {
       mountWithFlag(false)
 
       cy.getTestId('custom-plugin-type-streamed').click()
       uploadSchema(classificationSchema)
 
-      cy.getTestId('custom-plugin-schema-upload').should('exist')
-      cy.getTestId('custom-plugin-classification-alert').should('not.exist')
+      cy.getTestId('custom-plugin-classification-alert').should('be.visible')
     })
 
     it('should show the warning when editing a streamed plugin whose schema uses classification', () => {
