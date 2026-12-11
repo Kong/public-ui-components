@@ -9,7 +9,7 @@ How to turn a `*.cy.ts` component spec into a `*.browser.spec.ts` that runs in [
 
 A migration must keep what the spec tests. These rules are what reviewers and `scripts/checkCypressMigration.mjs` check:
 
-1. **One file for one file.** `Foo.cy.ts` becomes `Foo.browser.spec.ts` in the same directory, and the same commit deletes `Foo.cy.ts`.
+1. **One file for one file.** `Foo.cy.ts` becomes `Foo.browser.spec.ts` in the same directory, and the same commit deletes `Foo.cy.ts`. A spec that takes much longer than the others may be split into parts, `Foo.<part>.browser.spec.ts` in the same directory, so CI shards can balance. Vitest shards by file, and the slowest file sets the floor. Shared setup then moves into a `test-utils/` folder next to the specs, which the package's build must exclude. The check script reads the parts together.
 2. **Keep every test.** Same `describe` blocks, same `it` titles (word for word), same order, same number of tests. No `.only`, `.skip` or `.todo`.
 3. **Keep every assertion, with the same meaning.** One Cypress assertion becomes one Vitest assertion. Don't loosen one (exact text to a substring, `have.length 3` to "at least one", `toEqual` to `toBeTruthy`), and don't drop one. Merging a few into one matcher (for example several `.its(...).should(...)` into one `toMatchObject`) is fine when it checks the same values. Say so in the PR, because it lowers the assertion count the script reports.
 4. **When a migrated test fails, fix how it tests, not what it expects.** Change the locator, the interaction, the waiting or the mock, never the expected value. If you think the Cypress expectation itself was wrong and only passed because of a Cypress quirk, don't change it: leave the test failing and report it.
