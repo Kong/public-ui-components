@@ -2,6 +2,7 @@
 // before the `vue` chunk it depends on, and fails with "isFunction is not a function".
 import 'vue'
 import { afterEach } from 'vitest'
+import './locators'
 import { resetNetwork } from './network'
 import { assertNoVueErrors } from './vue-errors'
 
