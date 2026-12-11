@@ -341,7 +341,7 @@ By following this guide, CI integration should happen automatically. That is, yo
 
 A package with more than 8 component test files is spread over several CI jobs, so it no longer sets the floor for the whole pipeline by itself. The split bounds the number of spec files a job runs, not how long they take, so a package with slow specs can still be the longest job. The split follows your directory layout, and a job is named after the directory it covers, plus the range of file names when it covers only part of one. Grouping your `*.cy.ts` files into subdirectories therefore keeps the CI job list readable. See `scripts/componentTestMatrix.mjs` for the exact rules.
 
-Vitest Browser Mode specs (`*.browser.spec.ts`) run in their own `Browser tests` jobs after the build, next to the Cypress ones: one job per package, split into Vitest shards of up to 14 spec files. See `scripts/browserTestMatrix.mjs`.
+Vitest Browser Mode specs (`*.browser.spec.ts`) run in their own `Browser tests` jobs after the build, next to the Cypress ones: one job per package, split into jobs of up to 10 spec files that are balanced by the specs' estimated run time. See `scripts/browserTestMatrix.mjs`.
 
 ### Publishing
 
