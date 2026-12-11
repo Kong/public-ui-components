@@ -128,10 +128,16 @@ Run Component or Unit tests.
 - Legacy component test files are named `*.cy.ts` and are run with the Cypress component test runner. They are being migrated to Vitest Browser Mode.
 
 ```sh
-# Component tests
+# Component tests (Vitest Browser Mode)
+pnpm --filter "@kong-ui-public/{package-name}" run test:browser
+
+# Component tests (Vitest Browser Mode, headed with UI)
+pnpm --filter "@kong-ui-public/{package-name}" run test:browser:open
+
+# Legacy component tests (Cypress)
 pnpm --filter "@kong-ui-public/{package-name}" run test:component
 
-# Component tests (with UI)
+# Legacy component tests (Cypress, with UI)
 pnpm --filter "@kong-ui-public/{package-name}" run test:open
 
 # Unit tests
