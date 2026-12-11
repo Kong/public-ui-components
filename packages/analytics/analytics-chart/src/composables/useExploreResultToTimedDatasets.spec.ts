@@ -1126,7 +1126,8 @@ describe('createZeroFilledTimeSeries', () => {
 
     expect(series).toHaveLength(24)
     expect(series[23]).toBe(END - HOUR)
-  })
+    // ~200 ms alone, but over the default 5 s when CI runs the unit tests of every package at once
+  }, 30_000)
 
   it('extends the series to a record later than the requested end', () => {
     const series = createZeroFilledTimeSeries(START, END, HOUR, 0, recordsAt(1, END + 6 * HOUR))
