@@ -1,4 +1,6 @@
 import { h } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
 import PluginConfigurationForm from './PluginConfigurationForm.vue'
 import { getPluginConfig } from '../plugin-registry'
 import { FREE_FORM_SCHEMA_MAP_KEY } from '../../../constants'
@@ -59,33 +61,33 @@ const createProps = (overrides: Record<string, any> = {}) => ({
     ignored: 'not-controlled',
   },
   controlledFields: ['config', 'enabled'],
-  onFormChange: cy.spy().as('onFormChange'),
+  onFormChange: vi.fn(),
   pluginName: 'test-plugin',
   ...overrides,
 })
 
 describe('<PluginConfigurationForm />', () => {
-  it('renders schema fields when no default slot is provided', () => {
-    cy.mount(PluginConfigurationForm as any, {
+  it('renders schema fields when no default slot is provided', async () => {
+    const screen = await renderComponent(PluginConfigurationForm as any, {
       props: createProps(),
     })
 
-    cy.getTestId('ff-enabled').should('exist')
+    await expect.element(screen.getByTestId('ff-enabled')).toBeInTheDocument()
   })
 
-  it('uses caller default slot when provided', () => {
-    cy.mount(PluginConfigurationForm as any, {
+  it('uses caller default slot when provided', async () => {
+    const screen = await renderComponent(PluginConfigurationForm as any, {
       props: createProps(),
       slots: {
         default: () => h('div', { 'data-testid': 'plugin-config-fields' }, 'Plugin config fields'),
       },
     })
 
-    cy.getTestId('plugin-config-fields').should('contain.text', 'Plugin config fields')
-    cy.getTestId('ff-enabled').should('not.exist')
+    await expect.element(screen.getByTestId('plugin-config-fields')).toHaveTextContent('Plugin config fields')
+    await expect.element(screen.getByTestId('ff-enabled')).not.toBeInTheDocument()
   })
 
-  it('forwards attrs to the underlying form and exposes the schema', () => {
+  it('forwards attrs to the underlying form and exposes the schema', async () => {
     const Host = {
       name: 'PluginConfigurationFormHost',
       setup() {
@@ -97,22 +99,18 @@ describe('<PluginConfigurationForm />', () => {
       },
     }
 
-    cy.mount(Host as any)
+    const screen = await renderComponent(Host as any)
 
-    cy.getTestId('custom-plugin-configuration-form')
-      .should('have.class', 'ff-plugin-configuration-form')
-      .and('have.class', 'custom-layout-class')
-      .invoke('attr', 'data-instance-id')
-      .then((instanceId) => {
-        cy.window().then((win) => {
-          const map = (win as any)[FREE_FORM_SCHEMA_MAP_KEY]
-          expect(map[instanceId as string].fields).to.have.length(2)
-        })
-      })
+    const form = screen.getByTestId('custom-plugin-configuration-form')
+    await expect.element(form).toHaveClass('ff-plugin-configuration-form')
+    await expect.element(form).toHaveClass('custom-layout-class')
+    const instanceId = form.element().getAttribute('data-instance-id')
+    const map = (window as any)[FREE_FORM_SCHEMA_MAP_KEY]
+    expect(map[instanceId as string].fields).toHaveLength(2)
   })
 
-  it('renders config sets as arrays', () => {
-    cy.mount(PluginConfigurationForm as any, {
+  it('renders config sets as arrays', async () => {
+    const screen = await renderComponent(PluginConfigurationForm as any, {
       props: createProps({
         schema: {
           type: 'record',
@@ -131,13 +129,13 @@ describe('<PluginConfigurationForm />', () => {
       }),
     })
 
-    cy.getTestId('ff-array-config.names').should('exist')
+    await expect.element(screen.getByTestId('ff-array-config.names')).toBeInTheDocument()
     // A set with `one_of` elements keeps rendering as a multi-select
-    cy.getTestId('ff-array-config.methods').should('not.exist')
+    await expect.element(screen.getByTestId('ff-array-config.methods')).not.toBeInTheDocument()
   })
 
-  it('renders the fields of a set of records shown as an array', () => {
-    cy.mount(PluginConfigurationForm as any, {
+  it('renders the fields of a set of records shown as an array', async () => {
+    const screen = await renderComponent(PluginConfigurationForm as any, {
       props: createProps({
         schema: createKafkaLogSchema(),
         model: {
@@ -150,9 +148,8 @@ describe('<PluginConfigurationForm />', () => {
       }),
     })
 
-    cy.getTestId('ff-array-config.bootstrap_servers').should('exist')
-    cy.getTestId('ff-config.bootstrap_servers.0.host').should('exist')
-    cy.getTestId('ff-config.bootstrap_servers.0.port').should('exist')
+    await expect.element(screen.getByTestId('ff-array-config.bootstrap_servers')).toBeInTheDocument()
+    await expect.element(screen.getByTestId('ff-config.bootstrap_servers.0.host')).toBeInTheDocument()
+    await expect.element(screen.getByTestId('ff-config.bootstrap_servers.0.port')).toBeInTheDocument()
   })
-
 })

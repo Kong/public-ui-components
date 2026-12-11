@@ -1,4 +1,6 @@
 import { h } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
 import DynamicLayout from './DynamicLayout.vue'
 import { useProvideFreeFormPluginLayout } from './provider'
 
@@ -45,7 +47,7 @@ const createLayoutProps = (overrides: Partial<DynamicLayoutMountProps> = {}): Dy
     enabled: true,
     config: {},
   },
-  onFormChange: cy.spy().as('onFormChange'),
+  onFormChange: vi.fn(),
   pluginName: 'test-plugin',
   isEditing: false,
   ...overrides,
@@ -74,20 +76,20 @@ const InjectedLayout = {
 } as PluginFormLayoutComponent
 
 describe('<DynamicLayout />', () => {
-  it('falls back to StandardLayout when no layout is provided', () => {
-    cy.mount(DynamicLayout as any, {
+  it('falls back to StandardLayout when no layout is provided', async () => {
+    const screen = await renderComponent(DynamicLayout as any, {
       props: createLayoutProps(),
       slots: {
         default: () => h('div', { 'data-testid': 'default-config-slot' }, 'Plugin config fields'),
       },
     })
 
-    cy.get('.ff-standard-layout').should('exist')
-    cy.get('[data-testid="form-section-plugin-config"]').should('contain.text', 'Plugin config fields')
-    cy.get('[data-testid="default-config-slot"]').should('exist')
+    await expect.element(screen.getByCss('.ff-standard-layout')).toBeInTheDocument()
+    await expect.element(screen.getByTestId('form-section-plugin-config')).toHaveTextContent('Plugin config fields')
+    await expect.element(screen.getByTestId('default-config-slot')).toBeInTheDocument()
   })
 
-  it('renders the provided layout from useProvideFreeFormPluginLayout', () => {
+  it('renders the provided layout from useProvideFreeFormPluginLayout', async () => {
     const Host = {
       name: 'DynamicLayoutHost',
       setup() {
@@ -100,15 +102,15 @@ describe('<DynamicLayout />', () => {
       },
     }
 
-    cy.mount(Host as any)
+    const screen = await renderComponent(Host as any)
 
-    cy.get('[data-testid="injected-layout"]').should('exist')
-    cy.get('.ff-standard-layout').should('not.exist')
-    cy.get('[data-testid="injected-plugin-name"]').should('contain.text', 'provided-plugin')
-    cy.get('[data-testid="injected-editing-state"]').should('contain.text', 'true')
+    await expect.element(screen.getByTestId('injected-layout')).toBeInTheDocument()
+    await expect.element(screen.getByCss('.ff-standard-layout')).not.toBeInTheDocument()
+    await expect.element(screen.getByTestId('injected-plugin-name')).toHaveTextContent('provided-plugin')
+    await expect.element(screen.getByTestId('injected-editing-state')).toHaveTextContent('true')
   })
 
-  it('forwards named slots and slot props through the provided layout', () => {
+  it('forwards named slots and slot props through the provided layout', async () => {
     const Host = {
       name: 'DynamicLayoutSlotHost',
       setup() {
@@ -125,9 +127,9 @@ describe('<DynamicLayout />', () => {
       },
     }
 
-    cy.mount(Host as any)
+    const screen = await renderComponent(Host as any)
 
-    cy.get('[data-testid="forwarded-default-slot"]').should('contain.text', 'Default slot content')
-    cy.get('[data-testid="forwarded-named-slot"]').should('contain.text', 'forwarded slot prop')
+    await expect.element(screen.getByTestId('forwarded-default-slot')).toHaveTextContent('Default slot content')
+    await expect.element(screen.getByTestId('forwarded-named-slot')).toHaveTextContent('forwarded slot prop')
   })
 })

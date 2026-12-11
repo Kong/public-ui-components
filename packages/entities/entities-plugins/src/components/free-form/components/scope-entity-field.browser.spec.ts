@@ -1,4 +1,6 @@
 import { h } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
 import { Form } from '@kong-ui-public/freeform'
 import type { FormSchema, FormConfig, FieldError } from '@kong-ui-public/freeform'
 import ScopeEntityField from './ScopeEntityField.vue'
@@ -25,20 +27,21 @@ function createFakeApi() {
   }
 }
 
-function mountScopeEntityForm(options: {
+async function mountScopeEntityForm(options: {
   data?: Record<string, unknown>
   config?: FormConfig
   errors?: FieldError[]
 }) {
+  const onChange = vi.fn()
   const props = {
     schema: createForeignSchema(),
     data: options.data,
     config: options.config,
     errors: options.errors,
-    onChange: cy.spy().as('onChangeSpy'),
+    onChange,
   }
 
-  cy.mount(() => h(Form, props, {
+  const screen = await renderComponent(() => h(Form, props, {
     default: () => h(ScopeEntityField, { name: FIELD_NAME, entity: 'services' }),
   }), {
     global: {
@@ -47,57 +50,56 @@ function mountScopeEntityForm(options: {
       },
     },
   })
-}
 
-function assertLastChange(expected: Record<string, unknown>) {
-  cy.get('@onChangeSpy').should((spy: any) => {
-    expect(spy.lastCall?.args[0]).to.deep.equal(expected)
-  })
+  const assertLastChange = (expected: Record<string, unknown>) =>
+    expect.poll(() => onChange.mock.lastCall?.[0]).toStrictEqual(expected)
+
+  return { screen, assertLastChange }
 }
 
 describe('ScopeEntityField', () => {
-  it('should emit null when clearing a selected entity (default behavior)', () => {
-    mountScopeEntityForm({
+  it('should emit null when clearing a selected entity (default behavior)', async () => {
+    const { screen, assertLastChange } = await mountScopeEntityForm({
       data: { [FIELD_NAME]: { id: ENTITY_ID } },
     })
 
-    cy.getTestId('clear-selection-icon').click()
+    await screen.getByTestId('clear-selection-icon').click()
 
-    assertLastChange({ [FIELD_NAME]: null })
+    await assertLastChange({ [FIELD_NAME]: null })
   })
 
   describe('emptyFieldValue config', () => {
-    it('should emit undefined when clearing a selected entity with emptyFieldValue: undefined', () => {
-      mountScopeEntityForm({
+    it('should emit undefined when clearing a selected entity with emptyFieldValue: undefined', async () => {
+      const { screen, assertLastChange } = await mountScopeEntityForm({
         data: { [FIELD_NAME]: { id: ENTITY_ID } },
         config: { emptyFieldValue: 'undefined' },
       })
 
-      cy.getTestId('clear-selection-icon').click()
+      await screen.getByTestId('clear-selection-icon').click()
 
-      assertLastChange({ [FIELD_NAME]: undefined })
+      await assertLastChange({ [FIELD_NAME]: undefined })
     })
   })
 
   describe('field errors', () => {
     for (const path of [FIELD_NAME, `${FIELD_NAME}.id`]) {
-      it(`should show an error at ${path} on the select`, () => {
-        mountScopeEntityForm({
+      it(`should show an error at ${path} on the select`, async () => {
+        const { screen } = await mountScopeEntityForm({
           data: { [FIELD_NAME]: { id: ENTITY_ID } },
           errors: [{ path, message: 'service not found' }],
         })
 
-        cy.getTestId(`ff-${FIELD_NAME}`).find('.help-text').should('have.text', 'service not found')
+        await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`).getByCss('.help-text')).toHaveTextContent(/^service not found$/)
       })
     }
 
-    it('should show no error when the field has none', () => {
-      mountScopeEntityForm({
+    it('should show no error when the field has none', async () => {
+      const { screen } = await mountScopeEntityForm({
         data: { [FIELD_NAME]: { id: ENTITY_ID } },
         errors: [],
       })
 
-      cy.getTestId(`ff-${FIELD_NAME}`).find('.help-text').should('not.exist')
+      await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`).getByCss('.help-text')).not.toBeInTheDocument()
     })
   })
 })
