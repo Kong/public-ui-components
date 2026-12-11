@@ -429,8 +429,10 @@ jobs:
       - name: Run Browser Tests
         env:
           PACKAGE_PATH: ${{ matrix.container.path }}
-          SHARD: ${{ matrix.container.shard }}
-        run: pnpm --fail-if-no-match --filter "./${PACKAGE_PATH}" run test:browser --shard="${SHARD}"
+          # The spec files of this job, relative to the package, split by scripts/browserTestMatrix.mjs
+          SPEC_FILES: ${{ matrix.container.files }}
+        # SPEC_FILES is unquoted on purpose, to pass one argument per file
+        run: pnpm --fail-if-no-match --filter "./${PACKAGE_PATH}" run test:browser ${SPEC_FILES}
 
       - name: Upload Browser Test Failures
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
