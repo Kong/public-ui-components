@@ -74,6 +74,17 @@ export {
   usePluginContext,
 } from './components/free-form/plugin-context'
 
+// Plugin forms exposed to browser agents as WebMCP tools (see `useProvidePluginFormAgent`)
+export {
+  getDefaultPluginDocs,
+  useProvidePluginFormAgent,
+} from './components/free-form/agent'
+
+export type {
+  PluginFormAgentOptions,
+  PluginFormDocs,
+} from './components/free-form/agent'
+
 export type {
   PluginContextRegistry,
   PluginName as PluginContextName,

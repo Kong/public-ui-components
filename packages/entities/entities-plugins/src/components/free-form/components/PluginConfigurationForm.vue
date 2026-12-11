@@ -92,6 +92,8 @@ import ExpressionCelField from './ExpressionCelField'
 import RedisSelector from './RedisSelector.vue'
 import ErrorSummary from './ErrorSummary.vue'
 import { appendEntityChecksFromMetadata, convertConfigSetsToArrays, distributeEntityChecks } from '../schema-enhancement'
+import { usePluginFormAgentTools } from '../agent'
+import { getPluginConfig } from '../plugin-registry'
 import type { PluginConfigurationBaseProps } from '../layout/provider'
 
 defineOptions({ inheritAttrs: false })
@@ -191,4 +193,12 @@ if (fieldErrors) {
 }
 
 useSchemaExposer(() => finalSchema.value, instanceId)
+
+// Browser agents read and fill the form through WebMCP, when the host exposes its plugin forms to them
+usePluginFormAgentTools({
+  pluginName: () => props.pluginName,
+  schema: () => finalSchema.value,
+  form: () => formRef.value,
+  disabled: () => !!getPluginConfig(props.pluginName)?.agentTools?.disabled,
+})
 </script>

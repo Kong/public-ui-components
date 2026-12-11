@@ -55,8 +55,20 @@ export function usePluginFormFieldErrors(enabled: MaybeRefOrGetter<boolean>) {
     return true
   }
 
+  /**
+   * Reads the field errors of an error response, without showing them, e.g. of a
+   * validation request.
+   *
+   * @param body The body of the error response
+   * @param data The data that was sent, to read map keys in the errors
+   * @returns `undefined` when the response has no field errors in a known format
+   */
+  function parse(body: unknown, data: unknown): FieldError[] | undefined {
+    return toFieldErrors(body, { schema: context.schema.value, data })
+  }
+
   /** Whether this form shows errors on the fields, and has some: the error summary shows */
   const hasErrors = computed(() => context.enabled.value && context.errors.value.length > 0)
 
-  return { clear, show, hasErrors }
+  return { clear, show, parse, hasErrors }
 }

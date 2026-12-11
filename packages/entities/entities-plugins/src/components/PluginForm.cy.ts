@@ -21,6 +21,7 @@ import basicAuthCredentialSchema from '../definitions/schemas/credentials/mocked
 import jwtCredentialSchema from '../definitions/schemas/credentials/mockedJwtSchema.json'
 import keyAuthCredentialSchema from '../definitions/schemas/credentials/mockedKeyAuthSchema.json'
 import { FEATURE_FLAGS } from '../constants'
+import { PLUGIN_FORM_AGENT } from './free-form/agent/context'
 
 const baseConfigKonnect: KonnectPluginFormConfig = {
   app: 'konnect',
@@ -1445,6 +1446,86 @@ describe('<PluginForm />', () => {
 
       cy.getTestId('plugin-create-form-submit').click()
       cy.wait('@createPlugin')
+    })
+
+    describe('WebMCP tools', () => {
+      const validateUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/schemas/plugins/validate`
+      let tools: Map<string, { execute: (input: Record<string, unknown>) => Promise<any> }>
+
+      beforeEach(() => {
+        tools = new Map()
+        Object.defineProperty(document, 'modelContext', {
+          configurable: true,
+          value: {
+            registerTool: (tool: any, { signal }: { signal: AbortSignal }) => {
+              tools.set(tool.name, tool)
+              signal.addEventListener('abort', () => tools.delete(tool.name))
+            },
+          },
+        })
+      })
+
+      afterEach(() => {
+        delete (document as any).modelContext
+      })
+
+      const mountCors = () => {
+        interceptKonnectSchema()
+        cy.mount(PluginForm, {
+          props: {
+            config: baseConfigKonnect,
+            pluginType: 'cors',
+          },
+          global: { provide: { [PLUGIN_FORM_AGENT as symbol]: {} } },
+          router,
+        })
+        cy.wait('@getPluginSchema')
+        cy.get('.kong-ui-entities-plugin-form-container').should('be.visible')
+      }
+
+      const execute = (name: string, input: Record<string, unknown> = {}) =>
+        cy.then(() => tools.get(`kong_plugin_form.${name}`)!.execute(input))
+
+      it('fills the form', () => {
+        mountCors()
+
+        execute('set_fields', { patches: [{ path: 'instance_name', value: 'agent-cors' }] })
+          .should('deep.equal', { ok: true, applied: ['instance_name'] })
+        cy.getTestId('ff-instance_name').should('have.value', 'agent-cors')
+      })
+
+      it('validates the plugin with Konnect, sending what saving would send', () => {
+        cy.intercept('POST', validateUrl, { statusCode: 200, body: { message: 'schema validation successful' } }).as('validatePlugin')
+        mountCors()
+        cy.getTestId('ff-instance_name').type('my-cors')
+
+        execute('validate').should('deep.equal', { ok: true, valid: true, errors: [] })
+        cy.wait('@validatePlugin').its('request.body').should('include', { name: 'cors', instance_name: 'my-cors' })
+      })
+
+      it('returns the field errors of a failed validation', () => {
+        cy.intercept('POST', validateUrl, {
+          statusCode: 400,
+          body: {
+            code: 3,
+            message: 'validation errors',
+            details: [
+              { type: 'ERROR_TYPE_FIELD', field: 'config.max_age', messages: ['value must be greater than 0'] },
+              { type: 'ERROR_TYPE_ENTITY', messages: ['the plugin is invalid'] },
+            ],
+          },
+        })
+        mountCors()
+
+        execute('validate').should('deep.equal', {
+          ok: true,
+          valid: false,
+          errors: [
+            { path: 'config.max_age', message: 'value must be greater than 0' },
+            { path: '', message: 'the plugin is invalid' },
+          ],
+        })
+      })
     })
 
     describe('field errors', () => {

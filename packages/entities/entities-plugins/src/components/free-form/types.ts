@@ -252,6 +252,16 @@ export type PluginFormConfig = (ComponentBasedConfig | RuleBasedConfig) & {
    * off for a form that can't show them there, and it shows one message instead.
    */
   fieldErrors?: boolean
+  /**
+   * The WebMCP tools of the form, for browser agents (see `agent/`).
+   */
+  agentTools?: {
+    /**
+     * Registers no tools, for a form whose state the tools can't reach, e.g. one
+     * edited outside the form's fields
+     */
+    disabled?: boolean
+  }
 }
 
 export interface AutofillSlotProps {
