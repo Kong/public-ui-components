@@ -28,6 +28,7 @@ jobs:
     outputs:
       filter: ${{steps.changed_packages.outputs.filter}}
       componentTestMatrix: ${{steps.changed_packages.outputs.componentTestMatrix}}
+      browserTestMatrix: ${{steps.changed_packages.outputs.browserTestMatrix}}
 
     steps:
       # if previous run did create comment with the reference to PR preview package
@@ -200,7 +201,6 @@ jobs:
           # `...{<path>}...` selects the package together with its dependencies and dependents
           buildFilter=$(selectors '...{./' '}...' "${changedPkgs[@]}")
           unitTestFilter=$(selectors './' '' "${unitTestPkgs[@]}")
-          browserTestFilter=$(selectors './' '' "${browserTestPkgs[@]}")
 
           # One package is one job as long as it stays within the spec budget. Bigger packages
           # are split, so a single package can no longer monopolise the critical path.
@@ -213,8 +213,15 @@ jobs:
           echo "filter=${filter}"
           echo "buildFilter=${buildFilter}"
           echo "unitTestFilter=${unitTestFilter}"
-          echo "browserTestFilter=${browserTestFilter}"
           echo "componentTestMatrix=${componentTestMatrix}"
+
+          # Vitest Browser Mode specs run in their own jobs too, sharded per package.
+          # See scripts/browserTestMatrix.mjs for the splitting rules.
+          browserTestMatrix=""
+          if [[ ${#browserTestPkgs[@]} -gt 0 ]]; then
+            browserTestMatrix=$(node scripts/browserTestMatrix.mjs "${browserTestPkgs[@]}")
+          fi
+          echo "browserTestMatrix=${browserTestMatrix}"
 
           # this is to pass to `pnpm` to run a command on all changed packages
           echo "filter=${filter}" >> $GITHUB_OUTPUT
@@ -225,8 +232,8 @@ jobs:
           # this is changed packages that do have unit tests - to be passed to `pnpm`
           echo "unitTestFilter=${unitTestFilter}" >> $GITHUB_OUTPUT
 
-          # changed packages that do have Vitest Browser Mode component tests - to be passed to `pnpm`
-          echo "browserTestFilter=${browserTestFilter}" >> $GITHUB_OUTPUT
+          # Vitest Browser Mode component tests in the format json.parse understands
+          echo "browserTestMatrix=${browserTestMatrix}" >> $GITHUB_OUTPUT
 
           # this is component tests in the format json.parse understands
           echo "componentTestMatrix=${componentTestMatrix}" >> $GITHUB_OUTPUT
@@ -325,16 +332,6 @@ jobs:
           PNPM_FILTER: ${{ steps.changed_packages.outputs.unitTestFilter }}
         run: pnpm --fail-if-no-match --parallel --stream $PNPM_FILTER run test:unit
 
-      - name: Install Playwright Chromium
-        if: ${{ steps.changed_packages.outputs.browserTestFilter != '' }}
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Run Browser Component Tests
-        if: ${{ steps.changed_packages.outputs.browserTestFilter != '' }}
-        env:
-          PNPM_FILTER: ${{ steps.changed_packages.outputs.browserTestFilter }}
-        run: pnpm --fail-if-no-match --stream $PNPM_FILTER run test:browser
-
       - name: Save Build Artifacts
         if: ${{ steps.changed_packages.outputs.filter != '' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -389,9 +386,53 @@ jobs:
             cypress/screenshots/
 
 
+  browser-tests:
+    name: Browser tests (${{ matrix.container.name }})
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: ${{ needs.build.outputs.browserTestMatrix != '' }}
+    timeout-minutes: 20
+    continue-on-error: false
+    strategy:
+      fail-fast: false
+      matrix:
+        container: ${{ fromJSON(needs.build.outputs.browserTestMatrix) }}
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PNPM with Dependencies
+        uses: ./.github/actions/setup-pnpm-with-dependencies/
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: package-dist-artifacts
+          path: packages/
+
+      - name: Run Browser Tests
+        env:
+          PACKAGE_PATH: ${{ matrix.container.path }}
+          SHARD: ${{ matrix.container.shard }}
+        run: pnpm --fail-if-no-match --filter "./${PACKAGE_PATH}" run test:browser --shard="${SHARD}"
+
+      - name: Upload Browser Test Failures
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        continue-on-error: true
+        if: failure()
+        with:
+          name: browser-test-failures-${{ matrix.container.id }}
+          # Failure screenshots, see `screenshotDirectory` in vitest/browser/config.ts
+          path: ${{ matrix.container.path }}/node_modules/.vitest/screenshots/
+          include-hidden-files: true
+
   finish-test-and-publish:
     name: Collect Test Results And Publish
-    needs: [build, component-tests]
+    needs: [build, component-tests, browser-tests]
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 20
