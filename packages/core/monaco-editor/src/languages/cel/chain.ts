@@ -75,11 +75,12 @@ export const decodeCelString = (body: string, quote: string) => {
   }
 }
 
-const STRING_KEY = /^(["'])((?:\\.|(?!\1)[^\\])*)\1$/
+// A string literal key; a raw one (`r"a\b"`) keeps its body as written.
+const STRING_KEY = /^([rR]?)(["'])((?:\\.|(?!\2)[^\\])*)\2$/
 
 const getCelIndexKey = (written: string): CelIndexKey => {
   const string = written.match(STRING_KEY)
-  const value = string ? decodeCelString(string[2], string[1]) : undefined
+  const value = string ? (string[1] ? string[3] : decodeCelString(string[3], string[2])) : undefined
   if (value !== undefined) return { kind: 'string', value }
   if (/^\d+$/.test(written)) return { kind: 'int', value: Number(written) }
   return { kind: 'expression' }

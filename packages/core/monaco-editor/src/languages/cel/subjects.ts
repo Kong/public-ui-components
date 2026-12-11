@@ -68,6 +68,8 @@ const indexKeys = (source: string, start: number, kind: CelKind) => {
   const code = maskCelLiterals(before)
   const bracket = skipCelSpaceBack(code, code.length)
   if (code[bracket - 1] !== '[') return
+  // Past a complete key, as in `principal.metadata["team" `, the index takes no other.
+  if (/\S/.test(before.slice(bracket))) return
   const chainStart = getCelChainStart(code, bracket - 1)
   if (chainStart === undefined) return
   const receiver = compactCelSource(before.slice(chainStart, bracket - 1))

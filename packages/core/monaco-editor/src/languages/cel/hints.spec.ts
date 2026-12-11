@@ -16,9 +16,9 @@ describe('getCelHint', () => {
       'principal.groups.exists(g, g.id == "x" && g.type == "group")',
       'has(principal.metadata.team) && principal.metadata.team == "ai"',
       'has(kong.ctx.shared.tier) && kong.ctx.shared.tier == "gold"',
-      'principal.metadata["any key"] == "a" || principal.metadata["team"] == "b"',
+      'principal.metadata["any key"] == "a" || (has(principal.metadata.team) && principal.metadata["team"] == "b")',
       'principal.groups[0].id == "a" && principal.groups.filter(g, g.type == "team")[0].type == "team"',
-      'kong.ctx.shared["tickets"][0].id == "x" && principal.groups[0]["id"] == "y"',
+      'has(kong.ctx.shared.tickets) && kong.ctx.shared["tickets"][0].id == "x" && principal.groups[0]["id"] == "y"',
       'default("gold" in consumer_group.names, false)',
       'plugins.key_auth.is_matched',
       '"consumers.id" == route.name // consumers here is text',
@@ -56,6 +56,8 @@ describe('getCelHint', () => {
     expect(getCelHint('principal.groups[0]["name"] == "x"', full)).toEqual({ kind: 'unknown-field', field: 'principal.groups[0].name' })
     expect(getCelHint('principal.groups.exists(g, g["name"] == "x")', full))
       .toEqual({ kind: 'unknown-member', field: 'g.name', base: 'g', type: '{ id, type }' })
+    // A raw string key is a literal too.
+    expect(getCelHint('principal.groups[0][r"name"] == "x"', full)).toEqual({ kind: 'unknown-field', field: 'principal.groups[0].name' })
     expect(getCelHint('principal.groups.filter(g, true)[0].name == "x"', full))
       .toEqual({ kind: 'unknown-field', field: 'principal.groups.filter(g,true)[0].name' })
   })
@@ -81,6 +83,9 @@ describe('getCelHint', () => {
   it('asks for has() before reading a key of kong.ctx.shared or principal.metadata', () => {
     expect(getCelHint('kong.ctx.shared.tier == "gold"', full)).toEqual({ kind: 'unguarded', field: 'kong.ctx.shared.tier' })
     expect(getCelHint('principal.metadata.team == "ai" && has(principal.metadata.org)', full)).toEqual({ kind: 'unguarded', field: 'principal.metadata.team' })
+    // An index reads the key as the dot does.
+    expect(getCelHint('kong.ctx.shared["tier"] == "gold"', full)).toEqual({ kind: 'unguarded', field: 'kong.ctx.shared.tier' })
+    expect(getCelHint('principal.metadata[ "team" ] == "ai"', full)).toEqual({ kind: 'unguarded', field: 'principal.metadata.team' })
   })
 
   it('rejects default() in an expressible field', () => {

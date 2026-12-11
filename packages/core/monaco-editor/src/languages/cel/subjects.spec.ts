@@ -126,6 +126,9 @@ describe('getCelSubjectSuggestions', () => {
     expect(suggest("principal.metadata['te|']").suggestions.map(s => s.insertText)).toEqual(["'team'"])
     // Right after `[`, before any quote.
     expect(suggest('principal.metadata[|]').suggestions.map(s => s.insertText)).toEqual(['"bad-key"', '"level"', '"tags"', '"team"'])
+    // Past a complete key, the index takes no other.
+    expect(suggest('principal.metadata[ "team" |]').suggestions).toEqual([])
+    expect(suggest('principal.metadata["team"|]').suggestions).toEqual([])
   })
 
   it('offers the fields of a strict object inside its index, and nothing for an open map without known keys', () => {

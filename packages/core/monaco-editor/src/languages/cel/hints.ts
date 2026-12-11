@@ -111,6 +111,11 @@ export function* getCelDiagnostics(expression: string, kind: CelKind): Generator
         if ((type.kind === 'map' && type.dotted) || (type.kind === 'record' && type.namespace)) {
           yield { hint: { kind: 'dotted-index', field: base, ...key ? { expected: `${base}.${key}` } : {} }, range: { start: step.start, end: step.end } }
         }
+        // An index reads a key of a guarded map as the dot does, so it needs the same check.
+        // A key a dot cannot select has no `has()` form, so it is left alone.
+        if (!local && type.kind === 'map' && type.guarded && key && !/\bhas\s*\(\s*$/.test(before) && !guarded.has(`${base}.${key}`)) {
+          yield { hint: { kind: 'unguarded', field: `${base}.${key}` }, range: { start: step.keyStart, end: step.keyEnd } }
+        }
         const member = getCelIndexedType(type, step.key)
         if (!member) break
         type = member
