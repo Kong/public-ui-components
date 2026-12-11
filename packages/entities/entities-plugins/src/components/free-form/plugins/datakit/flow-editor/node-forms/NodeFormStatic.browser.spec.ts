@@ -1,4 +1,5 @@
 import { defineComponent, h } from 'vue'
+import { describe, expect, it } from 'vitest'
 import { Form } from '@kong-ui-public/freeform'
 
 import NodeFormStatic from './NodeFormStatic.vue'
@@ -9,7 +10,7 @@ import { DATAKIT_PLUGIN_SCHEMA } from '../../test-utils/schema'
 
 import type { DatakitPluginData, NodeName } from '../../types'
 
-function mountStaticForm(values: Record<string, unknown>) {
+async function mountStaticForm(values: Record<string, unknown>) {
   const pluginData = {
     config: { nodes: [{ name: 'STATIC', type: 'static', values }] },
   } as DatakitPluginData
@@ -26,26 +27,26 @@ function mountStaticForm(values: Record<string, unknown>) {
   return mountWithStore(Wrapper, { pluginData })
 }
 
-const valueInput = (index: number) => cy.get(`[data-testid="ff-value-values.${index}"]`)
-
 describe('<NodeFormStatic />', () => {
-  it('keeps the types of values that were not edited', () => {
-    mountStaticForm({ CODE: '123', FLAG: 'true', NAME: 'x' }).then((store) => {
-      valueInput(2).clear().type('y').blur()
+  it('keeps the types of values that were not edited', async () => {
+    const { screen, store } = await mountStaticForm({ CODE: '123', FLAG: 'true', NAME: 'x' })
+    const input = screen.getByTestId('ff-value-values.2')
 
-      cy.wrap(store).should(() => {
-        expect(store.toConfigNodes()[0]).to.have.deep.property('values', { CODE: '123', FLAG: 'true', NAME: 'y' })
-      })
-    })
+    await input.clear()
+    await input.fill('y')
+    input.element().blur()
+
+    await expect.poll(() => store.toConfigNodes()[0]).toHaveProperty('values', { CODE: '123', FLAG: 'true', NAME: 'y' })
   })
 
-  it('parses the edited value from its text', () => {
-    mountStaticForm({ COUNT: 'x' }).then((store) => {
-      valueInput(0).clear().type('42').blur()
+  it('parses the edited value from its text', async () => {
+    const { screen, store } = await mountStaticForm({ COUNT: 'x' })
+    const input = screen.getByTestId('ff-value-values.0')
 
-      cy.wrap(store).should(() => {
-        expect(store.toConfigNodes()[0]).to.have.deep.property('values', { COUNT: 42 })
-      })
-    })
+    await input.clear()
+    await input.fill('42')
+    input.element().blur()
+
+    await expect.poll(() => store.toConfigNodes()[0]).toHaveProperty('values', { COUNT: 42 })
   })
 })
