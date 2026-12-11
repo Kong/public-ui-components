@@ -234,6 +234,8 @@ import CredentialConfigurationForm from './CredentialConfigurationForm.vue'
 import PluginEntityForm from './PluginEntityForm.vue'
 import PluginFormActionsWrapper from './PluginFormActionsWrapper.vue'
 import { usePluginFormFieldErrors } from './free-form/field-errors'
+import { PLUGIN_FORM_AGENT_VALIDATE } from './free-form/agent'
+import type { PluginFormValidateResult } from './free-form/agent'
 import { getPluginConfig } from './free-form/plugin-registry'
 import cloneDeep from 'lodash-es/cloneDeep'
 import isEqual from 'lodash-es/isEqual'
@@ -921,6 +923,34 @@ const saveFormData = async (): Promise<void> => {
   } finally {
     form.isReadonly = false
   }
+}
+
+/**
+ * Validates the plugin with Konnect the way saving it would, without saving it:
+ * the `validate` tool of the form's WebMCP tools (`usePluginFormAgentTools`)
+ */
+async function validateWithKonnect(): Promise<PluginFormValidateResult> {
+  const url = `${props.config.apiBaseUrl}${endpoints.form.konnect.pluginValidate}`
+    .replace(/{controlPlaneId}/gi, (props.config as KonnectPluginFormConfig).controlPlaneId || '')
+  const payload = JSON.parse(JSON.stringify(getRequestBody.value)) as Record<string, any>
+
+  try {
+    await axiosInstance.post(url, payload)
+    return { valid: true, errors: [] }
+  } catch (error: any) {
+    const errors = fieldErrors.parse(error?.response?.data, payload)
+    return {
+      valid: false,
+      errors: errors?.length
+        ? errors.map(({ path, message }) => ({ path, message }))
+        : [{ path: '', message: getMessageFromError(error) }],
+    }
+  }
+}
+
+// Only Konnect has a validation endpoint, and only for plugins
+if (props.config.app === 'konnect' && !treatAsCredential.value) {
+  provide(PLUGIN_FORM_AGENT_VALIDATE, validateWithKonnect)
 }
 
 // for fetching the plugin form schema
