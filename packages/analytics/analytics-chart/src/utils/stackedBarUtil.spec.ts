@@ -1,7 +1,9 @@
+import type { Chart } from 'chart.js'
 import type { Dataset, KChartData } from '../types'
+import type { BarChartData } from './stackedBarUtil'
 
 import { describe, expect, it } from 'vitest'
-import { toSparseBarData } from './stackedBarUtil'
+import { toSparseBarData, visibleBarTotals } from './stackedBarUtil'
 
 const dataset = (label: string, data: Array<number | null>, extra: Partial<Dataset> = {}) =>
   ({ label, data, rawDimension: label, ...extra }) as Dataset
@@ -90,5 +92,40 @@ describe('toSparseBarData', () => {
     toSparseBarData(groupBy, 'y')
 
     expect(groupBy.datasets[0].data).toEqual([300, null, null])
+  })
+})
+
+describe('visibleBarTotals', () => {
+  // Then-by: two routes split across three services, with a gap and a NaN
+  const thenBy = {
+    labels: ['svc-a', 'svc-b', 'svc-c'],
+    datasets: [
+      { label: 'route-1', data: [10, null, 5] },
+      { label: 'route-2', data: [20, 30, NaN] },
+    ],
+  } as BarChartData
+
+  const chartShowing = (visible: number[]) =>
+    ({ isDatasetVisible: (idx: number) => visible.includes(idx) }) as unknown as Chart
+
+  it('sums each label and the grand total across visible datasets', () => {
+    expect(visibleBarTotals(chartShowing([0, 1]), thenBy)).toEqual({
+      byLabelIndex: [30, 30, 5],
+      grandTotal: 65,
+    })
+  })
+
+  it('leaves hidden datasets out', () => {
+    expect(visibleBarTotals(chartShowing([1]), thenBy)).toEqual({
+      byLabelIndex: [20, 30, 0],
+      grandTotal: 50,
+    })
+  })
+
+  it('returns zeros when nothing is visible', () => {
+    expect(visibleBarTotals(chartShowing([]), thenBy)).toEqual({
+      byLabelIndex: [0, 0, 0],
+      grandTotal: 0,
+    })
   })
 })
