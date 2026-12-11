@@ -212,6 +212,26 @@ it('emits change', async () => {
 })
 ```
 
+Mock API requests with `mockRequest`, which replaces `cy.intercept` with a static response. It uses an [MSW](https://mswjs.io/) service worker, and the mocks only last for the current test. It returns the requests it answered, so you can wait for them or check what was sent:
+
+```ts
+import { expect, it } from 'vitest'
+import { mockRequest, renderComponent } from '@test-utils/browser'
+
+it('creates the entity', async () => {
+  const requests = await mockRequest({ method: 'post', url: '/us/kong-api/v2/entities', body: { id: 'entity-1' } })
+  const screen = await renderComponent(MyForm)
+
+  await screen.getByTestId('name-input').fill('kai')
+  await screen.getByTestId('submit').click()
+
+  await expect.poll(() => requests).toHaveLength(1)
+  expect(requests[0].body).toMatchObject({ name: 'kai' })
+})
+```
+
+For anything else, use the MSW worker directly: `network.use(http.get(url, resolver))`.
+
 Install Chromium once before the first run:
 
 ```sh

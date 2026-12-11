@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { playwright } from '@vitest/browser-playwright'
+import { msw } from 'msw/vite'
 import { mergeConfig } from 'vite'
 import type { PluginOption, UserConfig } from 'vite'
 
@@ -51,6 +52,10 @@ export const createBrowserTestConfig = (packageViteConfig: UserConfig, overrides
   delete viteConfig.server
 
   const browserConfig = mergeConfig(viteConfig, {
+    plugins: [
+      // Serves the MSW service worker script used by `network.ts`
+      msw({ mode: 'worker-only' }),
+    ],
     define: {
       // Same as the Cypress component test config
       'process.env.VSCODE_TEXTMATE_DEBUG': false,
