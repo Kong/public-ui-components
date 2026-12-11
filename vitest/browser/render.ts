@@ -5,19 +5,18 @@ import { render } from 'vitest-browser-vue'
 import type { App } from 'vue'
 import type { Router } from 'vue-router'
 import type { ComponentRenderOptions } from 'vitest-browser-vue'
-// TODO: move these fixtures here once the Cypress component tests are gone
-import defaultRouter from '../../cypress/fixtures/routes'
+// TODO: move this fixture here once the Cypress component tests are gone
 import RouterLink from '../../cypress/fixtures/RouterLink.vue'
 import { recordVueError } from './vue-errors'
 
 export type RenderComponentOptions = ComponentRenderOptions<any, Record<string, any>> & {
-  /** Use a real router. By default `<router-link>` is stubbed and a stub router is installed. */
+  /** Install a real router. By default no router is installed and `<router-link>` is stubbed. */
   router?: Router
 }
 
 /**
  * Render a component in the browser with the same globals as the Cypress `cy.mount` command:
- * Kongponents, a router (or a stubbed `<router-link>`), an isolated swrv cache, and no `<transition>`.
+ * Kongponents, a stubbed `<router-link>` (or the given router), an isolated swrv cache, and no `<transition>`.
  *
  * Returns the `vitest-browser-vue` render result, whose locators (`getByTestId`, `getByRole`, ...)
  * retry until they match when used with `expect.element()`.
@@ -41,7 +40,9 @@ export const renderComponent = <C>(component: C, options: RenderComponentOptions
         ...(global.plugins ?? []),
         {
           install(app: App) {
-            app.use(router ?? defaultRouter)
+            if (router) {
+              app.use(router)
+            }
             app.use(Kongponents)
             // Give every rendered component its own swrv cache, so one test can't be served stale data left by another
             provideSwrvCache(app)
