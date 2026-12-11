@@ -111,6 +111,8 @@
     "test:component:open": "BABEL_ENV=cypress cross-env FORCE_COLOR=1 cypress open --component -b chrome --project '../../../.'",
     "test:unit": "cross-env FORCE_COLOR=1 vitest run",
     "test:unit:open": "cross-env FORCE_COLOR=1 vitest --ui",
+    "test:browser": "cross-env FORCE_COLOR=1 vitest run -c vitest.browser.config.ts",
+    "test:browser:open": "cross-env FORCE_COLOR=1 VITEST_BROWSER_HEADLESS=false VITEST_BROWSER_UI=true vitest -c vitest.browser.config.ts",
     "install:pw": "playwright install chromium"
   },
   "repository": {

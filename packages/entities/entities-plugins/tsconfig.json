@@ -4,6 +4,9 @@
     "baseUrl": ".",
     "outDir": "dist",
     "declarationDir": "dist/types",
+    "paths": {
+      "@test-utils/browser": ["../../../vitest/browser/index.ts"]
+    },
     "types": [
       "node",
       "vite/client",

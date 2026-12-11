@@ -136,6 +136,8 @@ export default defineConfig({
     },
     include: ['**/src/**/*.spec.ts'],
     exclude: [
+      // Component specs that run in Vitest Browser Mode, see `vitest/browser/config.ts`
+      '**/*.browser.spec.ts',
       '**/dist/**',
       '**/__template__/**',
       '**/node_modules/**',
