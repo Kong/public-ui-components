@@ -44,7 +44,7 @@
     "monaco-editor": "^0.55.1",
     "vite-plugin-top-level-await": "^1.6.0",
     "vite-plugin-wasm": "^3.6.0",
-    "vue": "^3.5.43"
+    "vue": "^3.5.46"
   },
   "repository": {
     "type": "git",
@@ -73,6 +73,6 @@
     "@kong-ui-public/core": "workspace:^",
     "@kong-ui-public/i18n": "workspace:^",
     "@kong/icons": "^1.65.0",
-    "uuid": "^14.0.2"
+    "uuid": "^14.0.3"
   }
 }
