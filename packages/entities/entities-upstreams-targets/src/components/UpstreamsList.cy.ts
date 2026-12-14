@@ -879,8 +879,11 @@ describe('<UpstreamsList />', () => {
           .should('have.attr', 'placeholder', 'Filter by name')
           .type('upstream-1')
         cy.wait('@searchUpstreams').its('request.url').should((url: string) => {
-          expect(url).to.include(`${path}/search`)
-          expect(url).to.include('filter[name][contains]=')
+          // Parse instead of matching the raw string: the url builder re-serializes
+          // the url, so `filter[name][contains]` arrives percent-encoded
+          const { pathname, searchParams } = new URL(url)
+          expect(pathname.endsWith(`${path}/search`)).to.equal(true)
+          expect(searchParams.has('filter[name][contains]')).to.equal(true)
         })
       })
     })
