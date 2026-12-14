@@ -25,9 +25,8 @@
     "title": "Upstreams",
     "search": {
       "placeholder": {
-        "konnect": "Filter by name",
-        "exact": "Filter by exact name or ID",
-        "kongManager": "Filter by exact name or ID"
+        "name": "Filter by name",
+        "exact": "Filter by exact name or ID"
       }
     },
     "actions": {

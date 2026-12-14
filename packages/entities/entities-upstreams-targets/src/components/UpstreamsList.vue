@@ -324,12 +324,14 @@ const activeFetcherUrl = computed<string>(() => {
 
 const filterQuery = ref<string>('')
 const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['config']>(() => {
-  const isExactMatch = (props.config.app === 'konnect' || props.config.isExactMatch)
+  // EntityFilter's `isExactMatch` picks a single search input over the fuzzy filter form;
+  // whether the search is exact or by name is decided by `props.config.isExactMatch`
+  const useSingleInput = (props.config.app === 'konnect' || props.config.isExactMatch)
 
-  if (isExactMatch) {
+  if (useSingleInput) {
     return {
-      isExactMatch,
-      placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : props.config.app}`),
+      isExactMatch: useSingleInput,
+      placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : 'name'}`),
     } as ExactMatchFilterConfig
   }
 
@@ -337,7 +339,7 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   const filterFields: FilterFields = { name, slots }
 
   return {
-    isExactMatch,
+    isExactMatch: useSingleInput,
     fields: filterFields,
     schema: props.config.filterSchema,
   } as FuzzyMatchFilterConfig
