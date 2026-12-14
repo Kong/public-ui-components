@@ -3,7 +3,7 @@ import { color } from '@kong-ui-public/analytics-utilities/coordination'
 import type { Ref } from 'vue'
 import type { Dataset, KChartData, ExploreToDatasetDeps, DatasetLabel } from '../types'
 
-import { computed } from 'vue'
+import { computed, toRaw } from 'vue'
 import { parseISO } from 'date-fns'
 import { getCountryName } from '@kong-ui-public/analytics-utilities'
 import {
@@ -49,10 +49,11 @@ export const createZeroFilledTimeSeries = (startMs: number, endMs: number, stepM
   // to match those coming from druid which are rounded to the
   // nearest step size
   const ZERO_FILL_PADDING = 60 * 1000 // now - 60 seconds
-  const lastEndMs = Math.max(
-    ((endMs) - ZERO_FILL_PADDING),
-    Math.max(...(records || []).map(e => (new Date(e.timestamp).valueOf()))),
+  const latestRecordMs = (records || []).reduce(
+    (latest, e) => Math.max(latest, new Date(e.timestamp).valueOf()),
+    -Infinity,
   )
+  const lastEndMs = Math.max(endMs - ZERO_FILL_PADDING, latestRecordMs)
 
   const roundedStart = Math.floor((startMs - offsetMs) / stepMs) * stepMs + offsetMs
   const roundedEnd = Math.floor((lastEndMs - offsetMs) / stepMs) * stepMs + offsetMs + stepMs
@@ -71,7 +72,7 @@ export default function useExploreResultToTimeDataset(
   const chartData: Ref<KChartData> = computed(() => {
     try {
       if (exploreResult.value && 'meta' in exploreResult.value && 'data' in exploreResult.value) {
-        const records = exploreResult.value.data as AnalyticsExploreRecord[]
+        const records = toRaw(exploreResult.value.data) as AnalyticsExploreRecord[]
         const { display, metric_names: metricNames, metric_units: metricUnits, start, end } = exploreResult.value.meta
         const startMs = new Date(start).getTime()
         const endMs = new Date(end).getTime()

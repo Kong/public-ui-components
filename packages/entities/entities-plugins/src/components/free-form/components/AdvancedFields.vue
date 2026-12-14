@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { createI18n } from '@kong-ui-public/i18n'
-import RevealCollapse from './RevealCollapse.vue'
+import { RevealCollapse } from '@kong-ui-public/freeform'
 import english from '../../../locales/en.json'
 
 const { t } = createI18n<typeof english>('en-us', english)

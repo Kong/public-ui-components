@@ -67,15 +67,15 @@
         #after
       >
         <component
-          :is="autofillSlot"
-          v-if="autofillSlot && realShowVaultSecretPicker"
+          :is="vaultSecretPickerSlot"
+          v-if="vaultSecretPickerSlot && realShowVaultSecretPicker"
           :disabled="isDisabled"
           :schema="schema"
           :update="handleUpdate"
           :value="fieldValue ?? ''"
         />
         <KAlert
-          v-if="realShowVaultSecretPicker && !autofillSlot"
+          v-if="realShowVaultSecretPicker && !vaultSecretPickerSlot"
           appearance="warning"
           :data-testid="`ff-vault-secret-picker-warning-${field.path.value}`"
           :message="i18n.t('vault_picker.component_error')"
@@ -91,15 +91,15 @@
     <!-- block vault picker -->
     <template v-if="!inlineVaultPicker">
       <component
-        :is="autofillSlot"
-        v-if="autofillSlot && realShowVaultSecretPicker"
+        :is="vaultSecretPickerSlot"
+        v-if="vaultSecretPickerSlot && realShowVaultSecretPicker"
         :disabled="isDisabled"
         :schema="schema"
         :update="handleUpdate"
         :value="fieldValue ?? ''"
       />
       <KAlert
-        v-if="realShowVaultSecretPicker && !autofillSlot"
+        v-if="realShowVaultSecretPicker && !vaultSecretPickerSlot"
         appearance="warning"
         :data-testid="`ff-vault-secret-picker-warning-${field.path.value}`"
         :message="i18n.t('vault_picker.component_error')"
@@ -129,7 +129,7 @@
 
 <script setup lang="ts">
 import FieldErrors from './FieldErrors.vue'
-import { AUTOFILL_SLOT, type AutofillSlot } from '@kong-ui-public/forms'
+import { VAULT_SECRET_PICKER_SLOT, type VaultSecretPickerSlot } from '../vault-secret-picker'
 import { computed, inject, toRef, useAttrs } from 'vue'
 import type { InputProps, LabelAttributes } from '@kong/kongponents'
 import useI18n from '../composables/useI18n.ts'
@@ -215,7 +215,7 @@ const encrypted = computed(() => {
   return !!(field.schema?.value as StringFieldSchema).encrypted
 })
 
-const autofillSlot = inject<AutofillSlot | undefined>(AUTOFILL_SLOT, undefined)
+const vaultSecretPickerSlot = inject<VaultSecretPickerSlot | undefined>(VAULT_SECRET_PICKER_SLOT, undefined)
 
 const realShowVaultSecretPicker = computed(() => {
   if (showVaultSecretPicker !== undefined) {

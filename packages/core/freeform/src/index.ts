@@ -20,6 +20,8 @@ export { default as CelField } from './components/CelField.vue'
 export { default as EntityChecksAlert } from './components/EntityChecksAlert.vue'
 export { default as SlideTransition } from './components/SlideTransition.vue'
 export { default as FieldErrors } from './components/FieldErrors.vue'
+export { default as RevealTabs } from './components/RevealTabs.vue'
+export { default as RevealCollapse } from './components/RevealCollapse.vue'
 
 export * from './composables'
 export * from './form-schema'

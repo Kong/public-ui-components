@@ -1267,7 +1267,6 @@ describe('<ConsumerList />', () => {
       app: 'konnect',
       controlPlaneId: '1234-abcd-ilove-cats',
       apiBaseUrl: '/us/kong-api',
-      isExactMatch: false,
       createRoute: 'create-consumer',
       getViewRoute: () => 'view-consumer',
       getEditRoute: () => 'edit-consumer',
@@ -1333,7 +1332,15 @@ describe('<ConsumerList />', () => {
 
       cy.wait('@getWithWorkspace')
       cy.get('.kong-ui-entity-filter-input input').type('consumer.1')
-      cy.wait('@searchWithWorkspace').its('request.url').should('include', '/consumers/search')
+      cy.wait('@searchWithWorkspace').its('request.url').then((url) => {
+        // KSearch pages with `size` + `offset`; it ignores `page[size]`/`page[number]`
+        const { pathname, searchParams } = new URL(url)
+        expect(pathname.endsWith('/consumers/search')).to.equal(true)
+        expect(searchParams.has('filter[name][contains]')).to.equal(true)
+        expect(Number(searchParams.get('size'))).to.be.greaterThan(0)
+        expect(searchParams.has('page[size]')).to.equal(false)
+        expect(searchParams.has('page[number]')).to.equal(false)
+      })
     })
 
     it('uses non-default workspace name in fetch URL', () => {

@@ -13,45 +13,65 @@
       </KExternalLink>
     </div>
 
-    <div
-      class="oidc-auth-mode-radio-group"
-      data-testid="oidc-auth-mode-radio-group"
+    <!--
+      The mode decides `config.principals`, e.g. its directory, which the form sets and
+      no control shows, so the errors of the record and of the directory show here
+    -->
+    <FieldControl
+      v-slot="{ ownErrors: principalsErrors }"
+      name="config.principals"
     >
-      <KRadio
-        v-model="selectedMode"
-        card
-        card-orientation="horizontal"
-        data-testid="oidc-auth-mode-kong-identity"
-        :selected-value="MODE_KONG_IDENTITY"
+      <FieldControl
+        v-slot="{ ownErrors: directoryErrors }"
+        name="directory"
       >
-        <div class="auth-mode-card-content">
-          <KeyIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
-          <div class="auth-mode-card-label">
-            {{ t('plugins.free-form.openid-connect.principals.kong_identity_label') }}
+        <div class="oidc-auth-mode">
+          <div
+            class="oidc-auth-mode-radio-group"
+            data-testid="oidc-auth-mode-radio-group"
+          >
+            <KRadio
+              v-model="selectedMode"
+              card
+              card-orientation="horizontal"
+              data-testid="oidc-auth-mode-kong-identity"
+              :selected-value="MODE_KONG_IDENTITY"
+            >
+              <div class="auth-mode-card-content">
+                <KeyIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
+                <div class="auth-mode-card-label">
+                  {{ t('plugins.free-form.openid-connect.principals.kong_identity_label') }}
+                </div>
+                <div class="auth-mode-card-description">
+                  {{ kongIdentityDescription }}
+                </div>
+              </div>
+            </KRadio>
+            <KRadio
+              v-model="selectedMode"
+              card
+              card-orientation="horizontal"
+              data-testid="oidc-auth-mode-external"
+              :selected-value="MODE_EXTERNAL"
+            >
+              <div class="auth-mode-card-content">
+                <WorldIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
+                <div class="auth-mode-card-label">
+                  {{ t('plugins.free-form.openid-connect.principals.external_label') }}
+                </div>
+                <div class="auth-mode-card-description">
+                  {{ t('plugins.free-form.openid-connect.principals.external_description') }}
+                </div>
+              </div>
+            </KRadio>
           </div>
-          <div class="auth-mode-card-description">
-            {{ kongIdentityDescription }}
-          </div>
+          <FieldErrors
+            :errors="[...principalsErrors, ...directoryErrors]"
+            path="config.principals"
+          />
         </div>
-      </KRadio>
-      <KRadio
-        v-model="selectedMode"
-        card
-        card-orientation="horizontal"
-        data-testid="oidc-auth-mode-external"
-        :selected-value="MODE_EXTERNAL"
-      >
-        <div class="auth-mode-card-content">
-          <WorldIcon :size="`var(--kui-icon-size-40, ${KUI_ICON_SIZE_40})`" />
-          <div class="auth-mode-card-label">
-            {{ t('plugins.free-form.openid-connect.principals.external_label') }}
-          </div>
-          <div class="auth-mode-card-description">
-            {{ t('plugins.free-form.openid-connect.principals.external_description') }}
-          </div>
-        </div>
-      </KRadio>
-    </div>
+      </FieldControl>
+    </FieldControl>
 
     <!-- While the first directory/principals lookup is in flight, show a skeleton in place of
          the guide (cold fetch only — cached refreshes stay silent). -->
@@ -94,57 +114,67 @@
     </div>
 
     <template v-if="selectedMode === MODE_KONG_IDENTITY">
-      <KSelect
-        v-if="hasAuthServersAccess"
-        class="principals-directory-select"
-        data-testid="principals-directory-select"
-        enable-filtering
-        :items="kongIdentityServerItems"
-        :label="t('plugins.free-form.openid-connect.principals.auth_server.label')"
-        :label-attributes="{
-          info: t('plugins.free-form.openid-connect.principals.auth_server.info'),
-          tooltipAttributes: { maxWidth: '300' },
-        }"
-        :loading="kongIdentityServersLoading"
-        :model-value="selectedServer?.id"
-        :placeholder="t('plugins.free-form.openid-connect.principals.auth_server.placeholder')"
-        required
-        @update:model-value="handleServerChange"
+      <!-- Picks `config.issuer`: the field a reveal of it lands on, and that shows its errors -->
+      <FieldControl
+        v-slot="{ error, errorMessage }"
+        name="config.issuer"
       >
-        <template
-          v-if="canCreateAuthServer"
-          #dropdown-footer-text
+        <KSelect
+          v-if="hasAuthServersAccess"
+          class="principals-directory-select"
+          data-testid="principals-directory-select"
+          enable-filtering
+          :error="error"
+          :help="errorMessage || undefined"
+          :items="kongIdentityServerItems"
+          :label="t('plugins.free-form.openid-connect.principals.auth_server.label')"
+          :label-attributes="{
+            info: t('plugins.free-form.openid-connect.principals.auth_server.info'),
+            tooltipAttributes: { maxWidth: '300' },
+          }"
+          :loading="kongIdentityServersLoading"
+          :model-value="selectedServer?.id"
+          :placeholder="t('plugins.free-form.openid-connect.principals.auth_server.placeholder')"
+          required
+          @update:model-value="handleServerChange"
         >
-          <button
-            class="create-action"
-            data-testid="create-auth-server-action"
-            type="button"
-            @click.stop="leavePromptType = 'authServer'"
+          <template
+            v-if="canCreateAuthServer"
+            #dropdown-footer-text
           >
-            <AddIcon :size="`var(--kui-icon-size-20, ${KUI_ICON_SIZE_20})`" />
-            <div class="create-action-content">
-              <span>{{ t('plugins.free-form.openid-connect.principals.auth_server.create') }}</span>
-              <div class="create-action-hint">
-                {{ t('plugins.free-form.openid-connect.principals.auth_server.create_hint') }}
+            <button
+              class="create-action"
+              data-testid="create-auth-server-action"
+              type="button"
+              @click.stop="leavePromptType = 'authServer'"
+            >
+              <AddIcon :size="`var(--kui-icon-size-20, ${KUI_ICON_SIZE_20})`" />
+              <div class="create-action-content">
+                <span>{{ t('plugins.free-form.openid-connect.principals.auth_server.create') }}</span>
+                <div class="create-action-hint">
+                  {{ t('plugins.free-form.openid-connect.principals.auth_server.create_hint') }}
+                </div>
               </div>
-            </div>
-          </button>
-        </template>
-      </KSelect>
-      <KInput
-        v-else
-        data-testid="kong-identity-issuer-input"
-        :help="t('plugins.free-form.openid-connect.principals.auth_server.no_access_help')"
-        :label="t('plugins.free-form.openid-connect.principals.auth_server.label')"
-        :label-attributes="{
-          info: t('plugins.free-form.openid-connect.principals.auth_server.info'),
-          tooltipAttributes: { maxWidth: '300' },
-        }"
-        :model-value="issuer ?? undefined"
-        :placeholder="t('plugins.free-form.openid-connect.principals.auth_server.issuer_placeholder')"
-        required
-        @update:model-value="issuer = $event"
-      />
+            </button>
+          </template>
+        </KSelect>
+        <KInput
+          v-else
+          data-testid="kong-identity-issuer-input"
+          :error="error"
+          :error-message="errorMessage"
+          :help="t('plugins.free-form.openid-connect.principals.auth_server.no_access_help')"
+          :label="t('plugins.free-form.openid-connect.principals.auth_server.label')"
+          :label-attributes="{
+            info: t('plugins.free-form.openid-connect.principals.auth_server.info'),
+            tooltipAttributes: { maxWidth: '300' },
+          }"
+          :model-value="issuer ?? undefined"
+          :placeholder="t('plugins.free-form.openid-connect.principals.auth_server.issuer_placeholder')"
+          required
+          @update:model-value="issuer = $event"
+        />
+      </FieldControl>
 
       <div
         v-for="(clientId, index) in clientIds"
@@ -152,62 +182,78 @@
         class="client-row"
         :class="{ 'client-row-with-label': index === 0 }"
       >
-        <KInput
-          v-if="!hasAuthServersAccess"
-          autocomplete="new-password"
-          class="principals-client-select"
-          data-testid="principals-client-id-input"
-          :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.label') : undefined"
-          :model-value="clientId ?? undefined"
-          :placeholder="t('plugins.free-form.openid-connect.principals.client.id_placeholder')"
-          @update:model-value="handleClientChange(index, $event)"
-        />
-        <KSelect
-          v-else
-          class="principals-client-select"
-          data-testid="principals-client-select"
-          :disabled="!selectedServer"
-          enable-filtering
-          :items="getClientItemsForRow(index)"
-          :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.label') : undefined"
-          :loading="clientsLoading"
-          :model-value="clientId ?? undefined"
-          :placeholder="t('plugins.free-form.openid-connect.principals.client.placeholder')"
-          @update:model-value="handleClientChange(index, $event)"
+        <FieldControl
+          v-slot="{ error, errorMessage }"
+          :name="`config.client_id.${index}`"
         >
-          <template
-            v-if="canCreateAuthServerClient"
-            #dropdown-footer-text
-          >
-            <button
-              class="create-action"
-              data-testid="create-client-action"
-              type="button"
-              @click.stop="leavePromptType = 'client'"
-            >
-              <AddIcon :size="`var(--kui-icon-size-20, ${KUI_ICON_SIZE_20})`" />
-              <div class="create-action-content">
-                <span>{{ t('plugins.free-form.openid-connect.principals.client.create') }}</span>
-                <div class="create-action-hint">
-                  {{ t('plugins.free-form.openid-connect.principals.client.create_hint') }}
-                </div>
-              </div>
-            </button>
-          </template>
-        </KSelect>
-        <div class="principals-client-secret-wrapper">
-          <component
-            :is="useSecretInput ? SecretInput : KInput"
+          <KInput
+            v-if="!hasAuthServersAccess"
             autocomplete="new-password"
-            class="principals-client-secret"
-            data-testid="principals-client-secret"
-            :disabled="hasAuthServersAccess && !selectedServer"
-            :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.secret_label') : undefined"
-            :model-value="clientSecrets[index] ?? undefined"
-            :placeholder="t('plugins.free-form.openid-connect.principals.client.secret_placeholder')"
-            v-bind="useSecretInput ? {} : { showPasswordMaskToggle: true, type: 'password' }"
-            @update:model-value="handleClientSecretChange(index, $event)"
+            class="principals-client-select"
+            data-testid="principals-client-id-input"
+            :error="error"
+            :error-message="errorMessage"
+            :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.label') : undefined"
+            :model-value="clientId ?? undefined"
+            :placeholder="t('plugins.free-form.openid-connect.principals.client.id_placeholder')"
+            @update:model-value="handleClientChange(index, $event)"
           />
+          <KSelect
+            v-else
+            class="principals-client-select"
+            data-testid="principals-client-select"
+            :disabled="!selectedServer"
+            enable-filtering
+            :error="error"
+            :help="errorMessage || undefined"
+            :items="getClientItemsForRow(index)"
+            :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.label') : undefined"
+            :loading="clientsLoading"
+            :model-value="clientId ?? undefined"
+            :placeholder="t('plugins.free-form.openid-connect.principals.client.placeholder')"
+            @update:model-value="handleClientChange(index, $event)"
+          >
+            <template
+              v-if="canCreateAuthServerClient"
+              #dropdown-footer-text
+            >
+              <button
+                class="create-action"
+                data-testid="create-client-action"
+                type="button"
+                @click.stop="leavePromptType = 'client'"
+              >
+                <AddIcon :size="`var(--kui-icon-size-20, ${KUI_ICON_SIZE_20})`" />
+                <div class="create-action-content">
+                  <span>{{ t('plugins.free-form.openid-connect.principals.client.create') }}</span>
+                  <div class="create-action-hint">
+                    {{ t('plugins.free-form.openid-connect.principals.client.create_hint') }}
+                  </div>
+                </div>
+              </button>
+            </template>
+          </KSelect>
+        </FieldControl>
+        <div class="principals-client-secret-wrapper">
+          <FieldControl
+            v-slot="{ error, errorMessage }"
+            :name="`config.client_secret.${index}`"
+          >
+            <component
+              :is="useSecretInput ? SecretInput : KInput"
+              autocomplete="new-password"
+              class="principals-client-secret"
+              data-testid="principals-client-secret"
+              :disabled="hasAuthServersAccess && !selectedServer"
+              :error="error"
+              :error-message="errorMessage"
+              :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.secret_label') : undefined"
+              :model-value="clientSecrets[index] ?? undefined"
+              :placeholder="t('plugins.free-form.openid-connect.principals.client.secret_placeholder')"
+              v-bind="useSecretInput ? {} : { showPasswordMaskToggle: true, type: 'password' }"
+              @update:model-value="handleClientSecretChange(index, $event)"
+            />
+          </FieldControl>
           <component
             :is="autofillSlot"
             v-if="autofillSlot"
@@ -258,62 +304,76 @@
         class="client-row"
         :class="{ 'client-row-with-label': index === 0 }"
       >
-        <div class="external-client-field">
-          <KInput
-            autocomplete="new-password"
-            class="external-client-input"
-            data-testid="external-client-id"
-            :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.id_label') : undefined"
-            :model-value="clientId ?? undefined"
-            :placeholder="t('plugins.free-form.openid-connect.principals.client.id_placeholder')"
-            @update:model-value="handleClientChange(index, $event)"
-          >
-            <!-- Schema help text is markdown-rendered, sanitized HTML — render it via the
-                 label tooltip slot (labelAttributes.info is plain-text only). -->
-            <template
-              v-if="index === 0 && clientIdInfo"
-              #label-tooltip
+        <FieldControl
+          v-slot="{ error, errorMessage }"
+          :name="`config.client_id.${index}`"
+        >
+          <div class="external-client-field">
+            <KInput
+              autocomplete="new-password"
+              class="external-client-input"
+              data-testid="external-client-id"
+              :error="error"
+              :error-message="errorMessage"
+              :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.id_label') : undefined"
+              :model-value="clientId ?? undefined"
+              :placeholder="t('plugins.free-form.openid-connect.principals.client.id_placeholder')"
+              @update:model-value="handleClientChange(index, $event)"
             >
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <div v-html="clientIdInfo" />
-            </template>
-          </KInput>
-          <component
-            :is="autofillSlot"
-            v-if="autofillSlot"
-            :schema="{ model: 'config-client_id', referenceable: true }"
-            :update="(val: string) => handleClientChange(index, val)"
-            :value="clientId"
-          />
-        </div>
-        <div class="external-client-field">
-          <component
-            :is="useSecretInput ? SecretInput : KInput"
-            autocomplete="new-password"
-            class="external-client-input"
-            data-testid="external-client-secret"
-            :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.secret_label') : undefined"
-            :model-value="clientSecrets[index] ?? undefined"
-            :placeholder="t('plugins.free-form.openid-connect.principals.client.secret_placeholder')"
-            v-bind="useSecretInput ? {} : { showPasswordMaskToggle: true, type: 'password' }"
-            @update:model-value="handleClientSecretChange(index, $event)"
-          >
-            <template
-              v-if="index === 0 && clientSecretInfo"
-              #label-tooltip
+              <!-- Schema help text is markdown-rendered, sanitized HTML — render it via the
+                   label tooltip slot (labelAttributes.info is plain-text only). -->
+              <template
+                v-if="index === 0 && clientIdInfo"
+                #label-tooltip
+              >
+                <!-- eslint-disable-next-line vue/no-v-html -->
+                <div v-html="clientIdInfo" />
+              </template>
+            </KInput>
+            <component
+              :is="autofillSlot"
+              v-if="autofillSlot"
+              :schema="{ model: 'config-client_id', referenceable: true }"
+              :update="(val: string) => handleClientChange(index, val)"
+              :value="clientId"
+            />
+          </div>
+        </FieldControl>
+        <FieldControl
+          v-slot="{ error, errorMessage }"
+          :name="`config.client_secret.${index}`"
+        >
+          <div class="external-client-field">
+            <component
+              :is="useSecretInput ? SecretInput : KInput"
+              autocomplete="new-password"
+              class="external-client-input"
+              data-testid="external-client-secret"
+              :error="error"
+              :error-message="errorMessage"
+              :label="index === 0 ? t('plugins.free-form.openid-connect.principals.client.secret_label') : undefined"
+              :model-value="clientSecrets[index] ?? undefined"
+              :placeholder="t('plugins.free-form.openid-connect.principals.client.secret_placeholder')"
+              v-bind="useSecretInput ? {} : { showPasswordMaskToggle: true, type: 'password' }"
+              @update:model-value="handleClientSecretChange(index, $event)"
             >
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <div v-html="clientSecretInfo" />
-            </template>
-          </component>
-          <component
-            :is="autofillSlot"
-            v-if="autofillSlot"
-            :schema="{ model: 'config-client_secret', referenceable: true }"
-            :update="(val: string) => handleClientSecretChange(index, val)"
-            :value="clientSecrets[index]"
-          />
-        </div>
+              <template
+                v-if="index === 0 && clientSecretInfo"
+                #label-tooltip
+              >
+                <!-- eslint-disable-next-line vue/no-v-html -->
+                <div v-html="clientSecretInfo" />
+              </template>
+            </component>
+            <component
+              :is="autofillSlot"
+              v-if="autofillSlot"
+              :schema="{ model: 'config-client_secret', referenceable: true }"
+              :update="(val: string) => handleClientSecretChange(index, val)"
+              :value="clientSecrets[index]"
+            />
+          </div>
+        </FieldControl>
         <button
           :aria-label="t('plugins.free-form.openid-connect.principals.client.remove')"
           class="remove-client-btn"
@@ -401,6 +461,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { KButton, KExternalLink, KInput, KPrompt, KRadio, KSelect, KSkeleton } from '@kong/kongponents'
+import FieldControl from '../../components/FieldControl.vue'
 import { AddIcon, BookIcon, CloseIcon, KeyIcon, WorldIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_20, KUI_ICON_SIZE_30, KUI_ICON_SIZE_40 } from '@kong/design-tokens'
 import { AUTOFILL_SLOT, FORMS_CONFIG } from '../../const'
@@ -410,7 +471,7 @@ import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
 import useI18n from '../../../../composables/useI18n'
 import { USE_SECRET_INPUT_KEY } from '../../../../constants'
-import { Field, useFormShared } from '@kong-ui-public/freeform'
+import { Field, FieldErrors, useFormShared } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
 import { usePluginContext } from '../../plugin-context'
 import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
@@ -471,22 +532,22 @@ const isEditing = computed(() => isEditingRef?.value ?? false)
 // Read/write formData directly instead of useFormData(): the latter provides its own
 // field path to descendants, which would corrupt relative path resolution for the
 // `<Field name="config.issuer">` and slot content rendered below this component.
-const { formData, getLabelAttributes, getEmptyOrDefault, getEmptyValue, getSchema, getDefault, getFieldVersionInfo, isSchemaDefaulted } = useFormShared<FreeFormPluginData<OidcConfigSubset>>()
+const { formData, getLabelAttributes, getEmptyOrDefault, getEmptyValue, getSchema, getDefault, getFieldVersionInfo, isSchemaDefaulted, onArrayItemRemoved } = useFormShared<FreeFormPluginData<OidcConfigSubset>>()
 
 // `config.principals.jit` is a required record, so the form always submits one with
-// `all_claims` prefilled: sharing every token claim is the intended starting point and
-// the user narrows it down by unchecking.
+// `all_claims` prefilled: "share all" is the intended starting point and the user
+// narrows it down by picking the sub-and-iss radio.
 //
 // Seeded here, not in PrincipalLookupSettings: that component is torn down and
 // recreated when the auth mode switches, so a setup-time prefill there re-applies over
-// the user's uncheck. This section survives the switch.
+// the user's radio pick. This section survives the switch.
 //
 // A blank create never arrives with an empty record — the engine fills the model from
 // schema defaults first (`isSchemaDefaulted`), writing the schema's own
 // `all_claims: false` — so the prefill has to overwrite that fill. Host-supplied data
 // (edit, clone draft) is the user's: only a missing record is filled in, which is the
 // OIDC plugin saved before `jit` existed. Skipped while the version lock is on, where
-// both controls are disabled and a prefilled record would be config the user can't undo.
+// every control is disabled and a prefilled record would be config the user can't undo.
 if (getSchema('$.config.principals.jit') && !getFieldVersionInfo('$.config.principals.jit')
   && formData.config?.principals
   && (!formData.config.principals.jit || isSchemaDefaulted.value)) {
@@ -719,10 +780,19 @@ function removeClientRow(index: number) {
 
   const nextIds = [...clientIds.value]
   nextIds.splice(index, 1)
-  clientIds.value = nextIds
-
   const nextSecrets = [...clientSecrets.value]
   nextSecrets.splice(index, 1)
+
+  // As `ArrayField` does: drop the removed row's errors, and move those of the rows after
+  // it. A lone empty row left is no value (see the setters), so its errors go too.
+  for (const [path, next] of [['config.client_id', nextIds], ['config.client_secret', nextSecrets]] as const) {
+    onArrayItemRemoved(path, index)
+    if (next.length === 1 && !next[0]) {
+      onArrayItemRemoved(path, 0)
+    }
+  }
+
+  clientIds.value = nextIds
   clientSecrets.value = nextSecrets
 }
 
@@ -805,9 +875,11 @@ watch(selectedMode, (newMode, oldMode) => {
     const cached = kongIdentityCache.value
     if (formData.config) {
       formData.config.issuer = cached?.issuer ?? getEmptyValue()
-      formData.config.client_id = cached?.clientId ?? getEmptyValue()
-      formData.config.client_secret = cached?.clientSecret ?? getEmptyValue()
     }
+    // Through the setters, which turn the lone empty row the getters cached back into
+    // an empty field: written as is, `[null]` would be submitted
+    clientIds.value = cached?.clientId ?? null
+    clientSecrets.value = cached?.clientSecret ?? null
     if (cached?.selectedServer) {
       restoringServer = true
     }
@@ -817,9 +889,9 @@ watch(selectedMode, (newMode, oldMode) => {
     const cached = externalCache.value
     if (formData.config) {
       formData.config.issuer = cached?.issuer ?? getEmptyValue()
-      formData.config.client_id = cached?.clientId ?? getEmptyValue()
-      formData.config.client_secret = cached?.clientSecret ?? getEmptyValue()
     }
+    clientIds.value = cached?.clientId ?? null
+    clientSecrets.value = cached?.clientSecret ?? null
     selectedServer.value = null
     clients.value = []
   }
@@ -904,11 +976,14 @@ watch(selectedMode, (newMode, oldMode) => {
   margin-top: var(--kui-space-20, $kui-space-20);
 }
 
+.oidc-auth-mode {
+  margin-bottom: var(--kui-space-60, $kui-space-60);
+}
+
 .oidc-auth-mode-radio-group {
   display: flex;
   flex-direction: row;
   gap: var(--kui-space-40, $kui-space-40);
-  margin-bottom: var(--kui-space-60, $kui-space-60);
 }
 
 .create-action {

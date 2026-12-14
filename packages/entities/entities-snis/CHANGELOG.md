@@ -3,6 +3,60 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.16.26](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.25...%40kong-ui-public%2Fentities-snis%403.16.26) (2026-12-08)
+
+**Note:** Version bump only for package @kong-ui-public/entities-snis
+
+
+
+
+
+## [3.16.25](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.24...%40kong-ui-public%2Fentities-snis%403.16.25) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/entities-snis
+
+
+
+
+
+## [3.16.24](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.23...%40kong-ui-public%2Fentities-snis%403.16.24) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/entities-snis
+
+
+
+
+
+## [3.16.23](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.22...%40kong-ui-public%2Fentities-snis%403.16.23) (2026-12-03)
+
+**Note:** Version bump only for package @kong-ui-public/entities-snis
+
+
+
+
+
+## [3.16.22](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.21...%40kong-ui-public%2Fentities-snis%403.16.22) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [3.16.21](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.20...%40kong-ui-public%2Fentities-snis%403.16.21) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/entities-snis
+
+
+
+
+
+## [3.16.20](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.19...%40kong-ui-public%2Fentities-snis%403.16.20) (2026-11-25)
+
+### Bug Fixes
+
+* **entities:** helper text wording ([#4111](https://github.com/Kong/public-ui-components/issues/4111)) ([953c97b](https://github.com/Kong/public-ui-components/commit/953c97b38ce25d9961d04c73dd86c0228f2f7f92))
+
+
 ## [3.16.19](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-snis%403.16.18...%40kong-ui-public%2Fentities-snis%403.16.19) (2026-11-23)
 
 **Note:** Version bump only for package @kong-ui-public/entities-snis

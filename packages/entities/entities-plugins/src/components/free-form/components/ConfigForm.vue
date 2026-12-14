@@ -159,7 +159,7 @@ const allFieldsAdvanced = computed(() => fieldsCategory.value.defaultVisible.len
   }
 
   // Hide the advanced fields container if there are no advanced fields to show
-  &:has(> .collapse-hidden-content > .ff-advanced-fields > .ff-object-field:empty:only-child) {
+  &:has(> .collapse-hidden-content > .ff-advanced-fields > .ff-object-field:only-child > .ff-object-field-as-child:empty) {
     display: none;
   }
 }

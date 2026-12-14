@@ -31,8 +31,6 @@ const config = mergeConfig(sharedViteConfig, defineConfig({
     rollupOptions: {
       external: [
         '@kong-ui-public/core',
-        '@kong-ui-public/forms',
-        '@kong-ui-public/forms/dist/style.css',
         '@kong-ui-public/monaco-editor',
         '@kong/icons',
         'monaco-editor',

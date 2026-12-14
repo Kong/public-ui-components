@@ -3,6 +3,7 @@ import type { TreeMapDataNode } from '@kong-ui-public/echarts'
 
 import { isMetricSupported } from '@kong-ui-public/analytics-utilities'
 import { color } from '@kong-ui-public/analytics-utilities/coordination'
+import { exploreResultFields } from './explore-result-fields'
 import { toMetricValue } from './metric-value'
 import { OTHER_DIMENSION_ID } from '@kong-ui-public/analytics-chart'
 
@@ -94,10 +95,8 @@ export const exploreResultToTreemap = (
     return undefined
   }
 
-  const { display, metric_names: metricNames } = result.meta
-  const metric = metricNames?.[0]
-  // `display` is keyed by the query's dimensions in query order
-  const dimensions = display ? Object.keys(display) : []
+  const { display } = result.meta
+  const { metric, dimensions } = exploreResultFields(result.meta)
 
   if (!metric || !dimensions.length) {
     console.error('Cannot build treemap chart data from this explore result. Missing metric or dimension.')

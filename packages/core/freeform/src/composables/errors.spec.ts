@@ -21,6 +21,7 @@ const schema: FormSchema = {
     { headers: { type: 'map', keys: { type: 'string' }, values: { type: 'string' } } },
     { tags: { type: 'set', elements: { type: 'string' } } },
     { metadata: { type: 'json', json_schema: {} } },
+    { service: { type: 'foreign', reference: 'services' } },
     { servers: { type: 'array', elements: { type: 'record', fields: [{ port: { type: 'integer' } }] } } },
     { redis: { type: 'record', fields: [{ host: { type: 'string' } }] } },
   ],
@@ -39,6 +40,7 @@ const formData = reactive({
   headers: { 'kid:1': 'abc', 'kid:2': 'dotted' },
   tags: ['a', 'B'],
   metadata: { a: 1 },
+  service: { id: 'svc-1' },
   servers: [{ port: 1 }, { port: 70000 }],
   redis: { host: '' },
 })
@@ -61,9 +63,10 @@ describe('createFieldErrors', () => {
     ['servers.1.port', 'servers.1.port'],
     ['headers.X-Request-Id', 'headers.kid:1'],
     ['headers["x.y"]', 'headers.kid:2'],
-    // A set or a JSON value is one field, so it shows the errors inside it
+    // A set, a JSON or a foreign value is one field, so it shows the errors inside it
     ['tags.1', 'tags'],
     ['metadata.a.b', 'metadata'],
+    ['service.id', 'service'],
   ])('should give the error at %s to the field %s', (path, fieldPath) => {
     const error = { path, message: 'invalid' }
     const { getFieldErrors, unmatchedErrors } = setup([error])
@@ -142,6 +145,36 @@ describe('createFieldErrors: structure changes', () => {
     ])
   })
 
+  it('should move the errors of the items at and after an inserted array item', () => {
+    const onChange = vi.fn()
+    const { onArrayItemInserted } = setup([
+      error('servers'),
+      error('servers.0.port'),
+      error('servers.1.port'),
+      error('servers.2.port'),
+      error('name'),
+    ], onChange)
+
+    onArrayItemInserted('servers', 1)
+
+    expect(onChange).toHaveBeenCalledWith([
+      error('servers'),
+      error('servers.0.port'),
+      { path: 'servers.2.port', message: 'servers.1.port' },
+      { path: 'servers.3.port', message: 'servers.2.port' },
+      error('name'),
+    ])
+  })
+
+  it('should not emit when an array item is appended after every item with errors', () => {
+    const onChange = vi.fn()
+    const { onArrayItemInserted } = setup([error('servers'), error('servers.0.port')], onChange)
+
+    onArrayItemInserted('servers', 1)
+
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
   it('should move the errors of a map entry to its new key, with brackets where needed', () => {
     const onChange = vi.fn()
     const { onMapKeyRenamed } = setup([error('headers.X-Request-Id'), error('headers["x.y"]')], onChange)
@@ -184,6 +217,7 @@ describe('createFieldErrors: value changes', () => {
       tls: { client_cert: 'cert' },
       headers: { 'kid:1': 'abc', 'kid:2': 'dotted' } as Record<string, string>,
       tags: ['a', 'B'],
+      service: { id: 'svc-1' },
       servers: [{ port: 1 }, { port: 2 }, { port: 3 }],
       redis: { host: '' },
     })
@@ -240,6 +274,15 @@ describe('createFieldErrors: value changes', () => {
     expect(onChange).toHaveBeenCalledWith([])
   })
 
+  it('should drop an error inside a foreign value once another entity is picked', async () => {
+    const { data, onChange } = setupWithData([error('service.id')])
+
+    data.service = { id: 'svc-2' }
+    await nextTick()
+
+    expect(onChange).toHaveBeenCalledWith([])
+  })
+
   it('should keep the moved errors of the items after a removed one, and drop the array\'s own', async () => {
     const { data, onArrayItemRemoved, onChange } = setupWithData([error('servers'), error('servers.2.port')])
 
@@ -248,6 +291,24 @@ describe('createFieldErrors: value changes', () => {
     await nextTick()
 
     expect(onChange).toHaveBeenLastCalledWith([{ path: 'servers.1.port', message: 'servers.2.port' }])
+  })
+
+  it('should keep the moved errors of the items after an inserted one, and drop the array\'s own', async () => {
+    const { data, onArrayItemInserted, onChange } = setupWithData([error('servers'), error('servers.0.port'), error('servers.1.port')])
+
+    onArrayItemInserted('servers', 1)
+    data.servers.splice(1, 0, { port: 0 })
+    await nextTick()
+
+    expect(onChange).toHaveBeenLastCalledWith([error('servers.0.port'), { path: 'servers.2.port', message: 'servers.1.port' }])
+  })
+
+  it('should move the `fields` of an error along with an inserted array item', () => {
+    const { onArrayItemInserted, onChange } = setupWithData([error('', ['servers.0.port', 'servers.1.port'])])
+
+    onArrayItemInserted('servers', 1)
+
+    expect(onChange).toHaveBeenCalledWith([error('', ['servers.0.port', 'servers.2.port'])])
   })
 
   it('should drop an error once a field in its `fields` is removed', () => {

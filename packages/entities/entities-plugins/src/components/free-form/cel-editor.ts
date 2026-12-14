@@ -12,7 +12,8 @@ import { FORMS_CONFIG } from './const'
 type Config = KonnectPluginFormConfig | KongManagerPluginFormConfig
 type LoadSubjects = NonNullable<Config['getCelSubjects']>
 
-function allTargetsSupport(config: Config, minimum: string): boolean {
+/** Whether every target the host deploys to (the data planes, or the Gateway itself) is at least `minimum`. */
+export function allTargetsSupport(config: Config, minimum: string): boolean {
   const supportedRange = { enterprise: [minimum] as [string] }
   if (config.app === 'kongManager') {
     return !!config.gatewayInfo && useGatewayFeatureSupported({ gatewayInfo: config.gatewayInfo, supportedRange })

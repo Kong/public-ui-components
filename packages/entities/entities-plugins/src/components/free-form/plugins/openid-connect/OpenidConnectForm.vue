@@ -64,7 +64,11 @@
       </FieldRenderer>
     </template>
 
-    <KTabs :tabs="TABS">
+    <!-- `RevealTabs` switches to the tab of a field the form reveals -->
+    <RevealTabs
+      v-model="activeTab"
+      :tabs="TABS"
+    >
       <template #common-anchor>
         <span data-testid="oidc-tab-common">Common</span>
       </template>
@@ -148,18 +152,18 @@
           />
         </div>
       </template>
-    </KTabs>
+    </RevealTabs>
   </DynamicLayout>
 </template>
 
 <script setup lang="ts">
 import { AUTOFILL_SLOT, AUTOFILL_SLOT_NAME, FORMS_CONFIG } from '../../const'
-import { KExternalLink, KTabs } from '@kong/kongponents'
+import { KExternalLink } from '@kong/kongponents'
 import { computed, inject, onMounted, provide, ref } from 'vue'
 import useI18n from '../../../../composables/useI18n'
 import { FEATURE_FLAGS } from '../../../../constants'
 import DynamicLayout from '../../layout/DynamicLayout.vue'
-import { ArrayField, Field, FieldRenderer, ObjectField, StringField, generateCredentialSecret } from '@kong-ui-public/freeform'
+import { ArrayField, Field, FieldRenderer, ObjectField, RevealTabs, StringField, generateCredentialSecret } from '@kong-ui-public/freeform'
 import type { FormConfig, FormSchema, RenderRules } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
 import { usePluginContext } from '../../plugin-context'
@@ -180,6 +184,8 @@ const TABS = [
   { hash: '#authorization', title: 'Authorization' },
   { hash: '#advanced', title: 'Advanced' },
 ] as const
+
+const activeTab = ref<typeof TABS[number]['hash']>('#common')
 
 const ADVANCED_OMIT = [
   'client_id',

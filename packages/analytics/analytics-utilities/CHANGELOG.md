@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [14.12.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-utilities%4014.12.0...%40kong-ui-public%2Fanalytics-utilities%4014.12.1) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/analytics-utilities
+
+
+
+
+
+# [14.12.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-utilities%4014.11.0...%40kong-ui-public%2Fanalytics-utilities%4014.12.0) (2026-12-02)
+
+### Features
+
+* **dashboard-renderer:** add sankey tile [OLLY-1519] ([#4127](https://github.com/Kong/public-ui-components/issues/4127)) ([f93b868](https://github.com/Kong/public-ui-components/commit/f93b868261080c7d494dc33d1cc318b23023e76c))
+
+
 # [14.11.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-utilities%4014.10.0...%40kong-ui-public%2Fanalytics-utilities%4014.11.0) (2026-11-20)
 
 ### Features

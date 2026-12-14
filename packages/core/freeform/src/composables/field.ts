@@ -1,10 +1,10 @@
-import { computed, getCurrentInstance, onBeforeUnmount, onUnmounted, toRaw, toValue, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUnmounted, toRaw, toValue, watch } from 'vue'
 import { FREE_FORM_SCHEMA_MAP_KEY } from '../constants'
 import { get, set, uniqueId } from 'lodash-es'
 import { useFieldAncestors } from './ancestors'
 import { useFieldPath, useFieldRenderer } from './field-path'
 import { useFormShared } from './form-context'
-import { getVNodeElement } from './reveal'
+import { getVNodeElement, toDataPath } from './reveal'
 import * as utils from '../utils'
 
 import type { FormSchema, UnionFieldSchema } from '../form-schema'
@@ -35,7 +35,7 @@ export function useField<TData = unknown, TSchema extends UnionFieldSchema = Uni
 ) {
   const {
     getSchema, isFieldHidden, getEmptyOrDefault, getEmptyValue, getFieldVersionInfo,
-    revealTarget: formRevealTarget, registerFieldElement, getFieldErrors,
+    revealTarget: formRevealTarget, registerFieldElement, rememberField, findAnchor, fieldMounted, fieldUnmounting, getFieldErrors, keyIdMap,
   } = useFormShared()
   const fieldPath = useFieldPath(name)
   const renderer = useFieldRenderer(fieldPath)
@@ -85,7 +85,34 @@ export function useField<TData = unknown, TSchema extends UnionFieldSchema = Uni
    * leaves the rest to the children.
    */
   const fieldErrors = computed(() => getFieldErrors(fieldPath.value))
-  const ownFieldErrors = computed(() => getFieldErrors(fieldPath.value, false))
+  /**
+   * A record may be rendered by several components that leave out each other's
+   * fields (e.g. its required and its advanced fields, each with `omit`). An error
+   * that names fields (`FieldError.fields`) shows where at least one of them does,
+   * not in each of them.
+   */
+  const ownFieldErrors = computed(() => {
+    const errors = getFieldErrors(fieldPath.value, false)
+    const exclude = toValue(options.exclude)
+    if (!exclude?.length) {
+      return errors
+    }
+
+    const base = utils.parseDataPath(toDataPath(fieldPath.value, keyIdMap.getKey))
+    const isExcluded = (field: string) => {
+      let segments: string[]
+      try {
+        segments = utils.parseDataPath(field)
+      } catch {
+        return false
+      }
+      return segments.length > base.length
+        && base.every((segment, index) => segments[index] === segment)
+        && exclude.includes(segments[base.length])
+    }
+
+    return errors.filter(error => !error.fields?.length || !error.fields.every(isExcluded))
+  })
   /** `fieldErrors` as one line, for controls that take a single message */
   const fieldErrorMessage = computed(() => fieldErrors.value.map(error => error.message).join('; '))
 
@@ -93,11 +120,31 @@ export function useField<TData = unknown, TSchema extends UnionFieldSchema = Uni
   // where a reveal of this path lands.
   const instance = getCurrentInstance()
   if (instance) {
-    onBeforeUnmount(registerFieldElement({
+    const unregister = registerFieldElement({
       path: () => fieldPath.value,
       element: () => getVNodeElement(instance.subTree),
       exclude: () => toValue(options.exclude),
-    }))
+    })
+    // Once the fields around it have mounted too
+    let mountAnchor: string | null = null
+    onMounted(async () => {
+      fieldMounted({ path: fieldPath.value, exclude: toValue(options.exclude) }, getVNodeElement(instance.subTree))
+      await nextTick()
+      mountAnchor = findAnchor(fieldPath.value, getVNodeElement(instance.subTree))
+    })
+    onBeforeUnmount(() => {
+      // Taken out (e.g. by a `v-if`), the field is remembered
+      const element = getVNodeElement(instance.subTree)
+      const unmountAnchor = findAnchor(fieldPath.value, element)
+      fieldUnmounting({ path: fieldPath.value, exclude: toValue(options.exclude) }, element)
+      unregister()
+      rememberField({
+        path: fieldPath.value,
+        exclude: toValue(options.exclude),
+        ancestors: getAncestors(element),
+        anchors: [mountAnchor, unmountAnchor],
+      })
+    })
   }
 
   return {
@@ -190,4 +237,12 @@ export function useSchemaExposer(
       delete (window as any)[FREE_FORM_SCHEMA_MAP_KEY][instanceId]
     }
   })
+}
+
+function getAncestors(element: Element | null): Element[] {
+  const ancestors: Element[] = []
+  for (let current = element?.parentElement; current && current !== document.body; current = current.parentElement) {
+    ancestors.push(current)
+  }
+  return ancestors
 }

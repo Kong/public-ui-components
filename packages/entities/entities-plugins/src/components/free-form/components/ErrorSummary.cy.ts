@@ -112,6 +112,24 @@ describe('<ErrorSummary />', () => {
     cy.getTestId('ff-error-summary-field-link-config.servers').should('have.text', 'Servers')
   })
 
+  it('shows only the message of an error on the whole config, and does not select it', () => {
+    const configError: FieldError = {
+      path: 'config',
+      message: "all or none of these fields must be set: 'config.redis.host', 'config.servers'",
+    }
+    mountSummary([configError, hostError])
+
+    cy.getTestId('ff-error-summary-item-config')
+      .invoke('text')
+      .then(text => text.replace(/\s+/g, ' ').trim())
+      .should('equal', 'all or none of these fields must be set: Redis › Host, Servers')
+    cy.getTestId('ff-error-summary-item-config').find('.ff-error-summary-link, .ff-error-summary-label').should('not.exist')
+    cy.getTestId('ff-error-summary-field-link-config.redis.host').should('have.text', 'Redis › Host')
+
+    // The first error that can be selected is the field's
+    cy.get('@onSelect').should('have.been.calledOnceWith', hostError)
+  })
+
   it('collapses to the count and expands again', () => {
     mountSummary([hostError])
 

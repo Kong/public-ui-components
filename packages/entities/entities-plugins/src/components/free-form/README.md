@@ -59,7 +59,7 @@ them, it doesn't own them.
 
 ### Expressible Fields (`expressions`)
 
-See the framework README for the full semantics of the `expressions` twin-field convention
+See the framework's [Expressible Fields](../../../../../core/freeform/docs/expressions.md) doc for the full semantics of the `expressions` twin-field convention
 (`ExpressionEditor`, array pairing, empty-slot rules). The rest of this section covers
 what's specific to **this app's** integration.
 
@@ -197,7 +197,7 @@ schema -> appendEntityChecksFromMetadata(pluginName, schema)
 ## Custom Field Rendering
 
 Plugins can override how specific fields render using `FieldRenderer` (the component — see
-`@kong-ui-public/freeform`'s README for `Custom Field Rendering` and the `FieldRendererRule` type used by
+`@kong-ui-public/freeform`'s [Custom Fields](../../../../../core/freeform/docs/custom-fields.md) doc for `Custom Field Rendering` and the `FieldRendererRule` type used by
 `pluginConfig.fieldRenderers`):
 
 ```vue
@@ -245,12 +245,13 @@ Field-component and framework-composable tests (`free-form-basic.cy.ts`, `expres
 3. Add `component` only if the plugin needs a dedicated Vue form component; otherwise `CommonForm` is used automatically
 4. Add `fieldRenderers` for flat renderer overrides
 5. Add `renderRules` in the plugin config when free-form layout rules are needed
+6. If the plugin has a custom `component`, make it show field errors, or opt out with `fieldErrors: false` — see [Field errors](plugins/README.md#field-errors)
 
-Adding a new generic field type (not plugin-specific) is now done in `@kong-ui-public/freeform` — see its README.
+Adding a new generic field type (not plugin-specific) is now done in `@kong-ui-public/freeform` — see its [Filler](../../../../../core/freeform/docs/filler.md#adding-a-new-field-type) doc.
 
 Register it against a field path with `FieldRenderer`, or place it directly inside a `Form`/layout slot with `name` set to the field's path — both wire into the same reactive form state as the built-in field components.
 
-When the field needs to write an "empty" value (the user clears it, or a mode switch blanks it), use `emptyValue` from `useField()` instead of hardcoding `null` — see [Empty Field Values](#empty-field-values). Several plugin-specific fields under `plugins/` were written before this existed and had to be retrofitted; new field components should use it from the start.
+When the field needs to write an "empty" value (the user clears it, or a mode switch blanks it), use `emptyValue` from `useField()` instead of hardcoding `null` — see [Empty Field Values](../../../../../core/freeform/docs/empty-field-values.md). Several plugin-specific fields under `plugins/` were written before this existed and had to be retrofitted; new field components should use it from the start.
 
 ## Reference
 
@@ -283,3 +284,4 @@ When the field needs to write an "empty" value (the user clears it, or a mode sw
 | `KM_2262_CODE_MODE` | Enable form/code editor toggle in StandardLayout (applies to all plugins unless they opt out via `hide-editor-mode-switcher`) |
 | `KM_2306_CONDITION_FIELD_314` | Show the `condition` field in plugin forms |
 | `KM_2446_DATAKIT_JWT_NODES` | Show the Authentication group in the Datakit flow editor node panel |
+| `KM_3728_PLUGIN_FORM_FIELD_ERRORS` | Show a failed save's errors on the fields, listed in an error summary that reveals each field, and keep the form actions at the bottom of the viewport while the form scrolls (unless the form is a wizard step or the host teleports them). Credentials and plugins that opt out with `fieldErrors: false` (Datakit) keep the single error message |

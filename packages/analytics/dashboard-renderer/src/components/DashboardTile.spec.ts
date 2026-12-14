@@ -9,7 +9,7 @@ import SimpleChartRenderer from './SimpleChartRenderer.vue'
 import { INJECT_QUERY_PROVIDER } from '../constants'
 import { setupPiniaTestStore } from '../stores/tests/setupPiniaTestStore'
 import type { DashboardRendererContext } from '../types'
-import type { TileDefinition } from '@kong-ui-public/analytics-utilities'
+import type { ExploreResultV4, TileDefinition } from '@kong-ui-public/analytics-utilities'
 import { useDatasourceConfigStore } from '@kong-ui-public/analytics-config-store'
 import Kongponents from '@kong/kongponents'
 
@@ -373,6 +373,17 @@ describe('<DashboardTile /> zoom requests drilldown', () => {
 
     expect(badge.exists()).toBe(true)
     expect(badgeComponent?.props('tooltip')).toContain('limited to the maximum supported timeframe')
+  })
+
+  it('does not warn about an unsupported timeframe when the tile renders supplied data', async () => {
+    const wrapper = mountTile('managed_cache_usage')
+    await wrapper.setProps({
+      context: { ...mockContext, timeSpec: { type: 'relative', time_range: '30d' } },
+      data: { data: [], meta: { start: '', end: '', granularity_ms: 0, query_id: '', display: {}, metric_names: ['request_count'] } } as ExploreResultV4,
+    })
+    await flushPromises()
+
+    expect(wrapper.findTestId('unsupported-time-range-badge').exists()).toBe(false)
   })
 
   it.each([

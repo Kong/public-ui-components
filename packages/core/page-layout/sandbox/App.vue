@@ -12,11 +12,6 @@
 
             <div class="sandbox-control-list">
               <KInputSwitch
-                v-model="newAppearance"
-                label="New appearance"
-                label-before
-              />
-              <KInputSwitch
                 v-model="showEmptyState"
                 label="Empty state"
                 label-before
@@ -83,7 +78,7 @@
 import { SandboxLayout } from '@kong-ui-public/sandbox-layout'
 import { useSandboxControls } from './composables/useSandboxControls'
 
-const { newAppearance, showEmptyState, showTabs, showSlottedTabs, showAnchorNavigation, showFavoriteButton, showTitleAfter, showAside, showAskKaiButton, aboutCardIsLoading } = useSandboxControls()
+const { showEmptyState, showTabs, showSlottedTabs, showAnchorNavigation, showFavoriteButton, showTitleAfter, showAside, showAskKaiButton, aboutCardIsLoading } = useSandboxControls()
 </script>
 
 <style lang="scss" scoped>

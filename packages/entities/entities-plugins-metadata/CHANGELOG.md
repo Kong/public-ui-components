@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.19.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins-metadata%401.18.0...%40kong-ui-public%2Fentities-plugins-metadata%401.19.0) (2026-12-01)
+
+### Features
+
+* **entities-plugins:** add analytics-dimensions plugin icon and metadata ([#4139](https://github.com/Kong/public-ui-components/issues/4139)) ([e9d3dc3](https://github.com/Kong/public-ui-components/commit/e9d3dc36f2624e5a5178726e2c8f7420cb22c7bf))
+
+
 # [1.18.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins-metadata%401.17.1...%40kong-ui-public%2Fentities-plugins-metadata%401.18.0) (2026-11-09)
 
 ### Features

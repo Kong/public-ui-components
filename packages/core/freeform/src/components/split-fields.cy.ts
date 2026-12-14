@@ -3,7 +3,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import { KCollapse } from '@kong/kongponents'
 import Form from './Form.vue'
 import ObjectField from './ObjectField.vue'
-import { useRevealOpen } from '../composables'
+import { useRevealContainer } from '../composables'
 import type { FormSchema } from '../form-schema'
 import type { FieldError } from '../types'
 import type { RevealOptions, RevealResult } from '../composables'
@@ -34,8 +34,11 @@ const AdvancedSection = defineComponent({
   setup(_, { slots }) {
     const collapsed = ref(true)
     const root = ref<{ $el: Element } | null>(null)
-    useRevealOpen(() => root.value?.$el, () => {
-      collapsed.value = false
+    useRevealContainer({
+      el: () => root.value?.$el,
+      open: () => {
+        collapsed.value = false
+      },
     })
     return () => h(KCollapse, {
       ref: root,
@@ -83,6 +86,24 @@ describe('Fields split across records with omit', () => {
     cy.getTestId('ff-field-errors-config.timeout').should('exist')
     // Both records leave it out: no field shows it, so the host gets it
     cy.then(() => form().unmatchedErrors).should('deep.equal', [errors[2]])
+  })
+
+  it('shows an error on the split record where the fields it names are rendered', () => {
+    const advancedOnly = { path: 'config', message: 'advanced check', fields: ['config.timeout', 'config.redis.host'] }
+    const both = { path: 'config', message: 'mixed check', fields: ['config.host', 'config.timeout'] }
+    const unnamed = { path: 'config', message: 'record check' }
+    mountSplitForm([advancedOnly, both, unnamed])
+
+    cy.getTestId('advanced-section').find('[data-testid="ff-field-errors-config"]')
+      .should('contain.text', 'advanced check')
+      .and('contain.text', 'mixed check')
+      .and('contain.text', 'record check')
+    // The default fields leave out every field the first check names
+    cy.get('[data-testid="ff-field-errors-config"]').first()
+      .should('not.contain.text', 'advanced check')
+      .and('contain.text', 'mixed check')
+      // Naming no fields, an error is on the whole record, so each part shows it
+      .and('contain.text', 'record check')
   })
 
   it('matches an error again once the field that renders it mounts', () => {

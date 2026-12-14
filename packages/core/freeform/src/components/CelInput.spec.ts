@@ -101,6 +101,9 @@ describe('standalone CelInput', () => {
     expect(wrapper.getComponent({ name: 'MonacoEditor' }).props('options').readOnly).toBe(true)
     expect(wrapper.text()).toContain('Invalid rule')
     expect(wrapper.text()).not.toContain('Enter a rule')
+    // An error with no message of its own keeps the help
+    await wrapper.setProps({ errorMessage: undefined })
+    expect(wrapper.get('.cel-input-help').text()).toBe('Enter a rule')
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
     await wrapper.get('textarea').setValue('false')
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()

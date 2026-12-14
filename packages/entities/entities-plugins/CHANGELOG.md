@@ -3,6 +3,265 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.15.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.3...%40kong-ui-public%2Fentities-plugins%4011.15.4) (2026-12-09)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.15.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.2...%40kong-ui-public%2Fentities-plugins%4011.15.3) (2026-12-09)
+
+### Bug Fixes
+
+* **entities-plugins:** drop the label of errors on the whole config in the error summary [KM-3899] ([#4176](https://github.com/Kong/public-ui-components/issues/4176)) ([3ab1dad](https://github.com/Kong/public-ui-components/commit/3ab1dad3608bb54d2415bb0f27052867d9c33faa))
+
+
+## [11.15.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.1...%40kong-ui-public%2Fentities-plugins%4011.15.2) (2026-12-09)
+
+### Bug Fixes
+
+* **entities-plugins:** render a Redis partial selector at each partial path [KM-3896] ([#4174](https://github.com/Kong/public-ui-components/issues/4174)) ([c3d8baa](https://github.com/Kong/public-ui-components/commit/c3d8baaec5b16fa56a98d2b92e430fab400b50d1))
+
+
+## [11.15.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.0...%40kong-ui-public%2Fentities-plugins%4011.15.1) (2026-12-09)
+
+### Bug Fixes
+
+* **entities-plugins:** keep datakit preview overlay below sticky form actions [KM-3898] ([#4175](https://github.com/Kong/public-ui-components/issues/4175)) ([e5ec5cb](https://github.com/Kong/public-ui-components/commit/e5ec5cb439c6baa1d623b396f03d14b9e40f97f4))
+
+
+# [11.15.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.4...%40kong-ui-public%2Fentities-plugins%4011.15.0) (2026-12-08)
+
+### Features
+
+* **entities-plugins:** add `activeRegion` to the konnect config ([#4171](https://github.com/Kong/public-ui-components/issues/4171)) ([db53b11](https://github.com/Kong/public-ui-components/commit/db53b111c5333a403a55614ae63246d483fd92ff))
+
+
+## [11.14.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.3...%40kong-ui-public%2Fentities-plugins%4011.14.4) (2026-12-08)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.14.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.2...%40kong-ui-public%2Fentities-plugins%4011.14.3) (2026-12-08)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.14.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.1...%40kong-ui-public%2Fentities-plugins%4011.14.2) (2026-12-08)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on the OpenID Connect custom controls [KM-3857] ([#4165](https://github.com/Kong/public-ui-components/issues/4165)) ([5e8cd13](https://github.com/Kong/public-ui-components/commit/5e8cd139eb0161cd1199693d7b3ad97e61b9c92f))
+
+
+## [11.14.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.14.0...%40kong-ui-public%2Fentities-plugins%4011.14.1) (2026-12-07)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on custom plugin form controls [KM-3795] ([#4125](https://github.com/Kong/public-ui-components/issues/4125)) ([3878429](https://github.com/Kong/public-ui-components/commit/38784291f2536f78252ebc461f86b4677bb99a48))
+
+
+# [11.14.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.13.3...%40kong-ui-public%2Fentities-plugins%4011.14.0) (2026-12-07)
+
+### Features
+
+* **entities-plugins:** add use_cluster_proxy to metering-and-billing ([#4162](https://github.com/Kong/public-ui-components/issues/4162)) ([ade194f](https://github.com/Kong/public-ui-components/commit/ade194f91e431ff831be02729d189b90b813ed74))
+
+
+## [11.13.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.13.2...%40kong-ui-public%2Fentities-plugins%4011.13.3) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.13.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.13.1...%40kong-ui-public%2Fentities-plugins%4011.13.2) (2026-12-07)
+
+### Bug Fixes
+
+* **entities-plugins:** show Redis partial errors on the partial selector [KM-3794] ([#4126](https://github.com/Kong/public-ui-components/issues/4126)) ([4315741](https://github.com/Kong/public-ui-components/commit/43157410a825ca7aef064fe775c926b0c771d046))
+
+
+## [11.13.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.13.0...%40kong-ui-public%2Fentities-plugins%4011.13.1) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+# [11.13.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.12.3...%40kong-ui-public%2Fentities-plugins%4011.13.0) (2026-12-04)
+
+### Features
+
+* **freeform:** converge reveal containers into one self-opening mechanism [KM-3846] ([#4158](https://github.com/Kong/public-ui-components/issues/4158)) ([bb0ac51](https://github.com/Kong/public-ui-components/commit/bb0ac51ccc5400233d91e9a45940d778ec857ef9))
+
+
+## [11.12.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.12.2...%40kong-ui-public%2Fentities-plugins%4011.12.3) (2026-12-04)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.12.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.12.1...%40kong-ui-public%2Fentities-plugins%4011.12.2) (2026-12-04)
+
+### Bug Fixes
+
+* **entities-plugins:** keep a focused field above the sticky form actions [KM-3791] ([#4146](https://github.com/Kong/public-ui-components/issues/4146)) ([b020f57](https://github.com/Kong/public-ui-components/commit/b020f57bd7a5da023107813acb88d6c664429793))
+
+
+## [11.12.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.12.0...%40kong-ui-public%2Fentities-plugins%4011.12.1) (2026-12-03)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+# [11.12.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.5...%40kong-ui-public%2Fentities-plugins%4011.12.0) (2026-12-03)
+
+### Features
+
+* **entities-plugins:** add advanced subject expression to metering-and-billing ([#4152](https://github.com/Kong/public-ui-components/issues/4152)) ([660cc75](https://github.com/Kong/public-ui-components/commit/660cc75b36fc7ae6dcc6bd2e390d9e4e96baea61))
+
+
+## [11.11.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.4...%40kong-ui-public%2Fentities-plugins%4011.11.5) (2026-12-02)
+
+### Bug Fixes
+
+* **entities-plugins:** support uk region in key-auth identity realms [KM-3822] ([#4151](https://github.com/Kong/public-ui-components/issues/4151)) ([f3825ad](https://github.com/Kong/public-ui-components/commit/f3825ad062f31bdce940d8e462c01b181f5a0d3e))
+
+
+## [11.11.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.3...%40kong-ui-public%2Fentities-plugins%4011.11.4) (2026-12-02)
+
+### Bug Fixes
+
+* **entities-plugins:** keep request limit errors on their rows [KM-3793] ([#4124](https://github.com/Kong/public-ui-components/issues/4124)) ([0839049](https://github.com/Kong/public-ui-components/commit/0839049cff8d538b1677764a399aa8c97af1052e))
+
+
+## [11.11.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.2...%40kong-ui-public%2Fentities-plugins%4011.11.3) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [11.11.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.1...%40kong-ui-public%2Fentities-plugins%4011.11.2) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.11.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.11.0...%40kong-ui-public%2Fentities-plugins%4011.11.1) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+# [11.11.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.10.2...%40kong-ui-public%2Fentities-plugins%4011.11.0) (2026-12-01)
+
+### Features
+
+* **entities-plugins:** keep the plugin form actions at the bottom [KM-3791] ([#4121](https://github.com/Kong/public-ui-components/issues/4121)) ([8d6262b](https://github.com/Kong/public-ui-components/commit/8d6262bb2d3a17a33c48ab82d2554cc5e434906b))
+
+
+## [11.10.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.10.1...%40kong-ui-public%2Fentities-plugins%4011.10.2) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.10.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.10.0...%40kong-ui-public%2Fentities-plugins%4011.10.1) (2026-11-30)
+
+### Bug Fixes
+
+* **entities-plugins:** fill circuit breaker defaults ([#4132](https://github.com/Kong/public-ui-components/issues/4132)) ([c8cee34](https://github.com/Kong/public-ui-components/commit/c8cee34a5b7ac78a499d72893030cd73fe31214f))
+
+
+# [11.10.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.8...%40kong-ui-public%2Fentities-plugins%4011.10.0) (2026-11-30)
+
+### Features
+
+* **entities-plugins:** reveal fields in inactive OpenID Connect tabs [KM-3789] ([#4119](https://github.com/Kong/public-ui-components/issues/4119)) ([366d017](https://github.com/Kong/public-ui-components/commit/366d0171a7001e266a98fc937ab333fa3b63804f))
+
+
+## [11.9.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.7...%40kong-ui-public%2Fentities-plugins%4011.9.8) (2026-11-30)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.9.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.6...%40kong-ui-public%2Fentities-plugins%4011.9.7) (2026-11-26)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.9.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.5...%40kong-ui-public%2Fentities-plugins%4011.9.6) (2026-11-26)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on scope entity selects [KM-3792] ([#4123](https://github.com/Kong/public-ui-components/issues/4123)) ([5f93649](https://github.com/Kong/public-ui-components/commit/5f93649cdad42b2a7319bef7e48b90ab87d26916))
+
+
+## [11.9.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.4...%40kong-ui-public%2Fentities-plugins%4011.9.5) (2026-11-25)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.9.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.3...%40kong-ui-public%2Fentities-plugins%4011.9.4) (2026-11-25)
+
+### Bug Fixes
+
+* **entities-plugins:** open collapsed Metering & Billing sections for a reveal [KM-3796] ([#4122](https://github.com/Kong/public-ui-components/issues/4122)) ([21b186a](https://github.com/Kong/public-ui-components/commit/21b186aa520af955cf44222419c86c4708b88234))
+
+
+## [11.9.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.2...%40kong-ui-public%2Fentities-plugins%4011.9.3) (2026-11-25)
+
+### Bug Fixes
+
+* **entities-plugins:** keep OpenID Connect clients empty across mode switches [KM-3790] ([#4120](https://github.com/Kong/public-ui-components/issues/4120)) ([0d34f43](https://github.com/Kong/public-ui-components/commit/0d34f43c1c6568350f6d5a8b12bf0e85e084f8f5))
+
+
+## [11.9.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.1...%40kong-ui-public%2Fentities-plugins%4011.9.2) (2026-11-25)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.9.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.9.0...%40kong-ui-public%2Fentities-plugins%4011.9.1) (2026-11-24)
+
+### Bug Fixes
+
+* **entities-plugins:** convert OIDC jit share-all-claims checkbox to radio pair ([#4099](https://github.com/Kong/public-ui-components/issues/4099)) ([c4928ca](https://github.com/Kong/public-ui-components/commit/c4928cacfda941ec5e34f72e4e4e63aaa9b73133))
+
+
 # [11.9.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.8.1...%40kong-ui-public%2Fentities-plugins%4011.9.0) (2026-11-24)
 
 ### Features

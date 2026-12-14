@@ -1,11 +1,12 @@
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { cloneDeep } from 'lodash-es'
 import { FORMS_CONFIG } from '../../const'
 import OpenidConnectForm from './OpenidConnectForm.vue'
-import type { FormSchema } from '@kong-ui-public/freeform'
+import type { FieldError, FormSchema } from '@kong-ui-public/freeform'
 import { REDIS_PARTIAL_INFO } from '../../const'
 import { FEATURE_FLAGS, USE_SECRET_INPUT_KEY } from '../../../../constants'
 import { PLUGIN_CONTEXT_KEY } from '../../plugin-context'
+import { PLUGIN_FORM_FIELD_ERRORS } from '../../field-errors/context'
 import schemaOidc from '../../../../../fixtures/schemas/oidc'
 
 
@@ -240,6 +241,8 @@ interface MountOptions {
   identityPrincipalsUi?: boolean
   /** Opt in to SecretInput for encrypted free-form fields. */
   useSecretInput?: boolean
+  /** The errors of a failed save, shown on the fields and in the error summary */
+  fieldErrors?: FieldError[]
 }
 
 const mountForm = (options: MountOptions = {}) => {
@@ -256,6 +259,7 @@ const mountForm = (options: MountOptions = {}) => {
     minRuntimeVersion,
     identityPrincipalsUi = false,
     useSecretInput = false,
+    fieldErrors,
   } = options
 
   cy.mount(OpenidConnectForm, {
@@ -289,6 +293,9 @@ const mountForm = (options: MountOptions = {}) => {
         ...(aiManager ? { [PLUGIN_CONTEXT_KEY]: { 'openid-connect': { source: 'ai-manager' } } } : {}),
         [FEATURE_FLAGS.KHCP_20393_IDENTITY_PRINCIPALS_UI]: identityPrincipalsUi,
         [USE_SECRET_INPUT_KEY as symbol]: ref(useSecretInput),
+        ...(fieldErrors
+          ? { [PLUGIN_FORM_FIELD_ERRORS as symbol]: { enabled: ref(true), errors: ref(fieldErrors), schema: shallowRef() } }
+          : {}),
       },
     },
   })
@@ -356,6 +363,161 @@ describe('OpenidConnectForm', () => {
       clickTab('advanced')
 
       cy.getTestId('ff-config.authorization_endpoint').should('exist')
+    })
+  })
+
+  describe('field errors in inactive tabs', () => {
+    const errors: FieldError[] = [
+      { path: 'config.client_id', message: 'required field missing' },
+      { path: 'config.scopes_claim', message: 'unknown claim' },
+      { path: 'config.authorization_endpoint', message: 'must be a URL' },
+    ]
+
+    it('matches the errors of the fields in inactive tabs', () => {
+      mountForm({ fieldErrors: errors })
+
+      cy.getTestId('ff-array-config.scopes_claim').should('not.exist')
+      cy.getTestId('ff-config.authorization_endpoint').should('not.exist')
+      // A matched error links to its field
+      for (const error of errors) {
+        cy.getTestId(`ff-error-summary-item-${error.path}`).find('.ff-error-summary-link').should('exist')
+      }
+    })
+
+    it('switches to the tab of a field it reveals', () => {
+      mountForm({ fieldErrors: errors })
+
+      cy.getTestId('ff-error-summary-item-config.scopes_claim').find('.ff-error-summary-link').click()
+      cy.getTestId('ff-array-config.scopes_claim').should('be.visible')
+      cy.getTestId('ff-field-errors-config.scopes_claim').should('contain.text', 'unknown claim')
+
+      cy.getTestId('ff-error-summary-item-config.authorization_endpoint').find('.ff-error-summary-link').click()
+      cy.getTestId('ff-config.authorization_endpoint').should('be.visible').and('have.focus')
+
+      cy.getTestId('ff-error-summary-item-config.client_id').find('.ff-error-summary-link').click()
+      cy.getTestId('ff-array-config.client_id').should('be.visible')
+      cy.getTestId('ff-config.authorization_endpoint').should('not.exist')
+    })
+  })
+
+  describe('field errors on the custom controls', () => {
+    const authMethodsError: FieldError = { path: 'config.auth_methods', message: 'unsupported auth method' }
+
+    it('shows an auth methods error on the multiselect and links to it (Konnect)', () => {
+      mountForm({ fieldErrors: [authMethodsError] })
+
+      cy.getTestId('auth-methods-multiselect').closest('.k-multiselect').should('contain.text', 'unsupported auth method')
+      clickTab('advanced')
+      cy.getTestId('ff-error-summary-item-config.auth_methods').find('.ff-error-summary-link').click()
+      cy.getTestId('auth-methods-multiselect').should('be.visible')
+      cy.getTestId('auth-methods-multiselect').closest('.k-multiselect').find(':focus').should('exist')
+    })
+
+    it('shows an auth methods error below the checkboxes and links to them (Kong Manager)', () => {
+      mountForm({ app: 'kongManager', fieldErrors: [authMethodsError] })
+
+      cy.getTestId('ff-field-errors-config.auth_methods').should('contain.text', 'unsupported auth method')
+      clickTab('advanced')
+      cy.getTestId('ff-error-summary-item-config.auth_methods').find('.ff-error-summary-link').click()
+      cy.getTestId(`auth-method-checkbox-${AUTH_METHOD_VALUES[0]}`).should('have.focus')
+    })
+
+    it('shows the errors of an auth method below the checkboxes (Kong Manager)', () => {
+      mountForm({
+        app: 'kongManager',
+        fieldErrors: [{ path: 'config.auth_methods.0', message: 'expected one of the auth methods' }],
+      })
+
+      cy.getTestId('ff-field-errors-config.auth_methods').should('contain.text', 'expected one of the auth methods')
+    })
+
+    describe('principals', () => {
+      // Lookup on, so the settings are not disabled and a reveal can focus them. With a
+      // claim, so the form doesn't prefill one, which would drop its errors.
+      const lookupOnModel = (principals: Record<string, any> = {}) => createPrincipalsModel({
+        principals: { ...DEFAULT_PRINCIPALS_MODEL, enabled: true, principal_claim: ['sub'], ...principals },
+      })
+
+      it('shows a directory error on the mode cards and links to them', () => {
+        mountPrincipalsForm({
+          fieldErrors: [{ path: 'config.principals.directory', message: 'directory not found' }],
+        })
+
+        cy.getTestId('ff-field-errors-config.principals').should('contain.text', 'directory not found')
+        cy.getTestId('ff-error-summary-item-config.principals.directory').find('.ff-error-summary-link').click()
+        cy.getTestId('oidc-auth-mode-kong-identity').should('have.focus')
+      })
+
+      it('shows the principal lookup errors on their controls in the collapsed settings', () => {
+        const errors: FieldError[] = [
+          { path: 'config.principals.enabled', message: 'enabled error' },
+          { path: 'config.principals.principal_claim', message: 'length must be at least 1' },
+          { path: 'config.principals.error_on_miss', message: 'error on miss error' },
+          { path: 'config.principals.match_consumer', message: 'match consumer error' },
+          { path: 'config.principals.match_consumer_groups', message: 'match consumer groups error' },
+        ]
+        mountPrincipalsForm({ model: lookupOnModel(), fieldErrors: errors })
+
+        cy.getTestId('principals-token-claim').should('not.be.visible')
+        cy.getTestId('principals-token-claim').closest('.k-input').should('contain.text', 'length must be at least 1')
+        for (const path of ['enabled', 'error_on_miss', 'match_consumer', 'match_consumer_groups']) {
+          cy.getTestId(`ff-field-errors-config.principals.${path}`).should('contain.text', `${path.replace(/_/g, ' ')} error`)
+        }
+        for (const error of errors) {
+          cy.getTestId(`ff-error-summary-item-${error.path}`).find('.ff-error-summary-link').should('exist')
+        }
+      })
+
+      it('opens the collapsed settings to reveal a field in them', () => {
+        mountPrincipalsForm({
+          model: lookupOnModel(),
+          fieldErrors: [
+            { path: 'config.principals.match_consumer_groups', message: 'match consumer groups error' },
+            { path: 'config.principals.principal_claim', message: 'length must be at least 1' },
+          ],
+        })
+
+        cy.getTestId('principals-match-consumer-groups').should('not.be.visible')
+        cy.getTestId('ff-error-summary-item-config.principals.match_consumer_groups').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-match-consumer-groups').should('be.visible').and('have.focus')
+
+        // From another tab, too
+        clickTab('authorization')
+        cy.getTestId('ff-error-summary-item-config.principals.principal_claim').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-token-claim').should('be.visible').and('have.focus')
+      })
+
+      it('shows a custom identity name error on its input', () => {
+        mountPrincipalsForm({
+          model: lookupOnModel({ principal_by: 'my-identity', principal_claim: ['sub'] }),
+          isEditing: true,
+          fieldErrors: [{ path: 'config.principals.principal_by', message: 'unknown identity' }],
+        })
+
+        cy.getTestId('principals-custom-identity-name').closest('.k-input').should('contain.text', 'unknown identity')
+        cy.getTestId('ff-error-summary-item-config.principals.principal_by').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-custom-identity-name').should('be.visible').and('have.focus')
+      })
+
+      it('shows the jit errors on the cards and the claims input', () => {
+        mountPrincipalsForm({
+          withJit: true,
+          model: lookupOnModel({ jit: { all_claims: false, claims: ['email'] } }),
+          fieldErrors: [
+            { path: 'config.principals.jit', message: 'claims should not be set when all_claims is true' },
+            { path: 'config.principals.jit.claims', message: 'unsupported claims' },
+            { path: 'config.principals.jit.claims.0', message: 'unknown claim' },
+          ],
+        })
+
+        cy.getTestId('ff-field-errors-config.principals.jit').should('contain.text', 'claims should not be set when all_claims is true')
+        // The input shows the claims as a whole, so it gets the errors of the items too
+        cy.getTestId('principals-jit-claims').closest('.k-input')
+          .should('contain.text', 'unsupported claims')
+          .and('contain.text', 'unknown claim')
+        cy.getTestId('ff-error-summary-item-config.principals.jit.claims').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-jit-claims').should('be.visible').and('have.focus')
+      })
     })
   })
 
@@ -1088,6 +1250,119 @@ describe('OpenidConnectForm', () => {
       cy.getTestId('ff-array-config.client_id').should('not.exist')
     })
 
+    describe('an error on the authorization server', () => {
+      const errors: FieldError[] = [{ path: 'config.issuer', message: 'required field missing' }]
+
+      it('shows it on the select and links to it', () => {
+        mountPrincipalsForm({ fieldErrors: errors })
+
+        cy.getTestId('principals-directory-select').closest('.k-select').should('contain.text', 'required field missing')
+        cy.getTestId('ff-error-summary-item-config.issuer').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-directory-select').closest('.k-select').find(':focus').should('exist')
+      })
+
+      it('switches back to the Common tab to reveal it', () => {
+        mountPrincipalsForm({ fieldErrors: errors })
+        cy.getTestId('principals-directory-select').should('exist')
+
+        clickTab('authorization')
+        cy.getTestId('principals-directory-select').should('not.exist')
+        cy.getTestId('ff-error-summary-item-config.issuer').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-directory-select').closest('.k-select').find(':focus').should('exist')
+      })
+    })
+
+    describe('errors on the clients', () => {
+      const errors: FieldError[] = [
+        { path: 'config.client_id.0', message: 'required field missing' },
+        { path: 'config.client_id.1', message: 'required field missing' },
+        { path: 'config.client_secret.1', message: 'required field missing' },
+      ]
+      // Two client rows, both empty
+      const clients = { client_id: [null, null], client_secret: [null, null] }
+
+      it('shows them on the Kong Identity client rows and links to them', () => {
+        mountPrincipalsForm({
+          formsConfig: { isKongIdentityAuthServersAvailable: false },
+          model: createPrincipalsModel(clients),
+          fieldErrors: errors,
+        })
+
+        cy.getTestId('principals-client-id-input').should('have.length', 2)
+        cy.getTestId('principals-client-id-input').eq(1).closest('.k-input').should('contain.text', 'required field missing')
+        for (const error of errors) {
+          cy.getTestId(`ff-error-summary-item-${error.path}`).find('.ff-error-summary-link').should('exist')
+        }
+        cy.getTestId('ff-error-summary-item-config.client_secret.1').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-client-secret').eq(1).closest('.k-input').find('input').should('have.focus')
+      })
+
+      it('shows them on the External client rows and links to them', () => {
+        mountPrincipalsForm({
+          isEditing: true,
+          model: createPrincipalsModel({ id: 'plugin-id', issuer: 'https://accounts.example.com', ...clients }),
+          fieldErrors: errors,
+        })
+
+        cy.getTestId('external-client-id').should('have.length', 2)
+        cy.getTestId('external-client-secret').eq(1).closest('.k-input').should('contain.text', 'required field missing')
+        cy.getTestId('ff-error-summary-item-config.client_id.1').find('.ff-error-summary-link').click()
+        cy.getTestId('external-client-id').eq(1).should('have.focus')
+      })
+
+      it('moves the errors of the rows after a removed one along with them', () => {
+        mountPrincipalsForm({
+          formsConfig: { isKongIdentityAuthServersAvailable: false },
+          model: createPrincipalsModel({ client_id: [null, null, null], client_secret: [null, null, null] }),
+          fieldErrors: [
+            { path: 'config.client_id.0', message: 'required field missing' },
+            { path: 'config.client_id.2', message: 'required field missing' },
+            { path: 'config.client_secret.2', message: 'required field missing' },
+          ],
+        })
+        cy.getTestId('principals-client-id-input').should('have.length', 3)
+
+        cy.getTestId('remove-client-action').first().click()
+        cy.getTestId('principals-client-id-input').should('have.length', 2)
+        // The first row's error goes with it; the third row's errors are now the second row's
+        cy.getTestId('ff-error-summary-item-config.client_id.0').should('not.exist')
+        cy.getTestId('ff-error-summary-item-config.client_id.2').should('not.exist')
+        cy.getTestId('ff-error-summary-item-config.client_id.1').find('.ff-error-summary-link').should('exist')
+        cy.getTestId('ff-error-summary-item-config.client_secret.1').find('.ff-error-summary-link').should('exist')
+        cy.getTestId('principals-client-secret').eq(1).closest('.k-input').should('contain.text', 'required field missing')
+      })
+
+      it('drops the client errors once only an empty row is left', () => {
+        const issuerError = { path: 'config.issuer', message: 'required field missing' }
+        mountPrincipalsForm({
+          formsConfig: { isKongIdentityAuthServersAvailable: false },
+          model: createPrincipalsModel(clients),
+          fieldErrors: [...errors, issuerError],
+        })
+        cy.getTestId('principals-client-id-input').should('have.length', 2)
+
+        // The empty row left is no value at all, so nothing is wrong with it
+        cy.getTestId('remove-client-action').first().click()
+        cy.getTestId('principals-client-id-input').should('have.length', 1)
+        cy.get('[data-testid^="ff-error-summary-item-config.client_"]').should('not.exist')
+        cy.getTestId('ff-error-summary-item-config.issuer').should('exist')
+      })
+
+      it('switches back to the Common tab to reveal them', () => {
+        mountPrincipalsForm({
+          formsConfig: { isKongIdentityAuthServersAvailable: false },
+          model: createPrincipalsModel(clients),
+          fieldErrors: errors,
+        })
+        cy.getTestId('principals-client-id-input').should('have.length', 2)
+
+        clickTab('advanced')
+        cy.getTestId('principals-client-id-input').should('not.exist')
+        cy.getTestId('ff-error-summary-item-config.client_id.1').find('.ff-error-summary-link').click()
+        cy.getTestId('principals-client-id-input').eq(1).should('have.focus')
+      })
+    })
+
     it('does not render the section on Kong Manager even when the schema has principals', () => {
       mountForm({
         app: 'kongManager',
@@ -1332,6 +1607,31 @@ describe('OpenidConnectForm', () => {
       cy.getTestId('external-client-secret').should('have.value', 'external-client-secret')
       cy.getTestId('ff-config.issuer').should('have.value', 'https://external-issuer.example.com')
     })
+
+    it('keeps empty client fields empty when toggling between Kong Identity and External', () => {
+      mountPrincipalsForm({ formsConfig: { isKongIdentityAuthServersAvailable: false } })
+      cy.getTestId('principals-client-id-input').should('exist')
+
+      const expectEmptyClients = () => {
+        cy.get('@onFormChange').its('lastCall.args.0.config').should((config) => {
+          // The inputs show an empty field as one empty row; the model keeps it empty, not `[null]`
+          expect(config.client_id ?? null).to.equal(null)
+          expect(config.client_secret ?? null).to.equal(null)
+        })
+      }
+
+      cy.getTestId('oidc-auth-mode-external').click({ force: true })
+      cy.getTestId('external-client-id').should('exist')
+      expectEmptyClients()
+
+      cy.getTestId('oidc-auth-mode-kong-identity').click({ force: true })
+      cy.getTestId('principals-client-id-input').should('exist')
+      expectEmptyClients()
+
+      cy.getTestId('oidc-auth-mode-external').click({ force: true })
+      cy.getTestId('external-client-id').should('exist')
+      expectEmptyClients()
+    })
   })
 
   // ── O: Principal lookup settings ───────────────────────────────────────────
@@ -1568,17 +1868,21 @@ describe('OpenidConnectForm', () => {
       })
     })
 
-    it('disables the fields while the principal lookup toggle is off', () => {
+    it('disables the radios while the principal lookup toggle is off', () => {
       mountPrincipalsForm({ withJit: true })
 
       expandSettings()
       cy.getTestId('principals-jit-all-claims').should('be.disabled')
+      cy.getTestId('principals-jit-subset-claims').should('be.disabled')
+      cy.getTestId('principals-jit-custom-claims').should('be.disabled')
 
       cy.getTestId('use-principal-lookup').click({ force: true })
       cy.getTestId('principals-jit-all-claims').should('not.be.disabled')
+      cy.getTestId('principals-jit-subset-claims').should('not.be.disabled')
+      cy.getTestId('principals-jit-custom-claims').should('not.be.disabled')
     })
 
-    it('renders the fields but disabled when the runtime is below 2.3', () => {
+    it('renders the radios but disabled when the runtime is below 2.3', () => {
       mountPrincipalsForm({
         isEditing: true,
         withJit: true,
@@ -1587,12 +1891,12 @@ describe('OpenidConnectForm', () => {
         model: lookupOnModel({ all_claims: false, claims: null }),
       })
 
-      expandSettings()
       cy.getTestId('principals-jit-all-claims').should('be.disabled')
-      cy.getTestId('principals-jit-claims').should('be.disabled')
+      cy.getTestId('principals-jit-subset-claims').should('be.disabled')
+      cy.getTestId('principals-jit-custom-claims').should('be.disabled')
     })
 
-    it('renders the fields enabled when the runtime meets 2.3', () => {
+    it('renders the radios enabled when the runtime meets 2.3', () => {
       mountPrincipalsForm({
         isEditing: true,
         withJit: true,
@@ -1601,9 +1905,9 @@ describe('OpenidConnectForm', () => {
         model: lookupOnModel({ all_claims: false, claims: null }),
       })
 
-      expandSettings()
       cy.getTestId('principals-jit-all-claims').should('not.be.disabled')
-      cy.getTestId('principals-jit-claims').should('not.be.disabled')
+      cy.getTestId('principals-jit-subset-claims').should('not.be.disabled')
+      cy.getTestId('principals-jit-custom-claims').should('not.be.disabled')
     })
 
     // A real create hands the form no draft, so the engine fills the whole model
@@ -1614,6 +1918,8 @@ describe('OpenidConnectForm', () => {
 
       expandSettings()
       cy.getTestId('principals-jit-all-claims').should('be.checked')
+      cy.getTestId('principals-jit-subset-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-custom-claims').should('not.be.checked')
       cy.getTestId('principals-jit-claims').should('not.exist')
 
       lastFormChange().then((payload) => {
@@ -1623,18 +1929,19 @@ describe('OpenidConnectForm', () => {
 
     // Switching the auth mode tears down and recreates the lookup settings, so a
     // setup-time prefill in that component would re-apply over the user's choice.
-    it('keeps share-all-claims unchecked across an auth mode switch on create', () => {
+    it('keeps the sub-and-iss choice across an auth mode switch on create', () => {
       mountPrincipalsForm({ withJit: true, model: {} })
 
       expandSettings()
-      cy.getTestId('principals-jit-all-claims').uncheck({ force: true })
+      cy.getTestId('principals-jit-subset-claims').click({ force: true })
 
       cy.getTestId('oidc-auth-mode-external').click({ force: true })
       expandSettings()
       cy.getTestId('principals-jit-all-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-subset-claims').should('be.checked')
 
       lastFormChange().then((payload) => {
-        expect(payload.config.principals.jit.all_claims).to.equal(false)
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: null })
       })
     })
 
@@ -1643,20 +1950,24 @@ describe('OpenidConnectForm', () => {
 
       expandSettings()
       cy.getTestId('principals-jit-all-claims').should('be.checked')
-      cy.getTestId('principals-jit-claims').should('not.exist')
+      cy.getTestId('principals-jit-subset-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-custom-claims').should('not.be.checked')
 
       lastFormChange().then((payload) => {
         expect(payload.config.principals.jit).to.deep.equal({ all_claims: true, claims: null })
       })
     })
 
-    // Below 2.3 both controls are disabled, so a prefilled record would be
+    // Below 2.3 all controls are disabled, so a prefilled record would be
     // config the user cannot undo on a runtime that does not understand it.
     it('does not prefill while the version lock is on', () => {
       mountPrincipalsForm({ withJit: true, aiManager: true, minRuntimeVersion: '2.2' })
 
       expandSettings()
       cy.getTestId('principals-jit-all-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-subset-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-custom-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-claims').should('not.exist')
 
       lastFormChange().then((payload) => {
         expect(payload.config.principals.jit).to.equal(null)
@@ -1678,39 +1989,68 @@ describe('OpenidConnectForm', () => {
       })
     })
 
-    it('share-all-claims hides the claims input and nulls it in the payload, restoring it when unchecked', () => {
+    it('custom claims radio shows the input, stash-restores the list, and subset writes claims: null', () => {
       mountPrincipalsForm({ withJit: true, model: lookupOnModel() })
 
       expandSettings()
-      cy.getTestId('principals-jit-all-claims').uncheck({ force: true })
-      cy.getTestId('principals-jit-claims').type('sub, email')
+      cy.getTestId('principals-jit-custom-claims').click({ force: true })
+      cy.getTestId('principals-jit-claims').should('be.visible').and('have.value', '')
+      cy.getTestId('principals-jit-claims').type('suba, issa')
 
       lastFormChange().then((payload) => {
-        expect(payload.config.principals.jit.claims).to.deep.equal(['sub', 'email'])
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: ['suba', 'issa'] })
       })
 
-      cy.getTestId('principals-jit-all-claims').check({ force: true })
+      // Leaving custom nulls the claims and hides the input…
+      cy.getTestId('principals-jit-subset-claims').click({ force: true })
       cy.getTestId('principals-jit-claims').should('not.exist')
 
       lastFormChange().then((payload) => {
-        expect(payload.config.principals.jit.all_claims).to.equal(true)
-        expect(payload.config.principals.jit.claims).to.equal(null)
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: null })
       })
 
-      // Unchecking restores the claims the user had typed before share-all
-      cy.getTestId('principals-jit-all-claims').uncheck({ force: true })
-      cy.getTestId('principals-jit-claims').should('be.visible').and('have.value', 'sub, email')
+      // …a second leave-custom click must not clobber the stash (the claims
+      // are already empty, so there is nothing new to cache)…
+      cy.getTestId('principals-jit-all-claims').click({ force: true })
+      cy.getTestId('principals-jit-subset-claims').click({ force: true })
 
       lastFormChange().then((payload) => {
-        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: ['sub', 'email'] })
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: null })
       })
+
+      // …and returning to custom restores what was typed
+      cy.getTestId('principals-jit-custom-claims').click({ force: true })
+      cy.getTestId('principals-jit-claims').should('be.visible').and('have.value', 'suba, issa')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: ['suba', 'issa'] })
+      })
+    })
+
+    it('keeps the custom radio selected while its input is empty (payload stays subset-shaped)', () => {
+      mountPrincipalsForm({ withJit: true, model: lookupOnModel() })
+
+      expandSettings()
+      cy.getTestId('principals-jit-custom-claims').click({ force: true })
+      cy.getTestId('principals-jit-custom-claims').should('be.checked')
+      cy.getTestId('principals-jit-claims').should('be.visible').and('have.value', '')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: null })
+      })
+
+      // Selecting subset explicitly is what flips the choice back
+      cy.getTestId('principals-jit-subset-claims').click({ force: true })
+      cy.getTestId('principals-jit-subset-claims').should('be.checked')
+      cy.getTestId('principals-jit-custom-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-claims').should('not.exist')
     })
 
     it('writes comma-separated claims as a string array and nulls them when cleared', () => {
       mountPrincipalsForm({ withJit: true, model: lookupOnModel() })
 
       expandSettings()
-      cy.getTestId('principals-jit-all-claims').uncheck({ force: true })
+      cy.getTestId('principals-jit-custom-claims').click({ force: true })
       cy.getTestId('principals-jit-claims').type('sub, email')
 
       lastFormChange().then((payload) => {
@@ -1732,8 +2072,20 @@ describe('OpenidConnectForm', () => {
       })
 
       expandSettings()
-      cy.getTestId('principals-jit-all-claims').should('not.be.checked')
+      cy.getTestId('principals-jit-custom-claims').should('be.checked')
       cy.getTestId('principals-jit-claims').should('have.value', 'email')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: ['email'] })
+      })
+
+      // Leaving custom nulls the list; returning to custom restores it
+      cy.getTestId('principals-jit-all-claims').click({ force: true })
+      cy.getTestId('principals-jit-custom-claims').click({ force: true })
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.jit).to.deep.equal({ all_claims: false, claims: ['email'] })
+      })
     })
   })
 })

@@ -3,6 +3,135 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.17.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.3...%40kong-ui-public%2Ffreeform%400.17.4) (2026-12-09)
+
+### Bug Fixes
+
+* **freeform:** show a record error only where the fields it names are rendered [KM-3900] ([#4177](https://github.com/Kong/public-ui-components/issues/4177)) ([925d107](https://github.com/Kong/public-ui-components/commit/925d10753022f2b7e37415db32be51f67294bae5))
+
+
+## [0.17.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.2...%40kong-ui-public%2Ffreeform%400.17.3) (2026-12-08)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on the OpenID Connect custom controls [KM-3857] ([#4165](https://github.com/Kong/public-ui-components/issues/4165)) ([5e8cd13](https://github.com/Kong/public-ui-components/commit/5e8cd139eb0161cd1199693d7b3ad97e61b9c92f))
+
+
+## [0.17.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.1...%40kong-ui-public%2Ffreeform%400.17.2) (2026-12-07)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on custom plugin form controls [KM-3795] ([#4125](https://github.com/Kong/public-ui-components/issues/4125)) ([3878429](https://github.com/Kong/public-ui-components/commit/38784291f2536f78252ebc461f86b4677bb99a48))
+
+
+## [0.17.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.0...%40kong-ui-public%2Ffreeform%400.17.1) (2026-12-07)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
+# [0.17.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.8...%40kong-ui-public%2Ffreeform%400.17.0) (2026-12-04)
+
+### Features
+
+* **freeform:** converge reveal containers into one self-opening mechanism [KM-3846] ([#4158](https://github.com/Kong/public-ui-components/issues/4158)) ([bb0ac51](https://github.com/Kong/public-ui-components/commit/bb0ac51ccc5400233d91e9a45940d778ec857ef9))
+
+
+## [0.16.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.7...%40kong-ui-public%2Ffreeform%400.16.8) (2026-12-04)
+
+### Bug Fixes
+
+* **deps:** override dompurify to 3.5.1 to fix SAFE_FOR_TEMPLATES bypass (GHSA-hrxw-jjj6-2g2j) ([#4159](https://github.com/Kong/public-ui-components/issues/4159)) ([b31dff0](https://github.com/Kong/public-ui-components/commit/b31dff0ebb5b55e03d881cbe611d4183099903ce))
+
+
+## [0.16.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.6...%40kong-ui-public%2Ffreeform%400.16.7) (2026-12-04)
+
+### Bug Fixes
+
+* **entities-plugins:** keep a focused field above the sticky form actions [KM-3791] ([#4146](https://github.com/Kong/public-ui-components/issues/4146)) ([b020f57](https://github.com/Kong/public-ui-components/commit/b020f57bd7a5da023107813acb88d6c664429793))
+
+
+## [0.16.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.5...%40kong-ui-public%2Ffreeform%400.16.6) (2026-12-03)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
+## [0.16.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.4...%40kong-ui-public%2Ffreeform%400.16.5) (2026-12-02)
+
+### Bug Fixes
+
+* **entities-plugins:** keep request limit errors on their rows [KM-3793] ([#4124](https://github.com/Kong/public-ui-components/issues/4124)) ([0839049](https://github.com/Kong/public-ui-components/commit/0839049cff8d538b1677764a399aa8c97af1052e))
+
+
+## [0.16.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.3...%40kong-ui-public%2Ffreeform%400.16.4) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update dependency @kong/icons to ^1.65.0 ([#4144](https://github.com/Kong/public-ui-components/issues/4144)) ([d685d3d](https://github.com/Kong/public-ui-components/commit/d685d3d82f20b09eea9681f8a3c91b63b7b25039))
+
+
+## [0.16.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.2...%40kong-ui-public%2Ffreeform%400.16.3) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
+## [0.16.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.1...%40kong-ui-public%2Ffreeform%400.16.2) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
+## [0.16.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.16.0...%40kong-ui-public%2Ffreeform%400.16.1) (2026-12-01)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
+# [0.16.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.15.0...%40kong-ui-public%2Ffreeform%400.16.0) (2026-11-30)
+
+### Bug Fixes
+
+* **freeform:** prevent object field label toggle when not added [KM-3816] ([#4131](https://github.com/Kong/public-ui-components/issues/4131)) ([f6abb40](https://github.com/Kong/public-ui-components/commit/f6abb40d7f6d778bc0a546ea9c6d88410a9f7061))
+
+### Features
+
+* **freeform:** reveal fields inside closed containers [KM-3757] ([#4118](https://github.com/Kong/public-ui-components/issues/4118)) ([097f27e](https://github.com/Kong/public-ui-components/commit/097f27e08f8c1c1551fea289f62622feb0cafd84))
+
+
+# [0.15.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.14.4...%40kong-ui-public%2Ffreeform%400.15.0) (2026-11-26)
+
+### Features
+
+* **freeform:** support enum keys in map fields [KM-3641] ([#4128](https://github.com/Kong/public-ui-components/issues/4128)) ([8d38d6d](https://github.com/Kong/public-ui-components/commit/8d38d6dbd6890cc30d395ea6fdb9ba65d073f857))
+
+
+## [0.14.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.14.3...%40kong-ui-public%2Ffreeform%400.14.4) (2026-11-26)
+
+### Bug Fixes
+
+* **entities-plugins:** show field errors on scope entity selects [KM-3792] ([#4123](https://github.com/Kong/public-ui-components/issues/4123)) ([5f93649](https://github.com/Kong/public-ui-components/commit/5f93649cdad42b2a7319bef7e48b90ab87d26916))
+
+
+## [0.14.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.14.2...%40kong-ui-public%2Ffreeform%400.14.3) (2026-11-25)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
 ## [0.14.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.14.1...%40kong-ui-public%2Ffreeform%400.14.2) (2026-11-23)
 
 ### Bug Fixes

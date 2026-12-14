@@ -1195,8 +1195,16 @@
           "section_label": "Just-in-time principal provisioning",
           "section_info": "Token claims to share with the Kong Identity principal lookup. Kong Identity, not this plugin, decides whether the claims are used: a trusted IdP with just-in-time provisioning enabled in Konnect maps them onto a principal provisioned just in time. By default the lookup only carries the principal claim (e.g. 'sub') and no additional claims are shared.",
           "all_claims": {
-            "label": "Share all token claims",
+            "label": "Share all token claims with Konnect",
             "description": "Send the full set of verified token claims with the Kong Identity principal lookup."
+          },
+          "subset_claims": {
+            "label": "Share sub and iss token claims with Konnect",
+            "description": "Send only the token's subject and issuer claims with the Kong Identity principal lookup."
+          },
+          "custom_claims": {
+            "label": "Share specific token claims with Konnect",
+            "description": "Send only the claims listed below with the Kong Identity principal lookup."
           },
           "claims": {
             "label": "Claims to share",
@@ -1258,6 +1266,35 @@
             "placeholder": "e.g., x-customer-id",
             "help": "e.g. x-customer-id, x-api-key, x-tenant"
           },
+          "subject_mode": {
+            "advanced": "Advanced expression",
+            "help": "Combine request data and identity in one CEL expression. Replaces the lookups above."
+          },
+          "subject_advanced": {
+            "expression": {
+              "label": "Subject expression",
+              "info": "Evaluated for every request. When it returns null, an empty string, or fails, the fallback subject is billed instead.",
+              "help": "A CEL expression evaluated for every request. It must return a string. In header names, write dashes as underscores: {from} becomes {to}. {link}",
+              "learn": "Learn more about expressions"
+            },
+            "examples": {
+              "label": "Examples",
+              "tenant_header": "Tenant header, else consumer",
+              "consumer_route": "Consumer per route",
+              "normalize_header": "Normalize header case",
+              "fixed": "One customer (fixed)"
+            },
+            "fallback": {
+              "label": "Fallback subject",
+              "placeholder": "unattributed",
+              "help": "Billed when the expression returns null, an empty string, or fails. Pick a name you will spot in usage reports.",
+              "required": "Enter a fallback subject. It is billed whenever the expression returns null, an empty string, or fails."
+            },
+            "dp_warning": {
+              "title": "Needs data plane 3.17 or later.",
+              "body": "Data planes on 3.16 or older drop this setting and bill by Consumer instead."
+            }
+          },
           "queue": {
             "max_coalescing_delay": {
               "label": "Max coalescing delay (s)"
@@ -1284,6 +1321,9 @@
           "ssl_verify": {
             "label": "Verify TLS certificate",
             "description": "Disable only for local development with self-signed certificates."
+          },
+          "use_cluster_proxy": {
+            "description": "Send usage events through the data plane's proxy server when cluster proxy is enabled. Only http:// proxy servers are supported."
           },
           "timeout": {
             "label": "Request timeout (ms)"

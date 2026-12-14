@@ -4,7 +4,7 @@ import { defineComponent, h, inject, onMounted, reactive, ref, Teleport } from '
 import { createRouter, createMemoryHistory, type Router } from 'vue-router'
 import Kongponents from '@kong/kongponents'
 import PageLayout from './PageLayout.vue'
-import { NEW_APPEARANCE_INJECTION_KEY, nestedPageLayoutInjectionKey } from '../symbols'
+import { nestedPageLayoutInjectionKey } from '../symbols'
 import type { PageLayoutTab, PageShortcutData } from '../types'
 
 const validShortcutData: PageShortcutData = {
@@ -78,21 +78,7 @@ describe('<PageLayout />', () => {
 
     expect(wrapper.findTestId('page-layout-breadcrumbs').exists()).toBe(true)
     expect(wrapper.getTestId('page-layout-title').text()).toContain(title)
-    expect(wrapper.findTestId('page-layout-navigate-back').exists()).toBe(false)
     expect(wrapper.findTestId('page-layout-tabs').exists()).toBe(true)
-  })
-
-  it('renders the back button when the backTo prop is passed', () => {
-    const backTo = '/'
-
-    const wrapper = mountWithRouter(PageLayout, {
-      props: {
-        title: 'Test Page Title',
-        backTo,
-      },
-    })
-
-    expect(wrapper.getTestId('page-layout-navigate-back').attributes('href')).toBe(backTo)
   })
 
   it('renders only the title when neither breadcrumbs nor tabs are passed', () => {
@@ -582,7 +568,7 @@ describe('<PageLayout />', () => {
     })
   })
 
-  describe('new appearance', () => {
+  describe('header row', () => {
     const breadcrumbs = [
       { key: 'home', text: 'Home', to: '/' },
       { key: 'services', text: 'Services', to: '/services' },
@@ -593,7 +579,6 @@ describe('<PageLayout />', () => {
 
       const wrapper = mountWithRouter(PageLayout, {
         props: { title, breadcrumbs },
-        global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
       })
 
       // The row itself is a flex container, so the two only have to be siblings in it
@@ -603,39 +588,6 @@ describe('<PageLayout />', () => {
       expect(headerStart.getTestId('page-layout-title').text()).toContain(title)
     })
 
-    it('does not render breadcrumbs when none are provided', () => {
-      const wrapper = mountWithRouter(PageLayout, {
-        props: { title: 'Test Page Title' },
-        global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-      })
-
-      expect(wrapper.findTestId('page-layout-breadcrumbs').exists()).toBe(false)
-      expect(wrapper.findTestId('page-layout-title').exists()).toBe(true)
-    })
-
-    it('does not render the back button even when backTo is provided', () => {
-      const wrapper = mountWithRouter(PageLayout, {
-        props: { title: 'Test Page Title', backTo: '/' },
-        global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-      })
-
-      expect(wrapper.findTestId('page-layout-navigate-back').exists()).toBe(false)
-    })
-
-    it('renders the favorite button when page shortcuts are configured', () => {
-      const wrapper = mountWithRouter(PageLayout, {
-        props: { title: 'Test Page Title', pageShortcutData: validShortcutData },
-        global: {
-          provide: {
-            'app:pageShortcutsContext': createShortcutsContext(),
-            [NEW_APPEARANCE_INJECTION_KEY]: true,
-          },
-        },
-      })
-
-      expect(wrapper.findTestId('page-layout-favorite-button').exists()).toBe(true)
-    })
-
     it('renders bare text in the title slot without an element wrapper', () => {
       const title = 'Umbrella R&D Development Control Plane for EMEA Production Workloads and Edge Gateways'
 
@@ -643,7 +595,6 @@ describe('<PageLayout />', () => {
         props: { breadcrumbs },
         // No element for the `> *` truncation rule to match, so the wrapper itself has to carry the cap
         slots: { title: () => title },
-        global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
       })
 
       const titleWrapper = wrapper.get('.page-layout-title-wrapper')
@@ -651,264 +602,183 @@ describe('<PageLayout />', () => {
       expect(titleWrapper.element.children).toHaveLength(0)
       expect(titleWrapper.text()).toBe(title)
     })
+  })
 
-    describe('empty state', () => {
-      it('renders only the actions area when neither title nor breadcrumbs are provided', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
+  describe('empty state', () => {
+    it('renders only the actions area when neither title nor breadcrumbs are provided', () => {
+      const wrapper = mountWithRouter(PageLayout)
 
-        expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
-        expect(wrapper.find('.page-header-start').exists()).toBe(false)
-        expect(wrapper.find('.page-header-actions-container').exists()).toBe(true)
-      })
-
-      it('still renders the actions slot and the Ask Kai teleport target in the empty state', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          slots: { actions: () => h('div', { 'data-testid': 'page-layout-slotted-actions' }, 'Actions') },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(wrapper.getTestId('page-layout-slotted-actions').text()).toBe('Actions')
-        expect(wrapper.find('[data-teleport-target="ask-kai"]').exists()).toBe(true)
-      })
-
-      it('drops the tab row and renders the default slot in the empty state even when tabs are passed', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { tabs: [{ key: 'overview', label: 'Overview', to: '/overview' }] },
-          slots: { default: () => h('div', { 'data-testid': 'empty-state-content' }, 'Empty state') },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
-        expect(wrapper.findTestId('page-layout-tabs').exists()).toBe(false)
-        // The router-view is gated with the tab row, so the default slot carries the page
-        expect(wrapper.getTestId('empty-state-content').text()).toBe('Empty state')
-      })
-
-      it('does not render the anchor navigation bar in the empty state even when anchors are passed', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { anchors: [{ id: '#usage', label: 'Usage' }] },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
-        expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(false)
-      })
-
-      it('keeps the header content when either a title or breadcrumbs are provided', () => {
-        const withTitle = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title' },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-        const withBreadcrumbs = mountWithRouter(PageLayout, {
-          props: { breadcrumbs: [{ key: 'home', text: 'Home' }] },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(withTitle.getTestId('page-layout-header').classes()).not.toContain('is-empty')
-        expect(withTitle.find('.page-header-start').exists()).toBe(true)
-        expect(withBreadcrumbs.getTestId('page-layout-header').classes()).not.toContain('is-empty')
-        expect(withBreadcrumbs.find('.page-header-start').exists()).toBe(true)
-      })
-
-      it('does not enter the empty state in the default appearance', () => {
-        const wrapper = mountWithRouter(PageLayout)
-
-        expect(wrapper.getTestId('page-layout-header').classes()).not.toContain('is-empty')
-        expect(wrapper.find('.page-header-start').exists()).toBe(true)
-      })
-
-      // Slots are not reactive at runtime: a computed reading `slots.title` would stay cached
-      // when the slot is removed after mount. This guards the render-time re-read.
-      it('marks the header as empty when the title slot is removed after mount', async () => {
-        const showTitle = ref<boolean>(true)
-
-        const wrapper = mountWithRouter(defineComponent({
-          components: { PageLayout },
-          setup: () => ({ showTitle }),
-          template: `
-            <PageLayout>
-              <template v-if="showTitle" #title>
-                <h1>Test Page Title</h1>
-              </template>
-            </PageLayout>
-          `,
-        }), {
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(wrapper.getTestId('page-layout-header').classes()).not.toContain('is-empty')
-
-        showTitle.value = false
-        await flushPromises()
-
-        expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
-        expect(wrapper.find('.page-header-start').exists()).toBe(false)
-      })
+      expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
+      expect(wrapper.find('.page-header-start').exists()).toBe(false)
+      expect(wrapper.find('.page-header-actions-container').exists()).toBe(true)
     })
 
-    describe('aside slot', () => {
-      const asideTestId = 'page-layout-slotted-aside'
-      const asideSlot = { aside: () => h('div', { 'data-testid': asideTestId }, 'Aside') }
-
-      it('renders content passed in through the aside slot', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title' },
-          slots: asideSlot,
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(wrapper.findTestId('page-layout-aside').exists()).toBe(true)
-        expect(wrapper.getTestId(asideTestId).text()).toContain('Aside')
+    it('still renders the actions slot and the Ask Kai teleport target in the empty state', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        slots: { actions: () => h('div', { 'data-testid': 'page-layout-slotted-actions' }, 'Actions') },
       })
 
-      it('does not render the aside container when the slot is not provided', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title' },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(wrapper.findTestId('page-layout-aside').exists()).toBe(false)
-      })
-
-      it('does not render the aside in the default appearance', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title' },
-          slots: asideSlot,
-        })
-
-        expect(wrapper.findTestId('page-layout-aside').exists()).toBe(false)
-        expect(wrapper.findTestId(asideTestId).exists()).toBe(false)
-      })
-
-      it('renders the aside before the content, so its heading ranks early in the outline', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title' },
-          slots: { ...asideSlot, default: () => h('div', 'Page content') },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        // The container reverses them visually, so the DOM order is what the CSS relies on
-        const children = wrapper.get('.page-layout-content-container').element.children
-
-        expect(children[0].getAttribute('data-testid')).toBe('page-layout-aside')
-        expect(children[1].classList.contains('page-layout-content')).toBe(true)
-      })
-
-      it('offsets the sticky aside by the header height, so the header does not cover it', () => {
-        // jsdom has no layout; `useElementSize` reads the header's `offsetHeight` on mount
-        const offsetHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(92)
-
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title' },
-          slots: asideSlot,
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        // Vitest does not process styles, so the `v-bind()` custom property is never set on the
-        // element. Read the bound value instead.
-        expect((wrapper.vm as any).asideStickyTop).toBe('calc(92px + var(--kui-space-60, 16px))')
-
-        offsetHeight.mockRestore()
-      })
+      expect(wrapper.getTestId('page-layout-slotted-actions').text()).toBe('Actions')
+      expect(wrapper.find('[data-teleport-target="ask-kai"]').exists()).toBe(true)
     })
 
-    describe('appearance injection', () => {
-      it('renders the default appearance when the injection is missing', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title', backTo: '/' },
-        })
-
-        expect(wrapper.getTestId('kong-ui-public-page-layout').classes()).not.toContain('new-appearance')
-        // The back button is only rendered in the default appearance
-        expect(wrapper.findTestId('page-layout-navigate-back').exists()).toBe(true)
+    it('drops the tab row and renders the default slot in the empty state even when tabs are passed', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { tabs: [{ key: 'overview', label: 'Overview', to: '/overview' }] },
+        slots: { default: () => h('div', { 'data-testid': 'empty-state-content' }, 'Empty state') },
       })
 
-      it('renders the default appearance when the injection is false', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title', backTo: '/' },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: false } },
-        })
-
-        expect(wrapper.getTestId('kong-ui-public-page-layout').classes()).not.toContain('new-appearance')
-        expect(wrapper.findTestId('page-layout-navigate-back').exists()).toBe(true)
-      })
-
-      it('reacts to a ref passed through the injection', async () => {
-        const newAppearance = ref<boolean>(false)
-
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title', backTo: '/' },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: newAppearance } },
-        })
-
-        expect(wrapper.getTestId('kong-ui-public-page-layout').classes()).not.toContain('new-appearance')
-
-        newAppearance.value = true
-        await flushPromises()
-
-        expect(wrapper.getTestId('kong-ui-public-page-layout').classes()).toContain('new-appearance')
-        expect(wrapper.findTestId('page-layout-navigate-back').exists()).toBe(false)
-      })
+      expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
+      expect(wrapper.findTestId('page-layout-tabs').exists()).toBe(false)
+      // The router-view is gated with the tab row, so the default slot carries the page
+      expect(wrapper.getTestId('empty-state-content').text()).toBe('Empty state')
     })
 
-    describe('anchor navigation', () => {
-      const anchors = [
-        { id: '#usage', label: 'Usage' },
-        { id: '#policies', label: 'Policies' },
-      ]
-
-      const tabs: PageLayoutTab[] = [
-        { key: 'overview', label: 'Overview', to: '/overview' },
-      ]
-
-      it('renders the anchor navigation bar when anchors are provided', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title', anchors },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
-
-        expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(true)
+    it('does not render the anchor navigation bar in the empty state even when anchors are passed', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { anchors: [{ id: '#usage', label: 'Usage' }] },
       })
 
-      it('does not render the anchor navigation bar when no anchors are provided', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title' },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
+      expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
+      expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(false)
+    })
 
-        expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(false)
+    it('keeps the header content when either a title or breadcrumbs are provided', () => {
+      const withTitle = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title' },
+      })
+      const withBreadcrumbs = mountWithRouter(PageLayout, {
+        props: { breadcrumbs: [{ key: 'home', text: 'Home' }] },
       })
 
-      it('does not render the anchor navigation bar in the default appearance', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title', anchors },
-        })
+      expect(withTitle.getTestId('page-layout-header').classes()).not.toContain('is-empty')
+      expect(withTitle.find('.page-header-start').exists()).toBe(true)
+      expect(withBreadcrumbs.getTestId('page-layout-header').classes()).not.toContain('is-empty')
+      expect(withBreadcrumbs.find('.page-header-start').exists()).toBe(true)
+    })
 
-        expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(false)
+    // Slots are not reactive at runtime: a computed reading `slots.title` would stay cached
+    // when the slot is removed after mount. This guards the render-time re-read.
+    it('marks the header as empty when the title slot is removed after mount', async () => {
+      const showTitle = ref<boolean>(true)
+
+      const wrapper = mountWithRouter(defineComponent({
+        components: { PageLayout },
+        setup: () => ({ showTitle }),
+        template: `
+          <PageLayout>
+            <template v-if="showTitle" #title>
+              <h1>Test Page Title</h1>
+            </template>
+          </PageLayout>
+        `,
+      }))
+
+      expect(wrapper.getTestId('page-layout-header').classes()).not.toContain('is-empty')
+
+      showTitle.value = false
+      await flushPromises()
+
+      expect(wrapper.getTestId('page-layout-header').classes()).toContain('is-empty')
+      expect(wrapper.find('.page-header-start').exists()).toBe(false)
+    })
+  })
+
+  describe('aside slot', () => {
+    const asideTestId = 'page-layout-slotted-aside'
+    const asideSlot = { aside: () => h('div', { 'data-testid': asideTestId }, 'Aside') }
+
+    it('renders content passed in through the aside slot', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title' },
+        slots: asideSlot,
       })
 
-      it('renders tabs instead of the anchor navigation bar when both are provided', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title', anchors, tabs },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
+      expect(wrapper.findTestId('page-layout-aside').exists()).toBe(true)
+      expect(wrapper.getTestId(asideTestId).text()).toContain('Aside')
+    })
 
-        expect(wrapper.findTestId('page-layout-tabs').exists()).toBe(true)
-        expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(false)
+    it('does not render the aside container when the slot is not provided', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title' },
       })
 
-      it('renders the default slot alongside the anchor navigation bar', () => {
-        const wrapper = mountWithRouter(PageLayout, {
-          props: { title: 'Test Page Title', anchors },
-          slots: { default: () => h('div', { 'data-testid': 'anchored-page-content' }, 'Page content') },
-          global: { provide: { [NEW_APPEARANCE_INJECTION_KEY]: true } },
-        })
+      expect(wrapper.findTestId('page-layout-aside').exists()).toBe(false)
+    })
 
-        expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(true)
-        expect(wrapper.getTestId('anchored-page-content').text()).toBe('Page content')
+    it('renders the aside before the content, so its heading ranks early in the outline', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title' },
+        slots: { ...asideSlot, default: () => h('div', 'Page content') },
       })
+
+      // The container reverses them visually, so the DOM order is what the CSS relies on
+      const children = wrapper.get('.page-layout-content-container').element.children
+
+      expect(children[0].getAttribute('data-testid')).toBe('page-layout-aside')
+      expect(children[1].classList.contains('page-layout-content')).toBe(true)
+    })
+
+    it('offsets the sticky aside by the header height, so the header does not cover it', () => {
+      // jsdom has no layout; `useElementSize` reads the header's `offsetHeight` on mount
+      const offsetHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(92)
+
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title' },
+        slots: asideSlot,
+      })
+
+      // Vitest does not process styles, so the `v-bind()` custom property is never set on the
+      // element. Read the bound value instead.
+      expect((wrapper.vm as any).asideStickyTop).toBe('calc(92px + var(--kui-space-60, 16px))')
+
+      offsetHeight.mockRestore()
+    })
+  })
+
+  describe('anchor navigation', () => {
+    const anchors = [
+      { id: '#usage', label: 'Usage' },
+      { id: '#policies', label: 'Policies' },
+    ]
+
+    const tabs: PageLayoutTab[] = [
+      { key: 'overview', label: 'Overview', to: '/overview' },
+    ]
+
+    it('renders the anchor navigation bar when anchors are provided', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title', anchors },
+      })
+
+      expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(true)
+    })
+
+    it('does not render the anchor navigation bar when no anchors are provided', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title' },
+      })
+
+      expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(false)
+    })
+
+    it('renders tabs instead of the anchor navigation bar when both are provided', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title', anchors, tabs },
+      })
+
+      expect(wrapper.findTestId('page-layout-tabs').exists()).toBe(true)
+      expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(false)
+    })
+
+    it('renders the default slot alongside the anchor navigation bar', () => {
+      const wrapper = mountWithRouter(PageLayout, {
+        props: { title: 'Test Page Title', anchors },
+        slots: { default: () => h('div', { 'data-testid': 'anchored-page-content' }, 'Page content') },
+      })
+
+      expect(wrapper.findTestId('page-layout-anchor-navigation').exists()).toBe(true)
+      expect(wrapper.getTestId('anchored-page-content').text()).toBe('Page content')
     })
   })
 })

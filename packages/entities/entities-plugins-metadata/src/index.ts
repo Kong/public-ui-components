@@ -750,6 +750,13 @@ export const PLUGIN_GROUP_AND_SCOPE_MAP = {
     scope: [PluginScope.SERVICE, PluginScope.ROUTE],
     gatewayVersion: '3.17',
   },
+  'analytics-dimensions': {
+    name: 'Custom Analytics Dimensions',
+    description: 'Add your own dimensions to Konnect Analytics, so you can filter and group traffic by the attributes that matter to your business.',
+    group: PluginGroup.ANALYTICS_AND_MONITORING,
+    scope: [PluginScope.GLOBAL],
+    gatewayVersion: '3.17',
+  },
 } satisfies Record<string, {
   name: string
   description: string

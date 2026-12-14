@@ -58,15 +58,15 @@
     />
 
     <component
-      :is="autofillSlot"
-      v-if="autofillSlot && realShowVaultSecretPicker"
+      :is="vaultSecretPickerSlot"
+      v-if="vaultSecretPickerSlot && realShowVaultSecretPicker"
       :disabled="isDisabled"
       :schema="schema"
       :update="handleUpdate"
       :value="fieldValue ?? ''"
     />
     <KAlert
-      v-if="realShowVaultSecretPicker && !autofillSlot"
+      v-if="realShowVaultSecretPicker && !vaultSecretPickerSlot"
       appearance="warning"
       :data-testid="`ff-vault-secret-picker-warning-${field.path.value}`"
       :message="i18n.t('vault_picker.component_error')"
@@ -95,7 +95,7 @@
 
 <script setup lang="ts">
 import FieldErrors from './FieldErrors.vue'
-import { AUTOFILL_SLOT, type AutofillSlot } from '@kong-ui-public/forms'
+import { VAULT_SECRET_PICKER_SLOT, type VaultSecretPickerSlot } from '../vault-secret-picker'
 import type { InputProps, LabelAttributes } from '@kong/kongponents'
 import { useField, useFieldAttrs } from '../composables'
 import { computed, inject, toRef } from 'vue'
@@ -199,7 +199,7 @@ function normalizeValue(value: string): number | string | EmptyValue {
 
   return num
 }
-const autofillSlot = inject<AutofillSlot | undefined>(AUTOFILL_SLOT, undefined)
+const vaultSecretPickerSlot = inject<VaultSecretPickerSlot | undefined>(VAULT_SECRET_PICKER_SLOT, undefined)
 
 const schema = computed(() => ({ referenceable: realShowVaultSecretPicker.value }))
 
