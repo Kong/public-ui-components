@@ -678,7 +678,7 @@ describe('<CustomPluginForm />', () => {
 
       cy.getTestId('custom-plugin-classification-alert')
         .should('be.visible')
-        .and('contain.text', 'if you install this schema on them')
+        .and('contain.text', 'will fail to start if you install this schema on them')
     })
 
     it('should show the warning when the Gateway 3.17 flag is off', () => {

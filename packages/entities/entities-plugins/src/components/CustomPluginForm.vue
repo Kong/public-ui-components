@@ -752,7 +752,7 @@ const featureFlags: Record<string, MaybeRef<boolean>> = {
 
 // Data plane nodes earlier than Kong Gateway 3.17 can't load a schema that uses `classification`.
 // Streamed schemas reach every node through the config sync, which an older node then rejects as a whole.
-// Installed schemas are copied onto the nodes by the user, so an older node fails to load the plugin.
+// Installed schemas are copied onto the nodes by the user, and an older node then fails to start.
 // Not gated by the 3.17 flag: the schema can be uploaded either way, and an older node can join later.
 const classificationWarning = computed<string>(() => {
   const { pluginType, schemaContent } = state.fields
