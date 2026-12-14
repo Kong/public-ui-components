@@ -20,8 +20,8 @@ import { basename, join, relative } from 'node:path'
 
 // Spec files per job. CI runners have 4 cores, so a job runs only a few spec files at a time and
 // its run grows with its files: around 10 files of entities-plugins take about 30 s in CI. A job
-// also takes at least as long as its slowest spec: split a much slower spec into parts
-// (see vitest/browser/MIGRATING.md) rather than lowering this.
+// also takes at least as long as its slowest spec: split a much slower spec into several spec
+// files rather than lowering this.
 const DEFAULT_CAP = 10
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '__template__'])
@@ -66,10 +66,13 @@ for (const path of packages) {
     continue
   }
 
-  // Longest first, each into the lightest job so far
+  // Longest first, each into the lightest job that still has room. There are enough jobs for every
+  // file, so one always has room.
   const parts = Array.from({ length: Math.ceil(specs.length / cap) }, () => ({ weight: 0, files: [] }))
   for (const spec of specs.sort((a, b) => b.weight - a.weight || a.file.localeCompare(b.file))) {
-    const lightest = parts.reduce((min, part) => part.weight < min.weight ? part : min)
+    const lightest = parts
+      .filter((part) => part.files.length < cap)
+      .reduce((min, part) => part.weight < min.weight ? part : min)
     lightest.weight += spec.weight
     lightest.files.push(spec.file)
   }
