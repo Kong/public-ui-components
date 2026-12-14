@@ -329,7 +329,6 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   if (isExactMatch) {
     return {
       isExactMatch,
-      // force exact placeholder if `props.config.isExactMatch` is true
       placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : props.config.app}`),
     } as ExactMatchFilterConfig
   }
