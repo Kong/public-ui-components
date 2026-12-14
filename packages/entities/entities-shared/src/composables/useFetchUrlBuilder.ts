@@ -28,7 +28,10 @@ export default function useFetchUrlBuilder(
   })
 
   return (fetcherParams: TableDataFetcherParams) => {
-    const { page, pageSize, offset, sortColumnKey, sortColumnOrder, query } = fetcherParams
+    const { page, pageSize, offset, sortColumnKey, sortColumnOrder } = fetcherParams
+    // The single search input takes free text: ignore surrounding whitespace, which would otherwise
+    // reach the server (e.g. KSearch reads `name:* foo*` as "any name", switching the filter off)
+    const query = isExactMatch.value ? fetcherParams.query?.trim() : fetcherParams.query
 
     // This is done within a try/catch block in case there is an error in constructing the URL; the fallback value will still fetch but without the params
     try {
@@ -42,9 +45,11 @@ export default function useFetchUrlBuilder(
         const isNameFilter = !toValue(config).isExactMatch
         // Konnect `/search` endpoints page with `size` and an `offset` cursor
         const isSearchEndpoint = isNameFilter && urlWithParams.pathname.endsWith('/search')
+        // Encode the free text so characters like `+`, `#`, `&`, `%` or `/` are sent as typed
+        const encodedQuery = encodeURIComponent(query)
         urlWithParams = isNameFilter
-          ? new URL(`${urlWithParams.href}?filter[name][contains]=${query}`)
-          : new URL(`${urlWithParams.href}/${query}`)
+          ? new URL(`${urlWithParams.href}?filter[name][contains]=${encodedQuery}`)
+          : new URL(`${urlWithParams.href}/${encodedQuery}`)
         // Re-apply static params from the base URL definition (e.g. list_consumers=false)
         baseParams.forEach((value, key) => urlWithParams.searchParams.append(key, value))
         if (isSearchEndpoint) {

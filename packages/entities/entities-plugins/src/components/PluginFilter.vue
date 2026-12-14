@@ -247,8 +247,10 @@ const pluginFilterGroupFilters = computed<FilterGroupFilters>(() => {
 const serializedQuery = computed<string>(() => {
   const params = new URLSearchParams()
 
-  if (searchText.value) {
-    params.set('filter[name][contains]', searchText.value)
+  // Ignore whitespace around the typed text, which would otherwise end up in the name filter
+  const name = searchText.value.trim()
+  if (name) {
+    params.set('filter[name][contains]', name)
   }
 
   if (!nestedScopeFilterKey.value) {

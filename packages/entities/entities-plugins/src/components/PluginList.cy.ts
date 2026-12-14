@@ -1208,8 +1208,11 @@ describe('<PluginList />', () => {
       cy.getTestId('basic-auth').find('[data-testid="ordering"]').should('contain.text', 'Dynamic')
 
       // Typing a search query is what actually switches the fetcher over to /plugins/search
-      cy.getTestId('search-input').filter(':visible').type('basic')
-      cy.wait('@searchPlugins').its('request.url').should('include', 'filter%5Bname%5D%5Bcontains%5D=basic')
+      // Surrounding whitespace is not sent
+      cy.getTestId('search-input').filter(':visible').type(' basic ')
+      cy.wait('@searchPlugins').its('request.url').should((url: string) => {
+        expect(new URL(url).searchParams.get('filter[name][contains]')).to.equal('basic')
+      })
       cy.getTestId('search-input').filter(':visible').clear()
 
       // add padding on right to the container to make the overflow actions button visible

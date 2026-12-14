@@ -80,7 +80,10 @@ export default function useDebouncedFilter(
 
   // using this to skip unnecessary fetch fired on focus
   const previousQuery = ref('')
-  const fetchExistingItems = async (query?: string): Promise<void> => {
+  const fetchExistingItems = async (rawQuery?: string): Promise<void> => {
+    // Ignore whitespace around the typed text, which would otherwise end up in the request
+    const query = rawQuery?.trim()
+
     // using this to skip unnecessary fetch fired on focus
     if (previousQuery.value === query) {
       return
@@ -104,7 +107,7 @@ export default function useDebouncedFilter(
 
         if (config.app === 'konnect') { // KoKo only supports exact match
           // If user has typed info in the query field
-          const currUrl = `${url.value}/${query}`
+          const currUrl = `${url.value}/${encodeURIComponent(query)}`
           const { data }: Record<string, any> = await axiosInstance.get(`${currUrl}?size=${size}`)
 
           if (keys.fetchedItemsKey in data) {
@@ -120,7 +123,7 @@ export default function useDebouncedFilter(
           if (isValidUuid(query) && keys.searchKeys.includes('id')) {
             // If query is a valid UUID, do the exact search
             promises.push((async () => {
-              const { data } = await axiosInstance.get(`${url.value}/${query}`)
+              const { data } = await axiosInstance.get(`${url.value}/${encodeURIComponent(query)}`)
               return [data[keys.fetchedItemsKey] ?? data]
             })())
           } else {
@@ -129,7 +132,7 @@ export default function useDebouncedFilter(
               ...keys.searchKeys
                 .filter(key => key !== 'id')
                 .map(async key => {
-                  const { data } = await axiosInstance.get(`${url.value}?${key}=${query}`)
+                  const { data } = await axiosInstance.get(`${url.value}?${key}=${encodeURIComponent(query)}`)
                   return data[keys.fetchedItemsKey]
                 }),
             )
