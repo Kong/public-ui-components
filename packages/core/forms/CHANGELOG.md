@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.36.28](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.27...%40kong-ui-public%2Fforms%404.36.28) (2026-12-14)
+
+### Bug Fixes
+
+* **principals:** ff cleanup [khcp-22857] ([#4173](https://github.com/Kong/public-ui-components/issues/4173)) ([ab57aa5](https://github.com/Kong/public-ui-components/commit/ab57aa5c6d8a901e4d98fc59be993a3c62f0206a))
+
+
 ## [4.36.27](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.26...%40kong-ui-public%2Fforms%404.36.27) (2026-12-08)
 
 **Note:** Version bump only for package @kong-ui-public/forms
