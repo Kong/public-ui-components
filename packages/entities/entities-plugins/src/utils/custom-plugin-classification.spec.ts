@@ -21,7 +21,8 @@ return {
 describe('schemaUsesClassification', () => {
   it.each([
     ['a typedefs tier', '{ secret = { type = "string", classification = typedefs.classification.CONFIDENTIAL } }'],
-    ['a tier read inside pcall', '{ secret = { type = "string", classification = CONFIDENTIAL } }'],
+    ['a tier held in a local', '{ secret = { type = "string", classification = CONFIDENTIAL } }'],
+    ['a string tier', '{ secret = { type = "string", classification = "confidential" } }'],
     ['the attribute as the first key', '{ secret = { classification = CONFIDENTIAL, type = "string" } }'],
     ['a string key', '{ secret = { type = "string", ["classification"] = CONFIDENTIAL } }'],
     ['a long string key', '{ secret = { type = "string", [ [[classification]] ] = CONFIDENTIAL } }'],

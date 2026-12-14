@@ -265,8 +265,18 @@
             v-if="classificationWarning"
             appearance="warning"
             data-testid="custom-plugin-classification-alert"
-            :message="classificationWarning"
-          />
+          >
+            <i18nT :keypath="classificationWarning">
+              <template #link>
+                <KExternalLink
+                  hide-icon
+                  :href="externalLinks.customPluginClassification"
+                >
+                  {{ t('custom_plugin_form.step2_files.schema_file.classification_alert_link') }}
+                </KExternalLink>
+              </template>
+            </i18nT>
+          </KAlert>
           <div class="plugin-modules-section">
             <KLabel>{{ t('custom_plugin_form.step2_files.plugin_modules.label') }}</KLabel>
             <KAlert
@@ -311,8 +321,18 @@
             v-if="classificationWarning"
             appearance="warning"
             data-testid="custom-plugin-classification-alert"
-            :message="classificationWarning"
-          />
+          >
+            <i18nT :keypath="classificationWarning">
+              <template #link>
+                <KExternalLink
+                  hide-icon
+                  :href="externalLinks.customPluginClassification"
+                >
+                  {{ t('custom_plugin_form.step2_files.schema_file.classification_alert_link') }}
+                </KExternalLink>
+              </template>
+            </i18nT>
+          </KAlert>
           <KFileUpload
             :accept="['.lua']"
             :button-text="t('custom_plugin_form.step2_files.handler_file.button_text')"
@@ -753,6 +773,7 @@ const featureFlags: Record<string, MaybeRef<boolean>> = {
 // Data plane nodes earlier than Kong Gateway 3.17 can't load a schema that uses `classification`.
 // Streamed schemas reach every node through the config sync, which an older node then rejects as a whole.
 // Installed schemas are copied onto the nodes by the user, and an older node then fails to start.
+// Returns the i18n keypath of the warning, or an empty string when none applies.
 // Not gated by the 3.17 flag: the schema can be uploaded either way, and an older node can join later.
 const classificationWarning = computed<string>(() => {
   const { pluginType, schemaContent } = state.fields
@@ -762,8 +783,8 @@ const classificationWarning = computed<string>(() => {
   }
 
   return pluginType === 'streamed'
-    ? t('custom_plugin_form.step2_files.schema_file.classification_alert')
-    : t('custom_plugin_form.step2_files.schema_file.classification_alert_installed')
+    ? 'custom_plugin_form.step2_files.schema_file.classification_alert'
+    : 'custom_plugin_form.step2_files.schema_file.classification_alert_installed'
 })
 
 const clonablePluginItems = computed(() => {

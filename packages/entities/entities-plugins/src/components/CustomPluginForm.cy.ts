@@ -656,8 +656,21 @@ describe('<CustomPluginForm />', () => {
 
       cy.getTestId('custom-plugin-classification-alert')
         .should('be.visible')
+        .and('contain.text', 'classifies fields with the classification attribute')
         .and('contain.text', 'will stop receiving configuration updates')
+      cy.getTestId('custom-plugin-classification-alert').find('a')
+        .should('contain.text', 'Learn more')
+        .and('have.attr', 'href', 'https://developer.konghq.com/custom-plugins/schema.lua/#data-plane-compatibility')
       cy.getTestId('custom-plugin-form-submit').should('exist')
+    })
+
+    it('should show the warning when a schema uses a string classification tier', () => {
+      mountWithFlag(true)
+
+      cy.getTestId('custom-plugin-type-installed').click()
+      uploadSchema('return { name = "my-plugin", fields = { { secret = { type = "string", classification = "confidential" } } } }')
+
+      cy.getTestId('custom-plugin-classification-alert').should('be.visible')
     })
 
     it('should not show the warning when classification only appears in a comment', () => {
