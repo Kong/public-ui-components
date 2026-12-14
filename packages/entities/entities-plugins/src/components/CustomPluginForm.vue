@@ -261,6 +261,12 @@
               </template>
             </i18nT>
           </p>
+          <KAlert
+            v-if="classificationWarning"
+            appearance="warning"
+            data-testid="custom-plugin-classification-alert"
+            :message="classificationWarning"
+          />
           <div class="plugin-modules-section">
             <KLabel>{{ t('custom_plugin_form.step2_files.plugin_modules.label') }}</KLabel>
             <KAlert
@@ -302,10 +308,10 @@
             </i18nT>
           </p>
           <KAlert
-            v-if="showClassificationWarning"
+            v-if="classificationWarning"
             appearance="warning"
             data-testid="custom-plugin-classification-alert"
-            :message="t('custom_plugin_form.step2_files.schema_file.classification_alert')"
+            :message="classificationWarning"
           />
           <KFileUpload
             :accept="['.lua']"
@@ -744,12 +750,20 @@ const featureFlags: Record<string, MaybeRef<boolean>> = {
   [FEATURE_FLAGS.KM_3444_GATEWAY_317]: inject<MaybeRef<boolean>>(FEATURE_FLAGS.KM_3444_GATEWAY_317, false),
 }
 
-// Streamed plugins ship their schema to data plane nodes in the config sync, and nodes
-// earlier than Kong Gateway 3.17 reject the whole sync when the schema uses `classification`.
+// Data plane nodes earlier than Kong Gateway 3.17 can't load a schema that uses `classification`.
+// Streamed schemas reach every node through the config sync, which an older node then rejects as a whole.
+// Installed schemas are copied onto the nodes by the user, so an older node fails to load the plugin.
 // Not gated by the 3.17 flag: the schema can be uploaded either way, and an older node can join later.
-const showClassificationWarning = computed<boolean>(() => {
-  return state.fields.pluginType === 'streamed'
-    && schemaUsesClassification(state.fields.schemaContent)
+const classificationWarning = computed<string>(() => {
+  const { pluginType, schemaContent } = state.fields
+
+  if ((pluginType !== 'streamed' && pluginType !== 'installed') || !schemaUsesClassification(schemaContent)) {
+    return ''
+  }
+
+  return pluginType === 'streamed'
+    ? t('custom_plugin_form.step2_files.schema_file.classification_alert')
+    : t('custom_plugin_form.step2_files.schema_file.classification_alert_installed')
 })
 
 const clonablePluginItems = computed(() => {

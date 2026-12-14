@@ -654,7 +654,9 @@ describe('<CustomPluginForm />', () => {
       cy.getTestId('custom-plugin-type-streamed').click()
       uploadSchema(classificationSchema)
 
-      cy.getTestId('custom-plugin-classification-alert').should('be.visible')
+      cy.getTestId('custom-plugin-classification-alert')
+        .should('be.visible')
+        .and('contain.text', 'will stop receiving configuration updates')
       cy.getTestId('custom-plugin-form-submit').should('exist')
     })
 
@@ -668,14 +670,15 @@ describe('<CustomPluginForm />', () => {
       cy.getTestId('custom-plugin-classification-alert').should('not.exist')
     })
 
-    it('should not show the warning for installed plugins', () => {
+    it('should show the installed warning when an installed schema uses classification', () => {
       mountWithFlag(true)
 
       cy.getTestId('custom-plugin-type-installed').click()
       uploadSchema(classificationSchema)
 
-      cy.getTestId('custom-plugin-schema-upload').should('exist')
-      cy.getTestId('custom-plugin-classification-alert').should('not.exist')
+      cy.getTestId('custom-plugin-classification-alert')
+        .should('be.visible')
+        .and('contain.text', 'if you install this schema on them')
     })
 
     it('should show the warning when the Gateway 3.17 flag is off', () => {

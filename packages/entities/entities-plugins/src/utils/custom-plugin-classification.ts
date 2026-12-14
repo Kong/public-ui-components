@@ -1,6 +1,6 @@
 // Detects whether a Lua custom plugin schema sets the `classification` field attribute.
 // Data planes earlier than Kong Gateway 3.17 can't load such a schema, so the custom plugin
-// form warns the author when a streamed plugin uses it.
+// form warns the author when a streamed or installed plugin uses it.
 
 const CLASSIFICATION = 'classification'
 
