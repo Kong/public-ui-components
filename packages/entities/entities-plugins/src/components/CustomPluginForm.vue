@@ -270,7 +270,7 @@
               <template #link>
                 <KExternalLink
                   hide-icon
-                  :href="externalLinks.customPluginClassification"
+                  :href="externalLinks.customPluginDataPlaneCompatibility"
                 >
                   {{ t('custom_plugin_form.step2_files.schema_file.classification_alert_link') }}
                 </KExternalLink>
@@ -326,7 +326,7 @@
               <template #link>
                 <KExternalLink
                   hide-icon
-                  :href="externalLinks.customPluginClassification"
+                  :href="externalLinks.customPluginDataPlaneCompatibility"
                 >
                   {{ t('custom_plugin_form.step2_files.schema_file.classification_alert_link') }}
                 </KExternalLink>

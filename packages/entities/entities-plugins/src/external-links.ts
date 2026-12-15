@@ -5,5 +5,5 @@ export default {
   pluginPriority: 'https://developer.konghq.com/gateway/entities/plugin/#plugin-priority',
   customPluginInstalled: 'https://developer.konghq.com/custom-plugins/konnect-hybrid-mode/',
   customPluginStreamed: 'https://developer.konghq.com/custom-plugins/streaming-plugins/',
-  customPluginClassification: 'https://developer.konghq.com/custom-plugins/schema.lua/#data-plane-compatibility',
+  customPluginDataPlaneCompatibility: 'https://developer.konghq.com/custom-plugins/schema.lua/#data-plane-compatibility',
 }
