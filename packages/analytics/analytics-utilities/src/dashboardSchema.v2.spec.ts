@@ -6,6 +6,8 @@ import {
   basicQuerySchema,
   dashboardConfigSchema,
   llmUsageSchema,
+  markdownTileConfigSchema,
+  MARKDOWN_TILE_MAX_LENGTH,
   agenticUsageSchema,
   apiRequestsQuerySchema,
   validDashboardChartQuery,
@@ -47,6 +49,7 @@ const validateBasicQuerySchema = ajv.compile(basicQuerySchema)
 const validateLlmUsageQuerySchema = ajv.compile(llmUsageSchema)
 const validateAgenticUsageQuerySchema = ajv.compile(agenticUsageSchema)
 const validateSlottableTileSchema = ajv.compile(slottableTileConfigSchema)
+const validateMarkdownTileSchema = ajv.compile(markdownTileConfigSchema)
 const validateSingleValueSchema = ajv.compile(singleValueSchema)
 
 describe('dashboardSchema.v2', () => {
@@ -819,5 +822,67 @@ describe('slottable tile config', () => {
 
   it('marks the chart-level description as deprecated on top_n', () => {
     expect(topNTableSchema.properties.description.deprecated).toBe(true)
+  })
+})
+
+describe('markdown tile config', () => {
+  const markdownTile = {
+    id: 'notes',
+    type: 'markdown',
+    definition: {
+      content: '## Notes\n\nThis dashboard tracks **gateway** traffic.',
+    },
+    layout: {
+      position: { col: 0, row: 0 },
+      size: { cols: 6, rows: 2 },
+    },
+  }
+
+  it('accepts a markdown tile', () => {
+    expect(validateMarkdownTileSchema(markdownTile)).toBe(true)
+    expect(validateDashboardConfigSchema({ tiles: [markdownTile] })).toBe(true)
+  })
+
+  it('accepts a markdown tile without an id', () => {
+    const { id, ...tile } = markdownTile
+    expect(validateMarkdownTileSchema(tile)).toBe(true)
+  })
+
+  it('accepts content at the length limit', () => {
+    const tile = { ...markdownTile, definition: { content: 'a'.repeat(MARKDOWN_TILE_MAX_LENGTH) } }
+    expect(validateMarkdownTileSchema(tile)).toBe(true)
+  })
+
+  it('rejects content over the length limit', () => {
+    const tile = { ...markdownTile, definition: { content: 'a'.repeat(MARKDOWN_TILE_MAX_LENGTH + 1) } }
+    expect(validateMarkdownTileSchema(tile)).toBe(false)
+    expect(validateDashboardConfigSchema({ tiles: [tile] })).toBe(false)
+  })
+
+  it('rejects a markdown tile missing content', () => {
+    const tile = { ...markdownTile, definition: {} }
+    expect(validateMarkdownTileSchema(tile)).toBe(false)
+    expect(validateDashboardConfigSchema({ tiles: [tile] })).toBe(false)
+  })
+
+  it('rejects a markdown tile with a chart definition', () => {
+    const tile = {
+      ...markdownTile,
+      definition: {
+        query: { datasource: 'api_usage' },
+        chart: { type: 'single_value' },
+      },
+    }
+    expect(validateMarkdownTileSchema(tile)).toBe(false)
+  })
+
+  it('rejects unknown properties', () => {
+    expect(validateMarkdownTileSchema({ ...markdownTile, foo: 'bar' })).toBe(false)
+    expect(validateMarkdownTileSchema({ ...markdownTile, definition: { content: 'x', theme: 'dark' } })).toBe(false)
+  })
+
+  it('rejects a markdown tile missing a layout', () => {
+    const { layout, ...tile } = markdownTile
+    expect(validateMarkdownTileSchema(tile)).toBe(false)
   })
 })

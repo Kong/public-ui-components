@@ -65,6 +65,29 @@ vi.mock('./DashboardTile.vue', () => ({
   }),
 }))
 
+vi.mock('./MarkdownTile.vue', () => ({
+  default: defineComponent({
+    name: 'MarkdownTile',
+    props: {
+      definition: {
+        type: Object,
+        required: true,
+      },
+      tileId: {
+        type: [String, Number],
+        required: true,
+      },
+    },
+    emits: ['duplicate-tile', 'remove-tile'],
+    setup(props, { emit }) {
+      return () => h('button', {
+        'data-testid': `duplicate-markdown-tile-${props.tileId}`,
+        onClick: () => emit('duplicate-tile'),
+      }, props.definition.content)
+    },
+  }),
+}))
+
 const ajv = new Ajv({ allowUnionTypes: true })
 const validate = ajv.compile(dashboardConfigSchema)
 
@@ -447,5 +470,110 @@ describe('<DashboardRenderer /> table tiles', () => {
       entity: 'route',
       columns: ['route'],
     })
+  })
+})
+
+describe('Markdown tiles', () => {
+  const markdownTile = {
+    id: 'notes',
+    type: 'markdown' as const,
+    definition: {
+      content: '## Notes',
+    },
+    layout: {
+      position: { col: 0, row: 0 },
+      size: { cols: 2, rows: 1 },
+    },
+  }
+
+  const chartTile = {
+    id: 'chart-1',
+    type: 'chart' as const,
+    definition: {
+      chart: {
+        type: 'horizontal_bar' as const,
+      },
+      query: {
+        datasource: 'basic' as const,
+      },
+    },
+    layout: {
+      position: { col: 0, row: 1 },
+      size: { cols: 1, rows: 1 },
+    },
+  }
+
+  const mountDashboardRenderer = (model: DashboardConfig) => {
+    return mount(DashboardRenderer, {
+      props: {
+        context: {},
+        modelValue: model,
+      },
+      global: {
+        provide: {
+          [INJECT_QUERY_PROVIDER]: {
+            configFn: vi.fn().mockResolvedValue({ analytics: { percentiles: true } }),
+            datasourceConfigFn: vi.fn().mockResolvedValue([]),
+            evaluateFeatureFlagFn: vi.fn(),
+            queryFn: vi.fn(),
+          },
+        },
+        stubs: {
+          KAlert: true,
+        },
+      },
+    })
+  }
+
+  it('accepts a config mixing a chart tile and a markdown tile', () => {
+    expect(validate({ tiles: [chartTile, markdownTile] })).toBe(true)
+  })
+
+  it('renders markdown tiles with MarkdownTile instead of DashboardTile', () => {
+    setupPiniaTestStore()
+
+    const wrapper = mountDashboardRenderer({ tiles: [markdownTile] })
+
+    const markdownTiles = wrapper.findAllComponents({ name: 'MarkdownTile' })
+    expect(markdownTiles).toHaveLength(1)
+    expect(markdownTiles[0].props('definition')).toEqual({ content: '## Notes' })
+    expect(markdownTiles[0].props('tileId')).toBe('notes')
+    expect(wrapper.findComponent({ name: 'DashboardTile' }).exists()).toBe(false)
+  })
+
+  it('excludes markdown tiles from the loaded emit count', async () => {
+    setupPiniaTestStore()
+
+    const wrapper = mountDashboardRenderer({ tiles: [markdownTile, chartTile] })
+
+    const dashboardTiles = wrapper.findAllComponents({ name: 'DashboardTile' })
+    expect(dashboardTiles).toHaveLength(1)
+
+    await dashboardTiles[0].vm.$emit('tile-loaded')
+
+    expect(wrapper.emitted('tiles-loaded')).toEqual([[true]])
+  })
+
+  it('duplicates a markdown tile with its content', async () => {
+    setupPiniaTestStore()
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-0000-0000-000000000001')
+
+    const model: DashboardConfig = { tiles: [markdownTile] }
+    const wrapper = mountDashboardRenderer(model)
+
+    await wrapper.find('[data-testid="duplicate-markdown-tile-notes"]').trigger('click')
+
+    expect(model.tiles).toHaveLength(2)
+    expect(model.tiles[1]).toEqual({
+      id: '00000000-0000-0000-0000-000000000001',
+      type: 'markdown',
+      definition: { content: '## Notes' },
+      layout: {
+        position: { col: 0, row: 0 },
+        size: { cols: 2, rows: 1 },
+      },
+    })
+
+    vi.restoreAllMocks()
   })
 })

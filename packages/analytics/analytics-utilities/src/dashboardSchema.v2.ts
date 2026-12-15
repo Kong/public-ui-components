@@ -1234,10 +1234,53 @@ export const slottableTileConfigSchema = {
 
 export type SlottableTileConfig = FromSchemaWithOptions<typeof slottableTileConfigSchema>
 
+/**
+ * Longest markdown a markdown tile can hold. Tiles are stored with the rest of the
+ * dashboard definition, so the content is capped.
+ */
+export const MARKDOWN_TILE_MAX_LENGTH = 10000
+
+export const markdownTileDefinitionSchema = {
+  type: 'object',
+  properties: {
+    content: {
+      type: 'string',
+      description: 'Markdown shown in the tile.',
+      maxLength: MARKDOWN_TILE_MAX_LENGTH,
+    },
+  },
+  required: ['content'],
+  additionalProperties: false,
+} as const satisfies JSONSchema
+
+export type MarkdownTileDefinition = FromSchemaWithOptions<typeof markdownTileDefinitionSchema>
+
+export const markdownTileConfigSchema = {
+  type: 'object',
+  description: 'A tile that shows markdown text instead of a chart.',
+  properties: {
+    type: {
+      type: 'string',
+      enum: ['markdown'],
+    },
+    definition: markdownTileDefinitionSchema,
+    layout: tileLayoutSchema,
+    id: {
+      type: 'string',
+      description: 'Unique identifier for the tile.  If not provided, one will be generated.',
+    },
+  },
+  required: ['type', 'definition', 'layout'],
+  additionalProperties: false,
+} as const satisfies JSONSchema
+
+export type MarkdownTileConfig = FromSchemaWithOptions<typeof markdownTileConfigSchema>
+
 export const tileConfigSchema = {
   anyOf: [
     chartTileConfigSchema,
     slottableTileConfigSchema,
+    markdownTileConfigSchema,
   ],
 } as const satisfies JSONSchema
 

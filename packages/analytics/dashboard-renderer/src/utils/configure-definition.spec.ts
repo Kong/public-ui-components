@@ -407,6 +407,49 @@ describe('configureAllowedDefinition', () => {
     })
   })
 
+  describe('markdown tiles', () => {
+    const mockMarkdownTile: TileConfig = {
+      id: 'notes_1',
+      type: 'markdown',
+      layout: {
+        size: { cols: 6, rows: 1 },
+        position: { col: 0, row: 0 },
+      },
+      definition: {
+        content: '## Notes',
+      },
+    }
+
+    it('keeps markdown tiles unchanged in advanced', () => {
+      const config: DashboardConfig = {
+        tiles: [mockMarkdownTile],
+        tile_height: 167,
+      }
+
+      const result = configureAllowedDefinition(config, true)
+
+      expect(result.tiles).toHaveLength(1)
+      expect(result.tiles[0]).toEqual(mockMarkdownTile)
+    })
+
+    it('keeps markdown tiles in basic', () => {
+      const warnMock = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const config: DashboardConfig = {
+        tiles: [mockMarkdownTile, mockApiUsageTile],
+        tile_height: 167,
+      }
+
+      const result = configureAllowedDefinition(config, false)
+
+      expect(warnMock).toHaveBeenCalledOnce()
+      warnMock.mockRestore()
+
+      expect(result.tiles).toHaveLength(1)
+      expect(result.tiles[0].type).toBe('markdown')
+      expect(result.tiles[0].id).toBe('notes_1')
+    })
+  })
+
   describe('Edge Cases', () => {
     it('should handle tiles with missing layout size properties', () => {
       const tileWithoutSize: TileConfig = {

@@ -749,6 +749,28 @@ The following chart types are supported:
 
 Each chart type has its own configuration schema with specific options.
 
+### Markdown tiles
+
+A markdown tile shows text instead of a chart. It runs no query, so it doesn't count toward the `tiles-loaded` event, and it can't be part of a tile group.
+
+```typescript
+{
+  id: 'notes',
+  type: 'markdown',
+  definition: {
+    content: '## About this dashboard\n\nNotes, links and lists.',
+  },
+  layout: {
+    position: { col: 0, row: 0 },
+    size: { cols: 6, rows: 2 },
+  },
+}
+```
+
+`content` is limited to `MARKDOWN_TILE_MAX_LENGTH` (10,000) characters, exported from `@kong-ui-public/analytics-utilities`. In edit mode the tile shows duplicate and delete in its menu, but no edit button, because there's no markdown editor yet.
+
+Markdown tiles need `@kong/markdown` installed as a peer dependency. It loads only when a dashboard has a markdown tile.
+
 ### TopN tables
 
 Existing `top_n` definitions render through `TableDataGrid` in `unpaginated` mode. `TopNTableRenderer` loads the Explore result through `QueryDataProvider`, like the other chart tiles, and passes the mapped rows to the grid. The query's `limit` controls the complete result; scrolling does not issue another request or add pagination parameters.

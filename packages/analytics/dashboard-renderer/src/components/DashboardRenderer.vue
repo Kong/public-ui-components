@@ -63,8 +63,20 @@
         >
           <template #tile="{ tile, fitToContent }">
             <!-- eslint-disable @kong/eslint-plugin-design-tokens/token-constant-requires-css-var -->
+            <MarkdownTile
+              v-if="isMarkdownTile(tile)"
+              class="tile-container"
+              :class="{ 'fit-to-content': fitToContent }"
+              :context="getContextWithFilters(section.definition)"
+              :definition="tile.meta as unknown as MarkdownTileDefinition"
+              :hide-actions="!showTileActions"
+              :is-fullscreen="isFullscreen"
+              :tile-id="tile.id"
+              @duplicate-tile="onDuplicateTile(tile, index)"
+              @remove-tile="onRemoveTile(tile, index)"
+            />
             <div
-              v-if="isSlottableTile(tile)"
+              v-else-if="isSlottableTile(tile)"
               class="tile-container slottable-tile"
               :class="{ 'fit-to-content': fitToContent }"
             >
@@ -107,12 +119,14 @@ import type {
   AnalyticsBridge,
   ChartTileDefinition,
   DashboardConfig,
+  MarkdownTileDefinition,
   SlottableOptions,
   TileConfig,
   TileDefinition,
 } from '@kong-ui-public/analytics-utilities'
 import { useInteractionCoordinator } from '@kong-ui-public/analytics-utilities/coordination'
 import DashboardTile from './DashboardTile.vue'
+import MarkdownTile from './MarkdownTile.vue'
 import type { ComponentPublicInstance } from 'vue'
 import { computed, inject, nextTick, provide, ref } from 'vue'
 import composables from '../composables'
@@ -162,8 +176,10 @@ const sections = computed<DashboardSection[]>(() => {
 const getModelByIndex = (index: number): DashboardConfig => sections.value[index].definition
 
 // Tiles in a tile group render as a single tile, so each group counts once.
+// Slottable and markdown tiles run no query, so they never report as loaded and aren't counted.
 const nonSlottableTileCount = computed<number>(() => {
   const isSlottableConfig = (tile: TileConfig): boolean => tile.type === 'slottable'
+    || tile.type === 'markdown'
     || ('definition' in tile && (tile.definition as ChartTileDefinition)?.chart?.type === 'slottable')
 
   return sections.value.reduce((count, section) => {
@@ -284,6 +300,16 @@ const getTiles = (section: DashboardSection): Array<GridTile<TileDefinition>> =>
       }
     }
 
+    if (tile.type === 'markdown') {
+      return {
+        layout: tile.layout,
+        // The grid carries every tile's definition as `meta`; markdown definitions aren't chart definitions.
+        meta: tile.definition as unknown as TileDefinition,
+        type: tile.type,
+        id: tile.id ?? crypto.randomUUID(),
+      }
+    }
+
     let tileMeta = tile.definition
     const tileType = tile.type ?? 'chart'
 
@@ -310,7 +336,8 @@ const getTiles = (section: DashboardSection): Array<GridTile<TileDefinition>> =>
   const emittedGroups = new Set<string>()
 
   return allTiles.reduce<Array<GridTile<TileDefinition>>>((acc, tile) => {
-    const group = tileGroupMap[tile.id]
+    // Markdown tiles can't be grouped; they always render on their own.
+    const group = tile.type === 'markdown' ? undefined : tileGroupMap[tile.id]
     if (!group) {
       acc.push(tile)
       return acc
@@ -324,7 +351,7 @@ const getTiles = (section: DashboardSection): Array<GridTile<TileDefinition>> =>
     // never changes the grid. DashboardTile switches between the members internally.
     const groupTiles = group.tileIdLabels
       .map(([id, label]) => ({ id, label, tile: byId.get(id) }))
-      .filter(({ tile }) => !!tile?.meta)
+      .filter(({ tile }) => !!tile?.meta && tile.type !== 'markdown')
       .map(({ id, label, tile }) => ({ id, label, definition: tile!.meta as TileDefinition }))
     const first = byId.get(groupTiles[0]?.id)
     if (first) {
@@ -355,12 +382,14 @@ const onEditTile = (tile: GridTile<TileDefinition>, memberId?: string) => {
   emit('edit-tile', resolveGroupMember(tile, memberId))
 }
 
+const isMarkdownTile = (tile: GridTile<TileDefinition>): boolean => tile.type === 'markdown'
+
 const isSlottableTile = (tile: GridTile<TileDefinition>): boolean => {
   if (tile.type === 'slottable') {
     return true
   }
 
-  return (tile.meta as ChartTileDefinition)?.chart.type === 'slottable'
+  return (tile.meta as ChartTileDefinition)?.chart?.type === 'slottable'
 }
 
 const isSlottable = (chart: any): chart is SlottableOptions => {

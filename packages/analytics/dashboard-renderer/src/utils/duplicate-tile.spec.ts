@@ -148,3 +148,30 @@ it('duplicates slottable tiles with a new id and reset position', () => {
     },
   })
 })
+
+it('duplicates markdown tiles with the same content and reset position', () => {
+  vi.spyOn(crypto, 'randomUUID').mockReturnValue('markdown-copy-id')
+  const tile = {
+    id: 'markdown-tile',
+    type: 'markdown',
+    layout: {
+      position: { col: 2, row: 5 },
+      size: { cols: 6, rows: 2 },
+    },
+    meta: { content: '## Notes\n\nSome **context**.' },
+  } as unknown as GridTile<TileDefinition>
+
+  const duplicate = duplicateChartTile(tile)
+
+  expect(duplicate).toEqual({
+    id: 'markdown-copy-id',
+    type: 'markdown',
+    definition: { content: '## Notes\n\nSome **context**.' },
+    layout: {
+      position: { col: 0, row: 0 },
+      size: { cols: 6, rows: 2 },
+    },
+  })
+  // The copy must not share the original's definition object.
+  expect((duplicate as { definition: unknown }).definition).not.toBe(tile.meta)
+})

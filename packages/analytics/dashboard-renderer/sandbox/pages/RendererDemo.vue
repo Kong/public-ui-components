@@ -315,6 +315,23 @@ const dashboardConfig = ref<DashboardConfig>({
       },
     } satisfies TileConfig,
     {
+      id: 'markdown-notes',
+      type: 'markdown',
+      definition: {
+        content: '## About this dashboard\n\nThis is a **markdown tile**. It can hold notes, [links](https://konghq.com) and lists:\n\n- What the charts show\n- Who owns them\n- Where to ask questions',
+      },
+      layout: {
+        position: {
+          col: 0,
+          row: 30,
+        },
+        size: {
+          cols: 6,
+          rows: 2,
+        },
+      },
+    } satisfies TileConfig,
+    {
       type: 'chart',
       definition: {
         chart: {

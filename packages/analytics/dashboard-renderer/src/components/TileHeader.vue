@@ -37,7 +37,7 @@
       :data-testid="`tile-actions-${tileId}`"
     >
       <KButton
-        v-if="editable && !isFullscreen"
+        v-if="editable && showEditButton && !isFullscreen"
         appearance="tertiary"
         :aria-label="i18n.t('renderer.edit')"
         class="edit-icon"
@@ -109,6 +109,7 @@ const {
   hasMenuItems = false,
   isFullscreen = false,
   showActions = false,
+  showEditButton = true,
   tileId,
   title,
 } = defineProps<{
@@ -122,6 +123,8 @@ const {
   isFullscreen?: boolean
   /** Whether the action area (edit button and kebab menu) is shown at all. */
   showActions?: boolean
+  /** Set to false for tile types that have no editor yet. Duplicate and delete still show. */
+  showEditButton?: boolean
   tileId: string | number
   title?: string
 }>()
