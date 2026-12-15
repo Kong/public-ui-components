@@ -80,10 +80,7 @@ export default function useDebouncedFilter(
 
   // using this to skip unnecessary fetch fired on focus
   const previousQuery = ref('')
-  const fetchExistingItems = async (rawQuery?: string): Promise<void> => {
-    // Ignore whitespace around the typed text, which would otherwise end up in the request
-    const query = rawQuery?.trim()
-
+  const fetchExistingItems = async (query?: string): Promise<void> => {
     // using this to skip unnecessary fetch fired on focus
     if (previousQuery.value === query) {
       return

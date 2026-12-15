@@ -28,10 +28,7 @@ export default function useFetchUrlBuilder(
   })
 
   return (fetcherParams: TableDataFetcherParams) => {
-    const { page, pageSize, offset, sortColumnKey, sortColumnOrder } = fetcherParams
-    // The single search input takes free text: ignore surrounding whitespace, which would otherwise
-    // reach the server (e.g. KSearch reads `name:* foo*` as "any name", switching the filter off)
-    const query = isExactMatch.value ? fetcherParams.query?.trim() : fetcherParams.query
+    const { page, pageSize, offset, sortColumnKey, sortColumnOrder, query } = fetcherParams
 
     // This is done within a try/catch block in case there is an error in constructing the URL; the fallback value will still fetch but without the params
     try {

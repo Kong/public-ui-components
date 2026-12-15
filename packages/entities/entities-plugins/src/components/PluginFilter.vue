@@ -2,7 +2,7 @@
   <div class="plugin-filter">
     <KInput
       ref="search-input"
-      v-model="searchText"
+      v-model.trim="searchText"
       autocomplete="off"
       class="plugin-search-input"
       data-testid="search-input"
@@ -247,10 +247,8 @@ const pluginFilterGroupFilters = computed<FilterGroupFilters>(() => {
 const serializedQuery = computed<string>(() => {
   const params = new URLSearchParams()
 
-  // Ignore whitespace around the typed text, which would otherwise end up in the name filter
-  const name = searchText.value.trim()
-  if (name) {
-    params.set('filter[name][contains]', name)
+  if (searchText.value) {
+    params.set('filter[name][contains]', searchText.value)
   }
 
   if (!nestedScopeFilterKey.value) {

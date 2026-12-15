@@ -211,7 +211,8 @@ const toggleExpanded = (field: string) => {
 }
 
 const handleQueryUpdate = (query: string) => {
-  emit('update:modelValue', query)
+  // Same as `v-model.trim` on the parent: surrounding whitespace is never part of the search
+  emit('update:modelValue', query.trim())
 }
 
 const handleQueryClear = () => {

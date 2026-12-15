@@ -152,44 +152,4 @@ describe('useFetchUrlBuilder()', () => {
 
     expect(builder(query)).toBe('http://foo.bar/entity/test-id?list_consumers=false')
   })
-
-  describe('single search input', () => {
-    const konnectConfig = {
-      apiBaseUrl: '/',
-      app: 'konnect',
-      controlPlaneId: 'default',
-    } as KonnectConfig
-
-    it('should ignore whitespace around the name filter', () => {
-      const builder = useFetchUrlBuilder(konnectConfig, 'http://foo.bar/core-entities/default/upstreams/search')
-      const url = new URL(builder({ page: 1, pageSize: 10, query: '  my-upstream \t' } as TableDataFetcherParams))
-
-      expect(url.searchParams.get('filter[name][contains]')).toBe('my-upstream')
-    })
-
-    it('should not filter when the query is only whitespace', () => {
-      const builder = useFetchUrlBuilder(konnectConfig, 'http://foo.bar/core-entities/default/upstreams/search')
-      const url = new URL(builder({ page: 1, pageSize: 10, query: '   ' } as TableDataFetcherParams))
-
-      expect(url.searchParams.has('filter[name][contains]')).toBe(false)
-      expect(url.pathname).toBe('/core-entities/default/upstreams/search')
-    })
-
-    it('should ignore whitespace around the exact match path segment', () => {
-      const builder = useFetchUrlBuilder({ ...konnectConfig, isExactMatch: true }, 'http://foo.bar/entity?list_consumers=false')
-
-      expect(builder({ page: 1, pageSize: 10, query: ' test-id ' } as TableDataFetcherParams)).toBe('http://foo.bar/entity/test-id?list_consumers=false')
-    })
-
-    it('should leave the fuzzy filter query untouched', () => {
-      const builder = useFetchUrlBuilder({
-        apiBaseUrl: '/',
-        app: 'kongManager',
-        workspace: 'default',
-        isExactMatch: false,
-      } as KongManagerConfig, 'http://foo.bar/entity')
-
-      expect(builder({ page: 1, pageSize: 10, query: 'name=baz' } as TableDataFetcherParams)).toBe('http://foo.bar/entity?name=baz&size=10')
-    })
-  })
 })
