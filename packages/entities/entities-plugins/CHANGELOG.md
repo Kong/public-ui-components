@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.16.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.6...%40kong-ui-public%2Fentities-plugins%4011.16.0) (2026-12-15)
+
+### Features
+
+* **entities-plugins:** warn when a streamed custom plugin schema uses classification [KM-3847] ([#4181](https://github.com/Kong/public-ui-components/issues/4181)) ([7973b05](https://github.com/Kong/public-ui-components/commit/7973b0503e7b11a028078f4a5f36399d2a2afd42))
+
+
 ## [11.15.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.5...%40kong-ui-public%2Fentities-plugins%4011.15.6) (2026-12-15)
 
 ### Bug Fixes
