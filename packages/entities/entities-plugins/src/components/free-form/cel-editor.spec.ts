@@ -74,6 +74,18 @@ describe('useGatewayCelKind', () => {
     expect(fields({ ...optedIn, gatewayInfo: { edition: 'enterprise', version: '3.17.0.0' } })).toEqual(extended)
   })
 
+  it('offers actors only when every target declares them', () => {
+    const roots = (config: KonnectPluginFormConfig | KongManagerPluginFormConfig) =>
+      getCelSuggestions('', fromHost(config, ACL_RULE, { flag: true }).kind.value!).map(s => s.label)
+    const optedIn = { ...manager, enableCelEditor: true }
+
+    expect(roots(konnect)).not.toContain('actors')
+    expect(roots({ ...konnect, dataPlaneVersions: ['3.16.0.2', '3.17.0.0'] })).not.toContain('actors')
+    expect(roots({ ...konnect, dataPlaneVersions: ['3.17.0.0-rc.1', '3.17.0.0'] })).toContain('actors')
+    expect(roots({ ...optedIn, gatewayInfo: { edition: 'enterprise', version: '3.15.0.0' } })).not.toContain('actors')
+    expect(roots({ ...optedIn, gatewayInfo: { edition: 'enterprise', version: '3.17.0.0' } })).toContain('actors')
+  })
+
   it('shares one host lookup, retries a failure and reloads when the scope changes', async () => {
     const load = vi.fn()
       .mockRejectedValueOnce(new Error('unavailable'))
