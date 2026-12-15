@@ -20,25 +20,21 @@
         :tabs="groupTabs"
       />
     </div>
-    <div
+    <TileHeader
       v-if="hasTileHeader && !isSlottableTile"
-      class="tile-header"
+      :compact="isSingleValue && fitToContent"
+      :description="tileDescription"
+      :editable="context.editable"
+      :has-menu-items="kebabMenuHasItems"
+      :is-fullscreen="isFullscreen"
+      :show-actions="canShowHeaderActions"
+      :tile-id="tileId"
+      :title="tileTitle"
+      @duplicate-tile="duplicateTile"
+      @edit-tile="editTile"
+      @remove-tile="removeTile"
     >
-      <KTooltip
-        class="title-tooltip"
-        :disabled="!isTitleTruncated"
-        max-width="500"
-        :text="tileTitle"
-      >
-        <div
-          ref="titleRef"
-          class="title"
-        >
-          {{ tileTitle }}
-        </div>
-      </KTooltip>
-
-      <div class="badge-container">
+      <template #badges>
         <KBadge
           v-if="rangeUnsupported"
           appearance="warning"
@@ -69,131 +65,73 @@
             {{ badgeData }}
           </span>
         </KBadge>
-      </div>
+      </template>
 
-      <div
-        v-if="showMetricSelector"
-        class="metric-selector-wrapper"
-      >
-        <KSegmentedControl
-          v-model="activeMetric"
-          class="metric-selector"
-          data-testid="metric-selector"
-          :options="metricOptions"
-        />
-      </div>
-
-      <div v-if="showRefreshAction">
-        <KButton
-          appearance="secondary"
-          class="refresh-button"
-          :data-testid="`tile-refresh-button-${tileId}`"
-          :disabled="loadingChartData"
-          icon
-          size="small"
-          @click="refresh"
+      <template #controls>
+        <div
+          v-if="showMetricSelector"
+          class="metric-selector-wrapper"
         >
-          <ProgressIcon
-            v-if="loadingChartData"
-            role="button"
-            :size="`var(--kui-icon-size-60, ${KUI_ICON_SIZE_60})`"
-            tabindex="0"
+          <KSegmentedControl
+            v-model="activeMetric"
+            class="metric-selector"
+            data-testid="metric-selector"
+            :options="metricOptions"
           />
-          <RefreshIcon
-            v-else
-            role="button"
-            :size="`var(--kui-icon-size-60, ${KUI_ICON_SIZE_60})`"
-            tabindex="0"
-          />
-        </KButton>
-      </div>
+        </div>
 
-      <div
-        v-if="tileDescription"
-        class="header-description"
-        :data-testid="`tile-description-${tileId}`"
-      >
-        {{ tileDescription }}
-      </div>
-
-      <div
-        v-if="canShowHeaderActions"
-        class="tile-actions"
-        :data-testid="`tile-actions-${tileId}`"
-      >
-        <KButton
-          v-if="canShowHeaderActions && context.editable && !isFullscreen"
-          appearance="tertiary"
-          :aria-label="i18n.t('renderer.edit')"
-          class="edit-icon"
-          :data-testid="`edit-tile-${tileId}`"
-          icon
-          size="small"
-          @click="editTile"
-        >
-          <EditIcon decorative />
-        </KButton>
-        <KDropdown
-          v-if="canShowHeaderActions && kebabMenuHasItems && !isFullscreen"
-          class="dropdown"
-          :data-testid="`chart-action-menu-${tileId}`"
-          :kpop-attributes="{ placement: 'bottom-end' }"
-          @toggle-dropdown="isActionMenuOpen = $event"
-        >
+        <div v-if="showRefreshAction">
           <KButton
-            appearance="tertiary"
-            :aria-expanded="isActionMenuOpen"
-            aria-haspopup="true"
-            :aria-label="i18n.t('renderer.tileActions')"
-            class="kebab-action-menu"
-            :class="{ 'is-open': isActionMenuOpen }"
-            :data-testid="`kebab-action-menu-${tileId}`"
+            appearance="secondary"
+            class="refresh-button"
+            :data-testid="`tile-refresh-button-${tileId}`"
+            :disabled="loadingChartData"
             icon
             size="small"
+            @click="refresh"
           >
-            <MoreIcon decorative />
+            <ProgressIcon
+              v-if="loadingChartData"
+              role="button"
+              :size="`var(--kui-icon-size-60, ${KUI_ICON_SIZE_60})`"
+              tabindex="0"
+            />
+            <RefreshIcon
+              v-else
+              role="button"
+              :size="`var(--kui-icon-size-60, ${KUI_ICON_SIZE_60})`"
+              tabindex="0"
+            />
           </KButton>
-          <template #items>
-            <KDropdownItem
-              v-if="!usesSuppliedData && !!exploreLinkKebabMenu"
-              :data-testid="`chart-jump-to-explore-${tileId}`"
-              :item="{ label: i18n.t('jumpToExplore'), to: exploreLinkKebabMenu }"
-            />
-            <KDropdownItem
-              v-if="!usesSuppliedData && !isTableChartDefinition(activeDefinition) && !!requestsLinkKebabMenu"
-              :data-testid="`chart-jump-to-requests-${tileId}`"
-              :item="{ label: i18n.t('jumpToRequests'), to: requestsLinkKebabMenu }"
-            />
-            <KDropdownItem
-              v-if="canExportCsv"
-              class="chart-export-button"
-              :data-testid="`chart-csv-export-${tileId}`"
-              @click="exportCsv"
-            >
-              <span
-                class="chart-export-trigger"
-                :data-testid="`csv-export-button-${tileId}`"
-              >
-                {{ i18n.t('csvExport.exportAsCsv') }}
-              </span>
-            </KDropdownItem>
-            <KDropdownItem
-              v-if="context.editable"
-              :data-testid="`duplicate-tile-${tileId}`"
-              @click="duplicateTile"
-            >
-              {{ i18n.t('renderer.duplicateTile') }}
-            </KDropdownItem>
-            <KDropdownItem
-              v-if="context.editable"
-              :data-testid="`remove-tile-${tileId}`"
-              @click="removeTile"
-            >
-              <span class="delete-option">{{ i18n.t('renderer.delete') }}</span>
-            </KDropdownItem>
-          </template>
-        </KDropdown>
-      </div>
+        </div>
+      </template>
+
+      <template #menu-items>
+        <KDropdownItem
+          v-if="!usesSuppliedData && !!exploreLinkKebabMenu"
+          :data-testid="`chart-jump-to-explore-${tileId}`"
+          :item="{ label: i18n.t('jumpToExplore'), to: exploreLinkKebabMenu }"
+        />
+        <KDropdownItem
+          v-if="!usesSuppliedData && !isTableChartDefinition(activeDefinition) && !!requestsLinkKebabMenu"
+          :data-testid="`chart-jump-to-requests-${tileId}`"
+          :item="{ label: i18n.t('jumpToRequests'), to: requestsLinkKebabMenu }"
+        />
+        <KDropdownItem
+          v-if="canExportCsv"
+          class="chart-export-button"
+          :data-testid="`chart-csv-export-${tileId}`"
+          @click="exportCsv"
+        >
+          <span
+            class="chart-export-trigger"
+            :data-testid="`csv-export-button-${tileId}`"
+          >
+            {{ i18n.t('csvExport.exportAsCsv') }}
+          </span>
+        </KDropdownItem>
+      </template>
+
       <CsvExportModal
         v-if="exportModalVisible"
         :data-testid="`csv-export-modal-${tileId}`"
@@ -201,7 +139,7 @@
         :filename="csvFilename"
         @close-modal="hideExportModal"
       />
-    </div>
+    </TileHeader>
     <div
       class="tile-content"
       :class="`type-${tileType}-${chart.type}`"
@@ -240,6 +178,7 @@ import type {
 import { type Component, computed, defineAsyncComponent, inject, nextTick, readonly, ref, toRef, watch } from 'vue'
 import { formatTime, isPlatformDatasource, TimePeriods, msToGranularity, TIMEFRAME_LOOKUP, EXPORT_RECORD_LIMIT } from '@kong-ui-public/analytics-utilities'
 import CsvExportModal from './CsvExportModal.vue'
+import TileHeader from './TileHeader.vue'
 import '@kong-ui-public/analytics-chart/dist/style.css'
 import '@kong-ui-public/analytics-metric-provider/dist/style.css'
 import SimpleChartRenderer from './SimpleChartRenderer.vue'
@@ -259,7 +198,7 @@ import { useDatasourceConfigStore } from '@kong-ui-public/analytics-config-store
 import { storeToRefs } from 'pinia'
 import { KUI_ICON_SIZE_60, KUI_ICON_SIZE_20, KUI_SPACE_70 } from '@kong/design-tokens'
 
-import { MoreIcon, EditIcon, WarningIcon, ProgressIcon, RefreshIcon } from '@kong/icons'
+import { WarningIcon, ProgressIcon, RefreshIcon } from '@kong/icons'
 import { KSegmentedControl, KTabs } from '@kong/kongponents'
 import type { SegmentedControlOption } from '@kong/kongponents'
 
@@ -269,8 +208,6 @@ import TreemapRenderer from './TreemapRenderer.vue'
 import SankeyRenderer from './SankeyRenderer.vue'
 
 const PADDING_SIZE = parseInt(KUI_SPACE_70, 10)
-
-const isActionMenuOpen = ref<boolean>(false)
 
 const {
   context,
@@ -358,8 +295,6 @@ const { i18n } = composables.useI18n()
 const chartData = ref<ExploreResultV4>()
 const exportState = ref<ExploreExportState>({ status: 'loading' })
 const exportModalVisible = ref<boolean>(false)
-const titleRef = ref<HTMLElement>()
-const isTitleTruncated = ref(false)
 const loadingChartData = ref(true)
 
 const chart = computed(() => activeDefinition.value.chart)
@@ -403,10 +338,6 @@ const { issueQuery } = composables.useIssueQuery()
 
 watch(activeDefinition, async (newValue, oldValue) => {
   await nextTick()
-
-  if (titleRef.value) {
-    isTitleTruncated.value = titleRef.value.scrollWidth > titleRef.value.clientWidth
-  }
 
   try {
     if (JSON.stringify(newValue?.query) !== JSON.stringify(oldValue?.query)) {
@@ -813,94 +744,18 @@ defineExpose({ getExportData })
     }
   }
 
-  .badge-container {
-    display: flex;
-    flex-grow: 1;
-    gap: var(--kui-space-30, $kui-space-30);
-    justify-content: flex-end;
-  }
+  .metric-selector-wrapper {
+    flex-shrink: 1;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    z-index: 0;
 
-  .tile-header {
-    align-items: center;
-    display: flex;
-    gap: var(--kui-space-50, $kui-space-50);
-    justify-content: space-between;
-    padding: var(--kui-space-40, $kui-space-40) var(--kui-space-50, $kui-space-50) var(--kui-space-40, $kui-space-40) var(--kui-space-50, $kui-space-50);
-    right: 0;
-    width: 100%;
+    .metric-selector {
+      width: max-content;
 
-    .title-tooltip {
-      margin-right: var(--kui-space-20, $kui-space-20);
-      overflow: hidden;
-    }
-
-    .title {
-      font-size: var(--kui-font-size-40, $kui-font-size-40);
-      font-weight: var(--kui-font-weight-bold, $kui-font-weight-bold);
-      line-height: 24px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .metric-selector-wrapper {
-      flex-shrink: 1;
-      max-width: 100%;
-      min-width: 0;
-      overflow-x: auto;
-      z-index: 0;
-
-      .metric-selector {
-        width: max-content;
-
-        :deep(.k-segmented-control) {
-          margin: 0;
-        }
-      }
-    }
-
-    .tile-actions {
-      display: flex;
-      gap: var(--kui-space-20, $kui-space-20);
-
-      // Keep the trigger highlighted while its menu is open.
-      .kebab-action-menu.is-open {
-        background-color: var(--kui-button-color-background-tertiary-active, var(--kui-color-background-primary-weaker, $kui-color-background-primary-weaker));
-      }
-    }
-
-    .header-description {
-      color: var(--kui-color-text-neutral, $kui-color-text-neutral);
-      font-size: var(--kui-font-size-20, $kui-font-size-20);
-      text-align: right;
-    }
-
-    .dropdown {
-      display: flex;
-      margin-left: var(--kui-space-auto, $kui-space-auto);
-      margin-right: var(--kui-space-0, $kui-space-0);
-
-      .delete-option {
-        color: var(--kui-color-text-danger, $kui-color-text-danger);
-      }
-
-      li.k-dropdown-item {
-        a {
-          text-decoration: none;
-        }
-      }
-
-      a {
-        color: var(--kui-color-text, $kui-color-text);
-
-        &:hover {
-          color: var(--kui-color-text, $kui-color-text);
-          text-decoration: none;
-        }
-      }
-
-      &:hover {
-        cursor: pointer;
+      :deep(.k-segmented-control) {
+        margin: 0;
       }
     }
   }
@@ -927,16 +782,6 @@ defineExpose({ getExportData })
   }
 
   &.compact-single_value {
-    .tile-header {
-      padding-bottom: 0;
-
-      .title {
-        font-size: var(--kui-font-size-30, $kui-font-size-30);
-        font-weight: var(--kui-font-weight-semibold, $kui-font-weight-semibold);
-        line-height: var(--kui-line-height-30, $kui-line-height-30);
-      }
-    }
-
     .tile-content.type-chart-single_value {
       padding-left: var(--kui-space-50, $kui-space-50);
       padding-right: var(--kui-space-50, $kui-space-50);

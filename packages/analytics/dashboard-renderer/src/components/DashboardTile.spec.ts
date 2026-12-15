@@ -240,6 +240,7 @@ const mountTile = (
         [INJECT_QUERY_PROVIDER]: mockQueryProvider,
       },
       stubs: {
+        TileHeader: false,
         KBadge: false,
         KTooltip: false,
         KSegmentedControl: segmentedControlStub,
@@ -553,6 +554,7 @@ describe('<DashboardTile /> table tiles', () => {
           [INJECT_QUERY_PROVIDER]: mockQueryProvider,
         },
         stubs: {
+          TileHeader: false,
           TableDataGridRenderer: false,
         },
       },
@@ -629,6 +631,7 @@ describe('<DashboardTile /> table tiles', () => {
           [INJECT_QUERY_PROVIDER]: mockQueryProvider,
         },
         stubs: {
+          TileHeader: false,
           ...dropdownSlotStubs,
           TableDataGridRenderer: false,
         },
@@ -675,6 +678,7 @@ describe('<DashboardTile /> table tiles', () => {
           [INJECT_QUERY_PROVIDER]: mockQueryProvider,
         },
         stubs: {
+          TileHeader: false,
           ...dropdownSlotStubs,
           TableDataGridRenderer: false,
         },
@@ -714,6 +718,7 @@ describe('<DashboardTile /> single value tiles', () => {
         [INJECT_QUERY_PROVIDER]: mockQueryProvider,
       },
       stubs: {
+        TileHeader: false,
         KTooltip: false,
       },
     },
@@ -776,6 +781,7 @@ describe('<DashboardTile /> tile groups', () => {
         [INJECT_QUERY_PROVIDER]: mockQueryProvider,
       },
       stubs: {
+        TileHeader: false,
         KBadge: false,
         KTooltip: false,
         KButton: false,
