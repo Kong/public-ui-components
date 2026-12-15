@@ -1150,7 +1150,7 @@
           "dp_version_alert": "We detected that one or more data plane nodes are running a version earlier than 3.15. If principal lookup is enabled, requests handled by those data plane nodes will fail."
         },
         "lookup": {
-          "collapse_label": "Show additional settings",
+          "collapse_label": "Configure principal lookup",
           "toggle_label": "Use principal lookup",
           "toggle_info": "Look up the authenticated principal in Kong Identity after token validation. Enable this when the validated token doesn't contain all of the identity data required for authorization or activity logging.",
           "method": {
@@ -1212,7 +1212,47 @@
             "help": "Send only the named token claims with the lookup, picked from the same source as the principal claim. Separate multiple claims with commas."
           }
         },
+        "actors": {
+          "toggle_label": "Delegate principals",
+          "toggle_info": "Resolve the agents, workloads and services acting on behalf of the authenticated principal as Kong Identity principals of their own, looked up right after it. Each principal delegated this way is called an actor: services read them with kong.client.get_actors(), and policy conditions match them with the actors variable. Requires principal lookup.",
+          "sources": {
+            "label": "Actor sources",
+            "description": "An actor is a principal delegated to act for the authenticated principal. Each source below adds one.",
+            "info": "Where to look for actors in the verified token. Sources are resolved in the order listed, and that is the order of the actors. A source that finds nothing in the token adds no actor.",
+            "add": "Add source",
+            "remove": "Remove source",
+            "required": "Add at least one actor source, or turn off principal delegation.",
+            "duplicate_client_id": "Only one client ID source is allowed.",
+            "duplicate_act_chain": "Only one delegation chain source is allowed.",
+            "type": {
+              "label": "Source",
+              "placeholder": "Select a source",
+              "client_id_label": "Client ID",
+              "client_id_description": "Use the client the plugin selected for the request.",
+              "claim_label": "Token claim",
+              "claim_description": "Use the value of a claim in the verified token.",
+              "act_chain_label": "Delegation chain",
+              "act_chain_description": "Follow the token's act delegation chain (RFC 8693), one actor per link."
+            },
+            "claim": {
+              "label": "Claim",
+              "placeholder": "e.g., agent.id",
+              "help": "The token claim holding the actor identifier. Use dot notation for nested claims (for example, agent.id); escape literal periods with \\ (for example, agent\\.id).",
+              "required": "Enter the token claim that holds the actor identifier."
+            },
+            "max_depth": {
+              "label": "Maximum chain depth",
+              "help": "How many links of the delegation chain to follow."
+            }
+          },
+          "principal_by": {
+            "label": "Custom identity name for actors",
+            "placeholder": "e.g., Agent_ID",
+            "help": "The custom identity name actors are matched against. Leave empty to look actors up the same way as the principal above."
+          }
+        },
         "advanced_fields": {
+          "collapse_label": "Configure additional settings",
           "client_jwk_link_label": "Client JWK",
           "verify_signature_description": "JSON Web Keys are automatically fetched from the issuer's well-known endpoint. Enter a JWKS URI below to override this."
         }

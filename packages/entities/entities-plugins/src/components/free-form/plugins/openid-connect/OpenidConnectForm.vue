@@ -91,9 +91,10 @@
           </div>
 
           <!-- Konnect with Kong Identity principals support: guided Kong Identity /
-               External auth server experience. Auth methods + session management live at
-               the bottom of the principals "additional settings" collapse so there is a
-               single advanced section. -->
+               External auth server experience. Auth methods + session management are
+               slotted in and render in the principals section's "Configure additional
+               settings" collapse, beside the "Configure principal lookup" one — they are
+               not principal-related, so they get a section of their own. -->
           <PrincipalsSection
             v-if="showPrincipalsUi"
             @click:create-entity="(payload) => emit('click:create-entity', payload)"
