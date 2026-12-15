@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.6.26](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-data-plane-nodes%401.6.25...%40kong-ui-public%2Fentities-data-plane-nodes%401.6.26) (2026-12-15)
+
+**Note:** Version bump only for package @kong-ui-public/entities-data-plane-nodes
+
+
+
+
+
 ## [1.6.25](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-data-plane-nodes%401.6.24...%40kong-ui-public%2Fentities-data-plane-nodes%401.6.25) (2026-12-08)
 
 **Note:** Version bump only for package @kong-ui-public/entities-data-plane-nodes

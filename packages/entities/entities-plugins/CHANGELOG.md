@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.15.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.5...%40kong-ui-public%2Fentities-plugins%4011.15.6) (2026-12-15)
+
+### Bug Fixes
+
+* **entities-shared:** trim the entity list search input [KM-3925] ([#4194](https://github.com/Kong/public-ui-components/issues/4194)) ([5d2a551](https://github.com/Kong/public-ui-components/commit/5d2a551d912ecc16d04980bdf93ec0710a0f8882))
+
+
 ## [11.15.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.4...%40kong-ui-public%2Fentities-plugins%4011.15.5) (2026-12-14)
 
 ### Bug Fixes
