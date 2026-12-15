@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.20.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-upstreams-targets%403.19.13...%40kong-ui-public%2Fentities-upstreams-targets%403.20.0) (2026-12-14)
+
+### Features
+
+* **entities-upstreams-targets:** search upstreams by partial name in Konnect [KM-3692] ([#4115](https://github.com/Kong/public-ui-components/issues/4115)) ([4e43cd0](https://github.com/Kong/public-ui-components/commit/4e43cd0ae3fa9a4fb711aea6c4a803f94b13e76f))
+
+
 ## [3.19.13](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-upstreams-targets%403.19.12...%40kong-ui-public%2Fentities-upstreams-targets%403.19.13) (2026-12-08)
 
 **Note:** Version bump only for package @kong-ui-public/entities-upstreams-targets

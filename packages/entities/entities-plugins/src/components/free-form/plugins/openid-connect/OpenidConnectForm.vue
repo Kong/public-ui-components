@@ -161,7 +161,6 @@ import { AUTOFILL_SLOT, AUTOFILL_SLOT_NAME, FORMS_CONFIG } from '../../const'
 import { KExternalLink } from '@kong/kongponents'
 import { computed, inject, onMounted, provide, ref } from 'vue'
 import useI18n from '../../../../composables/useI18n'
-import { FEATURE_FLAGS } from '../../../../constants'
 import DynamicLayout from '../../layout/DynamicLayout.vue'
 import { ArrayField, Field, FieldRenderer, ObjectField, RevealTabs, StringField, generateCredentialSecret } from '@kong-ui-public/freeform'
 import type { FormConfig, FormSchema, RenderRules } from '@kong-ui-public/freeform'
@@ -270,10 +269,6 @@ const isKonnect = computed(() => appConfig?.app === 'konnect')
 const openidConnectContext = usePluginContext('openid-connect')
 const isAiManager = computed(() => openidConnectContext?.source === 'ai-manager')
 
-// Feature-flagged: when the consuming app hasn't enabled the Identity Principals UI,
-// behave as if `principals` isn't in the schema and fall back to the plain common fields.
-const identityPrincipalsUiEnabled = inject<boolean>(FEATURE_FLAGS.KHCP_20393_IDENTITY_PRINCIPALS_UI, false)
-
 const configSchema = computed(() =>
   props.schema.fields.find(f => 'config' in f)?.config as {
     fields?: Array<Record<string, any>>
@@ -288,7 +283,7 @@ const hasPrincipalsInSchema = computed(() =>
 )
 
 const showPrincipalsUi = computed(() =>
-  isKonnect.value && identityPrincipalsUiEnabled && hasPrincipalsInSchema.value,
+  isKonnect.value && hasPrincipalsInSchema.value,
 )
 
 // Set by the user toggling the Kong Identity / External radios; stays null on edit-load

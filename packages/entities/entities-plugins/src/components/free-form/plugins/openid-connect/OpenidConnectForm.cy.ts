@@ -4,7 +4,7 @@ import { FORMS_CONFIG } from '../../const'
 import OpenidConnectForm from './OpenidConnectForm.vue'
 import type { FieldError, FormSchema } from '@kong-ui-public/freeform'
 import { REDIS_PARTIAL_INFO } from '../../const'
-import { FEATURE_FLAGS, USE_SECRET_INPUT_KEY } from '../../../../constants'
+import { USE_SECRET_INPUT_KEY } from '../../../../constants'
 import { PLUGIN_CONTEXT_KEY } from '../../plugin-context'
 import { PLUGIN_FORM_FIELD_ERRORS } from '../../field-errors/context'
 import schemaOidc from '../../../../../fixtures/schemas/oidc'
@@ -237,8 +237,6 @@ interface MountOptions {
   aiManager?: boolean
   /** AIGW minimum runtime version (FormConfig.minRuntimeVersion) */
   minRuntimeVersion?: string
-  /** Provide the Identity Principals UI feature flag */
-  identityPrincipalsUi?: boolean
   /** Opt in to SecretInput for encrypted free-form fields. */
   useSecretInput?: boolean
   /** The errors of a failed save, shown on the fields and in the error summary */
@@ -257,7 +255,6 @@ const mountForm = (options: MountOptions = {}) => {
     withJit = false,
     aiManager = false,
     minRuntimeVersion,
-    identityPrincipalsUi = false,
     useSecretInput = false,
     fieldErrors,
   } = options
@@ -291,7 +288,6 @@ const mountForm = (options: MountOptions = {}) => {
           ...formsConfig,
         },
         ...(aiManager ? { [PLUGIN_CONTEXT_KEY]: { 'openid-connect': { source: 'ai-manager' } } } : {}),
-        [FEATURE_FLAGS.KHCP_20393_IDENTITY_PRINCIPALS_UI]: identityPrincipalsUi,
         [USE_SECRET_INPUT_KEY as symbol]: ref(useSecretInput),
         ...(fieldErrors
           ? { [PLUGIN_FORM_FIELD_ERRORS as symbol]: { enabled: ref(true), errors: ref(fieldErrors), schema: shallowRef() } }
@@ -301,7 +297,7 @@ const mountForm = (options: MountOptions = {}) => {
   })
 }
 
-// Konnect + principals schema + feature flag, with auth servers API stubbed.
+// Konnect + principals schema, with auth servers API stubbed.
 const mountPrincipalsForm = (
   options: MountOptions = {},
   servers: Array<Record<string, any>> = [],
@@ -312,7 +308,6 @@ const mountPrincipalsForm = (
 
   mountForm({
     withPrincipals: true,
-    identityPrincipalsUi: true,
     model: createPrincipalsModel(),
     ...options,
   })
@@ -1367,18 +1362,6 @@ describe('OpenidConnectForm', () => {
       mountForm({
         app: 'kongManager',
         withPrincipals: true,
-        identityPrincipalsUi: true,
-        model: createPrincipalsModel(),
-      })
-
-      cy.getTestId('oidc-principals-section').should('not.exist')
-      cy.getTestId('ff-array-config.client_id').should('exist')
-    })
-
-    it('does not render the section when the feature flag is off', () => {
-      mountForm({
-        withPrincipals: true,
-        identityPrincipalsUi: false,
         model: createPrincipalsModel(),
       })
 
@@ -1387,7 +1370,7 @@ describe('OpenidConnectForm', () => {
     })
 
     it('does not render the section when the schema has no principals record', () => {
-      mountForm({ identityPrincipalsUi: true })
+      mountForm()
 
       cy.getTestId('oidc-principals-section').should('not.exist')
     })

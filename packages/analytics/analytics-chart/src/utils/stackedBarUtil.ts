@@ -51,19 +51,32 @@ export const getTextHeight = (): number => {
 
 }
 
-export const dataTotal = (data: BarChartData) =>
-  data.datasets.reduce((acc: number, ds) =>
-    acc + (ds.data as number[]).reduce((d: number, acc: number) => isNaN(acc) ? d : d + acc, 0), 0,
-  )
+export interface VisibleBarTotals {
+  byLabelIndex: number[]
+  grandTotal: number
+}
 
-export const conditionalDataTotal = (chart: Chart, data: BarChartData) =>
-  data.datasets.reduce((acc, ds, idx) => {
-    if (chart.isDatasetVisible(idx)) {
-      return acc + (ds.data as number[]).reduce((d, acc) => isNaN(acc) ? d : d + acc, 0)
-    } else {
-      return acc
+export const visibleBarTotals = (chart: Chart, data: BarChartData): VisibleBarTotals => {
+  const byLabelIndex = new Array<number>(data.labels?.length ?? 0).fill(0)
+  let grandTotal = 0
+
+  data.datasets.forEach((ds, i) => {
+    if (!chart.isDatasetVisible(i)) {
+      return
     }
-  }, 0)
+
+    (ds.data as number[]).forEach((val, labelIndex) => {
+      if (isNaN(val)) {
+        return
+      }
+
+      byLabelIndex[labelIndex] = (byLabelIndex[labelIndex] ?? 0) + val
+      grandTotal += val
+    })
+  })
+
+  return { byLabelIndex, grandTotal }
+}
 
 export const drawPercentage = (value: number, total: number) => {
   if (total === 0) {

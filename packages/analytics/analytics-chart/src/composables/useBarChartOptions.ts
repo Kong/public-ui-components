@@ -108,6 +108,8 @@ export default function useBarChartOptions(chartOptions: BarChartOptions) {
       // skipNull only narrows grouped bars, when the bars are stacked it changes nothing but
       // costs a linear search of every series per bar
       skipNull: !chartOptions.stacked.value,
+      // Stacked bars occupy the full category, so grouping changes nothing but costs a scan of every series per bar
+      grouped: !chartOptions.stacked.value,
       scales: {
         x: {
           stacked: chartOptions.stacked.value,
