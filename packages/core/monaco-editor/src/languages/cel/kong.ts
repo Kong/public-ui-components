@@ -226,6 +226,52 @@ export const kongPrincipal = (records = NO_RECORDS, { supportsPrincipalGroups = 
   },
 })
 
+/**
+ * The Kong Identity principals acting for the authenticated principal, such as
+ * an AI agent calling on behalf of a user. Reuses the `kongPrincipal` records,
+ * so enable both: the principal subjects supply the `id` and `groups` values,
+ * and `principal.metadata` the metadata keys.
+ */
+// The Gateway declares `actors` as `dyn` and copies a fixed field set from
+// `ngx.ctx.authenticated_actors` per actor, so that a new principal field never
+// reaches CEL by accident (kong-ee kong/runloop/plugin_condition.lua). The copy
+// fills in an empty value rather than null for every field but `type`: `id` and
+// `display_name` are `""` when absent, `metadata` is `{}` and `groups` is `[]`,
+// so `actors[0].groups.exists(…)` needs no null check. Only the list itself is
+// null, when the request has no actor at all.
+export const kongActors = (): CelPlugin => ({
+  variables: {
+    actors: {
+      kind: 'list',
+      nullable: true,
+      of: {
+        kind: 'record',
+        fields: {
+          id: subject('principal-id'), display_name: STRING, type: NULLABLE_STRING,
+          metadata: { kind: 'map', key: STRING, value: DYN, keys: 'principal.metadata', guarded: true },
+          groups: { kind: 'list', of: { kind: 'record', fields: { id: subject('principal-group-id'), type: STRING } } },
+        },
+      },
+    },
+  },
+  // An expression reaches an item through a macro variable, so only `actors`
+  // itself is hovered or completed. The field descriptions are the paths
+  // `getCelDescription` resolves for an item, and the list's own description
+  // repeats the shape, as `principal.groups` does.
+  descriptions: {
+    // Names the plugin setting that produces them: this variable is where most
+    // users meet the word `actor`, and nothing else here connects it back to the
+    // `Delegate principals` toggle that resolved them.
+    actors: 'The Principals acting for the authenticated Principal, such as an AI agent calling on behalf of a user, in the order the request delegates through. These are the actors resolved by `Delegate principals` in the OpenID Connect plugin. Each has an `id`, a `display_name`, a `type`, a `metadata` map and a `groups` list. Null when the request has no acting Principal.',
+    'actors.id': 'The ID of the acting Principal. Empty when it has none.',
+    'actors.display_name': 'The display name of the acting Principal. Empty when it has none.',
+    'actors.type': 'The type of the acting Principal. Null when it has none.',
+    'actors.metadata': 'The attributes of the acting Principal, empty when it has none. A missing key is a runtime error, so check it with `has()` first.',
+    'actors.groups': 'The groups and teams of the acting Principal, including memberships through nested teams. Each has an `id` and a `type` (`group` or `team`). Empty when it has none, never null, so `exists()` and `size()` need no null check.',
+  },
+  aliases: { actor: 'actors' },
+})
+
 /** `kong.ctx.shared`: values that plugins with a higher priority set. */
 export const kongContext = (): CelPlugin => ({
   variables: { kong: namespace({ ctx: namespace({ shared: { kind: 'map', key: STRING, value: DYN, guarded: true } }) }) },

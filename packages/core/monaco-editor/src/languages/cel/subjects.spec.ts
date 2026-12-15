@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defineCelKind } from './catalog'
-import { kongConsumer, kongConsumerGroup, kongContext, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
+import { kongActors, kongConsumer, kongConsumerGroup, kongContext, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
 import type { CelSubjects } from './kong'
 import {
   getCelComparedSubject, getCelHoveredSubject, getCelKeys, getCelSubjectSuggestions, getCelSubjectValues,
@@ -20,7 +20,7 @@ const subjects: CelSubjects = {
 }
 const records = () => subjects
 const full = defineCelKind([
-  kongHttp(), kongNet(), kongConsumer(records), kongConsumerGroup(records), kongRoute(), kongService(), kongPrincipal(records), kongContext(),
+  kongHttp(), kongNet(), kongConsumer(records), kongConsumerGroup(records), kongRoute(), kongService(), kongPrincipal(records), kongActors(), kongContext(),
   kongPluginState(), kongFallback(),
 ])
 
@@ -43,6 +43,7 @@ describe('getCelSubjectValues', () => {
     expect(getCelSubjectValues(full, 'consumer-custom-id').map(v => v.value)).toEqual(['A-1', 'B-2'])
     expect(getCelSubjectValues(full, 'consumer-group-name').map(v => v.value)).toEqual(['gold', 'silver'])
     expect(getCelSubjectValues(full, 'consumer-group-id').map(v => [v.value, v.name])).toEqual([['cg-1', 'gold'], ['cg-2', 'silver']])
+    // An actor names the same records, so enabling `kongActors` lists them once.
     expect(getCelSubjectValues(full, 'principal-id').map(v => [v.value, v.name])).toEqual([['p-1', 'Ada'], ['p-2', 'p-2']])
     expect(getCelSubjectValues(full, 'principal-group-id').map(v => v.name)).toEqual(['Admins'])
     expect(getCelSubjectValues(defineCelKind([kongPrincipal()]), 'principal-id')).toEqual([])
@@ -64,6 +65,8 @@ describe('getCelComparedSubject', () => {
   it('follows macro variables', () => {
     expect(comparedAt('principal.groups.exists(g, g.id == "")')).toBe('principal-group-id')
     expect(comparedAt('consumer_group.names.exists(n, n == "")')).toBe('consumer-group-name')
+    expect(comparedAt('actors.exists(a, a.id == "")')).toBe('principal-id')
+    expect(comparedAt('actors.exists(a, a.groups.exists(g, g.id == ""))')).toBe('principal-group-id')
   })
 
   it('ignores variables that name no record, and method calls', () => {
