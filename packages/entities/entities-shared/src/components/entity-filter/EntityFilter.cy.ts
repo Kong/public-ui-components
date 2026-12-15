@@ -33,6 +33,24 @@ describe('<EntityFilter />', () => {
         })
       })
     })
+
+    it('should emit the query without surrounding whitespace', () => {
+      cy.mount(EntityFilter, {
+        props: {
+          modelValue: '',
+          config: mockExactMatchFilterConfig,
+        },
+      })
+
+      // eslint-disable-next-line cypress/unsafe-to-chain-command
+      cy.get('.kong-ui-entity-filter-input [data-testid="search-input"]').type('  my-route ').then(() => {
+        cy.wrap(Cypress.vueWrapper.emitted('update:modelValue')).then((evt: any) => {
+          const values = evt.map((args: string[]) => args[0])
+          expect(values.every((value: string) => value === value.trim())).to.equal(true)
+          expect(values[values.length - 1]).to.equal('my-route')
+        })
+      })
+    })
   })
 
   describe('fuzzy match filter', () => {
