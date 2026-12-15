@@ -45,11 +45,9 @@ export default function useFetchUrlBuilder(
         const isNameFilter = !toValue(config).isExactMatch
         // Konnect `/search` endpoints page with `size` and an `offset` cursor
         const isSearchEndpoint = isNameFilter && urlWithParams.pathname.endsWith('/search')
-        // Encode the free text so characters like `+`, `#`, `&`, `%` or `/` are sent as typed
-        const encodedQuery = encodeURIComponent(query)
         urlWithParams = isNameFilter
-          ? new URL(`${urlWithParams.href}?filter[name][contains]=${encodedQuery}`)
-          : new URL(`${urlWithParams.href}/${encodedQuery}`)
+          ? new URL(`${urlWithParams.href}?filter[name][contains]=${query}`)
+          : new URL(`${urlWithParams.href}/${query}`)
         // Re-apply static params from the base URL definition (e.g. list_consumers=false)
         baseParams.forEach((value, key) => urlWithParams.searchParams.append(key, value))
         if (isSearchEndpoint) {

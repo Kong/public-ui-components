@@ -107,7 +107,7 @@ export default function useDebouncedFilter(
 
         if (config.app === 'konnect') { // KoKo only supports exact match
           // If user has typed info in the query field
-          const currUrl = `${url.value}/${encodeURIComponent(query)}`
+          const currUrl = `${url.value}/${query}`
           const { data }: Record<string, any> = await axiosInstance.get(`${currUrl}?size=${size}`)
 
           if (keys.fetchedItemsKey in data) {
@@ -123,7 +123,7 @@ export default function useDebouncedFilter(
           if (isValidUuid(query) && keys.searchKeys.includes('id')) {
             // If query is a valid UUID, do the exact search
             promises.push((async () => {
-              const { data } = await axiosInstance.get(`${url.value}/${encodeURIComponent(query)}`)
+              const { data } = await axiosInstance.get(`${url.value}/${query}`)
               return [data[keys.fetchedItemsKey] ?? data]
             })())
           } else {
@@ -132,7 +132,7 @@ export default function useDebouncedFilter(
               ...keys.searchKeys
                 .filter(key => key !== 'id')
                 .map(async key => {
-                  const { data } = await axiosInstance.get(`${url.value}?${key}=${encodeURIComponent(query)}`)
+                  const { data } = await axiosInstance.get(`${url.value}?${key}=${query}`)
                   return data[keys.fetchedItemsKey]
                 }),
             )
