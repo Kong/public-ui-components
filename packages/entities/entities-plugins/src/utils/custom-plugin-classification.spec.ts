@@ -48,6 +48,7 @@ describe('schemaUsesClassification', () => {
     ['a string value', schemaWithField('{ note = { type = "string", description = "{ classification = CONFIDENTIAL }" } }')],
     ['a long string value', schemaWithField('{ note = { type = "string", description = [[, classification = X]] } }')],
     ['a similar field name', schemaWithField('{ classification_note = { type = "string" } }')],
+    ['a field named classification', schemaWithField('{ classification = { type = "string" } }')],
     ['a prefixed field name', schemaWithField('{ data_classification = { type = "string" } }')],
     ['an equality check', 'return { f = function(t) return { t.x, classification == nil } end }'],
     ['a field access only', 'local tiers = typedefs.classification'],

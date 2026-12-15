@@ -92,8 +92,10 @@ export const stripLuaCommentsAndStrings = (source: string): string => {
 }
 
 // A table field keyed `classification`, e.g. `{ type = "string", classification = X }`
-// or `{ ["classification"] = X }`. `==` comparisons are excluded.
-const CLASSIFICATION_FIELD = /[{,;]\s*(?:classification|\[\s*"classification"\s*\])\s*=(?!=)/
+// or `{ ["classification"] = X }`. `==` comparisons are excluded, and so are table values:
+// the attribute is always a tier string, so `classification = { type = "string" }` declares a field
+// named classification.
+const CLASSIFICATION_FIELD = /[{,;]\s*(?:classification|\[\s*"classification"\s*\])\s*=(?!=)(?!\s*\{)/
 
 export const schemaUsesClassification = (schema: string | null | undefined): boolean => {
   if (!schema || !schema.includes(CLASSIFICATION)) {
