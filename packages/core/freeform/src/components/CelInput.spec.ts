@@ -80,6 +80,7 @@ describe('standalone CelInput', () => {
       ['plugin-state', 'not supported in access control expressions'],
       ['header-name', 'Use "consumer" instead of "user"'],
       ['unguarded', 'has(consumer.id)'],
+      ['dotted-index', '"consumer.id" is read one dotted key at a time, so an index reads nothing at runtime. Use "consumer" instead.'],
       ['default', '"default()" is not allowed here'],
       ['unknown-member', '"consumer.id" does not exist. "consumer" is string'],
       ['unknown-field', '"consumer.id" is not a field'],

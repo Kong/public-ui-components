@@ -35,7 +35,10 @@ const INT: CelType = { kind: 'int' }
 const DYN: CelType = { kind: 'dyn' }
 const STRINGS: CelType = { kind: 'list', of: STRING, nullable: true }
 const namespace = (fields: Record<string, CelType>): CelType => ({ kind: 'record', fields, namespace: true })
-const stringMap = (value: CelType): CelType => ({ kind: 'map', key: STRING, value })
+// Kong Gateway reads these maps one dotted key at a time (`http.headers.x_tenant`,
+// `plugins.key_auth.priority`) and rejects an index as an unsupported variable:
+// `plugins["key_auth"]` is `plugins`. The editor still types an index, and hints at the dotted form.
+const dottedMap = (value: CelType): CelType => ({ kind: 'map', key: STRING, value, dotted: true })
 const subject = (kind: string, nullable?: boolean): CelType => ({ kind: 'string', subject: kind, nullable })
 const subjects = (kind: string): CelType => ({ kind: 'list', of: subject(kind), nullable: true })
 const ENTITY = namespace({ id: NULLABLE_STRING, name: NULLABLE_STRING, tags: STRINGS })
@@ -63,8 +66,8 @@ export const kongHttp = (): CelPlugin => ({
     http: namespace({
       method: STRING, host: STRING, path: STRING,
       path_segments: { kind: 'list', of: STRING },
-      headers: stringMap(NULLABLE_STRING), headers_list: stringMap(STRINGS),
-      queries: stringMap(NULLABLE_STRING), queries_list: stringMap(STRINGS),
+      headers: dottedMap(NULLABLE_STRING), headers_list: dottedMap(STRINGS),
+      queries: dottedMap(NULLABLE_STRING), queries_list: dottedMap(STRINGS),
     }),
   },
   descriptions: {
@@ -238,7 +241,7 @@ export const kongContext = (): CelPlugin => ({
 /** `plugins.<name>.*`: whether other plugins matched and ran. Not for ACL rules: see `kongAclRule`. */
 export const kongPluginState = (): CelPlugin => ({
   variables: {
-    plugins: stringMap({
+    plugins: dottedMap({
       kind: 'record',
       fields: { is_matched: { kind: 'bool', nullable: true }, priority: { kind: 'int', nullable: true }, access_has_executed: { kind: 'bool', nullable: true } },
     }),
