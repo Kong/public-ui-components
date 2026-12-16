@@ -25,6 +25,13 @@ export enum SupportedEntityType {
   // Cloud Gateways add-on drives TR header `konnect_cloud_gateway_addon`
   // and skips generic pattern
   CloudGatewayAddon = 'cloud_gateway_addon',
+  // Cloud Gateway networking: maps to konnect_cloud_gateway_* TF resources
+  // Connectivity is one TF resource (cloud_gateway_transit_gateway). Attachment kind
+  // (AWS TGW, VPC peering, Azure, GCP, etc) is a nested field on the record, not a
+  // separate SupportedEntityType
+  CloudGatewayNetwork = 'cloud_gateway_network',
+  CloudGatewayTransitGateway = 'cloud_gateway_transit_gateway',
+  CloudGatewayPrivateDns = 'cloud_gateway_private_dns',
   BackendCluster = 'backend_cluster',
   VirtualCluster = 'virtual_cluster',
   Listener = 'listener',
@@ -78,6 +85,8 @@ export function isSupportedDeckEntityType(entityType: SupportedEntityType): bool
 }
 
 export const EventGatewayTypesArray = ['backend_cluster', 'virtual_cluster', 'listener', 'produce_policy', 'consume_policy', 'cluster_policy', 'listener_policy', 'schema_registry', 'static_key', 'tls_trust_bundle']
+
+export const CloudGatewayNetworkingTypesArray = ['cloud_gateway_network', 'cloud_gateway_transit_gateway', 'cloud_gateway_private_dns']
 
 export const IdentityTypesArray = ['auth_server', 'auth_server_scopes', 'auth_server_claims', 'auth_server_clients']
 
