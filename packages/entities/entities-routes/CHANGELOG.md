@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.29.18](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-routes%403.29.17...%40kong-ui-public%2Fentities-routes%403.29.18) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4209](https://github.com/Kong/public-ui-components/issues/4209)) ([6abba32](https://github.com/Kong/public-ui-components/commit/6abba323030b52e35458ef51df6810516c5e0e4a))
+
+
 ## [3.29.17](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-routes%403.29.16...%40kong-ui-public%2Fentities-routes%403.29.17) (2026-12-16)
 
 **Note:** Version bump only for package @kong-ui-public/entities-routes

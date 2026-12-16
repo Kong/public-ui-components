@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%402.0.2...%40kong-ui-public%2Fpage-layout%402.0.3) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4209](https://github.com/Kong/public-ui-components/issues/4209)) ([6abba32](https://github.com/Kong/public-ui-components/commit/6abba323030b52e35458ef51df6810516c5e0e4a))
+
+
 ## [2.0.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fpage-layout%402.0.1...%40kong-ui-public%2Fpage-layout%402.0.2) (2026-12-07)
 
 **Note:** Version bump only for package @kong-ui-public/page-layout

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.13.22](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fcore%401.13.21...%40kong-ui-public%2Fcore%401.13.22) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4209](https://github.com/Kong/public-ui-components/issues/4209)) ([6abba32](https://github.com/Kong/public-ui-components/commit/6abba323030b52e35458ef51df6810516c5e0e4a))
+
+
 ## [1.13.21](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fcore%401.13.20...%40kong-ui-public%2Fcore%401.13.21) (2026-11-15)
 
 ### Bug Fixes

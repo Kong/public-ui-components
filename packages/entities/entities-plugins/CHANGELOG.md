@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.17.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.16.3...%40kong-ui-public%2Fentities-plugins%4011.17.0) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4209](https://github.com/Kong/public-ui-components/issues/4209)) ([6abba32](https://github.com/Kong/public-ui-components/commit/6abba323030b52e35458ef51df6810516c5e0e4a))
+
+### Features
+
+* **entities-plugins:** OIDC delegated principals ([#4199](https://github.com/Kong/public-ui-components/issues/4199)) ([5d3ff3d](https://github.com/Kong/public-ui-components/commit/5d3ff3dcbc306890df27f0c48393e29d056f7620))
+
+
 ## [11.16.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.16.2...%40kong-ui-public%2Fentities-plugins%4011.16.3) (2026-12-16)
 
 **Note:** Version bump only for package @kong-ui-public/entities-plugins
