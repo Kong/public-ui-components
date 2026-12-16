@@ -6,6 +6,10 @@ export const CEL_LITERALS_AND_COMMENTS = /\/\/[^\n]*|(?:[rRbB]{1,2})?(?:"""[\s\S
 export const maskCelLiterals = (source: string) =>
   source.replace(CEL_LITERALS_AND_COMMENTS, token => ' '.repeat(token.length))
 
+/** `source` without whitespace or comments, keeping its literals: `a [ "b c" ]` becomes `a["b c"]`. */
+export const compactCelSource = (source: string) =>
+  source.replace(new RegExp(`${CEL_LITERALS_AND_COMMENTS.source}|\\s+`, 'g'), token => /^(?:\s|\/\/)/.test(token) ? '' : token)
+
 /** Matches lone equals signs after literals and comments have been masked. */
 export const CEL_ASSIGNMENT = /(?<![=!<>])=(?!=)/g
 

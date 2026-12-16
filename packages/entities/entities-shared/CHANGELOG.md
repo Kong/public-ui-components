@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.74.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.74.1...%40kong-ui-public%2Fentities-shared%403.74.2) (2026-12-16)
+
+**Note:** Version bump only for package @kong-ui-public/entities-shared
+
+
+
+
+
+## [3.74.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.74.0...%40kong-ui-public%2Fentities-shared%403.74.1) (2026-12-15)
+
+### Bug Fixes
+
+* **entities-shared:** trim the entity list search input [KM-3925] ([#4194](https://github.com/Kong/public-ui-components/issues/4194)) ([5d2a551](https://github.com/Kong/public-ui-components/commit/5d2a551d912ecc16d04980bdf93ec0710a0f8882))
+
+
 # [3.74.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.73.11...%40kong-ui-public%2Fentities-shared%403.74.0) (2026-12-08)
 
 ### Features

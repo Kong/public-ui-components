@@ -261,6 +261,22 @@
               </template>
             </i18nT>
           </p>
+          <KAlert
+            v-if="classificationWarning"
+            appearance="warning"
+            data-testid="custom-plugin-classification-alert"
+          >
+            <i18nT :keypath="classificationWarning">
+              <template #link>
+                <KExternalLink
+                  hide-icon
+                  :href="externalLinks.customPluginDataPlaneCompatibility"
+                >
+                  {{ t('custom_plugin_form.step2_files.schema_file.classification_alert_link') }}
+                </KExternalLink>
+              </template>
+            </i18nT>
+          </KAlert>
           <div class="plugin-modules-section">
             <KLabel>{{ t('custom_plugin_form.step2_files.plugin_modules.label') }}</KLabel>
             <KAlert
@@ -301,6 +317,22 @@
               </template>
             </i18nT>
           </p>
+          <KAlert
+            v-if="classificationWarning"
+            appearance="warning"
+            data-testid="custom-plugin-classification-alert"
+          >
+            <i18nT :keypath="classificationWarning">
+              <template #link>
+                <KExternalLink
+                  hide-icon
+                  :href="externalLinks.customPluginDataPlaneCompatibility"
+                >
+                  {{ t('custom_plugin_form.step2_files.schema_file.classification_alert_link') }}
+                </KExternalLink>
+              </template>
+            </i18nT>
+          </KAlert>
           <KFileUpload
             :accept="['.lua']"
             :button-text="t('custom_plugin_form.step2_files.handler_file.button_text')"
@@ -500,6 +532,7 @@ import type { SelectGroup, SelectItem } from '@kong/kongponents'
 import { useRouter } from 'vue-router'
 import { usePluginMetaData } from '../composables/usePluginMeta'
 import { isPluginSchemaInUseError } from '../utils/customPluginErrors'
+import { schemaUsesClassification } from '../utils/custom-plugin-classification'
 
 // An entry with `flag` is only clonable when the consuming app provides that flag as enabled
 const DEFAULT_CLONABLE_PLUGINS: Array<string | { name: string, flag: string }> = [
@@ -736,6 +769,23 @@ const { getDisplayName } = usePluginMetaData()
 const featureFlags: Record<string, MaybeRef<boolean>> = {
   [FEATURE_FLAGS.KM_3444_GATEWAY_317]: inject<MaybeRef<boolean>>(FEATURE_FLAGS.KM_3444_GATEWAY_317, false),
 }
+
+// Data plane nodes earlier than Kong Gateway 3.17 can't load a schema that uses `classification`.
+// Streamed schemas reach every node through the config sync, which an older node then rejects as a whole.
+// Installed schemas are copied onto the nodes by the user, and an older node then fails to start.
+// Returns the i18n keypath of the warning, or an empty string when none applies.
+// Not gated by the 3.17 flag: the schema can be uploaded either way, and an older node can join later.
+const classificationWarning = computed<string>(() => {
+  const { pluginType, schemaContent } = state.fields
+
+  if ((pluginType !== 'streamed' && pluginType !== 'installed') || !schemaUsesClassification(schemaContent)) {
+    return ''
+  }
+
+  return pluginType === 'streamed'
+    ? 'custom_plugin_form.step2_files.schema_file.classification_alert'
+    : 'custom_plugin_form.step2_files.schema_file.classification_alert_installed'
+})
 
 const clonablePluginItems = computed(() => {
   const plugins = props.config?.clonablePlugins ?? DEFAULT_CLONABLE_PLUGINS

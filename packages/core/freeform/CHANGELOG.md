@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.17.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.5...%40kong-ui-public%2Ffreeform%400.17.6) (2026-12-16)
+
+### Bug Fixes
+
+* **monaco-editor:** resolve CEL index access and suggest indexed members ([#4179](https://github.com/Kong/public-ui-components/issues/4179)) ([285b655](https://github.com/Kong/public-ui-components/commit/285b65507c71d17da2e85d2b9828a6337b6ab9d7)), closes [#4178](https://github.com/Kong/public-ui-components/issues/4178)
+
+
+## [0.17.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.4...%40kong-ui-public%2Ffreeform%400.17.5) (2026-12-15)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
 ## [0.17.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.3...%40kong-ui-public%2Ffreeform%400.17.4) (2026-12-09)
 
 ### Bug Fixes

@@ -2,7 +2,7 @@
   <div class="plugin-filter">
     <KInput
       ref="search-input"
-      v-model="searchText"
+      v-model.trim="searchText"
       autocomplete="off"
       class="plugin-search-input"
       data-testid="search-input"

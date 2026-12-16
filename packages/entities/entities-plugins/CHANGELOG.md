@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.16.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.16.2...%40kong-ui-public%2Fentities-plugins%4011.16.3) (2026-12-16)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.16.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.16.1...%40kong-ui-public%2Fentities-plugins%4011.16.2) (2026-12-15)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [11.16.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.16.0...%40kong-ui-public%2Fentities-plugins%4011.16.1) (2026-12-15)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+# [11.16.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.6...%40kong-ui-public%2Fentities-plugins%4011.16.0) (2026-12-15)
+
+### Features
+
+* **entities-plugins:** warn when a streamed custom plugin schema uses classification [KM-3847] ([#4181](https://github.com/Kong/public-ui-components/issues/4181)) ([7973b05](https://github.com/Kong/public-ui-components/commit/7973b0503e7b11a028078f4a5f36399d2a2afd42))
+
+
+## [11.15.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.5...%40kong-ui-public%2Fentities-plugins%4011.15.6) (2026-12-15)
+
+### Bug Fixes
+
+* **entities-shared:** trim the entity list search input [KM-3925] ([#4194](https://github.com/Kong/public-ui-components/issues/4194)) ([5d2a551](https://github.com/Kong/public-ui-components/commit/5d2a551d912ecc16d04980bdf93ec0710a0f8882))
+
+
 ## [11.15.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.15.4...%40kong-ui-public%2Fentities-plugins%4011.15.5) (2026-12-14)
 
 ### Bug Fixes
