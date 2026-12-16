@@ -249,7 +249,6 @@ type Permissions = 'canRetrieve' | 'canEdit' | 'canDelete'
 type ScopedEntityPermission = Partial<Record<Permissions, boolean>>
 type ScopedEntitiesPermissions = Partial<Record<PluginScopeName, ScopedEntityPermission>>
 
-const enabledClonedPlugin = inject<boolean>(PLUGIN_FEATURE_FLAGS.KM_2485_CLONED_PLUGINS, false)
 const usesFreeformLayout = ref(false)
 
 provide(PLUGIN_FORM_LAYOUT_STATE, usesFreeformLayout)
@@ -958,9 +957,8 @@ onBeforeMount(async () => {
         loadedSchema.value = props.schema ?? (await axiosInstance.get(schemaUrl.value)).data
       }
     } else { // handling for standard plugins
-      // When the cloned-plugin feature flag is on and the plugin isn't a built-in,
-      // resolve its source plugin in parallel with the schema fetch (404 = not a clone).
-      const shouldResolveClone = enabledClonedPlugin && isCustomPlugin.value
+      // Resolve a custom plugin's source plugin in parallel with the schema fetch (404 = not a clone).
+      const shouldResolveClone = isCustomPlugin.value
       const schemaPromise: Promise<any> = props.schema
         ? Promise.resolve(props.schema)
         : axiosInstance.get(schemaUrl.value).then(res => res.data)

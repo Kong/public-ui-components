@@ -164,7 +164,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, unref, useTemplateRef, watch, type MaybeRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import {
   type ClonedPluginSchema,
@@ -192,7 +192,6 @@ import { KUI_ICON_COLOR_PRIMARY } from '@kong/design-tokens'
 import { GridIcon, ListIcon } from '@kong/icons'
 import { matchPluginName } from '../utils/helper'
 import PluginCatalogListView from './select/PluginCatalogListView.vue'
-import { FEATURE_FLAGS as PLUGIN_FEATURE_FLAGS } from '../constants'
 
 const emit = defineEmits<{
   (e: 'loading', isLoading: boolean): void
@@ -268,8 +267,6 @@ const isListView = ref(false)
 const abortController = ref<AbortController | null>(null)
 const hasMounted = ref(false)
 const viewModeIcon = computed(() => (isListView.value ? GridIcon : ListIcon))
-const enabledClonedPlugin = inject<MaybeRef<boolean>>(PLUGIN_FEATURE_FLAGS.KM_2485_CLONED_PLUGINS, false)
-const isClonedPluginFeatureEnabled = computed(() => unref(enabledClonedPlugin))
 
 const normalizeCustomPluginSupport = (support: CustomPluginSupportLevel): Set<CustomPluginType> => {
   if (support === 'none' || support === 'disabled') {
@@ -282,7 +279,7 @@ const normalizeCustomPluginSupport = (support: CustomPluginSupportLevel): Set<Cu
 const normalizedCustomPluginSupport = computed<Set<CustomPluginType>>(() => normalizeCustomPluginSupport(props.customPluginSupport))
 const customPluginSupportKey = computed(() => [...normalizedCustomPluginSupport.value].sort().join('|'))
 const isStreamingCustomPluginSupported = computed(() => normalizedCustomPluginSupport.value.has('streaming'))
-const isClonedCustomPluginSupported = computed(() => isClonedPluginFeatureEnabled.value && normalizedCustomPluginSupport.value.has('cloned'))
+const isClonedCustomPluginSupported = computed(() => normalizedCustomPluginSupport.value.has('cloned'))
 
 const isRequestCancelled = (error: unknown): boolean => {
   return isAxiosError(error) && error.code === 'ERR_CANCELED'
@@ -750,7 +747,6 @@ watch(
     props.config.entityId,
     props.config.app === 'kongManager' ? props.config.gatewayInfo?.edition : undefined,
     customPluginSupportKey.value,
-    isClonedPluginFeatureEnabled.value,
   ],
   async () => {
     if (hasMounted.value) {

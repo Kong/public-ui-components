@@ -25,14 +25,6 @@
           />
         </section>
 
-        <section class="feature-flag-controls">
-          <h3>Feature flags</h3>
-          <KInputSwitch
-            v-model="enableClonedPluginFeatureFlag"
-            label="KM-2485 cloned plugins"
-          />
-        </section>
-
         <div class="permission-controls">
           <section>
             <h3>Custom plugin permissions</h3>
@@ -90,10 +82,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, ref } from 'vue'
+import { computed, ref } from 'vue'
 import SandboxPage from '../SandboxPage.vue'
 import type { KonnectPluginSelectConfig, CustomPluginSupportLevel, CustomPluginType } from '../../src'
-import { FEATURE_FLAGS, PluginCatalog } from '../../src'
+import { PluginCatalog } from '../../src'
 
 const controlPlaneId = import.meta.env.VITE_KONNECT_CONTROL_PLANE_ID || ''
 
@@ -133,7 +125,6 @@ const supportInstalledCustomPlugin = ref(true)
 const supportStreamedCustomPlugin = ref(true)
 const supportClonedPlugin = ref(true)
 const disableCustomPluginSupport = ref(false)
-const enableClonedPluginFeatureFlag = ref(true)
 
 const customPluginSupport = computed<CustomPluginSupportLevel>(() => {
   if (disableCustomPluginSupport.value) {
@@ -174,7 +165,6 @@ const canDeleteClonedPlugin = async (): Promise<boolean> => allowDeleteClonedPlu
 
 const catalogKey = computed(() => JSON.stringify({
   customPluginSupport: customPluginSupport.value,
-  enableClonedPluginFeatureFlag: enableClonedPluginFeatureFlag.value,
   permissions: {
     custom: [allowReadCustomPlugin.value, allowEditCustomPlugin.value, allowDeleteCustomPlugin.value],
     cloned: [allowReadClonedPlugin.value, allowEditClonedPlugin.value, allowDeleteClonedPlugin.value],
@@ -184,8 +174,6 @@ const catalogKey = computed(() => JSON.stringify({
 const handleDeleteSuccess = (plugin: string): void => {
   console.log(`Custom plugin ${plugin} deleted`)
 }
-
-provide(FEATURE_FLAGS.KM_2485_CLONED_PLUGINS, enableClonedPluginFeatureFlag)
 </script>
 
 <style lang="scss" scoped>
@@ -202,7 +190,6 @@ provide(FEATURE_FLAGS.KM_2485_CLONED_PLUGINS, enableClonedPluginFeatureFlag)
 }
 
 .custom-plugin-support-controls,
-.feature-flag-controls,
 .permission-controls section {
   display: flex;
   flex-direction: column;
