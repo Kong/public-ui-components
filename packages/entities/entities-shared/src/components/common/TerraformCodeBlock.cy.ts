@@ -56,6 +56,38 @@ const records = {
     name: 'managed-cache',
     config: { kind: 'managed-cache.v0' },
   },
+  [SupportedEntityType.CloudGatewayNetwork]: {
+    id: '36ae63d3-efd1-4bec-b246-62aa5d3f5695',
+    name: 'us-east-2-network',
+    cloud_gateway_provider_account_id: '929b2449-c69f-44c4-b6ad-9ecec6f811ae',
+    region: 'us-east-2',
+    cidr_block: '10.0.0.0/16',
+    availability_zones: ['use2-az1', 'use2-az2'],
+    default: null,
+  },
+  [SupportedEntityType.CloudGatewayTransitGateway]: {
+    network_id: '36ae63d3-efd1-4bec-b246-62aa5d3f5695',
+    aws_transit_gateway: {
+      name: 'us-east-2 transit gateway',
+      cidr_blocks: ['10.0.0.0/8'],
+      dns_config: [{ domain_proxy_list: ['foobar.com'], remote_dns_server_ip_addresses: ['10.0.0.2'] }],
+      transit_gateway_attachment_config: {
+        kind: 'aws-transit-gateway-attachment',
+        ram_share_arn: 'arn:aws:ram:us-east-2:123456789012:resource-share/abc',
+        transit_gateway_id: 'tgw-0123456789abcdef0',
+      },
+    },
+  },
+  [SupportedEntityType.CloudGatewayPrivateDns]: {
+    name: 'us-east-2-private-dns',
+    network_id: '36ae63d3-efd1-4bec-b246-62aa5d3f5695',
+    private_dns_attachment_config: {
+      aws_private_dns_resolver_attachment_config: {
+        kind: 'aws-outbound-resolver',
+        dns_config: { 'foobar.com': { remote_dns_server_ip_addresses: ['10.0.0.2'] } },
+      },
+    },
+  },
 }
 
 describe('<TerraformCodeBlock />', () => {
@@ -137,6 +169,59 @@ describe('<TerraformCodeBlock />', () => {
       cy.get('.terraform-config')
         .should('be.visible')
         .and('contain.text', 'resource "konnect_cloud_gateway_addon" "managed_cache"')
+    })
+  })
+
+  describe('cloud gateway networking entity types', () => {
+    it('renders konnect_cloud_gateway_network without control_plane_id', () => {
+      cy.mount(TerraformCodeBlock, {
+        props: {
+          entityRecord: records[SupportedEntityType.CloudGatewayNetwork],
+          entityType: SupportedEntityType.CloudGatewayNetwork,
+        },
+      })
+
+      cy.get('.terraform-config')
+        .should('be.visible')
+        .and('contain.text', 'resource "konnect_cloud_gateway_network" "my_cloud_gateway_network"')
+        .and('contain.text', 'cidr_block = "10.0.0.0/16"')
+        .and('contain.text', 'region = "us-east-2"')
+        .and('not.contain.text', 'control_plane_id')
+        .and('not.contain.text', 'konnect_gateway_')
+        .and('not.contain.text', 'default =')
+    })
+
+    it('renders konnect_cloud_gateway_transit_gateway with nested attachment config', () => {
+      cy.mount(TerraformCodeBlock, {
+        props: {
+          entityRecord: records[SupportedEntityType.CloudGatewayTransitGateway],
+          entityType: SupportedEntityType.CloudGatewayTransitGateway,
+        },
+      })
+
+      cy.get('.terraform-config')
+        .should('be.visible')
+        .and('contain.text', 'resource "konnect_cloud_gateway_transit_gateway" "my_cloud_gateway_transit_gateway"')
+        .and('contain.text', 'network_id = "36ae63d3-efd1-4bec-b246-62aa5d3f5695"')
+        .and('contain.text', 'aws_transit_gateway = {')
+        .and('contain.text', 'kind = "aws-transit-gateway-attachment"')
+        .and('not.contain.text', 'control_plane_id')
+    })
+
+    it('renders konnect_cloud_gateway_private_dns and quotes domain-name map keys', () => {
+      cy.mount(TerraformCodeBlock, {
+        props: {
+          entityRecord: records[SupportedEntityType.CloudGatewayPrivateDns],
+          entityType: SupportedEntityType.CloudGatewayPrivateDns,
+        },
+      })
+
+      cy.get('.terraform-config')
+        .should('be.visible')
+        .and('contain.text', 'resource "konnect_cloud_gateway_private_dns" "my_cloud_gateway_private_dns"')
+        .and('contain.text', 'kind = "aws-outbound-resolver"')
+        .and('contain.text', '"foobar.com" = {')
+        .and('not.contain.text', 'control_plane_id')
     })
   })
 })

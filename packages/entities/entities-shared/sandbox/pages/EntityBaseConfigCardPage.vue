@@ -14,8 +14,31 @@
 
     <h2>Record-driven View (no entity reads)</h2>
     <EntityConfigCardView
+      :config="{ app: 'konnect' }"
       :entity-type="SupportedEntityType.Consumer"
       :record="{ id: 'example', name: 'Already loaded consumer', custom_id: 'external-record' }"
+    />
+
+    <!-- Cloud gateway Terraform -->
+    <h2>Cloud Gateway Network (Terraform)</h2>
+    <EntityConfigCardView
+      :config="{ app: 'konnect' }"
+      :entity-type="SupportedEntityType.CloudGatewayNetwork"
+      :record="cloudGatewayNetworkRecord"
+    />
+
+    <h2>Cloud Gateway Transit Gateway (Terraform)</h2>
+    <EntityConfigCardView
+      :config="{ app: 'konnect' }"
+      :entity-type="SupportedEntityType.CloudGatewayTransitGateway"
+      :record="cloudGatewayTransitGatewayRecord"
+    />
+
+    <h2>Cloud Gateway Private DNS (Terraform)</h2>
+    <EntityConfigCardView
+      :config="{ app: 'konnect' }"
+      :entity-type="SupportedEntityType.CloudGatewayPrivateDns"
+      :record="cloudGatewayPrivateDnsRecord"
     />
 
     <h2>Konnect API</h2>
@@ -106,6 +129,37 @@ const kmFetchUrl = ref('/{workspace}/services/{id}')
 const entityType = SupportedEntityType.GatewayService
 const entityId = '34a20e3c-38e3-49ce-920b-0f176ad720e6'
 // const entityId = 'a8859647-45fd-4604-bb72-fea7eeae3618'
+
+// Sample records for cloud gateway Terraform sandbox
+const cloudGatewayNetworkRecord = {
+  name: 'us-east-2-network',
+  cloud_gateway_provider_account_id: '929b2449-c69f-44c4-b6ad-9ecec6f811ae',
+  region: 'us-east-2',
+  cidr_block: '10.0.0.0/16',
+  availability_zones: ['use2-az1', 'use2-az2'],
+}
+const cloudGatewayTransitGatewayRecord = {
+  network_id: '36ae63d3-efd1-4bec-b246-62aa5d3f5695',
+  aws_transit_gateway: {
+    name: 'us-east-2 transit gateway',
+    cidr_blocks: ['10.0.0.0/8'],
+    transit_gateway_attachment_config: {
+      kind: 'aws-transit-gateway-attachment',
+      ram_share_arn: 'arn:aws:ram:us-east-2:123456789012:resource-share/abc',
+      transit_gateway_id: 'tgw-0123456789abcdef0',
+    },
+  },
+}
+const cloudGatewayPrivateDnsRecord = {
+  name: 'us-east-2-private-dns',
+  network_id: '36ae63d3-efd1-4bec-b246-62aa5d3f5695',
+  private_dns_attachment_config: {
+    aws_private_dns_resolver_attachment_config: {
+      kind: 'aws-outbound-resolver',
+      dns_config: { 'foobar.com': { remote_dns_server_ip_addresses: ['10.0.0.2'] } },
+    },
+  },
+}
 
 const { convertKeyToTitle } = composables.useStringHelpers()
 

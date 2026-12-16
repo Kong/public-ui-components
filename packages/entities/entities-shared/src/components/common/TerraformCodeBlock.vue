@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { CONFIG_CARD_CODE_BLOCK_MAX_HEIGHT } from '../../constants'
 import { type PropType, computed } from 'vue'
-import { EventGatewayTypesArray, SupportedEntityType, SupportedEntityTypesArray, IdentityTypesArray } from '../../types'
+import { CloudGatewayNetworkingTypesArray, EventGatewayTypesArray, SupportedEntityType, SupportedEntityTypesArray, IdentityTypesArray } from '../../types'
 import { highlightCodeBlock } from '../../utils/code-block'
 
 const SINGLE_INDENT = '  '
@@ -85,6 +85,16 @@ const isEventGatewayEntity = computed(() => {
 const isIdentityEntity = computed(() => {
   return IdentityTypesArray.includes(resolvedEntityType.value)
 })
+
+const isCloudGatewayNetworkingEntity = computed(() => {
+  return CloudGatewayNetworkingTypesArray.includes(resolvedEntityType.value)
+})
+
+// Cloud Gateway networking only: quote nested keys that aren't plain HCL identifiers
+// like Private DNS dns_config maps keyed by domain name
+const formatObjectKey = (key: string): string => {
+  return /^[A-Za-z_][A-Za-z0-9_-]*$/.test(key) ? key : buildStringLiteral(key, '')
+}
 
 const buildStringLiteral = (value: string, indent: string): string => {
   if (value.includes('\n')) {
@@ -155,7 +165,8 @@ const buildObjectStr = (value: Record<string, any>, key?: string, additionalInde
       valueContent = String(v !== undefined && v !== null ? v : '')
     }
 
-    content += `${indent}${SINGLE_INDENT}${k} = ${valueContent}\n`
+    const objectKey = isCloudGatewayNetworkingEntity.value ? formatObjectKey(k) : k
+    content += `${indent}${SINGLE_INDENT}${objectKey} = ${valueContent}\n`
   }
 
   return key ? content += `${indent}}\n` : content
@@ -292,6 +303,9 @@ const buildTerraformCode = (record: Record<string, any>): string => {
   } else if (isIdentityEntity.value) {
     content += `resource "konnect_${resolvedEntityType.value}" "my_${resolvedEntityType.value}" {\n`
     content += `${SINGLE_INDENT}provider = konnect-beta\n`
+  } else if (isCloudGatewayNetworkingEntity.value) {
+    // Cloud Gateway networking resources are not gateway entities: no `konnect_gateway_` prefix
+    content += `resource "konnect_${resolvedEntityType.value}" "my_${resolvedEntityType.value}" {\n`
   } else if (isAddonPayload.value || resolvedEntityType.value === CLOUD_GATEWAY_ADDON_ENTITY_TYPE) {
     // Managed cache uses a dedicated provider resource name
     content += 'resource "konnect_cloud_gateway_addon" "managed_cache" {\n'
@@ -303,7 +317,7 @@ const buildTerraformCode = (record: Record<string, any>): string => {
   content += generateConfig(modifiedRecord)
 
   // Add-ons use `owner` blocks, so skip generic root `control_plane_id`
-  if (!isEventGatewayEntity.value && !isIdentityEntity.value && resolvedEntityType.value !== CLOUD_GATEWAY_ADDON_ENTITY_TYPE) {
+  if (!isEventGatewayEntity.value && !isIdentityEntity.value && !isCloudGatewayNetworkingEntity.value && resolvedEntityType.value !== CLOUD_GATEWAY_ADDON_ENTITY_TYPE) {
     content += `${SINGLE_INDENT}control_plane_id = konnect_gateway_control_plane.my_konnect_cp.id\n`
   } else if (parentEntityType) { // parent entity information if scoped
     content += `${SINGLE_INDENT}${parentEntityType} = {\n`
