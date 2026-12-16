@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.75.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.74.3...%40kong-ui-public%2Fentities-shared%403.75.0) (2026-12-16)
+
+### Features
+
+* **entities-shared:** add TR for cloud gateway network, connectivity, private DNS ([#4203](https://github.com/Kong/public-ui-components/issues/4203)) ([89628cd](https://github.com/Kong/public-ui-components/commit/89628cdee312cd9f52676187ce9f073c09b77718))
+
+
 ## [3.74.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.74.2...%40kong-ui-public%2Fentities-shared%403.74.3) (2026-12-16)
 
 ### Bug Fixes

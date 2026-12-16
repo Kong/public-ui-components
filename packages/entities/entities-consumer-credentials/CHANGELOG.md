@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.12.29](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-consumer-credentials%403.12.28...%40kong-ui-public%2Fentities-consumer-credentials%403.12.29) (2026-12-16)
+
+**Note:** Version bump only for package @kong-ui-public/entities-consumer-credentials
+
+
+
+
+
 ## [3.12.28](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-consumer-credentials%403.12.27...%40kong-ui-public%2Fentities-consumer-credentials%403.12.28) (2026-12-16)
 
 ### Bug Fixes

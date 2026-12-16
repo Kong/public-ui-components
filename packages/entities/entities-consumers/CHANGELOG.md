@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.10.17](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-consumers%404.10.16...%40kong-ui-public%2Fentities-consumers%404.10.17) (2026-12-16)
+
+**Note:** Version bump only for package @kong-ui-public/entities-consumers
+
+
+
+
+
 ## [4.10.16](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-consumers%404.10.15...%40kong-ui-public%2Fentities-consumers%404.10.16) (2026-12-16)
 
 ### Bug Fixes

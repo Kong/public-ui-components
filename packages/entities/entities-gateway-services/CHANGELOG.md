@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.31.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.10...%40kong-ui-public%2Fentities-gateway-services%403.31.11) (2026-12-16)
+
+**Note:** Version bump only for package @kong-ui-public/entities-gateway-services
+
+
+
+
+
 ## [3.31.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-gateway-services%403.31.9...%40kong-ui-public%2Fentities-gateway-services%403.31.10) (2026-12-16)
 
 ### Bug Fixes
