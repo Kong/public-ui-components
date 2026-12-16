@@ -32,13 +32,28 @@
           :model-value="lookupEnabled"
           @update:model-value="handleEnableToggle"
         >
+          <!-- The slot's content goes inside the switch's own `<label for>`, so
+               it holds the text and the tooltip directly: a nested `<KLabel>`
+               here would render a `<label>` inside a `<label>`, which is invalid
+               and costs the native click-the-label-to-toggle behaviour. -->
           <template #label>
-            <KLabel
-              :info="t('plugins.free-form.openid-connect.lookup.toggle_info')"
-              :tooltip-attributes="{ maxWidth: '300' }"
-            >
+            <span data-testid="principals-lookup-label">
               {{ t('plugins.free-form.openid-connect.lookup.toggle_label') }}
-            </KLabel>
+            </span>
+            <KTooltip
+              class="label-tooltip"
+              max-width="300"
+              :text="t('plugins.free-form.openid-connect.lookup.toggle_info')"
+              :tooltip-id="lookupTooltipId"
+              @click.prevent
+            >
+              <InfoIcon
+                :aria-describedby="lookupTooltipId"
+                class="tooltip-trigger-icon"
+                :color="`var(--kui-color-text-neutral, ${KUI_COLOR_TEXT_NEUTRAL})`"
+                tabindex="0"
+              />
+            </KTooltip>
           </template>
         </KInputSwitch>
         <FieldErrors
@@ -47,12 +62,38 @@
         />
       </div>
     </FieldControl>
+    <!-- What the lookup does, under the toggle that turns it on rather than on
+         the method select below: it describes the whole section, and the select
+         only picks how the lookup matches. -->
+    <p
+      class="principals-section-description"
+      data-testid="principals-lookup-description"
+    >
+      {{ t('plugins.free-form.openid-connect.lookup.section_description') }}
+    </p>
     <div class="principals-field-group">
+      <FieldControl
+        v-slot="{ error, errorMessage }"
+        name="config.principals.principal_claim"
+      >
+        <KInput
+          class="principals-token-claim-input"
+          data-testid="principals-token-claim"
+          :disabled="fieldsDisabled"
+          :error="error"
+          :error-message="errorMessage"
+          :help="tokenClaimHelp"
+          :label="t('plugins.free-form.openid-connect.lookup.token_claim.label')"
+          :model-value="tokenClaimInput"
+          :placeholder="t('plugins.free-form.openid-connect.lookup.token_claim.placeholder')"
+          @update:model-value="handleTokenClaimChange"
+        />
+      </FieldControl>
+
       <KSelect
         class="principals-lookup-method-select"
         data-testid="principals-lookup-method"
         :disabled="fieldsDisabled"
-        :help="t('plugins.free-form.openid-connect.lookup.method.help')"
         :items="lookupMethodItems"
         :label="t('plugins.free-form.openid-connect.lookup.method.label')"
         :model-value="selectedLookupMethod"
@@ -89,25 +130,16 @@
           @update:model-value="principalBy = $event"
         />
       </FieldControl>
-
-      <FieldControl
-        v-slot="{ error, errorMessage }"
-        name="config.principals.principal_claim"
-      >
-        <KInput
-          class="principals-token-claim-input"
-          data-testid="principals-token-claim"
-          :disabled="fieldsDisabled"
-          :error="error"
-          :error-message="errorMessage"
-          :help="tokenClaimHelp"
-          :label="t('plugins.free-form.openid-connect.lookup.token_claim.label')"
-          :model-value="tokenClaimInput"
-          :placeholder="t('plugins.free-form.openid-connect.lookup.token_claim.placeholder')"
-          @update:model-value="handleTokenClaimChange"
-        />
-      </FieldControl>
     </div>
+    <!-- The one control in this section that is deliberately NOT narrowed to
+         "subject principal": `error_on_miss` is a single flag that the gateway
+         enforces twice, once when the subject is not found and once when an
+         actor is not found (an actor miss rejects with "actor not found in Kong
+         Identity"). Its label and options stay generic because they govern
+         both, and the option descriptions name the subject principal and the
+         actor so the shared scope is visible. The surrounding fields —
+         consumer linking and just-in-time provisioning — act on the subject
+         only, which is why those do say "subject principal". -->
     <FieldControl
       v-slot="{ ownErrors }"
       name="config.principals.error_on_miss"
@@ -316,14 +348,26 @@
               :model-value="actorsEnabled"
               @update:model-value="handleActorsToggle"
             >
+              <!-- Text and tooltip go straight into the switch's own label, as
+                   above: no nested `<KLabel>`. -->
               <template #label>
-                <KLabel
-                  data-testid="principals-actors-label"
-                  :info="actorsToggleInfo"
-                  :tooltip-attributes="{ maxWidth: '300' }"
-                >
+                <span data-testid="principals-actors-label">
                   {{ t('plugins.free-form.openid-connect.actors.toggle_label') }}
-                </KLabel>
+                </span>
+                <KTooltip
+                  class="label-tooltip"
+                  max-width="300"
+                  :text="actorsToggleInfo"
+                  :tooltip-id="actorsTooltipId"
+                  @click.prevent
+                >
+                  <InfoIcon
+                    :aria-describedby="actorsTooltipId"
+                    class="tooltip-trigger-icon"
+                    :color="`var(--kui-color-text-neutral, ${KUI_COLOR_TEXT_NEUTRAL})`"
+                    tabindex="0"
+                  />
+                </KTooltip>
               </template>
             </KInputSwitch>
             <FieldErrors
@@ -334,6 +378,17 @@
         </FieldControl>
 
         <template v-if="actorsEnabled">
+          <!-- `actor` is the gateway's and the API's word for the principals the
+               toggle above delegates to, and this is the first place the user
+               sees it. Tie the two together in plain sight, under the toggle,
+               rather than only in its tooltip, which many users never open. -->
+          <p
+            class="principals-section-description"
+            data-testid="principals-actors-description"
+          >
+            {{ t('plugins.free-form.openid-connect.actors.section_description') }}
+          </p>
+
           <FieldControl
             v-slot="{ ownErrors: sourcesErrors }"
             name="sources"
@@ -345,16 +400,6 @@
               >
                 {{ t('plugins.free-form.openid-connect.actors.sources.label') }}
               </KLabel>
-              <!-- `actor` is the gateway's and the API's word for what the toggle
-                   above calls delegation, and this label is the first place the user
-                   sees it. Tie the two together in plain sight rather than only in
-                   the label tooltip, which many users never open. -->
-              <p
-                class="actor-sources-description"
-                data-testid="principals-actors-sources-description"
-              >
-                {{ t('plugins.free-form.openid-connect.actors.sources.description') }}
-              </p>
 
               <div
                 v-for="(source, index) in actorSources"
@@ -436,7 +481,11 @@
                   </FieldControl>
                 </div>
 
+                <!-- One source is the common case and the list can't go empty
+                     while the block is on (`len_min 1`), so the last row has
+                     nothing to remove and offers no button. -->
                 <button
+                  v-if="actorSources.length > 1"
                   :aria-label="t('plugins.free-form.openid-connect.actors.sources.remove')"
                   class="remove-actor-source-btn"
                   data-testid="remove-actor-source-action"
@@ -468,24 +517,53 @@
             </div>
           </FieldControl>
 
-          <FieldControl
-            v-slot="{ error, errorMessage }"
-            name="principal_by"
-          >
-            <KInput
-              class="principals-actors-principal-by-input"
-              data-testid="principals-actors-principal-by"
+          <!-- An absent `principal_by` means the actors inherit the subject's
+               lookup, so the select states that choice instead of leaving it to
+               an empty input, and only the custom one reveals the name. -->
+          <div class="principals-field-group">
+            <KSelect
+              class="principals-actors-principal-by-select"
+              data-testid="principals-actors-principal-by-method"
               :disabled="actorsDisabled"
-              :error="error"
-              :error-message="errorMessage"
-              :help="t('plugins.free-form.openid-connect.actors.principal_by.help')"
-              :label="t('plugins.free-form.openid-connect.actors.principal_by.label')"
+              :items="actorsPrincipalByMethodItems"
+              :label="t('plugins.free-form.openid-connect.actors.principal_by.method.label')"
               :label-attributes="actorsVersionLabelAttributes"
-              :model-value="actorsPrincipalBy ?? undefined"
-              :placeholder="t('plugins.free-form.openid-connect.actors.principal_by.placeholder')"
-              @update:model-value="handleActorsPrincipalByChange"
-            />
-          </FieldControl>
+              :model-value="actorsPrincipalByMethod"
+              :placeholder="t('plugins.free-form.openid-connect.actors.principal_by.method.placeholder')"
+              @update:model-value="handleActorsPrincipalByMethodChange"
+            >
+              <template #item-template="{ item }">
+                <div class="lookup-method-item">
+                  <div class="lookup-method-item-label">
+                    {{ item.label }}
+                  </div>
+                  <div class="lookup-method-item-description">
+                    {{ (item as any).description }}
+                  </div>
+                </div>
+              </template>
+            </KSelect>
+
+            <FieldControl
+              v-if="actorsPrincipalByMethod === 'custom'"
+              v-slot="{ error, errorMessage }"
+              name="principal_by"
+            >
+              <KInput
+                class="principals-actors-principal-by-input"
+                data-testid="principals-actors-principal-by"
+                :disabled="actorsDisabled"
+                :error="error"
+                :error-message="errorMessage"
+                :help="t('plugins.free-form.openid-connect.actors.principal_by.help')"
+                :label="t('plugins.free-form.openid-connect.actors.principal_by.label')"
+                :label-attributes="actorsVersionLabelAttributes"
+                :model-value="actorsPrincipalBy ?? undefined"
+                :placeholder="t('plugins.free-form.openid-connect.actors.principal_by.placeholder')"
+                @update:model-value="handleActorsPrincipalByChange"
+              />
+            </FieldControl>
+          </div>
         </template>
       </div>
     </FieldControl>
@@ -504,11 +582,11 @@
   </RevealCollapse>
 </template>
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, ref, useId, watch } from 'vue'
 import { isEqual } from 'lodash-es'
-import { KAlert, KButton, KCheckbox, KInput, KInputSwitch, KLabel, KRadio, KSelect } from '@kong/kongponents'
-import { AddIcon, CloseIcon } from '@kong/icons'
-import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
+import { KAlert, KButton, KCheckbox, KInput, KInputSwitch, KLabel, KRadio, KSelect, KTooltip } from '@kong/kongponents'
+import { AddIcon, CloseIcon, InfoIcon } from '@kong/icons'
+import { KUI_COLOR_TEXT_NEUTRAL, KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import useI18n from '../../../../composables/useI18n'
 import { FieldErrors, RevealCollapse, useFormShared } from '@kong-ui-public/freeform'
 import FieldControl from '../../components/FieldControl.vue'
@@ -542,6 +620,12 @@ const { showPrincipalsFields = true, ...props } = defineProps<{
 }>()
 
 const { i18n: { t } } = useI18n()
+
+// The two switch labels own their info tooltips inline rather than through
+// KLabel (see the template), so they mint the ids that tie each trigger icon to
+// its tooltip the way KLabel does.
+const lookupTooltipId = useId()
+const actorsTooltipId = useId()
 
 const isEditingRef = inject<ComputedRef<boolean> | undefined>(FORM_EDITING, undefined)
 
@@ -765,7 +849,7 @@ function handleEnableToggle(enabled: boolean) {
   }
 }
 
-// ── Delegated principals (config.principals.actors) ──────────────────────────
+// ── Actor principals (config.principals.actors) ──────────────────────────────
 
 // Schema-driven like jit: the record appears as it rolls out, and both hosts
 // (gateway-manager, ai-manager) render it once it is there.
@@ -856,6 +940,9 @@ function handleActorsToggle(enabled: boolean) {
     }
     actors.sources = getEmptyValue()
     actors.principal_by = getEmptyValue()
+    // The name is gone with the record, so the method goes back to inherit
+    // unless the cache below brings one back.
+    actorsCustomPrincipalBySelected.value = false
     return
   }
 
@@ -917,6 +1004,40 @@ function handleActorMaxDepthChange(index: number, rawValue: string) {
   updateActorSource(index, {
     max_depth: trimmed === '' || !Number.isFinite(depth) ? getEmptyValue() : depth,
   })
+}
+
+const actorsPrincipalByMethodItems = [
+  {
+    label: t('plugins.free-form.openid-connect.actors.principal_by.method.inherit_label'),
+    value: 'inherit',
+    description: t('plugins.free-form.openid-connect.actors.principal_by.method.inherit_description'),
+  },
+  {
+    label: t('plugins.free-form.openid-connect.actors.principal_by.method.custom_label'),
+    value: 'custom',
+    description: t('plugins.free-form.openid-connect.actors.principal_by.method.custom_description'),
+  },
+]
+
+// `principal_by` is the only trace the method leaves on the model — absent means
+// the actors inherit the subject's lookup — so the choice is read off it. A
+// selected-but-still-empty custom choice is indistinguishable from inherit
+// there, so the ref keeps that option chosen until a name is typed (as the jit
+// cards do), without writing anything to the payload.
+const actorsCustomPrincipalBySelected = ref(false)
+
+const actorsPrincipalByMethod = computed<'inherit' | 'custom'>(() =>
+  hasValue(actorsPrincipalBy.value) || actorsCustomPrincipalBySelected.value ? 'custom' : 'inherit',
+)
+
+function handleActorsPrincipalByMethodChange(value: string | null) {
+  actorsCustomPrincipalBySelected.value = value === 'custom'
+  if (value !== 'custom') {
+    const actors = formData.config?.principals?.actors
+    if (actors) {
+      actors.principal_by = getEmptyValue()
+    }
+  }
 }
 
 function handleActorsPrincipalByChange(value: string) {
@@ -997,14 +1118,25 @@ function actorClaimError(index: number): string {
   flex-direction: column;
   gap: var(--kui-space-40, $kui-space-40);
 
-  .principals-lookup-method-select :deep(.k-label) {
-    margin-top: 0;
+  // The select sits under the token claim input, and the custom identity name
+  // input under the select: a step below what they follow, rather than at the
+  // tighter gap the group puts between peer controls.
+  .principals-lookup-method-select {
+    margin-top: var(--kui-space-40, $kui-space-40);
+
+    :deep(.k-label) {
+      margin-top: 0;
+    }
   }
 
-  .principals-token-claim-input,
   .principals-custom-identity-name-input,
+  .principals-actors-principal-by-input,
   .principals-jit-claims-input {
     margin-top: var(--kui-space-40, $kui-space-40);
+  }
+
+  .principals-actors-principal-by-select :deep(.k-label) {
+    margin-top: 0;
   }
 
   .principals-jit-card-group {
@@ -1046,6 +1178,25 @@ function actorClaimError(index: number): string {
   }
 }
 
+// The info icons on the two switch labels are rendered here, not by KLabel, so
+// KLabel's own scoped rules for `.label-tooltip` can't reach them. Repeat them
+// against the same tokens: 16px icon, the help cursor that says it is a hint
+// rather than a control, and the gap that separates it from the label text.
+.label-tooltip {
+  margin-left: var(--kui-space-40, $kui-space-40);
+
+  .tooltip-trigger-icon {
+    cursor: help;
+    height: var(--kui-icon-size-30, $kui-icon-size-30) !important;
+    width: var(--kui-icon-size-30, $kui-icon-size-30) !important;
+  }
+
+  // The tooltip renders inside the label, which is semibold; its own text is not.
+  :deep(.k-tooltip) {
+    font-weight: var(--kui-font-weight-regular, $kui-font-weight-regular);
+  }
+}
+
 .lookup-method-item {
   display: flex;
   flex-direction: column;
@@ -1073,13 +1224,14 @@ function actorClaimError(index: number): string {
   gap: var(--kui-space-70, $kui-space-70);
 }
 
-// Sits directly under the "Actor sources" label, so it pulls up against it
-// rather than taking the group's full inter-control gap.
-.actor-sources-description {
+// What a section does, under the toggle that turns it on: it belongs to that
+// toggle, so it pulls up against it rather than taking the full gap the
+// surrounding flex column puts between sections.
+.principals-section-description {
   color: var(--kui-color-text-neutral, $kui-color-text-neutral);
   font-size: var(--kui-font-size-20, $kui-font-size-20);
   line-height: var(--kui-line-height-20, $kui-line-height-20);
-  margin: calc(-1 * var(--kui-space-30, $kui-space-30)) 0 0;
+  margin: calc(-1 * var(--kui-space-60, $kui-space-60)) 0 0;
 }
 
 .actor-source-row {

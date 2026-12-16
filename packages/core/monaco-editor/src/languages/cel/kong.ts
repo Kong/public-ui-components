@@ -261,8 +261,8 @@ export const kongActors = (): CelPlugin => ({
   descriptions: {
     // Names the plugin setting that produces them: this variable is where most
     // users meet the word `actor`, and nothing else here connects it back to the
-    // `Delegate principals` toggle that resolved them.
-    actors: 'The Principals acting for the authenticated Principal, such as an AI agent calling on behalf of a user, in the order the request delegates through. These are the actors resolved by `Delegate principals` in the OpenID Connect plugin. Each has an `id`, a `display_name`, a `type`, a `metadata` map and a `groups` list. Null when the request has no acting Principal.',
+    // `Look up actor principals` toggle that resolved them.
+    actors: 'The Principals acting for the authenticated Principal, such as an AI agent calling on behalf of a user, in the order the request delegates through. These are the actors resolved by `Look up actor principals` in the OpenID Connect plugin. Each has an `id`, a `display_name`, a `type`, a `metadata` map and a `groups` list. Null when the request has no acting Principal.',
     'actors.id': 'The ID of the acting Principal. Empty when it has none.',
     'actors.display_name': 'The display name of the acting Principal. Empty when it has none.',
     'actors.type': 'The type of the acting Principal. Null when it has none.',
