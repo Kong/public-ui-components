@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   defineCelKind, formatCelType, getCelCallables, getCelCallFrames, getCelDescription, getCelFields, getCelLocals, resolveCelChain,
 } from './catalog'
-import { kongAclRule, kongActors, kongConsumer, kongConsumerGroup, kongContext, kongExpressibleField, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
+import { kongAclRule, kongConsumer, kongConsumerGroup, kongContext, kongExpressibleField, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
 
-const gateway = [kongHttp(), kongNet(), kongConsumer(), kongConsumerGroup(), kongRoute(), kongService(), kongPrincipal(), kongActors(), kongContext()]
+const gateway = [kongHttp(), kongNet(), kongConsumer(), kongConsumerGroup(), kongRoute(), kongService(), kongPrincipal(), kongContext()]
 const full = defineCelKind([...gateway, kongPluginState(), kongFallback()])
 const acl = defineCelKind([...gateway, kongAclRule(), kongFallback()])
 const expressible = defineCelKind([...gateway, kongPluginState(), kongExpressibleField()])
@@ -93,7 +93,7 @@ describe('index access', () => {
 
 describe('global types', () => {
   it('declares the roots of the plugins it enables', () => {
-    expect(Object.keys(full.variables)).toEqual(['http', 'net', 'consumer', 'consumer_group', 'route', 'service', 'principal', 'actors', 'kong', 'plugins'])
+    expect(Object.keys(full.variables)).toEqual(['http', 'net', 'consumer', 'consumer_group', 'route', 'service', 'principal', 'kong', 'plugins'])
     expect(Object.keys(acl.variables)).not.toContain('plugins')
   })
 
@@ -109,8 +109,6 @@ describe('global types', () => {
     expect(typeOf('consumer_group.names')).toBe('list<string> | null')
     expect(typeOf('principal.groups')).toBe('list<{ id, type }> | null')
     expect(typeOf('principal.metadata.team')).toBe('dyn')
-    // Every actor field but `type` has an empty value when it is absent; only the list is null.
-    expect(typeOf('actors')).toBe('list<{ id, display_name, type, metadata, groups }> | null')
     expect(typeOf('kong.ctx.shared')).toBe('map<string, dyn>')
     expect(typeOf('plugins.key_auth.is_matched')).toBe('bool | null')
     expect(typeOf('plugins.key_auth.priority')).toBe('int | null')
@@ -145,9 +143,6 @@ describe('getCelDescription', () => {
     expect(getCelDescription('plugins.key_auth.priority', full)).toBe('The priority of the plugin. Null when the plugin does not match.')
     expect(getCelDescription('net', full)).toBeUndefined()
     expect(getCelDescription('principal.groups', full)).toContain('Only AI Gateway data planes load the groups')
-    expect(getCelDescription('actors', full)).toContain('Null when the request has no acting Principal.')
-    expect(getCelDescription('actors.metadata', full)).toContain('check it with `has()` first')
-    expect(getCelDescription('actors.groups', full)).toContain('never null')
   })
 })
 
@@ -183,7 +178,6 @@ describe('getCelLocals', () => {
 
   it('types a macro variable as a list item or a map key', () => {
     expect(locals('principal.groups.exists(g, ')).toEqual({ g: '{ id, type }' })
-    expect(locals('actors.exists(a, ')).toEqual({ a: '{ id, display_name, type, metadata, groups }' })
     expect(locals('consumer.tags.all(tag, ')).toEqual({ tag: 'string' })
     expect(locals('http.headers.map(service, ')).toEqual({ service: 'string' })
     expect(locals('http.queries_list.exists(k, ')).toEqual({ k: 'string' })

@@ -4,9 +4,9 @@ vi.mock('monaco-editor', () => ({}))
 
 import { defineCelKind } from './catalog'
 import { getCelCompletionContext, getCelHover, getCelSignature, getCelSuggestions } from './language'
-import { kongAclRule, kongActors, kongConsumer, kongConsumerGroup, kongContext, kongExpressibleField, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
+import { kongAclRule, kongConsumer, kongConsumerGroup, kongContext, kongExpressibleField, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
 
-const gateway = [kongHttp(), kongNet(), kongConsumer(), kongConsumerGroup(), kongRoute(), kongService(), kongPrincipal(), kongActors(), kongContext()]
+const gateway = [kongHttp(), kongNet(), kongConsumer(), kongConsumerGroup(), kongRoute(), kongService(), kongPrincipal(), kongContext()]
 const full = defineCelKind([...gateway, kongPluginState(), kongFallback()])
 const acl = defineCelKind([...gateway, kongAclRule(), kongFallback()])
 const expressible = defineCelKind([...gateway, kongPluginState(), kongExpressibleField()])
@@ -60,7 +60,7 @@ describe('getCelSuggestions', () => {
   })
 
   it('offers globals and functions at the start of a term', () => {
-    expect(labels('')).toEqual(['http', 'net', 'consumer', 'consumer_group', 'route', 'service', 'principal', 'actors', 'kong', 'plugins', 'has', 'matches', 'size', 'default'])
+    expect(labels('')).toEqual(['http', 'net', 'consumer', 'consumer_group', 'route', 'service', 'principal', 'kong', 'plugins', 'has', 'matches', 'size', 'default'])
     expect(labels('', expressible)).not.toContain('default')
     expect(labels('', acl)).not.toContain('plugins')
   })
@@ -130,15 +130,6 @@ describe('getCelSuggestions', () => {
   it('types a list macro variable as the item', () => {
     expect(labels('principal.groups.exists(g, g.')).toEqual(['id', 'type'])
     expect(labels('principal.groups.exists(g, g.id.')).toContain('startsWith')
-  })
-
-  it('offers the actor fields and the principal records they name', () => {
-    const kind = defineCelKind([kongPrincipal(() => ({ principals: [{ id: 'p-1', metadata: { team: 'ai' } }] })), kongActors()])
-    expect(labels('actors.exists(a, a.', kind)).toEqual(['id', 'display_name', 'type', 'metadata', 'groups'])
-    expect(labels('actors.exists(a, a.groups.exists(g, g.', kind)).toEqual(['id', 'type'])
-    // The actor metadata reads the principal key source, so `kongPrincipal` supplies the keys.
-    expect(getCelSuggestions('actors.exists(a, a.metadata.', kind).find(s => s.label === 'team')?.detail).toBe('a.metadata.team · string')
-    expect(getCelSuggestions('actors.exists(a, a.metadata.', defineCelKind([kongActors()])).map(s => s.label)).not.toContain('team')
   })
 
   it('offers principal.metadata keys from the loaded principals', () => {

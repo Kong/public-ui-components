@@ -2,7 +2,7 @@ import { computed, inject, shallowRef, toValue, unref, watch } from 'vue'
 import type { ComputedRef, MaybeRef, MaybeRefOrGetter } from 'vue'
 import { useGatewayFeatureSupported } from '@kong-ui-public/entities-shared'
 import {
-  defineCelKind, kongActors, kongConsumer, kongConsumerGroup, kongContext, kongHttp, kongNet, kongPrincipal, kongRoute, kongService,
+  defineCelKind, kongConsumer, kongConsumerGroup, kongContext, kongHttp, kongNet, kongPrincipal, kongRoute, kongService,
 } from '@kong-ui-public/monaco-editor/languages/cel'
 import type { CelKind, CelPlugin, CelSubjects } from '@kong-ui-public/monaco-editor/languages/cel'
 import type { KongManagerPluginFormConfig, KonnectPluginFormConfig } from '../../types'
@@ -58,14 +58,9 @@ export function useGatewayCelKind(
     if (!config || !local) return
     const enabled = config.app === 'kongManager' ? !!config.enableCelEditor : !!unref(flag)
     if (!enabled || (minGatewayVersion && !allTargetsSupport(config, minGatewayVersion))) return
-    // `principal.type`, `principal.groups` and `actors` all landed in Kong Gateway
-    // 3.17, which strips them for older data planes. A variable a data plane cannot
-    // evaluate must not be suggested, so every target has to declare them.
-    const supportsDelegation = allTargetsSupport(config, '3.17.0.0-rc.1')
     return defineCelKind([
       kongHttp(), kongNet(), kongConsumer(records), kongConsumerGroup(records), kongRoute(), kongService(), kongContext(),
-      kongPrincipal(records, { supportsPrincipalGroups: supportsDelegation }),
-      ...(supportsDelegation ? [kongActors()] : []),
+      kongPrincipal(records, { supportsPrincipalGroups: allTargetsSupport(config, '3.17.0.0-rc.1') }),
       ...local,
     ])
   })

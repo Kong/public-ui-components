@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { defineCelKind } from './catalog'
 import { getCelDiagnostics, getCelHint } from './hints'
-import { kongAclRule, kongActors, kongConsumer, kongConsumerGroup, kongContext, kongExpressibleField, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
+import { kongAclRule, kongConsumer, kongConsumerGroup, kongContext, kongExpressibleField, kongFallback, kongHttp, kongNet, kongPluginState, kongPrincipal, kongRoute, kongService } from './kong'
 
-const gateway = [kongHttp(), kongNet(), kongConsumer(), kongConsumerGroup(), kongRoute(), kongService(), kongPrincipal(), kongActors(), kongContext()]
+const gateway = [kongHttp(), kongNet(), kongConsumer(), kongConsumerGroup(), kongRoute(), kongService(), kongPrincipal(), kongContext()]
 const full = defineCelKind([...gateway, kongPluginState(), kongFallback()])
 const acl = defineCelKind([...gateway, kongAclRule(), kongFallback()])
 const expressible = defineCelKind([...gateway, kongPluginState(), kongExpressibleField()])
@@ -14,7 +14,6 @@ describe('getCelHint', () => {
       'consumer.username == "alice"',
       'http.headers.x_tenant == "a" && http.path.startsWith("/v1")',
       'principal.groups.exists(g, g.id == "x" && g.type == "group")',
-      'actors != null && actors.exists(a, a.type == "agent" && a.groups.exists(g, g.id == "x"))',
       'has(principal.metadata.team) && principal.metadata.team == "ai"',
       'has(kong.ctx.shared.tier) && kong.ctx.shared.tier == "gold"',
       'principal.metadata["any key"] == "a" || (has(principal.metadata.team) && principal.metadata["team"] == "b")',
@@ -49,12 +48,6 @@ describe('getCelHint', () => {
     // A map macro ranges over keys, so `service` is a string here, not the global.
     expect(getCelHint('http.headers.exists(service, service.id == "x")', full))
       .toEqual({ kind: 'unknown-member', field: 'service.id', base: 'service', type: 'string' })
-  })
-
-  it('checks the fields of an actor against the copied field set', () => {
-    expect(getCelHint('actors.exists(a, a.email == "x")', full))
-      .toEqual({ kind: 'unknown-member', field: 'a.email', base: 'a', type: '{ id, display_name, type, metadata, groups }' })
-    expect(getCelHint('actor.exists(a, a.id == "x")', full)).toEqual({ kind: 'alias', typed: 'actor', expected: 'actors' })
   })
 
   it('names a key that a strict object does not have, wherever it is indexed', () => {
