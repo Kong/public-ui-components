@@ -49,7 +49,7 @@
     "@kong-ui-public/i18n": "workspace:^",
     "@kong-ui-public/sandbox-layout": "workspace:^",
     "@kong-ui-public/table-data-grid": "workspace:^",
-    "@kong/design-tokens": "3.5.3",
+    "@kong/design-tokens": "3.6.1",
     "@kong/icons": "^1.65.0",
     "@kong/kongponents": "9.66.19",
     "@types/file-saver": "^2.0.7",
