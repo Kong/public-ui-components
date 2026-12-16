@@ -72,7 +72,7 @@
     "@kong-ui-public/misc-widgets": "workspace:^",
     "@kong-ui-public/monaco-editor": "workspace:^",
     "@kong-ui-public/sandbox-layout": "workspace:^",
-    "@kong/design-tokens": "3.5.3",
+    "@kong/design-tokens": "3.6.1",
     "@kong/icons": "^1.65.0",
     "@kong/kongponents": "9.66.19",
     "@peculiar/x509": "^3.1.0",
