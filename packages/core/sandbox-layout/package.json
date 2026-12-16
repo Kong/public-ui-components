@@ -42,7 +42,7 @@
     "@kong/design-tokens": "3.6.1",
     "@kong/kongponents": "9.66.19",
     "vue": "^3.5.43",
-    "vue-router": "^5.5.0"
+    "vue-router": "^5.6.1"
   },
   "repository": {
     "type": "git",
