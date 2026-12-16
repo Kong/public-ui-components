@@ -9,6 +9,35 @@ export interface OidcPrincipalsJit {
   claims?: string[] | null
 }
 
+/** Where an actor is read from in the verified token. */
+export type OidcPrincipalsActorSourceType = 'client_id' | 'claim' | 'act_chain'
+
+/**
+ * One place to look for actors. `claim` is required for a `claim` source and
+ * rejected for the others; `max_depth` only applies to `act_chain` (the other
+ * types ignore it).
+ */
+export interface OidcPrincipalsActorSource {
+  type?: OidcPrincipalsActorSourceType | null
+  /** string[] claim path, same shape and escaping as `principal_claim` */
+  claim?: string[] | null
+  max_depth?: number | null
+}
+
+/**
+ * The entities acting on behalf of the subject — an AI agent, a workload —
+ * resolved as Kong Identity principals of their own once the subject principal
+ * is found (AI Gateway 2.4+; `x-min-runtime-version`-gated in the schema).
+ *
+ * Optional and off by default, unlike `jit`: a config saved before the record
+ * existed carries no `actors` at all, and opening the form must not add one.
+ */
+export interface OidcPrincipalsActors {
+  enabled?: boolean | null
+  principal_by?: string | null
+  sources?: OidcPrincipalsActorSource[] | null
+}
+
 export interface OidcPrincipals {
   directory?: string | null
   enabled?: boolean | null
@@ -19,6 +48,7 @@ export interface OidcPrincipals {
   /** string[] in the schema; legacy records may carry a plain string */
   principal_claim?: string[] | string | null
   jit?: OidcPrincipalsJit | null
+  actors?: OidcPrincipalsActors | null
 }
 
 export interface OidcConfigSubset {

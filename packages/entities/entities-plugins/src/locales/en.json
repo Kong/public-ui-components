@@ -1150,13 +1150,13 @@
           "dp_version_alert": "We detected that one or more data plane nodes are running a version earlier than 3.15. If principal lookup is enabled, requests handled by those data plane nodes will fail."
         },
         "lookup": {
-          "collapse_label": "Show additional settings",
-          "toggle_label": "Use principal lookup",
-          "toggle_info": "Look up the authenticated principal in Kong Identity after token validation. Enable this when the validated token doesn't contain all of the identity data required for authorization or activity logging.",
+          "collapse_label": "Configure principal lookup",
+          "toggle_label": "Look up subject principal",
+          "toggle_info": "Look up the authenticated subject principal in Kong Identity after token validation. Enable this when the validated token doesn't contain all of the identity data required for authorization or activity logging.",
+          "section_description": "Subject principal lookup queries Kong Identity for the subject principal that matches the identity in a verified access token. This enables principal-aware policies and integrations. Requires all data plane nodes to be running version 3.15 or later.",
           "method": {
-            "label": "Principal lookup method",
+            "label": "Look up subject principal using",
             "placeholder": "Select a lookup method",
-            "help": "Principal lookup queries Kong Identity for the principal that matches the identity in a verified access token. This enables principal-aware policies and integrations. Requires all data plane nodes to be running version 3.15 or later.",
             "kong_identity_label": "Kong Identity client",
             "kong_identity_description": "Match principals using a token claim, defaulting to the subject (sub) claim.",
             "custom_identity_label": "Custom claim",
@@ -1168,7 +1168,7 @@
             "placeholder": "e.g., Customer_ID"
           },
           "token_claim": {
-            "label": "Token claim",
+            "label": "Look up subject principal by",
             "placeholder": "e.g., user.employee_id",
             "help": "Defaults to the subject (sub) claim, but you can specify a different token claim if needed. Use dot notation for nested claims (for example, workload.id); escape literal periods with \\ (for example, workload\\.id).",
             "help_custom": "The token claim whose value is matched against the Custom identity name. Defaults to the subject (sub) claim, but you can specify a different claim if needed. Use dot notation for nested claims (for example, workload.id); escape literal periods with \\ (for example, workload\\.id)."
@@ -1176,35 +1176,35 @@
           "error_on_miss": {
             "label": "If principal lookup fails",
             "reject_label": "Reject the request",
-            "reject_description": "Treat the request as unauthenticated if Kong Identity cannot resolve the principal.",
+            "reject_description": "Treat the request as unauthenticated if Kong Identity cannot resolve the subject principal or an actor.",
             "continue_label": "Continue without a principal",
-            "continue_description": "Allow the request to continue without resolving a principal."
+            "continue_description": "Allow the request to continue with whatever Kong Identity resolved."
           },
           "match_consumer": {
             "label": "Use linked consumers",
-            "description": "Use the consumer linked to the authenticated principal so existing consumer-based plugins and policies continue to work.",
+            "description": "Use the consumer linked to the authenticated subject principal so existing consumer-based plugins and policies continue to work.",
             "link": "Learn how to link a consumer."
           },
           "match_consumer_groups": {
             "label": "Use linked consumer groups",
-            "description": "Use consumer groups linked to the authenticated principal so existing consumer group policies and plugins continue to work. Consumer groups can be linked through principal metadata.",
+            "description": "Use consumer groups linked to the authenticated subject principal so existing consumer group policies and plugins continue to work. Consumer groups can be linked through principal metadata.",
             "link": "Learn how to link a consumer group."
           }
         },
         "jit": {
-          "section_label": "Just-in-time principal provisioning",
-          "section_info": "Token claims to share with the Kong Identity principal lookup. Kong Identity, not this plugin, decides whether the claims are used: a trusted IdP with just-in-time provisioning enabled in Konnect maps them onto a principal provisioned just in time. By default the lookup only carries the principal claim (e.g. 'sub') and no additional claims are shared.",
+          "section_label": "Just-in-time subject principal provisioning",
+          "section_info": "Token claims to share with the Kong Identity subject principal lookup. Kong Identity, not this plugin, decides whether the claims are used: a trusted IdP with just-in-time provisioning enabled in Konnect maps them onto a subject principal provisioned just in time. By default the lookup only carries the principal claim (e.g. 'sub') and no additional claims are shared.",
           "all_claims": {
             "label": "Share all token claims with Konnect",
-            "description": "Send the full set of verified token claims with the Kong Identity principal lookup."
+            "description": "Send the full set of verified token claims with the Kong Identity subject principal lookup."
           },
           "subset_claims": {
             "label": "Share sub and iss token claims with Konnect",
-            "description": "Send only the token's subject and issuer claims with the Kong Identity principal lookup."
+            "description": "Send only the token's subject and issuer claims with the Kong Identity subject principal lookup."
           },
           "custom_claims": {
             "label": "Share specific token claims with Konnect",
-            "description": "Send only the claims listed below with the Kong Identity principal lookup."
+            "description": "Send only the claims listed below with the Kong Identity subject principal lookup."
           },
           "claims": {
             "label": "Claims to share",
@@ -1212,7 +1212,55 @@
             "help": "Send only the named token claims with the lookup, picked from the same source as the principal claim. Separate multiple claims with commas."
           }
         },
+        "actors": {
+          "toggle_label": "Look up actor principals",
+          "toggle_info": "Resolve the agents, workloads and services acting on behalf of the authenticated subject principal as Kong Identity principals of their own, looked up right after it. Each principal delegated this way is called an actor: services read them with kong.client.get_actors(), and policy conditions match them with the actors variable. Requires subject principal lookup.",
+          "section_description": "An actor is a principal delegated to act for the authenticated subject principal. Each source below adds one.",
+          "sources": {
+            "label": "Actor sources",
+            "info": "Where to look for actors in the verified token. Sources are resolved in the order listed, and that is the order of the actors. A source that finds nothing in the token adds no actor.",
+            "add": "Add another source",
+            "remove": "Remove source",
+            "required": "Add at least one actor source, or turn off actor principal lookup.",
+            "duplicate_client_id": "Only one 'client_id' token claim source is allowed.",
+            "duplicate_act_chain": "Only one 'act' token claim source is allowed.",
+            "type": {
+              "label": "Look up actor principals using",
+              "placeholder": "Select a source",
+              "client_id_label": "'client_id' token claim",
+              "client_id_description": "Use the client ID the plugin selected for the request.",
+              "claim_label": "Custom token claim",
+              "claim_description": "Use the value of a claim in the verified token.",
+              "act_chain_label": "'act' token claim",
+              "act_chain_description": "Follow the token's act delegation chain (RFC 8693), one actor per link."
+            },
+            "claim": {
+              "label": "Claim",
+              "placeholder": "e.g., agent.id",
+              "help": "The token claim holding the actor identifier. Use dot notation for nested claims (for example, agent.id); escape literal periods with \\ (for example, agent\\.id).",
+              "required": "Enter the token claim that holds the actor identifier."
+            },
+            "max_depth": {
+              "label": "Maximum chain depth",
+              "help": "How many links of the delegation chain to follow."
+            }
+          },
+          "principal_by": {
+            "label": "Custom identity name for actors",
+            "placeholder": "e.g., Agent_ID",
+            "help": "The custom identity name actors are matched against, instead of the lookup configured for the subject principal above.",
+            "method": {
+              "label": "Match actor principals using",
+              "placeholder": "Select a lookup method",
+              "inherit_label": "Same as subject principal lookup",
+              "inherit_description": "Use the same identity lookup configured for the subject principal above.",
+              "custom_label": "Custom identity",
+              "custom_description": "Match actors against a custom identity name."
+            }
+          }
+        },
         "advanced_fields": {
+          "collapse_label": "Configure additional settings",
           "client_jwk_link_label": "Client JWK",
           "verify_signature_description": "JSON Web Keys are automatically fetched from the issuer's well-known endpoint. Enter a JWKS URI below to override this."
         }

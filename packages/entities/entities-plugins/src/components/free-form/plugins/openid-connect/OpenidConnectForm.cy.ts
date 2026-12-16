@@ -1,7 +1,9 @@
-import { ref, shallowRef } from 'vue'
+import { h, ref, shallowRef } from 'vue'
 import { cloneDeep } from 'lodash-es'
 import { FORMS_CONFIG } from '../../const'
 import OpenidConnectForm from './OpenidConnectForm.vue'
+import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
+import { Form } from '@kong-ui-public/freeform'
 import type { FieldError, FormSchema } from '@kong-ui-public/freeform'
 import { REDIS_PARTIAL_INFO } from '../../const'
 import { USE_SECRET_INPUT_KEY } from '../../../../constants'
@@ -120,6 +122,41 @@ const JIT_SCHEMA_FIELD = {
 }
 
 
+// `config.principals.actors` as the gateway ships it: unlike jit an OPTIONAL
+// record (`required = false`), so a config saved before it existed carries no
+// value for it at all and the engine never fills one in. `min_ai_gateway_version`
+// locks it below AI Gateway 2.4; the gateway-manager view of the schema drops it.
+const ACTORS_SCHEMA_FIELD = {
+  actors: {
+    description: 'Resolve the entities that act on behalf of the subject (for example an AI agent or a workload) as Kong Identity principals. Kong exposes them with `kong.client.get_actors()`. Requires principals.enabled.',
+    min_ai_gateway_version: '2.4',
+    required: false,
+    type: 'record',
+    fields: [
+      { enabled: { default: false, description: 'When true, resolve the actors named by sources after the subject principal is found.', min_ai_gateway_version: '2.4', type: 'boolean' } },
+      { principal_by: { description: 'Custom identity name for the actor lookups. When absent, principals.principal_by applies.', len_min: 1, min_ai_gateway_version: '2.4', required: false, type: 'string' } },
+      {
+        sources: {
+          description: 'Ordered list of places to find actors. The order of the sources is the order of the actors. A source that finds nothing in the token adds no actor.',
+          len_max: 5,
+          len_min: 1,
+          min_ai_gateway_version: '2.4',
+          required: false,
+          type: 'array',
+          elements: {
+            type: 'record',
+            fields: [
+              { type: { description: '`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693).', one_of: ['client_id', 'claim', 'act_chain'], required: true, type: 'string' } },
+              { claim: { description: 'Path of the claim that holds the actor identifier.', elements: { len_min: 1, type: 'string' }, len_min: 1, required: false, type: 'array' } },
+              { max_depth: { between: [1, 10], default: 5, description: 'How many links of the act chain to follow.', type: 'integer' } },
+            ],
+          },
+        },
+      },
+    ],
+  },
+}
+
 const DEFAULT_PRINCIPALS_MODEL = {
   directory: 'default',
   enabled: false,
@@ -171,6 +208,7 @@ const createSchema = (
   withCredentialClaims = false,
   withUnmarkedCredentialClaims = false,
   withJit = false,
+  withActors = false,
 ): FormSchema => {
   const raw: FormSchema = cloneDeep({ type: 'record', ...(schemaOidc as any) })
   if (withPrincipals) {
@@ -178,6 +216,9 @@ const createSchema = (
     const principals = cloneDeep(PRINCIPALS_SCHEMA_FIELD)
     if (withJit) {
       principals.principals.fields.push(cloneDeep(JIT_SCHEMA_FIELD))
+    }
+    if (withActors) {
+      principals.principals.fields.push(cloneDeep(ACTORS_SCHEMA_FIELD) as any)
     }
     configField.config.fields.push(principals)
   }
@@ -233,6 +274,8 @@ interface MountOptions {
   withUnmarkedCredentialClaims?: boolean
   /** Append the AI Gateway 2.3 `config.principals.jit` record to the principals schema */
   withJit?: boolean
+  /** Append the AI Gateway 2.4 `config.principals.actors` record to the principals schema */
+  withActors?: boolean
   /** Provide the ai-manager plugin context (AI Gateway host) */
   aiManager?: boolean
   /** AIGW minimum runtime version (FormConfig.minRuntimeVersion) */
@@ -253,6 +296,7 @@ const mountForm = (options: MountOptions = {}) => {
     withCredentialClaims = false,
     withUnmarkedCredentialClaims = false,
     withJit = false,
+    withActors = false,
     aiManager = false,
     minRuntimeVersion,
     useSecretInput = false,
@@ -261,7 +305,7 @@ const mountForm = (options: MountOptions = {}) => {
 
   cy.mount(OpenidConnectForm, {
     props: {
-      schema: createSchema(withPrincipals, withCredentialClaims, withUnmarkedCredentialClaims, withJit),
+      schema: createSchema(withPrincipals, withCredentialClaims, withUnmarkedCredentialClaims, withJit, withActors),
       formConfig: minRuntimeVersion ? { minRuntimeVersion } : undefined,
       model,
       isEditing,
@@ -322,6 +366,20 @@ const clickTab = (name: 'common' | 'authorization' | 'advanced') => {
 }
 
 const lastFormChange = () => cy.get('@onFormChange').its('lastCall').its('args.0')
+
+// The principals section collapses its content into two sections: the principal
+// lookup settings, and the additional settings hosting the auth methods and
+// session management. Each describe below keeps its own expander for the first
+// one; this is the second.
+const expandAdditionalSettings = () => {
+  // Revealing the auth methods multiselect makes Chrome report a ResizeObserver
+  // loop it could not finish in one frame. It is a warning, not a failure (the
+  // notifications are delivered on the next frame), but Cypress fails the test on
+  // any uncaught error from the app, so it is filtered out here — as elsewhere in
+  // this package, e.g. PluginForm.cy.ts.
+  cy.on('uncaught:exception', err => !err.message.includes('ResizeObserver loop'))
+  cy.getTestId('principals-additional-settings').findTestId('collapse-trigger-content').click()
+}
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
@@ -1621,34 +1679,93 @@ describe('OpenidConnectForm', () => {
 
   describe('principal lookup settings', () => {
     const expandSettings = () => {
-      cy.getTestId('principals-advanced-settings').findTestId('collapse-trigger-content').click()
+      cy.getTestId('principals-lookup-settings').findTestId('collapse-trigger-content').click()
     }
 
-    it('renders the auth methods control inside the additional settings collapse, below principal lookup', () => {
+    it('renders the principal lookup and the additional settings as two labelled sections, in that order', () => {
       mountPrincipalsForm()
 
-      // Hidden until the collapse is expanded
-      cy.getTestId('auth-methods-multiselect').should('not.be.visible')
-      expandSettings()
-      cy.getTestId('auth-methods-multiselect').should('be.visible')
-      cy.getTestId('session-radio-use').should('exist')
-      cy.getTestId('principals-lookup-method').should('be.visible')
-      // Auth methods render below the principal lookup settings
-      cy.getTestId('principals-match-consumer-groups').parents('.principals-field-group')
-        .nextAll()
-        .find('[data-testid="auth-methods-multiselect"]')
+      cy.getTestId('principals-lookup-settings').findTestId('collapse-trigger-content')
+        .should('contain.text', 'Configure principal lookup')
+      cy.getTestId('principals-additional-settings').findTestId('collapse-trigger-content')
+        .should('contain.text', 'Configure additional settings')
+
+      // The additional settings follow the principal lookup
+      cy.getTestId('principals-lookup-settings')
+        .nextAll('[data-testid="principals-additional-settings"]')
         .should('exist')
+    })
+
+    it('keeps the principal lookup fields in the first section and the auth methods in the second', () => {
+      mountPrincipalsForm()
+
+      cy.getTestId('principals-lookup-settings').within(() => {
+        cy.getTestId('principals-lookup-method').should('exist')
+        cy.getTestId('principals-match-consumer-groups').should('exist')
+        cy.getTestId('auth-methods-multiselect').should('not.exist')
+        cy.getTestId('session-radio-use').should('not.exist')
+      })
+      cy.getTestId('principals-additional-settings').within(() => {
+        cy.getTestId('auth-methods-multiselect').should('exist')
+        cy.getTestId('session-radio-use').should('exist')
+        cy.getTestId('principals-lookup-method').should('not.exist')
+      })
+    })
+
+    it('reveals the fields of each section only once that section is expanded', () => {
+      mountPrincipalsForm()
+
+      // Both sections start collapsed
+      cy.getTestId('principals-lookup-method').should('not.be.visible')
+      cy.getTestId('auth-methods-multiselect').should('not.be.visible')
+
+      expandSettings()
+      cy.getTestId('principals-lookup-method').should('be.visible')
+      cy.getTestId('auth-methods-multiselect').should('not.be.visible')
+
+      expandAdditionalSettings()
+      cy.getTestId('auth-methods-multiselect').should('be.visible')
+      cy.getTestId('session-radio-use').should('be.visible')
     })
 
     it('restricts the multiselect to the 4 Kong Identity methods in Kong Identity mode', () => {
       mountPrincipalsForm()
 
-      expandSettings()
+      expandAdditionalSettings()
       cy.getTestId('auth-methods-multiselect').click()
       for (const method of KONG_IDENTITY_METHODS) {
         cy.get(`[data-testid="multiselect-item-${method}"]`).should('exist')
       }
       cy.get('[data-testid="multiselect-item-authorization_code"]').should('not.exist')
+    })
+
+    // The section description belongs to the toggle, not to the method select
+    // below it: it says what the lookup does, not how it matches.
+    it('describes the lookup under its toggle, above the fields it reveals', () => {
+      mountPrincipalsForm()
+
+      expandSettings()
+      cy.getTestId('principals-lookup-description')
+        .should('be.visible')
+        .and('contain.text', 'queries Kong Identity for the subject principal')
+      cy.getTestId('principals-lookup-description')
+        .nextAll()
+        .find('[data-testid="principals-lookup-method"]')
+        .should('exist')
+    })
+
+    // The claim is the first thing the user picks; the method only says what the
+    // claim's value is matched against.
+    it('puts the token claim input above the lookup method select', () => {
+      mountPrincipalsForm()
+
+      expandSettings()
+      cy.getTestId('principals-token-claim')
+        .closest('.principals-field-group')
+        .find('[data-testid="principals-token-claim"], [data-testid="principals-lookup-method"]')
+        .then(($els) => {
+          expect($els.eq(0).attr('data-testid')).to.equal('principals-token-claim')
+        })
     })
 
     it('enabling principal lookup flips config.principals.enabled', () => {
@@ -1660,6 +1777,32 @@ describe('OpenidConnectForm', () => {
       lastFormChange().then((payload) => {
         expect(payload.config.principals.enabled).to.equal(true)
       })
+    })
+
+    // The switch's label is a real `<label for>`, so its text is part of the
+    // control's hit area. A nested KLabel used to make it a `<label>` inside a
+    // `<label>`, which silently dropped that.
+    it('flips config.principals.enabled when the toggle label text is clicked', () => {
+      mountPrincipalsForm()
+
+      expandSettings()
+      cy.getTestId('principals-lookup-label').click()
+      cy.getTestId('use-principal-lookup').should('be.checked')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.enabled).to.equal(true)
+      })
+    })
+
+    // The info icon sits inside that same label: it opens the tooltip and must
+    // not double as a way to flip the switch.
+    it('does not flip the toggle when its info icon is clicked', () => {
+      mountPrincipalsForm()
+
+      expandSettings()
+      cy.getTestId('use-principal-lookup').should('not.be.checked')
+      cy.getTestId('principals-lookup-label').parent().find('.tooltip-trigger-icon').click()
+      cy.getTestId('use-principal-lookup').should('not.be.checked')
     })
 
     it('pre-fills the default `sub` token claim into the model when none is set', () => {
@@ -1817,7 +1960,7 @@ describe('OpenidConnectForm', () => {
 
   describe('just-in-time principal provisioning (principals.jit)', () => {
     const expandSettings = () => {
-      cy.getTestId('principals-advanced-settings').findTestId('collapse-trigger-content').click()
+      cy.getTestId('principals-lookup-settings').findTestId('collapse-trigger-content').click()
     }
 
     // The jit fields follow the principal lookup toggle, so anything that
@@ -2071,6 +2214,358 @@ describe('OpenidConnectForm', () => {
       })
     })
   })
+
+  // ── Q: Delegated principals (principals.actors) ─────────────────────────────
+
+  describe('delegated principals (principals.actors)', () => {
+    const expandSettings = () => {
+      cy.getTestId('principals-lookup-settings').findTestId('collapse-trigger-content').click()
+    }
+
+    // The actors fields follow the principal lookup toggle, so anything that
+    // interacts with them mounts with lookup already on.
+    const lookupOnModel = (actors: Record<string, any> | null = null) => createPrincipalsModel({
+      principals: { ...DEFAULT_PRINCIPALS_MODEL, enabled: true, ...(actors ? { actors } : {}) },
+    })
+
+    // Open the block and add `count` rows on top of the one it starts with.
+    const enableActors = (extraRows = 0) => {
+      expandSettings()
+      cy.getTestId('principals-actors-enabled').click({ force: true })
+      for (let i = 0; i < extraRows; i++) {
+        cy.getTestId('add-actor-source-action').click()
+      }
+    }
+
+    // Every row's select keeps its items in the DOM, so pick from the open one.
+    const selectSourceType = (row: number, type: 'client_id' | 'claim' | 'act_chain') => {
+      cy.getTestId('principals-actors-source-type').eq(row).click()
+      cy.getTestId(`select-item-${type}`).filter(':visible').click()
+    }
+
+    it('does not render, and leaves the model alone, when the schema has no actors record', () => {
+      mountPrincipalsForm({ model: lookupOnModel() })
+
+      expandSettings()
+      cy.getTestId('principals-actors-enabled').should('not.exist')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors ?? null).to.equal(null)
+      })
+    })
+
+    it('renders in gateway-manager when the schema carries actors', () => {
+      mountPrincipalsForm({ withActors: true })
+
+      expandSettings()
+      cy.getTestId('principals-actors-enabled').should('exist')
+    })
+
+    it('renders in ai-manager when the schema carries actors', () => {
+      mountPrincipalsForm({ withActors: true, aiManager: true })
+
+      expandSettings()
+      cy.getTestId('principals-actors-enabled').should('exist')
+    })
+
+    // The gateway rejects actors.enabled without principals.enabled, so the
+    // toggle is inert until principal lookup is on.
+    it('disables the toggle while the principal lookup toggle is off', () => {
+      mountPrincipalsForm({ withActors: true })
+
+      expandSettings()
+      cy.getTestId('principals-actors-enabled').should('be.disabled')
+
+      cy.getTestId('use-principal-lookup').click({ force: true })
+      cy.getTestId('principals-actors-enabled').should('not.be.disabled')
+    })
+
+    it('renders the toggle but disabled when the runtime is below 2.4', () => {
+      mountPrincipalsForm({
+        isEditing: true,
+        withActors: true,
+        aiManager: true,
+        minRuntimeVersion: '2.3',
+        model: lookupOnModel(),
+      })
+
+      cy.getTestId('principals-actors-enabled').should('be.disabled')
+    })
+
+    it('renders the toggle enabled when the runtime meets 2.4', () => {
+      mountPrincipalsForm({
+        isEditing: true,
+        withActors: true,
+        aiManager: true,
+        minRuntimeVersion: '2.4',
+        model: lookupOnModel(),
+      })
+
+      cy.getTestId('principals-actors-enabled').should('not.be.disabled')
+    })
+
+    // Same as the lookup toggle above: the label text is part of the switch's
+    // hit area.
+    it('flips the actors toggle when its label text is clicked', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      expandSettings()
+      cy.getTestId('principals-actors-label').click()
+      cy.getTestId('principals-actors-enabled').should('be.checked')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.enabled).to.equal(true)
+      })
+    })
+
+    // A locked toggle stays locked from its label too, not just from the switch.
+    it('does not flip the actors toggle from its label while the version lock disables it', () => {
+      mountPrincipalsForm({
+        isEditing: true,
+        withActors: true,
+        aiManager: true,
+        minRuntimeVersion: '2.3',
+        model: lookupOnModel(),
+      })
+
+      expandSettings()
+      cy.getTestId('principals-actors-enabled').should('be.disabled')
+      cy.getTestId('principals-actors-label').click()
+      cy.getTestId('principals-actors-enabled').should('not.be.checked')
+    })
+
+    // `actor` is the gateway's word and `Look up actor principals` is the
+    // toggle's, so the section states the link in plain sight under it. Asserted
+    // because it is the only place the two terms are tied together outside a
+    // tooltip.
+    it('explains that an actor is a delegated principal, visibly rather than in a tooltip', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      enableActors()
+      cy.getTestId('principals-actors-description')
+        .should('be.visible')
+        .and('contain.text', 'delegated to act for the authenticated subject principal')
+    })
+
+    // The record is optional and never prefilled: it only exists once the user
+    // turns the block on, and it opens with one row to fill in.
+    it('leaves the record absent until the toggle creates it, with one source row', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      expandSettings()
+      cy.getTestId('principals-actors-source-type').should('not.exist')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors ?? null).to.equal(null)
+      })
+
+      cy.getTestId('principals-actors-enabled').click({ force: true })
+      cy.getTestId('principals-actors-source-type').should('have.length', 1)
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.enabled).to.equal(true)
+        expect(payload.config.principals.actors.sources).to.have.length(1)
+      })
+    })
+
+    it('adds source rows up to the schema maximum of 5 and removes them again', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      enableActors(4)
+      cy.getTestId('principals-actors-source-type').should('have.length', 5)
+      cy.getTestId('add-actor-source-action').should('be.disabled')
+
+      cy.getTestId('remove-actor-source-action').eq(0).click()
+      cy.getTestId('principals-actors-source-type').should('have.length', 4)
+      cy.getTestId('add-actor-source-action').should('not.be.disabled')
+    })
+
+    it('shows the claim input only for a claim source and writes a dot-notation path', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      enableActors()
+      cy.getTestId('principals-actors-source-claim').should('not.exist')
+
+      selectSourceType(0, 'claim')
+      cy.getTestId('principals-actors-source-claim').should('be.visible')
+      cy.getTestId('principals-actors-source-claim').type('agent\\.id.sub')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.sources[0]).to.deep.include({
+          type: 'claim',
+          claim: ['agent.id', 'sub'],
+        })
+      })
+
+      // The claim is rejected for any other type, so it never rides along
+      selectSourceType(0, 'client_id')
+      cy.getTestId('principals-actors-source-claim').should('not.exist')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.sources[0].claim ?? null).to.equal(null)
+      })
+    })
+
+    it('shows max depth only for an act chain source, seeded with the schema default', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      enableActors()
+      cy.getTestId('principals-actors-source-max-depth').should('not.exist')
+
+      selectSourceType(0, 'act_chain')
+      cy.getTestId('principals-actors-source-max-depth').should('have.value', '5')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.sources[0].max_depth).to.equal(5)
+      })
+
+      cy.getTestId('principals-actors-source-max-depth').clear()
+      cy.getTestId('principals-actors-source-max-depth').type('3')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.sources[0].max_depth).to.equal(3)
+      })
+
+      selectSourceType(0, 'client_id')
+      cy.getTestId('principals-actors-source-max-depth').should('not.exist')
+    })
+
+    it('flags a second client ID source before the gateway does', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      enableActors(1)
+      selectSourceType(0, 'client_id')
+      cy.getTestId('ff-field-errors-config.principals.actors.sources').should('not.exist')
+
+      selectSourceType(1, 'client_id')
+      cy.getTestId('ff-field-errors-config.principals.actors.sources')
+        .should('contain.text', "Only one 'client_id' token claim source is allowed.")
+
+      // Multiple claim sources are allowed, so switching one clears the error
+      selectSourceType(1, 'claim')
+      cy.getTestId('ff-field-errors-config.principals.actors.sources').should('not.exist')
+    })
+
+    // One source is the common case, and the list can't go empty while the block
+    // is on, so the last row offers nothing to remove.
+    it('hides the remove button once a single source row is left', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      enableActors(1)
+      cy.getTestId('remove-actor-source-action').should('have.length', 2)
+
+      cy.getTestId('remove-actor-source-action').eq(0).click()
+      cy.getTestId('principals-actors-source-type').should('have.length', 1)
+      cy.getTestId('remove-actor-source-action').should('not.exist')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.sources).to.have.length(1)
+      })
+    })
+
+    // Unreachable from the UI now that the last row stays, but a record saved
+    // through decK or the API can still arrive with none.
+    it('asks for at least one source when a saved record has none', () => {
+      mountPrincipalsForm({
+        isEditing: true,
+        withActors: true,
+        model: lookupOnModel({ enabled: true, principal_by: null, sources: null }),
+      })
+
+      expandSettings()
+      cy.getTestId('principals-actors-source-type').should('not.exist')
+      cy.getTestId('ff-field-errors-config.principals.actors.sources')
+        .should('contain.text', 'Add at least one actor source')
+    })
+
+    // An absent `principal_by` means the actors inherit the subject's lookup, so
+    // the dropdown states that choice instead of leaving it to an empty input.
+    it('starts the actor lookup method on inherit and reveals the name only for custom', () => {
+      mountPrincipalsForm({ withActors: true, model: lookupOnModel() })
+
+      enableActors()
+      cy.getTestId('principals-actors-principal-by-method').should('exist')
+      cy.getTestId('principals-actors-principal-by').should('not.exist')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.principal_by ?? null).to.equal(null)
+      })
+
+      cy.getTestId('principals-actors-principal-by-method').click()
+      cy.getTestId('select-item-custom').filter(':visible').click()
+      cy.getTestId('principals-actors-principal-by').should('be.visible').type('Agent_ID')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.principal_by).to.equal('Agent_ID')
+      })
+
+      // Going back to inherit unsets the name rather than shipping the last one typed
+      cy.getTestId('principals-actors-principal-by-method').click()
+      cy.getTestId('select-item-inherit').filter(':visible').click()
+      cy.getTestId('principals-actors-principal-by').should('not.exist')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.principal_by).to.equal(null)
+      })
+    })
+
+    it('restores a saved record on edit and clears the rows when turned back off', () => {
+      mountPrincipalsForm({
+        isEditing: true,
+        withActors: true,
+        model: lookupOnModel({
+          enabled: true,
+          principal_by: 'Agent_ID',
+          sources: [{ type: 'claim', claim: ['agent', 'id'], max_depth: null }],
+        }),
+      })
+
+      expandSettings()
+      cy.getTestId('principals-actors-enabled').should('be.checked')
+      cy.getTestId('principals-actors-source-claim').should('have.value', 'agent.id')
+      cy.getTestId('principals-actors-principal-by').should('have.value', 'Agent_ID')
+
+      cy.getTestId('principals-actors-enabled').click({ force: true })
+      cy.getTestId('principals-actors-source-type').should('not.exist')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.enabled).to.equal(false)
+        expect(payload.config.principals.actors.sources).to.equal(null)
+        expect(payload.config.principals.actors.principal_by).to.equal(null)
+      })
+
+      // Turning it back on in the same session restores what was entered
+      cy.getTestId('principals-actors-enabled').click({ force: true })
+      cy.getTestId('principals-actors-source-claim').should('have.value', 'agent.id')
+
+      lastFormChange().then((payload) => {
+        expect(payload.config.principals.actors.principal_by).to.equal('Agent_ID')
+        expect(payload.config.principals.actors.sources[0].claim).to.deep.equal(['agent', 'id'])
+      })
+    })
+
+    it('shows the actors errors of a failed save on their own controls', () => {
+      mountPrincipalsForm({
+        isEditing: true,
+        withActors: true,
+        model: lookupOnModel({
+          enabled: true,
+          principal_by: 'Agent_ID',
+          sources: [{ type: 'claim', claim: ['agent'], max_depth: null }],
+        }),
+        fieldErrors: [
+          { path: 'config.principals.actors', message: 'sources is required when enabled' },
+          { path: 'config.principals.actors.sources.0.claim', message: 'unknown claim' },
+          { path: 'config.principals.actors.principal_by', message: 'unknown identity' },
+        ],
+      })
+
+      cy.getTestId('ff-field-errors-config.principals.actors')
+        .should('contain.text', 'sources is required when enabled')
+      cy.getTestId('principals-actors-source-claim').closest('.k-input').should('contain.text', 'unknown claim')
+      cy.getTestId('principals-actors-principal-by').closest('.k-input').should('contain.text', 'unknown identity')
+    })
+  })
 })
 
 // ── P: token_exchange jwks_uri conditional visibility (Advanced tab) ──────────
@@ -2140,5 +2635,43 @@ describe('config.redis visibility based on session_storage', () => {
     cy.get('[data-testid="select-item-redis"]:visible').click()
 
     cy.getTestId('redis-config-card').should('be.visible')
+  })
+})
+
+// ── R: The additional settings collapse without the principal lookup one ──────
+
+// `showPrincipalsFields` has no call site yet — it always defaults to true — so
+// the host slot's independence from the principal lookup content is covered on
+// the component itself.
+describe('PrincipalLookupSettings without the principal lookup content', () => {
+  const mountLookupSettings = (showPrincipalsFields: boolean) => {
+    cy.mount(() => h(
+      Form,
+      { schema: createSchema(true), data: createPrincipalsModel() },
+      {
+        default: () => h(
+          PrincipalLookupSettings,
+          { showPrincipalsFields },
+          { default: () => h('div', { 'data-testid': 'hosted-advanced-settings' }, 'auth methods') },
+        ),
+      },
+    ))
+  }
+
+  it('renders both collapses while the principal lookup content is shown', () => {
+    mountLookupSettings(true)
+
+    cy.getTestId('principals-lookup-settings').should('exist')
+    cy.getTestId('principals-additional-settings').should('exist')
+  })
+
+  it('drops the principal lookup collapse but keeps the additional settings one', () => {
+    mountLookupSettings(false)
+
+    cy.getTestId('principals-lookup-settings').should('not.exist')
+    cy.getTestId('principals-additional-settings').should('exist')
+
+    expandAdditionalSettings()
+    cy.getTestId('hosted-advanced-settings').should('be.visible')
   })
 })
