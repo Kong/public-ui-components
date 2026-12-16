@@ -20,7 +20,8 @@
   },
   "search": {
     "placeholder_for_vaults": {
-      "konnect": "Filter by exact prefix or ID"
+      "prefix": "Filter by prefix",
+      "exact": "Filter by exact prefix or ID"
     },
     "placeholder_for_secrets": {
       "konnect": "Filter by exact key"

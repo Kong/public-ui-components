@@ -12,6 +12,9 @@ export default {
       forKeySet: `${KMBaseApiUrl}/key-sets/{keySetId}/keys`,
     },
   },
+  search: {
+    konnect: `${konnectBaseApiUrl}/keys/search`,
+  },
   form: {
     konnect: {
       create: {

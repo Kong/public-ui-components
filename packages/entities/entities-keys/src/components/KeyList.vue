@@ -306,8 +306,8 @@ const { defaultTablePreferences, tableHeaders } = useManagedByColumn(fields)
 /**
  * Fetcher & Filtering
  */
-const fetcherBaseUrl = computed<string>(() => {
-  let url = `${props.config.apiBaseUrl}${endpoints.list[props.config.app][props.config.keySetId ? 'forKeySet' : 'all']}`
+const buildFetcherUrl = (endpoint: string): string => {
+  let url = `${props.config.apiBaseUrl}${endpoint}`
 
   if (props.config.app === 'konnect') {
     url = url.replace(/{controlPlaneId}/gi, props.config?.controlPlaneId || '')
@@ -316,23 +316,39 @@ const fetcherBaseUrl = computed<string>(() => {
   return url
     .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : '')
     .replace(/{keySetId}/gi, props.config?.keySetId || '')
+}
+
+const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(endpoints.list[props.config.app][props.config.keySetId ? 'forKeySet' : 'all']))
+
+const activeFetcherUrl = computed<string>(() => {
+  // The Konnect key list endpoint has no name filter, so searching goes
+  // through /keys/search, with or without a workspace. An exact match keeps
+  // the `/keys/{nameOrId}` lookup, which /search does not support.
+  // /search can't scope to a key set, so the keys of a key set are not searched.
+  if (props.config.app === 'konnect' && !props.config.isExactMatch && !props.config.keySetId && filterQuery.value) {
+    return buildFetcherUrl(endpoints.search.konnect)
+  }
+
+  return fetcherBaseUrl.value
 })
 
 const filterQuery = ref<string>('')
 const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['config']>(() => {
-  const isExactMatch = (props.config.app === 'konnect' || props.config.isExactMatch)
+  // EntityFilter's `isExactMatch` picks a single search input over the fuzzy filter form;
+  // whether the search is exact or by name is decided by `props.config.isExactMatch`
+  const useSingleInput = (props.config.app === 'konnect' || props.config.isExactMatch)
 
-  if (isExactMatch) {
+  if (useSingleInput) {
     return {
-      isExactMatch,
-      placeholder: t('keys.search.placeholder'),
+      isExactMatch: useSingleInput,
+      placeholder: t(`keys.search.placeholder.${props.config.isExactMatch ? 'exact' : 'name'}`),
     } as ExactMatchFilterConfig
   }
 
   const filterFields: FilterFields = { name: fields.name }
 
   return {
-    isExactMatch,
+    isExactMatch: useSingleInput,
     fields: filterFields,
     schema: props.config.filterSchema,
   } as FuzzyMatchFilterConfig
@@ -342,7 +358,7 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl)
+} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), activeFetcherUrl)
 
 const clearFilter = (): void => {
   filterQuery.value = ''
