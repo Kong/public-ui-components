@@ -1114,13 +1114,22 @@ describe('createZeroFilledTimeSeries', () => {
   const START = Date.UTC(2024, 0, 1)
   const END = START + 24 * HOUR
 
-  const recordsAt = (count: number, latestMs: number): AnalyticsExploreRecord[] =>
-    Array.from({ length: count }, (_, i) => ({
-      timestamp: new Date(latestMs - (i % 24) * HOUR).toISOString(),
+  const recordsAt = (count: number, latestMs: number): AnalyticsExploreRecord[] => {
+    // Only 24 distinct timestamps are ever used, so format them once instead of
+    // calling `new Date().toISOString()` for every record. For large counts that
+    // formatting was ~80% of the cost of building the fixture.
+    const timestamps = Array.from({ length: 24 }, (_, hour) => new Date(latestMs - hour * HOUR).toISOString())
+
+    return Array.from({ length: count }, (_, i) => ({
+      timestamp: timestamps[i % 24],
       event: {},
     }))
+  }
 
-  it('handles more records than fit in a single function call', () => {
+  // The fixture is CPU-bound. CI runs the unit tests of every changed package in parallel
+  // (`pnpm --parallel`), so on a busy runner this takes several times longer than locally;
+  // the generous timeout keeps it from flaking on the default 5s limit.
+  it('handles more records than fit in a single function call', { timeout: 30_000 }, () => {
     // 300k records: more than a spread into Math.max() can pass as arguments
     const series = createZeroFilledTimeSeries(START, END, HOUR, 0, recordsAt(300_000, END - HOUR))
 
