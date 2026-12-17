@@ -160,7 +160,7 @@ describe('<EntityBaseConfigCard />', () => {
     it('KCheckbox to show sensitive fields is hidden on structured view', () => {
       interceptFetch()
 
-      cy.mount(EntityBaseConfigCardMount, {
+      cy.mount(EntityBaseConfigCard, {
         props: {
           config,
           configSchema,
@@ -175,7 +175,7 @@ describe('<EntityBaseConfigCard />', () => {
     it('displays KCheckbox to show sensitive fields on non-structured view', () => {
       interceptFetch()
 
-      cy.mount(EntityBaseConfigCardMount, {
+      cy.mount(EntityBaseConfigCard, {
         props: {
           config,
           configSchema,
@@ -194,7 +194,7 @@ describe('<EntityBaseConfigCard />', () => {
     it('redacts/unredacts sensitive fields when KCheckbox is checked/unchecked', () => {
       interceptFetch()
 
-      cy.mount(EntityBaseConfigCardMount, {
+      cy.mount(EntityBaseConfigCard, {
         props: {
           config,
           configSchema,

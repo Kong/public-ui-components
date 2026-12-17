@@ -176,9 +176,9 @@ const hasTooltip = (item: RecordItem): boolean => !!(item.tooltip || slots[`${it
 // Structured grid always uses `record`; code tabs uses `codeBlockRecordRedacted` when the parent passes it
 const recordForCodeBlocks = computed((): Record<string, any> | undefined => props.codeBlockRecordRedacted || props.record)
 
-const entityRecord = computed((): PropType<Record<string, any>> => {
+const entityRecord = computed((): Record<string, any> | undefined => {
   if (!recordForCodeBlocks.value) {
-    return recordForCodeBlocks.value
+    return undefined
   }
   let record = recordForCodeBlocks.value
   if (props.codeBlockRecordFormatter) {
