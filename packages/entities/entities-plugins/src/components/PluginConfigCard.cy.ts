@@ -98,171 +98,96 @@ describe('<PluginConfigCard />', () => {
       ).as('getConsumerGroup')
     }
 
-    const mountCard = (showScopeName: boolean, props: Record<string, any> = {}) => {
+    const mountCard = (props: Record<string, any> = {}) => {
       return cy.mount(PluginConfigCard, {
         props: {
-          config: { ...baseConfigKonnect, showScopeName },
+          config: baseConfigKonnect,
           showNameAsLink: true,
           ...props,
         },
       })
     }
 
-    describe('with config.showScopeName enabled', () => {
-      it('labels the scope rows without the "ID" suffix', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities()
-
-        mountCard(true)
-        cy.wait(['@getPluginSchema', '@getPlugin'])
-
-        cy.getTestId('service-label').should('contain.text', 'Service')
-        cy.getTestId('service-label').should('not.contain.text', 'Service ID')
-        cy.getTestId('route-label').should('contain.text', 'Route')
-        cy.getTestId('route-label').should('not.contain.text', 'Route ID')
-        cy.getTestId('consumer-label').should('contain.text', 'Consumer')
-        cy.getTestId('consumer-label').should('not.contain.text', 'Consumer ID')
-        cy.getTestId('consumer_group-label').should('contain.text', 'Consumer group')
-        cy.getTestId('consumer_group-label').should('not.contain.text', 'Consumer group ID')
-      })
-
-      it('renders the resolved name as a link with the id as its subtitle', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities()
-
-        mountCard(true)
-        cy.wait(['@getPluginSchema', '@getPlugin'])
-        cy.wait(['@getService', '@getRoute', '@getConsumer', '@getConsumerGroup'])
-
-        // The consumer's display name comes from `username`, not `name`.
-        for (const scope of ['service', 'route', 'consumer', 'consumer_group'] as const) {
-          cy.getTestId(`${scope}-property-value`).within(() => {
-            cy.get('.navigation-link').should('contain.text', scopedNames[scope])
-            cy.get('.navigation-subtitle').should('have.text', scopedIds[scope])
-            // The pre-flag emit-only button is replaced by a real link.
-            cy.get('.navigation-button').should('not.exist')
-          })
-        }
-      })
-
-      it('falls back to the bare id when the lookup returns no name', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities({ service: { name: null } })
-
-        mountCard(true)
-        cy.wait(['@getPluginSchema', '@getPlugin', '@getService'])
-
-        cy.getTestId('service-property-value').within(() => {
-          cy.get('.navigation-link').should('contain.text', scopedIds.service)
-          // No name resolved means no id to repeat underneath.
-          cy.get('.navigation-subtitle').should('not.exist')
-        })
-      })
-
-      it('skips the name lookups when showNameAsLink is off', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities()
-
-        mountCard(true, { showNameAsLink: false })
-        cy.wait(['@getPluginSchema', '@getPlugin'])
-
-        cy.getTestId('service-copy-uuid').should('be.visible')
-        cy.get('@getService.all').should('have.length', 0)
-      })
-    })
-
-    describe('with config.showScopeName disabled', () => {
-      it('labels the scope rows with the "ID" suffix', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities()
-
-        mountCard(false)
-        cy.wait(['@getPluginSchema', '@getPlugin'])
-
-        cy.getTestId('service-label').should('contain.text', 'Service ID')
-        cy.getTestId('route-label').should('contain.text', 'Route ID')
-        cy.getTestId('consumer-label').should('contain.text', 'Consumer ID')
-        cy.getTestId('consumer_group-label').should('contain.text', 'Consumer group ID')
-      })
-
-      it('renders the bare id as an emit-only button, with no subtitle', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities()
-
-        mountCard(false)
-        cy.wait(['@getPluginSchema', '@getPlugin'])
-
-        for (const scope of ['service', 'route', 'consumer', 'consumer_group'] as const) {
-          cy.getTestId(`${scope}-property-value`).within(() => {
-            cy.get('.navigation-button').should('contain.text', scopedIds[scope])
-            cy.get('.navigation-link').should('not.exist')
-            cy.get('.navigation-subtitle').should('not.exist')
-          })
-        }
-      })
-
-      it('emits navigation-click instead of navigating', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities()
-
-        mountCard(false, { 'onNavigation-click': cy.spy().as('onNavigationClick') })
-        cy.wait(['@getPluginSchema', '@getPlugin'])
-
-        cy.getTestId('service-property-value').find('.navigation-button').click()
-
-        cy.get('@onNavigationClick').should('have.been.calledWith', scopedIds.service, 'service')
-      })
-
-      it('never looks up the scoped entity names', () => {
-        interceptSchema()
-        interceptPlugin()
-        interceptScopedEntities()
-
-        mountCard(false)
-        cy.wait(['@getPluginSchema', '@getPlugin'])
-
-        // Give any stray request a chance to fire before asserting none did.
-        cy.getTestId('service-property-value').find('.navigation-button').should('be.visible')
-
-        cy.get('@getService.all').should('have.length', 0)
-        cy.get('@getRoute.all').should('have.length', 0)
-        cy.get('@getConsumer.all').should('have.length', 0)
-        cy.get('@getConsumerGroup.all').should('have.length', 0)
-      })
-    })
-
-    // Hosts resolve their flag service asynchronously, so the value can land after mount.
-    // Living on the config prop (rather than an injection read once in setup) is what makes
-    // this work at all — see the caveat asserted at the end.
-    it('re-renders when the host flips showScopeName after mount', () => {
+    it('labels the scope rows without the "ID" suffix', () => {
       interceptSchema()
       interceptPlugin()
       interceptScopedEntities()
 
-      mountCard(false).then(({ wrapper }) => wrapper).as('vueWrapper')
+      mountCard()
       cy.wait(['@getPluginSchema', '@getPlugin'])
-
-      cy.getTestId('service-label').should('contain.text', 'Service ID')
-
-      cy.get('@vueWrapper').then((wrapper: any) => wrapper.setProps({
-        config: { ...baseConfigKonnect, showScopeName: true },
-      }))
 
       cy.getTestId('service-label').should('contain.text', 'Service')
       cy.getTestId('service-label').should('not.contain.text', 'Service ID')
-      cy.getTestId('service-property-value').find('.navigation-link').should('exist')
+      cy.getTestId('route-label').should('contain.text', 'Route')
+      cy.getTestId('route-label').should('not.contain.text', 'Route ID')
+      cy.getTestId('consumer-label').should('contain.text', 'Consumer')
+      cy.getTestId('consumer-label').should('not.contain.text', 'Consumer ID')
+      cy.getTestId('consumer_group-label').should('contain.text', 'Consumer group')
+      cy.getTestId('consumer_group-label').should('not.contain.text', 'Consumer group ID')
+    })
 
-      // Documented caveat: the name lookups fire on fetch:success, which already happened, so
-      // the link shows the id until the card refetches. Pass a resolved flag to avoid this.
-      cy.getTestId('service-property-value').find('.navigation-link').should('contain.text', scopedIds.service)
+    it('renders the resolved name as a link with the id as its subtitle', () => {
+      interceptSchema()
+      interceptPlugin()
+      interceptScopedEntities()
+
+      mountCard()
+      cy.wait(['@getPluginSchema', '@getPlugin'])
+      cy.wait(['@getService', '@getRoute', '@getConsumer', '@getConsumerGroup'])
+
+      // The consumer's display name comes from `username`, not `name`.
+      for (const scope of ['service', 'route', 'consumer', 'consumer_group'] as const) {
+        cy.getTestId(`${scope}-property-value`).within(() => {
+          cy.get('.navigation-link').should('contain.text', scopedNames[scope])
+          cy.get('.navigation-subtitle').should('have.text', scopedIds[scope])
+          // The pre-flag emit-only button is replaced by a real link.
+          cy.get('.navigation-button').should('not.exist')
+        })
+      }
+    })
+
+    it('falls back to the bare id when the lookup returns no name', () => {
+      interceptSchema()
+      interceptPlugin()
+      interceptScopedEntities({ service: { name: null } })
+
+      mountCard()
+      cy.wait(['@getPluginSchema', '@getPlugin', '@getService'])
+
+      cy.getTestId('service-property-value').within(() => {
+        cy.get('.navigation-link').should('contain.text', scopedIds.service)
+        // No name resolved means no id to repeat underneath.
+        cy.get('.navigation-subtitle').should('not.exist')
+      })
+    })
+
+    it('skips the name lookups when showNameAsLink is off', () => {
+      interceptSchema()
+      interceptPlugin()
+      interceptScopedEntities()
+
+      mountCard({ showNameAsLink: false })
+      cy.wait(['@getPluginSchema', '@getPlugin'])
+
+      cy.getTestId('service-copy-uuid').should('be.visible')
       cy.get('@getService.all').should('have.length', 0)
+    })
+
+    // Without a route getter the row can't link, so it falls back to an emit-only button.
+    it('emits navigation-click when no route getter is supplied', () => {
+      interceptSchema()
+      interceptPlugin()
+      interceptScopedEntities()
+
+      mountCard({
+        config: { ...baseConfigKonnect, getServiceViewRoute: undefined },
+        'onNavigation-click': cy.spy().as('onNavigationClick'),
+      })
+      cy.wait(['@getPluginSchema', '@getPlugin'])
+
+      cy.getTestId('service-property-value').find('.navigation-button').click()
+
+      cy.get('@onNavigationClick').should('have.been.calledWith', scopedIds.service, 'service')
     })
   })
 
@@ -284,11 +209,11 @@ describe('<PluginConfigCard />', () => {
       ).as('getService')
     }
 
-    it('resolves the scope name when the flag is enabled', () => {
+    it('resolves the scope name', () => {
       interceptAll()
 
       cy.mount(PluginConfigCard, {
-        props: { config: { ...baseConfigKM, showScopeName: true }, showNameAsLink: true },
+        props: { config: baseConfigKM, showNameAsLink: true },
       })
 
       cy.wait(['@getPluginSchema', '@getPlugin', '@getService'])
@@ -299,48 +224,5 @@ describe('<PluginConfigCard />', () => {
       })
     })
 
-    it('falls back to the id when the flag is disabled', () => {
-      interceptAll()
-
-      cy.mount(PluginConfigCard, {
-        props: { config: { ...baseConfigKM, showScopeName: false }, showNameAsLink: true },
-      })
-
-      cy.wait(['@getPluginSchema', '@getPlugin'])
-
-      cy.getTestId('service-label').should('contain.text', 'Service ID')
-      cy.getTestId('service-property-value').within(() => {
-        cy.get('.navigation-button').should('contain.text', scopedIds.service)
-        cy.get('.navigation-subtitle').should('not.exist')
-      })
-      cy.get('@getService.all').should('have.length', 0)
-    })
-  })
-
-  it('defaults to the pre-flag view when showScopeName is omitted', () => {
-    const konnectBase = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities`
-
-    cy.intercept(
-      { method: 'GET', url: `${konnectBase}/schemas/plugins/${pluginType}` },
-      { statusCode: 200, body: schemaCors },
-    ).as('getPluginSchema')
-    cy.intercept(
-      { method: 'GET', url: `${konnectBase}/plugins/${pluginId}*` },
-      { statusCode: 200, body: pluginRecord },
-    ).as('getPlugin')
-    cy.intercept(
-      { method: 'GET', url: `${konnectBase}/services/${scopedIds.service}` },
-      { statusCode: 200, body: { id: scopedIds.service, name: scopedNames.service } },
-    ).as('getService')
-
-    cy.mount(PluginConfigCard, {
-      props: { config: baseConfigKonnect, showNameAsLink: true },
-    })
-
-    cy.wait(['@getPluginSchema', '@getPlugin'])
-
-    cy.getTestId('service-label').should('contain.text', 'Service ID')
-    cy.getTestId('service-property-value').find('.navigation-button').should('contain.text', scopedIds.service)
-    cy.get('@getService.all').should('have.length', 0)
   })
 })
