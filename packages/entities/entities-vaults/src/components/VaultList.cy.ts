@@ -946,6 +946,75 @@ describe('<VaultList />', () => {
     })
   })
 
+  describe('Konnect - config store deletion', () => {
+    const baseUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}`
+    const konnectVault = (id: string) => ({
+      id,
+      name: 'konnect',
+      prefix: `konnect-vault-${id}`,
+      config: { config_store_id: 'store-1' },
+    })
+
+    const deleteFirstVault = ({ allVaults = {}, deleteConfigStoreStatus = 204 }: {
+      allVaults?: { statusCode?: number, body?: object }
+      deleteConfigStoreStatus?: number
+    }) => {
+      cy.intercept('GET', `${baseUrl}/core-entities/vaults*`, { body: { data: [konnectVault('1')] } }).as('getVaults')
+      cy.intercept(
+        { method: 'GET', pathname: `${baseUrl}/core-entities/vaults`, query: { size: '1000' } },
+        { body: { data: [konnectVault('1')] }, ...allVaults },
+      ).as('getAllVaults')
+      cy.intercept('DELETE', `${baseUrl}/core-entities/vaults/1`, { statusCode: 204 }).as('deleteVault')
+      cy.intercept('DELETE', `${baseUrl}/config-stores/store-1*`, { statusCode: deleteConfigStoreStatus }).as('deleteConfigStore')
+
+      cy.mount(VaultList, {
+        props: {
+          cacheIdentifier: `vault-list-${uuidv4()}`,
+          config: baseConfigKonnect,
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => true,
+          canRetrieve: () => false,
+          'onDelete:success': cy.spy().as('onDeleteSuccess'),
+          onError: cy.spy().as('onError'),
+        },
+      })
+
+      cy.wait('@getVaults')
+      cy.getTestId('row-actions-dropdown-trigger').eq(0).click()
+      cy.getTestId('action-entity-delete').click()
+      cy.getTestId('confirmation-input').type('konnect-vault-1')
+      cy.getTestId('modal-action-button').click()
+      cy.wait('@getAllVaults')
+    }
+
+    it('keeps the config store when another vault shares it', () => {
+      deleteFirstVault({ allVaults: { body: { data: [konnectVault('1'), konnectVault('2')] } } })
+
+      cy.wait('@deleteVault')
+      cy.get('@onDeleteSuccess').should('have.been.calledOnceWith', Cypress.sinon.match({ id: '1' }), undefined)
+      cy.get('@deleteConfigStore.all').should('have.length', 0)
+    })
+
+    it('deletes nothing when it cannot check if the config store is shared', () => {
+      deleteFirstVault({ allVaults: { statusCode: 500, body: { message: 'list failed' } } })
+
+      cy.get('.kong-ui-entity-delete-error').should('contain.text', 'list failed')
+      cy.get('@onError').should('have.been.calledOnce')
+      cy.get('@onDeleteSuccess').should('not.have.been.called')
+      cy.get('@deleteVault.all').should('have.length', 0)
+      cy.get('@deleteConfigStore.all').should('have.length', 0)
+    })
+
+    it('reports a config store that could not be deleted', () => {
+      deleteFirstVault({ deleteConfigStoreStatus: 500 })
+
+      cy.wait('@deleteConfigStore')
+      cy.get('@onDeleteSuccess').should('have.been.calledOnceWith', Cypress.sinon.match({ id: '1' }), 'store-1')
+      cy.get('@onError').should('not.have.been.called')
+    })
+  })
+
   describe('Kong AI Gateway', () => {
     const aiGatewayId = 'ai-gw-1234'
     const baseConfigAiGateway: KonnectVaultListConfig = {

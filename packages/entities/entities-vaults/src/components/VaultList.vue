@@ -168,7 +168,7 @@
 
     <EntityDeleteModal
       :action-pending="isDeletePending"
-      :description="t('delete.description')"
+      :description="t(configStoreIdToBeDeleted ? 'delete.description_with_secrets' : 'delete.description')"
       :entity-name="vaultToBeDeleted && (vaultToBeDeleted.prefix || vaultToBeDeleted.id)"
       :entity-type="EntityTypes.Vault"
       :error="deleteModalError"
@@ -215,6 +215,7 @@ import type {
 import composables from '../composables'
 import endpoints from '../vaults-endpoints'
 import { fromAiGatewayVault } from '../ai-gateway-mappers'
+import { isConfigStoreShared } from '../config-stores'
 
 import type {
   KongManagerVaultListConfig,
@@ -230,7 +231,7 @@ const emit = defineEmits<{
   (e: 'click:learn-more'): void
   (e: 'copy:success', payload: CopyEventPayload): void
   (e: 'copy:error', payload: CopyEventPayload): void
-  (e: 'delete:success', route: EntityRow): void
+  (e: 'delete:success', vault: EntityRow, orphanedConfigStoreId?: string): void
 }>()
 
 // Component props - This structure must exist in ALL entity components, with the exclusion of unneeded action props (e.g. if you don't need `canDelete`, just exclude it)
@@ -476,6 +477,9 @@ const getEditDropdownItem = (id: string) => {
  * Delete action
  */
 const vaultToBeDeleted = ref<EntityRow | undefined>(undefined)
+// The config store only exists for the konnect provider (konnect / AI Gateway apps).
+const configStoreIdToBeDeleted = computed<string | undefined>(() =>
+  props.config.app === 'konnect' ? vaultToBeDeleted.value?.config?.config_store_id : undefined)
 const isDeleteModalVisible = ref<boolean>(false)
 const isDeletePending = ref<boolean>(false)
 const deleteModalError = ref<string>('')
@@ -484,6 +488,7 @@ const buildDeleteUrl = useDeleteUrlBuilder(props.config, fetcherBaseUrl.value)
 
 const deleteRow = (row: EntityRow): void => {
   vaultToBeDeleted.value = row
+  deleteModalError.value = ''
   isDeleteModalVisible.value = true
 }
 
@@ -491,19 +496,13 @@ const hideDeleteModal = (): void => {
   isDeleteModalVisible.value = false
 }
 
-const deleteAssociatedConfigStore = async (configStoreId: string): Promise<void> => {
+const deleteConfigStore = async (configStoreId: string): Promise<void> => {
   const { apiBaseUrl, controlPlaneId } = (props.config as KonnectVaultListConfig)
-  // The config store only exists for the konnect provider (konnect / AI Gateway apps).
   const url = withAiGatewayId(`${apiBaseUrl}${endpoints.list[isAiGateway.value ? 'aiGateway' : 'konnect'].deleteConfigStore}`)
     .replace(/{controlPlaneId}/gi, controlPlaneId || '')
     .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : '')
     .replace(/{id}/gi, configStoreId)
-  try {
-    await axiosInstance.delete(url)
-  } catch {
-    // There is a rare case where more than 1 vaults are linked to the config store (i.e. created via API).
-    // In this case, the deletion will fail but the UI can safely ignore the error.
-  }
+  await axiosInstance.delete(url)
 }
 
 const confirmDelete = async (): Promise<void> => {
@@ -513,11 +512,29 @@ const confirmDelete = async (): Promise<void> => {
 
   isDeletePending.value = true
 
-  try {
-    await axiosInstance.delete(buildDeleteUrl(vaultToBeDeleted.value.id))
+  const vaultId = vaultToBeDeleted.value.id
+  const configStoreId = configStoreIdToBeDeleted.value
+  let orphanedConfigStoreId: string | undefined
 
-    if (props.config.app === 'konnect' && vaultToBeDeleted.value.config?.config_store_id) {
-      deleteAssociatedConfigStore(vaultToBeDeleted.value.config.config_store_id)
+  try {
+    // Deleting a config store also deletes its secrets and every vault that uses it, so
+    // the store is deleted with the vault only when no other vault shares it.
+    const ownsConfigStore = !!configStoreId && !await isConfigStoreShared({
+      axiosInstance,
+      vaultsUrl: fetcherBaseUrl.value,
+      isAiGateway: isAiGateway.value,
+      vaultId,
+      configStoreId,
+    })
+
+    await axiosInstance.delete(buildDeleteUrl(vaultId))
+
+    if (ownsConfigStore) {
+      try {
+        await deleteConfigStore(configStoreId)
+      } catch {
+        orphanedConfigStoreId = configStoreId
+      }
     }
 
     isDeletePending.value = false
@@ -525,7 +542,7 @@ const confirmDelete = async (): Promise<void> => {
     fetcherCacheKey.value++
 
     // Emit the success event for the host app
-    emit('delete:success', vaultToBeDeleted.value)
+    emit('delete:success', vaultToBeDeleted.value, orphanedConfigStoreId)
   } catch (error: any) {
     deleteModalError.value = error.response?.data?.message ||
       error.message ||
