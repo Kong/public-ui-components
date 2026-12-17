@@ -1919,16 +1919,29 @@ const payloadWithConfigStoreId = computed<Record<string, any>>(() => (
   }
 ))
 
-const createConfigStore = async (): Promise<string | undefined> => {
-  // createConfigStore only applies to the konnect provider flow (konnect / AI Gateway apps).
-  const requestUrl = withAiGatewayId(`${props.config.apiBaseUrl}${endpoints.form[isAiGateway.value ? 'aiGateway' : 'konnect'].createConfigStore}`)
+// Config stores only apply to the konnect provider flow (konnect / AI Gateway apps).
+const configStoresUrl = computed<string>(() =>
+  withAiGatewayId(`${props.config.apiBaseUrl}${endpoints.form[isAiGateway.value ? 'aiGateway' : 'konnect'].createConfigStore}`)
     .replace(/{controlPlaneId}/gi, (props.config as KonnectVaultFormConfig)?.controlPlaneId || '')
-    .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : '')
+    .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : ''))
 
+const createConfigStore = async (): Promise<string | undefined> => {
   const body = isAiGateway.value ? { name: form.fields.prefix } : undefined
-  const response = await axiosInstance.post<KonnectConfigStore>(requestUrl, body)
+  const response = await axiosInstance.post<KonnectConfigStore>(configStoresUrl.value, body)
 
   return response?.data.id
+}
+
+const createVaultWithConfigStore = async (): Promise<AxiosResponse> => {
+  configStoreId.value = await createConfigStore()
+
+  try {
+    return await axiosInstance.post(submitUrl.value, payloadWithConfigStoreId.value)
+  } catch (error) {
+    // Do not leave an unused config store behind. In AI Gateway, its name would also block a retry.
+    await axiosInstance.delete(`${configStoresUrl.value}/${configStoreId.value}`).catch(() => undefined)
+    throw error
+  }
 }
 
 const saveFormData = async (): Promise<void> => {
@@ -1939,8 +1952,7 @@ const saveFormData = async (): Promise<void> => {
 
     if (formType.value === 'create') {
       if (vaultProvider.value === VaultProviders.KONNECT) {
-        configStoreId.value = await createConfigStore()
-        response = await axiosInstance.post(submitUrl.value, payloadWithConfigStoreId.value)
+        response = await createVaultWithConfigStore()
       } else {
         response = await axiosInstance.post(submitUrl.value, getPayload.value)
       }
