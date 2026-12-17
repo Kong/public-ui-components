@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.3.20](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.19...%40kong-ui-public%2Fanalytics-chart%4013.3.20) (2026-12-17)
+
+### Bug Fixes
+
+* **ci:** reduce cpu usage by optimizing test preparation logic ([#4220](https://github.com/Kong/public-ui-components/issues/4220)) ([4cd73c3](https://github.com/Kong/public-ui-components/commit/4cd73c3265c465b12a97dda16e2f7802b7a30748))
+
+
 ## [13.3.19](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.18...%40kong-ui-public%2Fanalytics-chart%4013.3.19) (2026-12-17)
 
 ### Bug Fixes
