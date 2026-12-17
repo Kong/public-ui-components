@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.11.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins-icon%401.11.0...%40kong-ui-public%2Fentities-plugins-icon%401.11.1) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions (patch) ([#4065](https://github.com/Kong/public-ui-components/issues/4065)) ([6e59617](https://github.com/Kong/public-ui-components/commit/6e596171525fe89045165a9dc3ad3fef73d55d21))
+
+
 # [1.11.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins-icon%401.10.1...%40kong-ui-public%2Fentities-plugins-icon%401.11.0) (2026-12-01)
 
 ### Features

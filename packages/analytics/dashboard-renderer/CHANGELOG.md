@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.10.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.10.10...%40kong-ui-public%2Fdashboard-renderer%4010.10.11) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions (patch) ([#4065](https://github.com/Kong/public-ui-components/issues/4065)) ([6e59617](https://github.com/Kong/public-ui-components/commit/6e596171525fe89045165a9dc3ad3fef73d55d21))
+
+
 ## [10.10.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.10.9...%40kong-ui-public%2Fdashboard-renderer%4010.10.10) (2026-12-17)
 
 **Note:** Version bump only for package @kong-ui-public/dashboard-renderer

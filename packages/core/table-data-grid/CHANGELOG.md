@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.10.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ftable-data-grid%400.10.7...%40kong-ui-public%2Ftable-data-grid%400.10.8) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions (patch) ([#4065](https://github.com/Kong/public-ui-components/issues/4065)) ([6e59617](https://github.com/Kong/public-ui-components/commit/6e596171525fe89045165a9dc3ad3fef73d55d21))
+
+
 ## [0.10.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ftable-data-grid%400.10.6...%40kong-ui-public%2Ftable-data-grid%400.10.7) (2026-12-16)
 
 **Note:** Version bump only for package @kong-ui-public/table-data-grid
