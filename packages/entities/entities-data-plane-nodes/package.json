@@ -36,7 +36,7 @@
     "@kong/icons": "^1.65.0",
     "@kong/kongponents": "9.66.19",
     "axios": "^1.22.0",
-    "vue": "^3.5.43",
+    "vue": "^3.5.47",
     "vue-router": "^5.6.1"
   },
   "scripts": {

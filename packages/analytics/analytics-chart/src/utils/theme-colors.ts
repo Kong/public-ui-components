@@ -20,7 +20,9 @@ export const withAlpha = (value: string, alpha: number): string => {
     return value
   }
 
-  return parsed.alpha(alpha).rgbString()
+  // `rgbString()` is typed `string | undefined` since @kurkle/color 0.6, but it only returns
+  // `undefined` for an invalid color, which is handled above.
+  return parsed.alpha(alpha).rgbString()!
 }
 
 export const scatterChartColors = (element?: Element | null): ScatterChartColors => {
