@@ -2222,11 +2222,6 @@ describe('<PluginForm />', () => {
             config: baseConfigKonnect,
             pluginType,
           },
-          global: {
-            provide: {
-              [FEATURE_FLAGS.KM_2485_CLONED_PLUGINS]: true,
-            },
-          },
           router,
         })
 
@@ -2246,11 +2241,6 @@ describe('<PluginForm />', () => {
           props: {
             config: baseConfigKonnect,
             pluginType,
-          },
-          global: {
-            provide: {
-              [FEATURE_FLAGS.KM_2485_CLONED_PLUGINS]: true,
-            },
           },
           router,
         })
@@ -2274,11 +2264,6 @@ describe('<PluginForm />', () => {
             props: {
               config: baseConfigKonnect,
               pluginType,
-            },
-            global: {
-              provide: {
-                [FEATURE_FLAGS.KM_2485_CLONED_PLUGINS]: true,
-              },
             },
             router,
           })

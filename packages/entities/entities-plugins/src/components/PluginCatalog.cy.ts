@@ -1,7 +1,6 @@
 import PluginCatalog from './PluginCatalog.vue'
 import { PluginGroupArraySortedAlphabetically, type KonnectPluginSelectConfig, type PluginCatalogFilterGroup } from '../types'
 import { PluginGroup } from '@kong-ui-public/entities-plugins-metadata'
-import { FEATURE_FLAGS } from '../constants'
 import {
   konnectAvailablePlugins,
   konnectClonedCustomPlugins,
@@ -398,11 +397,6 @@ describe('<PluginCatalog />', {
         config: baseConfigKonnect,
         customPluginSupport: ['schema', 'streaming', 'cloned'],
       },
-      global: {
-        provide: {
-          [FEATURE_FLAGS.KM_2485_CLONED_PLUGINS]: true,
-        },
-      },
       router,
     })
 
@@ -413,23 +407,6 @@ describe('<PluginCatalog />', {
       cy.getTestId('plugin-1-card').should('be.visible').contains('Streamed custom')
       cy.getTestId('rate-limiting-clone-card').should('be.visible').contains('Cloned from rate-limiting')
     })
-  })
-
-  it('should not request or render cloned plugins when the cloned plugin feature flag is disabled', () => {
-    interceptKonnect()
-    interceptClonedPlugins()
-
-    cy.mount(PluginCatalog, {
-      props: {
-        config: baseConfigKonnect,
-        customPluginSupport: ['schema', 'streaming', 'cloned'],
-      },
-      router,
-    })
-
-    cy.wait(['@getAvailablePlugins', '@getStreamingCustomPlugins'])
-    cy.get('@getClonedPlugins.all').should('have.length', 0)
-    cy.getTestId('rate-limiting-clone-card').should('not.exist')
   })
 
   it('should hide custom plugin actions when edit and delete permissions are denied', () => {
