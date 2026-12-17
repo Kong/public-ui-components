@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.17.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.7...%40kong-ui-public%2Ffreeform%400.17.8) (2026-12-17)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
 ## [0.17.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.6...%40kong-ui-public%2Ffreeform%400.17.7) (2026-12-16)
 
 ### Bug Fixes
