@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, toRef, type Component } from 'vue'
 import {
   KTooltip,
   KSelect,
@@ -174,7 +174,9 @@ const isMultiple = computed(() => {
   return field.schema!.value?.type === 'set'
 })
 
-const SelectComponent = computed(() => {
+// Typed as a plain `Component`: KSelect and KMultiselect take incompatible `modelValue`
+// and item types, which a `KSelect | KMultiselect` union can't satisfy.
+const SelectComponent = computed<Component>(() => {
   return isMultiple.value ? KMultiselect : KSelect
 })
 </script>
