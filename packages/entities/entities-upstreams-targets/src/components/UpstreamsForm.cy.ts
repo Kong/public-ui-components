@@ -10,11 +10,15 @@ import type { AxiosError } from 'axios'
 import type { UpstreamResponse } from '../types'
 
 describe('<UpstreamsForm/>', { viewportHeight: 700, viewportWidth: 700 }, () => {
-  describe('Konnect', () => {
-    beforeEach(() => {
-      cy.on('uncaught:exception', err => !err.message.includes('ResizeObserver loop completed with undelivered notifications.'))
-    })
+  // Browsers report this benign error when a ResizeObserver callback can't deliver all of its notifications
+  // within a single frame, which depends on rendering timing. Cypress fails the running test on any uncaught
+  // error, so ignore it for the whole suite instead of per nested `describe` (a new `describe` that forgets
+  // the handler, like the workspace one once did, would be flaky).
+  beforeEach(() => {
+    cy.on('uncaught:exception', err => !err.message.includes('ResizeObserver loop completed with undelivered notifications.'))
+  })
 
+  describe('Konnect', () => {
     const interceptFetchServices = (status = 200): void => {
       cy.intercept(
         {
@@ -432,10 +436,6 @@ describe('<UpstreamsForm/>', { viewportHeight: 700, viewportWidth: 700 }, () => 
   })
 
   describe('Kong Manager', () => {
-    beforeEach(() => {
-      cy.on('uncaught:exception', err => !err.message.includes('ResizeObserver loop completed with undelivered notifications.'))
-    })
-
     const interceptFetchServices = (status = 200): void => {
       cy.intercept(
         {
