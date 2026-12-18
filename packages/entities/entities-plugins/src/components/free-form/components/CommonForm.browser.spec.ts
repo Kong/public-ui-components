@@ -1,5 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
 import CommonForm from './CommonForm.vue'
 import { FEATURE_FLAGS } from '../../../constants'
+import { FORMS_CONFIG } from '../const'
 import { StringField, MapField } from '@kong-ui-public/freeform'
 
 describe('<CommonForm />', () => {
@@ -59,7 +62,7 @@ describe('<CommonForm />', () => {
     config: {},
   })
 
-  const mountCommonForm = (overrides: {
+  const mountCommonForm = async (overrides: {
     schema?: any
     scopeOptions?: any
     model?: any
@@ -73,7 +76,7 @@ describe('<CommonForm />', () => {
       scopeOptions = createScopeOptions(),
       model = createBaseModel(),
       isEditing = false,
-      onFormChange = cy.spy().as('onFormChange'),
+      onFormChange = vi.fn(),
       provide,
       ...extraProps
     } = overrides
@@ -90,15 +93,20 @@ describe('<CommonForm />', () => {
       },
     }
 
-    if (provide) {
-      mountOptions.global = { provide }
+    // The code editor injects the form config (the Cypress spec ran without it, and Vue's error
+    // handler failed the test only after the spec had finished)
+    mountOptions.global = {
+      provide: {
+        [FORMS_CONFIG]: { app: 'konnect', apiBaseUrl: '/us/kong-api', controlPlaneId: 'cp-1' },
+        ...provide,
+      },
     }
 
-    cy.mount(CommonForm as any, mountOptions)
+    return renderComponent(CommonForm as any, mountOptions)
   }
 
-  it('Advanced fields should be visible when it has content', () => {
-    mountCommonForm({
+  it('Advanced fields should be visible when it has content', async () => {
+    const screen = await mountCommonForm({
       schema: {
         type: 'record',
         fields: [
@@ -124,11 +132,12 @@ describe('<CommonForm />', () => {
       },
     })
 
-    cy.getTestId('ff-advanced-fields-container').should('exist').should('be.visible')
+    await expect.element(screen.getByTestId('ff-advanced-fields-container')).toBeInTheDocument()
+    await expect.element(screen.getByTestId('ff-advanced-fields-container')).toBeVisible()
   })
 
-  it('renders config-driven string field renderers', () => {
-    mountCommonForm({
+  it('renders config-driven string field renderers', async () => {
+    const screen = await mountCommonForm({
       schema: {
         type: 'record',
         fields: [
@@ -169,11 +178,13 @@ describe('<CommonForm />', () => {
       ],
     } as any)
 
-    cy.getTestId('ff-config.replace.body').should('match', 'textarea')
+    const body = screen.getByTestId('ff-config.replace.body')
+    await expect.element(body).toBeInTheDocument()
+    expect(body.element().matches('textarea')).toBe(true)
   })
 
-  it('renders config-driven key value renderers', () => {
-    mountCommonForm({
+  it('renders config-driven key value renderers', async () => {
+    const screen = await mountCommonForm({
       schema: {
         type: 'record',
         fields: [
@@ -212,11 +223,11 @@ describe('<CommonForm />', () => {
       ],
     } as any)
 
-    cy.getTestId('ff-map-container-config.custom_fields_by_lua.0').find('textarea').should('exist')
+    await expect.element(screen.getByTestId('ff-map-container-config.custom_fields_by_lua.0').getByCss('textarea')).toBeInTheDocument()
   })
 
-  it('Advanced fields should be hidden when it is empty', () => {
-    mountCommonForm({
+  it('Advanced fields should be hidden when it is empty', async () => {
+    const screen = await mountCommonForm({
       schema: {
         type: 'record',
         fields: [
@@ -237,11 +248,12 @@ describe('<CommonForm />', () => {
       },
     })
 
-    cy.getTestId('ff-advanced-fields-container').should('exist').should('not.be.visible')
+    await expect.element(screen.getByTestId('ff-advanced-fields-container')).toBeInTheDocument()
+    await expect.element(screen.getByTestId('ff-advanced-fields-container')).not.toBeVisible()
   })
 
-  it('Advanced fields container should not exist when all fields are advanced', () => {
-    mountCommonForm({
+  it('Advanced fields container should not exist when all fields are advanced', async () => {
+    const screen = await mountCommonForm({
       schema: {
         type: 'record',
         fields: [
@@ -268,26 +280,26 @@ describe('<CommonForm />', () => {
 
     // All fields are optional (no required fields), so all are categorized as advanced.
     // The AdvancedFields container should not be rendered (v-if="!allFieldsAdvanced").
-    cy.getTestId('ff-advanced-fields-container').should('not.exist')
+    await expect.element(screen.getByTestId('ff-advanced-fields-container')).not.toBeInTheDocument()
 
     // All fields should still be rendered in the default visible section
-    cy.get('.ff-default-visible-fields').findTestId('ff-config.foo').should('exist')
-    cy.get('.ff-default-visible-fields').findTestId('ff-config.bar').should('exist')
+    await expect.element(screen.getByCss('.ff-default-visible-fields').getByTestId('ff-config.foo')).toBeInTheDocument()
+    await expect.element(screen.getByCss('.ff-default-visible-fields').getByTestId('ff-config.bar')).toBeInTheDocument()
   })
 
   describe('Condition field', () => {
-    it('should not render condition field when the condition flag is off', () => {
-      mountCommonForm()
+    it('should not render condition field when the condition flag is off', async () => {
+      const screen = await mountCommonForm()
 
-      cy.getTestId('ff-condition').should('not.exist')
+      await expect.element(screen.getByTestId('ff-condition')).not.toBeInTheDocument()
     })
 
-    it('should render condition field when the condition flag is on', () => {
-      mountCommonForm({
+    it('should render condition field when the condition flag is on', async () => {
+      const screen = await mountCommonForm({
         provide: { [FEATURE_FLAGS.KM_2306_CONDITION_FIELD_314]: true },
       })
 
-      cy.getTestId('ff-condition').should('exist')
+      await expect.element(screen.getByTestId('ff-condition')).toBeInTheDocument()
     })
   })
 
@@ -303,78 +315,80 @@ describe('<CommonForm />', () => {
       document.getElementById('plugin-form-page-actions')?.remove()
     })
 
-    it('should not render editor mode switcher when KM_2262_CODE_MODE feature flag is not provided', () => {
-      mountCommonForm()
+    it('should not render editor mode switcher when KM_2262_CODE_MODE feature flag is not provided', async () => {
+      const screen = await mountCommonForm()
 
-      cy.getTestId('plugin-editor-mode-switcher').should('not.exist')
+      await expect.element(screen.getByTestId('plugin-editor-mode-switcher')).not.toBeInTheDocument()
     })
 
-    it('should render editor mode switcher when KM_2262_CODE_MODE feature flag is enabled', () => {
-      mountCommonForm({
+    it('should render editor mode switcher when KM_2262_CODE_MODE feature flag is enabled', async () => {
+      const screen = await mountCommonForm({
         provide: {
           [FEATURE_FLAGS.KM_2262_CODE_MODE]: true,
         },
       })
 
-      cy.getTestId('plugin-editor-mode-switcher').should('exist')
+      await expect.element(screen.getByTestId('plugin-editor-mode-switcher')).toBeInTheDocument()
     })
 
-    it('should default to form mode and show form sections', () => {
-      mountCommonForm({
+    it('should default to form mode and show form sections', async () => {
+      const screen = await mountCommonForm({
         provide: {
           [FEATURE_FLAGS.KM_2262_CODE_MODE]: true,
         },
       })
 
       // Form sections should be visible
-      cy.getTestId('form-section-plugin-scope').should('exist')
-      cy.getTestId('form-section-plugin-config').should('exist')
-      cy.getTestId('form-section-general-info').should('exist')
+      await expect.element(screen.getByTestId('form-section-plugin-scope')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('form-section-plugin-config')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('form-section-general-info')).toBeInTheDocument()
 
       // Code editor should not exist
-      cy.getTestId('plugin-code-editor').should('not.exist')
+      await expect.element(screen.getByTestId('plugin-code-editor')).not.toBeInTheDocument()
     })
 
-    it('should switch to code editor when clicking code mode option', () => {
-      mountCommonForm({
+    it('should switch to code editor when clicking code mode option', async () => {
+      const screen = await mountCommonForm({
         provide: {
           [FEATURE_FLAGS.KM_2262_CODE_MODE]: true,
         },
       })
 
       // Click the "Code editor" option in the segmented control
-      cy.getTestId('plugin-editor-mode-switcher').contains('Code editor').click()
+      await screen.getByTestId('plugin-editor-mode-switcher').getByText('Code editor').click()
 
       // Code editor should now be visible
-      cy.getTestId('plugin-code-editor').should('exist')
+      await expect.element(screen.getByTestId('plugin-code-editor')).toBeInTheDocument()
+      // Let Monaco finish loading before the test ends, so unmounting doesn't cancel its pending work
+      await expect.element(screen.getByTestId('plugin-code-editor').getByCss('.view-lines')).toBeInTheDocument()
 
       // Form sections should not exist
-      cy.getTestId('form-section-plugin-scope').should('not.exist')
-      cy.getTestId('form-section-plugin-config').should('not.exist')
-      cy.getTestId('form-section-general-info').should('not.exist')
+      await expect.element(screen.getByTestId('form-section-plugin-scope')).not.toBeInTheDocument()
+      await expect.element(screen.getByTestId('form-section-plugin-config')).not.toBeInTheDocument()
+      await expect.element(screen.getByTestId('form-section-general-info')).not.toBeInTheDocument()
     })
 
-    it('should switch back to form mode from code mode', () => {
-      mountCommonForm({
+    it('should switch back to form mode from code mode', async () => {
+      const screen = await mountCommonForm({
         provide: {
           [FEATURE_FLAGS.KM_2262_CODE_MODE]: true,
         },
       })
 
       // Switch to code mode
-      cy.getTestId('plugin-editor-mode-switcher').contains('Code editor').click()
-      cy.getTestId('plugin-code-editor').should('exist')
+      await screen.getByTestId('plugin-editor-mode-switcher').getByText('Code editor').click()
+      await expect.element(screen.getByTestId('plugin-code-editor')).toBeInTheDocument()
 
       // Switch back to form mode
-      cy.getTestId('plugin-editor-mode-switcher').contains('Visual editor').click()
+      await screen.getByTestId('plugin-editor-mode-switcher').getByText('Visual editor').click()
 
       // Form sections should be visible again
-      cy.getTestId('form-section-plugin-scope').should('exist')
-      cy.getTestId('form-section-plugin-config').should('exist')
-      cy.getTestId('form-section-general-info').should('exist')
+      await expect.element(screen.getByTestId('form-section-plugin-scope')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('form-section-plugin-config')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('form-section-general-info')).toBeInTheDocument()
 
       // Code editor should not exist
-      cy.getTestId('plugin-code-editor').should('not.exist')
+      await expect.element(screen.getByTestId('plugin-code-editor')).not.toBeInTheDocument()
     })
   })
 })
