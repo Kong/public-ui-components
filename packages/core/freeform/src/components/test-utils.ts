@@ -1,3 +1,6 @@
+import { assert, expect } from 'vitest'
+import { page } from 'vitest/browser'
+import type { Locator } from 'vitest/browser'
 import { isTagField, resolve, toArray } from '../utils'
 import { buildAncestor, buildSchemaMap, defaultLabelFormatter, EXPRESSIONS_FIELD, generalizePath } from '../composables'
 
@@ -21,7 +24,7 @@ type AssertFieldOption<T extends UnionFieldSchema = UnionFieldSchema> = {
   labelOption?: AssertLabelOption
 }
 
-type AssertFieldFn<T extends UnionFieldSchema = UnionFieldSchema> = (option: AssertFieldOption<T>) => void
+type AssertFieldFn<T extends UnionFieldSchema = UnionFieldSchema> = (option: AssertFieldOption<T>) => Promise<void>
 
 type AssertLabelOption = {
   hide?: boolean
@@ -29,7 +32,30 @@ type AssertLabelOption = {
   text?: string
 }
 
-export function assertFormRendering(schema: FormSchema, options?: {
+const testId = (id: string): Locator => page.getByTestId(id)
+
+/** The ancestors of the `data-testid="id"` element that match `css` */
+const parentsOf = (id: string, css: string): Locator => page.getByCss(`${css}:has([data-testid="${id}"])`)
+
+/** Click a visually hidden checkbox only when its state has to change, like `.check({ force: true })` / `.uncheck({ force: true })` */
+const setChecked = async (locator: Locator, checked: boolean) => {
+  await expect.element(locator).toBeInTheDocument()
+  const input = locator.element() as HTMLInputElement
+  if (input.checked !== checked) {
+    input.click()
+  }
+}
+
+/**
+ * The number of elements `locator` finds once there is at least one, like `.find(css).its('length')`.
+ * Waits for it to go past `previousCount` first, so it reads the count after the item just added.
+ */
+const countAfterAdding = async (locator: Locator, previousCount: number): Promise<number> => {
+  await expect.poll(() => locator.elements().length).toBeGreaterThan(previousCount)
+  return locator.elements().length
+}
+
+export async function assertFormRendering(schema: FormSchema, options?: {
   vaultPickerAvailable?: boolean
 }) {
   assert(schema, 'Schema should be defined')
@@ -38,7 +64,7 @@ export function assertFormRendering(schema: FormSchema, options?: {
 
   const schemaMap = buildSchemaMap(schema)
 
-  function assertFields(fields: NamedFieldSchema[], prefix?: string) {
+  async function assertFields(fields: NamedFieldSchema[], prefix?: string) {
     for (const field of fields) {
       const fieldName = Object.keys(field)[0]
 
@@ -55,166 +81,169 @@ export function assertFormRendering(schema: FormSchema, options?: {
 
       assert(fieldSchema, `Field schema for "${fieldKey}" should exist in the schema map`)
 
-      assertField({ fieldSchema, fieldKey })
+      await assertField({ fieldSchema, fieldKey })
     }
   }
 
-  const assertField: AssertFieldFn = ({
+  const assertField: AssertFieldFn = async ({
     fieldSchema,
     fieldKey,
     labelOption,
   }) => {
     if (fieldSchema.type === 'string') {
       if (fieldSchema.one_of) {
-        assertEnumField({ fieldKey, fieldSchema, labelOption })
+        await assertEnumField({ fieldKey, fieldSchema, labelOption })
       } else {
-        assertStringField({ fieldKey, fieldSchema, labelOption })
+        await assertStringField({ fieldKey, fieldSchema, labelOption })
       }
     } else if (fieldSchema.type === 'boolean') {
-      assertBooleanField({ fieldKey, fieldSchema, labelOption })
+      await assertBooleanField({ fieldKey, fieldSchema, labelOption })
     } else if (fieldSchema.type === 'record') {
-      assertRecordField({ fieldKey, fieldSchema, labelOption })
+      await assertRecordField({ fieldKey, fieldSchema, labelOption })
     } else if (fieldSchema.type === 'integer' || fieldSchema.type === 'number') {
       if (fieldSchema.one_of) {
-        assertEnumField({ fieldKey, fieldSchema, labelOption })
+        await assertEnumField({ fieldKey, fieldSchema, labelOption })
       } else {
-        assertNumberLikeField({ fieldKey, fieldSchema, labelOption })
+        await assertNumberLikeField({ fieldKey, fieldSchema, labelOption })
       }
     } else if (fieldSchema.type === 'map') {
-      assertMapField({ fieldKey, fieldSchema, labelOption })
+      await assertMapField({ fieldKey, fieldSchema, labelOption })
     } else if (fieldSchema.type === 'array') {
-      assertArrayField({ fieldKey, fieldSchema, labelOption })
+      await assertArrayField({ fieldKey, fieldSchema, labelOption })
     } else if (fieldSchema.type === 'set') {
       if (isTagField(fieldSchema)) {
-        assertTagField({ fieldKey, fieldSchema, labelOption })
+        await assertTagField({ fieldKey, fieldSchema, labelOption })
       } else {
-        assertEnumField({ fieldKey, fieldSchema, labelOption })
+        await assertEnumField({ fieldKey, fieldSchema, labelOption })
       }
     } else if (fieldSchema.type === 'foreign') {
-      assertForeignField({ fieldKey, fieldSchema, labelOption })
+      await assertForeignField({ fieldKey, fieldSchema, labelOption })
     } else {
       throw new Error(`Unsupported field type "${fieldSchema.type}" for field "${fieldKey}"`)
     }
   }
 
-  const assertStringField: AssertFieldFn<StringFieldSchema> = ({
+
+  const assertStringField: AssertFieldFn<StringFieldSchema> = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }) => {
     // Check input element
-    cy.getTestId(`ff-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-${fieldKey}`)).toBeInTheDocument()
 
     if (fieldSchema.encrypted) {
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'type', 'password')
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('type', 'password')
     } else {
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'type', 'text')
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('type', 'text')
     }
 
     // Check label
-    assertLabel({ fieldKey, fieldSchema, labelOption })
+    await assertLabel({ fieldKey, fieldSchema, labelOption })
 
     // Check referenceable
     if (fieldSchema.referenceable) {
       if (options?.vaultPickerAvailable) {
         // todo
       } else {
-        cy.getTestId(`ff-vault-secret-picker-warning-${fieldKey}`).should('exist')
+        await expect.element(testId(`ff-vault-secret-picker-warning-${fieldKey}`)).toBeInTheDocument()
       }
     }
 
     // Check default value
     if (fieldSchema.default) {
-      cy.getTestId(`ff-${fieldKey}`).should('have.value', fieldSchema.default)
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveValue(fieldSchema.default)
       // the placeholder should be `Default: ${fieldSchema.default}
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'placeholder', `Default: ${fieldSchema.default}`)
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('placeholder', `Default: ${fieldSchema.default}`)
     }
   }
 
-  const assertEnumField: AssertFieldFn<StringFieldSchema | NumberLikeFieldSchema | BooleanFieldSchema | SetFieldSchema> = ({
+  const assertEnumField: AssertFieldFn<StringFieldSchema | NumberLikeFieldSchema | BooleanFieldSchema | SetFieldSchema> = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }) => {
     // Check input element
-    cy.getTestId(`ff-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-${fieldKey}`)).toBeInTheDocument()
+
+    const enumField = parentsOf(`ff-${fieldKey}`, '.ff-enum-field')
+    const selectInput = parentsOf(`ff-${fieldKey}`, '.select-input')
 
     // Check label
-    assertLabelBySelector({
-      selector: () => cy.getTestId(`ff-${fieldKey}`).parents('.ff-enum-field').children('label'),
+    await assertLabelBySelector({
+      selector: () => enumField.getByCss(':scope > label'),
       labelText: convertFieldPathToLabel(fieldKey),
       fieldSchema,
       labelOption,
     })
 
     // Click select input
-    cy.getTestId(`ff-${fieldKey}`).parents('.select-input')
-      .should('exist')
-      .click()
+    await expect.element(selectInput).toBeInTheDocument()
+    await selectInput.click()
 
     // Check options
     if (fieldSchema.one_of && fieldSchema.one_of.length > 0) {
-      cy.getTestId(`ff-${fieldKey}`).parents('.ff-enum-field').find('.k-popover')
-        .should('exist')
-        .find('.select-item')
-        .should('have.length', fieldSchema.one_of.length)
+      // `.find('.k-popover')` also finds the label's tooltip popover, so check across all of them
+      await expect.element(enumField.getByCss('.k-popover').first()).toBeInTheDocument()
+      await expect.poll(() => enumField.getByCss('.k-popover .select-item').elements()).toHaveLength(fieldSchema.one_of.length)
 
-      cy.getTestId(`ff-${fieldKey}`).parents('.select-input').click() // to close the dropdown
+      await selectInput.click() // to close the dropdown
     }
   }
 
-  const assertNumberLikeField: AssertFieldFn<NumberLikeFieldSchema> = ({
+  const assertNumberLikeField: AssertFieldFn<NumberLikeFieldSchema> = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }) => {
     // Check input element
-    cy.getTestId(`ff-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-${fieldKey}`)).toBeInTheDocument()
 
     // Check referenceable
     if (fieldSchema.referenceable) {
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'type', 'text')
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('type', 'text')
       if (options?.vaultPickerAvailable) {
         // todo
       } else {
-        cy.getTestId(`ff-vault-secret-picker-warning-${fieldKey}`).should('exist')
+        await expect.element(testId(`ff-vault-secret-picker-warning-${fieldKey}`)).toBeInTheDocument()
       }
     } else {
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'type', 'number')
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('type', 'number')
     }
 
     // Check max and min attributes
     if (fieldSchema.gt) {
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'min', String(fieldSchema.gt))
-      cy.getTestId(`ff-${fieldKey}`).should('not.have.attr', 'max')
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('min', String(fieldSchema.gt))
+      await expect.element(testId(`ff-${fieldKey}`)).not.toHaveAttribute('max')
     } else if (fieldSchema.between) {
       const [min, max] = fieldSchema.between
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'min', String(min))
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'max', String(max))
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('min', String(min))
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('max', String(max))
     }
 
     // Check label
-    assertLabel({ fieldKey, fieldSchema, labelOption })
+    await assertLabel({ fieldKey, fieldSchema, labelOption })
 
     // Check default value
     if (fieldSchema.default) {
-      cy.getTestId(`ff-${fieldKey}`).should('have.value', fieldSchema.default)
+      // `have.value` compared the DOM value string with the default
+      await expect.poll(() => (testId(`ff-${fieldKey}`).element() as HTMLInputElement).value).toBe(String(fieldSchema.default))
       // the placeholder should be `Default: ${schema.default}
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'placeholder', `Default: ${fieldSchema.default}`)
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('placeholder', `Default: ${fieldSchema.default}`)
     }
   }
 
-  const assertBooleanField: AssertFieldFn<BooleanFieldSchema> = ({
+  const assertBooleanField: AssertFieldFn<BooleanFieldSchema> = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }) => {
     // Check input element
-    cy.getTestId(`ff-${fieldKey}`).should('exist')
-    cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'type', 'checkbox')
+    await expect.element(testId(`ff-${fieldKey}`)).toBeInTheDocument()
+    await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('type', 'checkbox')
 
     // Check label
-    assertLabel({
+    await assertLabel({
       fieldKey,
       fieldSchema,
       labelOption: {
@@ -235,7 +264,7 @@ export function assertFormRendering(schema: FormSchema, options?: {
     return parentSchema?.type === 'array'
   }
 
-  const assertRecordField = ({
+  const assertRecordField = async ({
     fieldKey,
     fieldSchema,
     labelOption,
@@ -243,10 +272,10 @@ export function assertFormRendering(schema: FormSchema, options?: {
     const asChild = isArrayItem(fieldKey)
 
     // Wrapper element should exist
-    cy.getTestId(`ff-object-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-object-${fieldKey}`)).toBeInTheDocument()
 
     // Check label
-    assertLabel({
+    await assertLabel({
       fieldKey,
       labelText: labelOption?.text ?? (asChild ? '' : convertFieldPathToLabel(fieldKey)),
       fieldSchema,
@@ -258,114 +287,105 @@ export function assertFormRendering(schema: FormSchema, options?: {
 
     // Check if the content is initially existing
     if (fieldSchema.required || fieldSchema.default) {
-      cy.getTestId(`ff-object-content-${fieldKey}`).should('exist')
+      await expect.element(testId(`ff-object-content-${fieldKey}`)).toBeInTheDocument()
     }
 
     // Enable the object field if not added
     if (!asChild) {
       if (!fieldSchema.default && !fieldSchema.required) {
-        cy.getTestId(`ff-object-switch-${fieldKey}`).should('exist')
-        cy.getTestId(`ff-object-switch-${fieldKey}`).check({ force: true })
-        cy.getTestId(`ff-object-content-${fieldKey}`).should('exist')
+        await expect.element(testId(`ff-object-switch-${fieldKey}`)).toBeInTheDocument()
+        await setChecked(testId(`ff-object-switch-${fieldKey}`), true)
+        await expect.element(testId(`ff-object-content-${fieldKey}`)).toBeInTheDocument()
 
         // If the field is required, the switch button should not exist
         if (fieldSchema.required) {
-          cy.getTestId(`ff-object-switch-${fieldKey}`).should('not.exist')
+          await expect.element(testId(`ff-object-switch-${fieldKey}`)).not.toBeInTheDocument()
         } else {
-          cy.getTestId(`ff-object-switch-${fieldKey}`).should('exist')
+          await expect.element(testId(`ff-object-switch-${fieldKey}`)).toBeInTheDocument()
         }
       }
     }
 
     // Check entity checks alert
     if (fieldSchema.entity_checks && fieldSchema.entity_checks.length > 0) {
-      cy.getTestId(`ff-object-${fieldKey}`)
-        .find('[data-testid="ff-entity-checks-alert"]')
-        .should('exist')
+      await expect.element(testId(`ff-object-${fieldKey}`).getByCss('[data-testid="ff-entity-checks-alert"]').first()).toBeInTheDocument()
 
-      cy.getTestId(`ff-object-${fieldKey}`)
-        .find('[data-testid="ff-entity-check-item"]')
-        .should('have.length', fieldSchema.entity_checks.length)
+      await expect.poll(() => testId(`ff-object-${fieldKey}`).getByCss('[data-testid="ff-entity-check-item"]').elements())
+        .toHaveLength(fieldSchema.entity_checks.length)
     } else {
-      cy.getTestId(`ff-object-${fieldKey}`)
-        .find('[data-testid="ff-entity-checks-alert"]')
-        .should('not.exist')
+      await expect.element(testId(`ff-object-${fieldKey}`).getByCss('[data-testid="ff-entity-checks-alert"]')).not.toBeInTheDocument()
     }
 
     // Assert child fields
     if (fieldSchema.fields && fieldSchema.fields.length > 0) {
-      assertFields(fieldSchema.fields, fieldKey)
+      await assertFields(fieldSchema.fields, fieldKey)
     }
 
     // Click the 'fold/unfold' button
     if (!asChild) {
-      cy.getTestId(`ff-object-toggle-btn-${fieldKey}`).should('exist')
-      cy.getTestId(`ff-object-toggle-btn-${fieldKey}`).click()
-      cy.getTestId(`ff-object-content-${fieldKey}`).should('not.exist')
-      cy.getTestId(`ff-object-toggle-btn-${fieldKey}`).click()
-      cy.getTestId(`ff-object-content-${fieldKey}`).should('exist')
+      await expect.element(testId(`ff-object-toggle-btn-${fieldKey}`)).toBeInTheDocument()
+      await testId(`ff-object-toggle-btn-${fieldKey}`).click()
+      await expect.element(testId(`ff-object-content-${fieldKey}`)).not.toBeInTheDocument()
+      await testId(`ff-object-toggle-btn-${fieldKey}`).click()
+      await expect.element(testId(`ff-object-content-${fieldKey}`)).toBeInTheDocument()
 
       // Remove the object field if not required
       if (!fieldSchema.required) {
-        cy.getTestId(`ff-object-switch-${fieldKey}`).uncheck({ force: true })
-        cy.getTestId(`ff-object-content-${fieldKey}`).should('not.exist')
+        await setChecked(testId(`ff-object-switch-${fieldKey}`), false)
+        await expect.element(testId(`ff-object-content-${fieldKey}`)).not.toBeInTheDocument()
       }
     }
   }
 
-  const assertMapField: AssertFieldFn<MapFieldSchema> = ({
+  const assertMapField: AssertFieldFn<MapFieldSchema> = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }) => {
     // Check wrapper element
-    cy.getTestId(`ff-map-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-map-${fieldKey}`)).toBeInTheDocument()
 
     // Check label
-    assertLabel({ fieldKey, fieldSchema, labelOption })
+    await assertLabel({ fieldKey, fieldSchema, labelOption })
 
     // Check if the content is initially existing
     if (fieldSchema.default && Object.keys(fieldSchema.default).length > 0) {
-      cy.getTestId(`ff-map-container-${fieldKey}.0`).should('exist')
+      await expect.element(testId(`ff-map-container-${fieldKey}.0`)).toBeInTheDocument()
 
-      assertMapValueField({
+      await assertMapValueField({
         fieldKey,
         fieldSchema,
         index: 0,
       })
     }
 
+    const containers = testId(`ff-map-${fieldKey}`).getByCss('[data-testid^="ff-map-container-"]')
+    const previousCount = containers.elements().length
+
     // Check the 'add' button
-    cy.getTestId(`ff-map-add-btn-${fieldKey}`)
-      .should('exist')
-      .click()
+    await expect.element(testId(`ff-map-add-btn-${fieldKey}`)).toBeInTheDocument()
+    await testId(`ff-map-add-btn-${fieldKey}`).click()
 
+    const itemCount = await countAfterAdding(containers, previousCount)
+    const latestIndex = itemCount - 1
+    await expect.element(testId(`ff-map-container-${fieldKey}.${latestIndex}`)).toBeInTheDocument()
 
-    cy.getTestId(`ff-map-${fieldKey}`)
-      .find('[data-testid^="ff-map-container-"]')
-      .its('length')
-      .then((itemCount) => {
-        const latestIndex = itemCount - 1
-        cy.getTestId(`ff-map-container-${fieldKey}.${latestIndex}`).should('exist')
+    await expect.element(testId(`ff-map-key-${fieldKey}.${latestIndex}`)).toBeInTheDocument()
 
-        cy.getTestId(`ff-map-key-${fieldKey}.${latestIndex}`).should('exist')
+    await assertMapValueField({
+      fieldKey,
+      fieldSchema,
+      index: latestIndex,
+    })
 
-        assertMapValueField({
-          fieldKey,
-          fieldSchema,
-          index: latestIndex,
-        })
+    // Check the 'delete' button
+    await expect.element(testId(`ff-map-remove-btn-${fieldKey}.${latestIndex}`)).toBeInTheDocument()
+    await testId(`ff-map-remove-btn-${fieldKey}.${latestIndex}`).click()
 
-        // Check the 'delete' button
-        cy.getTestId(`ff-map-remove-btn-${fieldKey}.${latestIndex}`)
-          .should('exist')
-          .click()
-
-        cy.getTestId(`ff-map-container-${fieldKey}.${latestIndex}`).should('not.exist')
-      })
+    await expect.element(testId(`ff-map-container-${fieldKey}.${latestIndex}`)).not.toBeInTheDocument()
   }
 
-  const assertMapValueField = ({
+  const assertMapValueField = async ({
     fieldKey,
     fieldSchema,
     index,
@@ -376,109 +396,105 @@ export function assertFormRendering(schema: FormSchema, options?: {
   }) => {
     const childTestIdPrefix = getFieldTestIdPrefix(fieldSchema.values)
 
-    cy.getTestId(`ff-map-container-${fieldKey}.${index}`)
-      .find(`[data-testid^="${childTestIdPrefix}${fieldKey}.kid:"]`)
+    const child = testId(`ff-map-container-${fieldKey}.${index}`)
+      .getByCss(`[data-testid^="${childTestIdPrefix}${fieldKey}.kid:"]`)
       .first()
-      .invoke('attr', 'data-testid')
-      .then((dataTestId) => {
-        assert(dataTestId, `Map child field should exist for "${fieldKey}"`)
+    await expect.element(child).toBeInTheDocument()
+    const dataTestId = child.element().getAttribute('data-testid')
+    assert(dataTestId, `Map child field should exist for "${fieldKey}"`)
 
-        const childFieldKey = dataTestId.slice(childTestIdPrefix.length)
-        assertField({
-          fieldSchema: fieldSchema.values,
-          fieldKey: childFieldKey,
-          // The key input names the entry: only a record value has a generic label
-          labelOption: fieldSchema.values.type === 'record' ? { text: 'Value' } : { hide: true },
-        })
-      })
+    const childFieldKey = dataTestId.slice(childTestIdPrefix.length)
+    await assertField({
+      fieldSchema: fieldSchema.values,
+      fieldKey: childFieldKey,
+      // The key input names the entry: only a record value has a generic label
+      labelOption: fieldSchema.values.type === 'record' ? { text: 'Value' } : { hide: true },
+    })
   }
 
-  const assertStringArrayOfArrayField = ({
+  const assertStringArrayOfArrayField = async ({
     fieldKey,
-  }: AssertFieldOption<ArrayFieldSchema>) => {
-    cy.getTestId(`ff-array-basic-container-${fieldKey}`)
-      .find('.ff-array-field-item')
-      .its('length')
-      .then((itemCount) => {
-        const latestIndex = itemCount - 1
-        // ff-tag-array_of_array.0
-        cy.getTestId(`ff-tag-${fieldKey}.${latestIndex}`).should('exist')
+    previousCount,
+  }: AssertFieldOption<ArrayFieldSchema> & { previousCount: number }) => {
+    const itemCount = await countAfterAdding(
+      testId(`ff-array-basic-container-${fieldKey}`).getByCss('.ff-array-field-item'),
+      previousCount,
+    )
+    const latestIndex = itemCount - 1
+    // ff-tag-array_of_array.0
+    await expect.element(testId(`ff-tag-${fieldKey}.${latestIndex}`)).toBeInTheDocument()
 
-        // Check the 'delete' button
-        cy.getTestId(`ff-array-remove-item-btn-${fieldKey}.${latestIndex}`)
-          .should('exist')
-          .click()
+    // Check the 'delete' button
+    await expect.element(testId(`ff-array-remove-item-btn-${fieldKey}.${latestIndex}`)).toBeInTheDocument()
+    await testId(`ff-array-remove-item-btn-${fieldKey}.${latestIndex}`).click()
 
-        cy.getTestId(`ff-tag-${fieldKey}.${latestIndex}`).should('not.exist')
-      })
+    await expect.element(testId(`ff-tag-${fieldKey}.${latestIndex}`)).not.toBeInTheDocument()
   }
 
-  const assertArrayField = ({
+  const assertArrayField = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }: AssertFieldOption<ArrayFieldSchema>) => {
     // Check wrapper element
-    cy.getTestId(`ff-array-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-array-${fieldKey}`)).toBeInTheDocument()
 
     // Check label
-    assertLabel({ fieldKey, fieldSchema, labelOption })
+    await assertLabel({ fieldKey, fieldSchema, labelOption })
+
+    const items = testId(`ff-array-basic-container-${fieldKey}`).getByCss('.ff-array-field-item')
+    const previousCount = items.elements().length
 
     // Check the 'add' button
-    cy.getTestId(`ff-add-item-btn-${fieldKey}`)
-      .should('exist')
-      .click()
-    cy.getTestId(`ff-array-basic-container-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-add-item-btn-${fieldKey}`)).toBeInTheDocument()
+    await testId(`ff-add-item-btn-${fieldKey}`).click()
+    await expect.element(testId(`ff-array-basic-container-${fieldKey}`)).toBeInTheDocument()
 
     if (isStringArrayOfArray(fieldSchema)) {
-      assertStringArrayOfArrayField({
+      await assertStringArrayOfArrayField({
         fieldKey,
         fieldSchema,
         labelOption,
+        previousCount,
       })
     } else {
-      cy.getTestId(`ff-array-basic-container-${fieldKey}`)
-        .find('.ff-array-field-item')
-        .its('length')
-        .then((itemCount) => {
-          const latestIndex = itemCount - 1
-          cy.getTestId(`ff-array-item-${fieldKey}.${latestIndex}`).should('exist')
+      const itemCount = await countAfterAdding(items, previousCount)
+      const latestIndex = itemCount - 1
+      await expect.element(testId(`ff-array-item-${fieldKey}.${latestIndex}`)).toBeInTheDocument()
 
-          // Assert child fields
-          assertField({
-            fieldSchema: fieldSchema.elements,
-            fieldKey: `${fieldKey}.${latestIndex}`,
-            labelOption: { hide: true }, // Child fields of array do not need labels
-          })
+      // Assert child fields
+      await assertField({
+        fieldSchema: fieldSchema.elements,
+        fieldKey: `${fieldKey}.${latestIndex}`,
+        labelOption: { hide: true }, // Child fields of array do not need labels
+      })
 
-          // Check the 'delete' button
-          cy.getTestId(`ff-array-remove-item-btn-${fieldKey}.${latestIndex}`)
-            .should('exist')
-            .click()
+      // Check the 'delete' button
+      await expect.element(testId(`ff-array-remove-item-btn-${fieldKey}.${latestIndex}`)).toBeInTheDocument()
+      await testId(`ff-array-remove-item-btn-${fieldKey}.${latestIndex}`).click()
 
-          cy.getTestId(`ff-array-item-${fieldKey}.${latestIndex}`).should('not.exist')
-        })
+      await expect.element(testId(`ff-array-item-${fieldKey}.${latestIndex}`)).not.toBeInTheDocument()
     }
   }
 
-  const assertTagField: AssertFieldFn<SetFieldSchema> = ({
+  const assertTagField: AssertFieldFn<SetFieldSchema> = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }) => {
     // Check wrapper element
-    cy.getTestId(`ff-tag-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-tag-${fieldKey}`)).toBeInTheDocument()
 
     // Check label
-    assertLabel({ fieldKey, fieldSchema, labelOption })
+    await assertLabel({ fieldKey, fieldSchema, labelOption })
 
     // Check default value
     if (fieldSchema.default && fieldSchema.default.length > 0) {
-      cy.getTestId(`ff-${fieldKey}`).should('have.value', fieldSchema.default.join(', '))
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveValue(fieldSchema.default.join(', '))
     }
   }
 
-  function assertLabel({
+  async function assertLabel({
     fieldKey,
     fieldSchema,
     labelText,
@@ -489,66 +505,71 @@ export function assertFormRendering(schema: FormSchema, options?: {
     fieldSchema: UnionFieldSchema
     labelOption?: AssertLabelOption
   }) {
-    assertLabelBySelector({
-      selector: () => cy.getTestId(`ff-label-${fieldKey}`),
+    await assertLabelBySelector({
+      selector: () => testId(`ff-label-${fieldKey}`),
       labelText: labelText || convertFieldPathToLabel(fieldKey),
       fieldSchema,
       labelOption,
     })
   }
 
-  function assertLabelBySelector({
+  async function assertLabelBySelector({
     selector,
     labelText,
     fieldSchema,
     labelOption = {},
   }: {
-    selector: () => ReturnType<typeof cy.get>
+    selector: () => Locator
     labelText: string
     fieldSchema: UnionFieldSchema
     labelOption?: AssertLabelOption
   }) {
     if (labelOption.hide) {
-      selector().should('not.exist')
+      await expect.element(selector()).not.toBeInTheDocument()
       return
     }
 
-    selector().should('exist')
-    selector().contains(labelText)
+    await expect.element(selector()).toBeInTheDocument()
+    // `.contains(text)`: the element or a descendant has the text, case-sensitive
+    await expect.element(selector()).toHaveTextContent(new RegExp(escapeRegExp(labelText)))
 
     if (fieldSchema.required && !labelOption.noAsterisk) {
-      selector().should('have.class', 'required')
+      await expect.element(selector()).toHaveClass('required')
     } else {
-      selector().should('not.have.class', 'required')
+      await expect.element(selector()).not.toHaveClass('required')
     }
 
     if (fieldSchema.description) {
-      selector().should('contain.text', fieldSchema.description)
+      await expect.element(selector()).toHaveTextContent(fieldSchema.description)
     }
   }
 
-  const assertForeignField: AssertFieldFn<ForeignFieldSchema> = ({
+  const assertForeignField: AssertFieldFn<ForeignFieldSchema> = async ({
     fieldKey,
     fieldSchema,
     labelOption,
   }) => {
     // Check input element
-    cy.getTestId(`ff-${fieldKey}`).should('exist')
+    await expect.element(testId(`ff-${fieldKey}`)).toBeInTheDocument()
 
-    cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'type', 'text')
+    await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('type', 'text')
 
     // Check label
-    assertLabel({ fieldKey, fieldSchema, labelOption })
+    await assertLabel({ fieldKey, fieldSchema, labelOption })
 
     // Check default value
     if (fieldSchema.default) {
-      cy.getTestId(`ff-${fieldKey}`).should('have.value', fieldSchema.default.id)
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveValue(fieldSchema.default.id)
       // the placeholder should be `Default: ${fieldSchema.default.id}`
-      cy.getTestId(`ff-${fieldKey}`).should('have.attr', 'placeholder', `Default: ${fieldSchema.default.id}`)
+      await expect.element(testId(`ff-${fieldKey}`)).toHaveAttribute('placeholder', `Default: ${fieldSchema.default.id}`)
     }
   }
 
-  assertFields(schema.fields)
+  await assertFields(schema.fields)
+}
+
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 function isStringArrayOfArray(fieldSchema: UnionFieldSchema) {
