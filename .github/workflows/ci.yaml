@@ -28,6 +28,7 @@ jobs:
     outputs:
       filter: ${{steps.changed_packages.outputs.filter}}
       componentTestMatrix: ${{steps.changed_packages.outputs.componentTestMatrix}}
+      browserTestMatrix: ${{steps.changed_packages.outputs.browserTestMatrix}}
 
     steps:
       # if previous run did create comment with the reference to PR preview package
@@ -75,6 +76,7 @@ jobs:
             ./vite.config.shared.ts
             ./cypress.config.ts
             ./cypress/**
+            ./vitest/**
             ./package.json
             ./pnpm-workspace.yaml
             ./eslintrc.cjs
@@ -137,6 +139,7 @@ jobs:
 
           changedPkgs=()
           unitTestPkgs=()
+          browserTestPkgs=()
           componentTestPkgs=()
 
           lernaOutput=$(pnpm --silent lerna ${lernaCommand} --l --json 2>lerna_error.txt| jq -r '.[].location' || true)
@@ -162,14 +165,21 @@ jobs:
 
             # we will keep the list of packages that do require unit tests based on the fact that we
             # detecting UT files
-            findRes=$(find "${pkgFolder}" -name "*.spec.ts" || true)
+            findRes=$(find "${pkgFolder}" -name "*.spec.ts" -not -name "*.browser.spec.ts" || true)
             if [[ -n "${findRes}" ]]; then
                 unitTestPkgs+=("${pkgFolder}")
+            fi
+
+            # component tests running in Vitest Browser Mode, see vitest/browser/config.ts
+            findRes=$(find "${pkgFolder}" -name "*.browser.spec.ts" || true)
+            if [[ -n "${findRes}" ]]; then
+                browserTestPkgs+=("${pkgFolder}")
             fi
           done
 
           if [[ "${{steps.run-tests.outputs.run-tests}}" != "true" ]]; then
             unitTestPkgs=()
+            browserTestPkgs=()
             componentTestPkgs=()
           fi
 
@@ -205,6 +215,14 @@ jobs:
           echo "unitTestFilter=${unitTestFilter}"
           echo "componentTestMatrix=${componentTestMatrix}"
 
+          # Vitest Browser Mode specs run in their own jobs too, sharded per package.
+          # See scripts/browserTestMatrix.mjs for the splitting rules.
+          browserTestMatrix=""
+          if [[ ${#browserTestPkgs[@]} -gt 0 ]]; then
+            browserTestMatrix=$(node scripts/browserTestMatrix.mjs "${browserTestPkgs[@]}")
+          fi
+          echo "browserTestMatrix=${browserTestMatrix}"
+
           # this is to pass to `pnpm` to run a command on all changed packages
           echo "filter=${filter}" >> $GITHUB_OUTPUT
 
@@ -213,6 +231,9 @@ jobs:
 
           # this is changed packages that do have unit tests - to be passed to `pnpm`
           echo "unitTestFilter=${unitTestFilter}" >> $GITHUB_OUTPUT
+
+          # Vitest Browser Mode component tests in the format json.parse understands
+          echo "browserTestMatrix=${browserTestMatrix}" >> $GITHUB_OUTPUT
 
           # this is component tests in the format json.parse understands
           echo "componentTestMatrix=${componentTestMatrix}" >> $GITHUB_OUTPUT
@@ -365,9 +386,67 @@ jobs:
             cypress/screenshots/
 
 
+  browser-tests:
+    name: Browser tests (${{ matrix.container.name }})
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: ${{ needs.build.outputs.browserTestMatrix != '' }}
+    timeout-minutes: 20
+    continue-on-error: false
+    strategy:
+      fail-fast: false
+      matrix:
+        container: ${{ fromJSON(needs.build.outputs.browserTestMatrix) }}
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PNPM with Dependencies
+        uses: ./.github/actions/setup-pnpm-with-dependencies/
+
+      - name: Get Playwright Version
+        id: playwright-version
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> $GITHUB_OUTPUT
+
+      - name: Playwright Browser Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-headless-shell-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+
+      # Vitest runs Chromium headless, so only the headless shell is needed (a no-op when cached).
+      # No `--with-deps`: the runner image ships Google Chrome, so the libraries are there already.
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --only-shell chromium
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: package-dist-artifacts
+          path: packages/
+
+      - name: Run Browser Tests
+        env:
+          PACKAGE_PATH: ${{ matrix.container.path }}
+          # The spec files of this job, relative to the package, split by scripts/browserTestMatrix.mjs
+          SPEC_FILES: ${{ matrix.container.files }}
+        # SPEC_FILES is unquoted on purpose, to pass one argument per file
+        run: pnpm --fail-if-no-match --filter "./${PACKAGE_PATH}" run test:browser ${SPEC_FILES}
+
+      - name: Upload Browser Test Failures
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        continue-on-error: true
+        if: failure()
+        with:
+          name: browser-test-failures-${{ matrix.container.id }}
+          # Failure screenshots, see `screenshotDirectory` in vitest/browser/config.ts
+          path: ${{ matrix.container.path }}/node_modules/.vitest/screenshots/
+          include-hidden-files: true
+
   finish-test-and-publish:
     name: Collect Test Results And Publish
-    needs: [build, component-tests]
+    needs: [build, component-tests, browser-tests]
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 20
