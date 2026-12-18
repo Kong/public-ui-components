@@ -407,6 +407,46 @@ describe('configureAllowedDefinition', () => {
     })
   })
 
+  describe('markdown tiles', () => {
+    const mockMarkdownTile: TileConfig = {
+      id: 'notes_1',
+      type: 'markdown',
+      definition: { content: '## Notes' },
+      layout: {
+        size: { cols: 6, rows: 1 },
+        position: { col: 0, row: 0 },
+      },
+    }
+
+    it('keeps markdown tiles in advanced', () => {
+      const config: DashboardConfig = {
+        tiles: [mockMarkdownTile],
+        tile_height: 167,
+      }
+
+      const result = configureAllowedDefinition(config, true)
+
+      expect(result.tiles).toHaveLength(1)
+      expect(result.tiles[0]).toEqual(mockMarkdownTile)
+    })
+
+    it('keeps markdown tiles in basic', () => {
+      const warnMock = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const config: DashboardConfig = {
+        tiles: [mockMarkdownTile, mockApiUsageTile],
+        tile_height: 167,
+      }
+
+      const result = configureAllowedDefinition(config, false)
+
+      expect(warnMock).toHaveBeenCalledOnce()
+      warnMock.mockRestore()
+
+      expect(result.tiles).toHaveLength(1)
+      expect(result.tiles[0]).toEqual(mockMarkdownTile)
+    })
+  })
+
   describe('Edge Cases', () => {
     it('should handle tiles with missing layout size properties', () => {
       const tileWithoutSize: TileConfig = {
