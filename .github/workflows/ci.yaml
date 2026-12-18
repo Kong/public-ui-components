@@ -332,6 +332,10 @@ jobs:
           PNPM_FILTER: ${{ steps.changed_packages.outputs.unitTestFilter }}
         run: pnpm --fail-if-no-match --parallel --stream $PNPM_FILTER run test:unit
 
+      - name: Check migrated Cypress specs
+        if: ${{ github.event_name == 'pull_request' }}
+        run: node scripts/checkCypressMigration.mjs --base "origin/${{ github.base_ref }}"
+
       - name: Save Build Artifacts
         if: ${{ steps.changed_packages.outputs.filter != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
