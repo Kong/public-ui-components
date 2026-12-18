@@ -176,7 +176,7 @@ interface ChartProps {
   loading?: boolean
 }
 
-const coordinator: InteractionCoordinator | undefined = inject(INJECT_DASHBOARD_COORDINATOR)
+const coordinator: InteractionCoordinator | undefined = inject(INJECT_DASHBOARD_COORDINATOR, undefined)
 
 const emit = defineEmits<{
   (e: 'zoom-time-range', newTimeRange: AbsoluteTimeRangeV4): void
