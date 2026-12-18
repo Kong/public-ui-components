@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.3.22](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.21...%40kong-ui-public%2Fanalytics-chart%4013.3.22) (2026-12-18)
+
+### Bug Fixes
+
+* update coordinator injection to not warn when not present ([#4237](https://github.com/Kong/public-ui-components/issues/4237)) ([f8f318a](https://github.com/Kong/public-ui-components/commit/f8f318a96588fc999deadadda3e078a1c2a92cf4))
+
+
 ## [13.3.21](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.20...%40kong-ui-public%2Fanalytics-chart%4013.3.21) (2026-12-18)
 
 **Note:** Version bump only for package @kong-ui-public/analytics-chart
