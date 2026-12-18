@@ -1,9 +1,15 @@
+import { describe, expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import type { Locator } from 'vitest/browser'
 import { h } from 'vue'
+import { renderComponent } from '@test-utils/browser'
 import Form from './Form.vue'
 import ObjectField from './ObjectField.vue'
 import type { FormSchema } from '../form-schema'
 import { renderRuleExactMatch } from '../composables/render-rules'
 import type { RenderRules } from '../types'
+
+type Screen = Awaited<ReturnType<typeof renderComponent>>
 
 const fieldPrefix = 'field'
 const getFieldName = (name?: string) => {
@@ -30,141 +36,158 @@ const createSchema = (...fieldNames: string[]): FormSchema => ({
 const createBundles = (...bundles: string[][]): RenderRules['bundles'] => bundles.map(bundle => bundle.map(name => getFieldName(name)))
 
 // Helper function to filter visible elements (not affected by CSS animations)
-const filterVisibleElements = (elements: HTMLElement[]) => {
+const filterVisibleElements = (elements: Element[]) => {
   return elements.filter(el => {
     // offsetParent is null when element or any ancestor has display:none
-    return el.offsetParent !== null
+    return (el as HTMLElement).offsetParent !== null
   })
 }
 
+/** The `data-testid`s of the visible fields whose test ID starts with `testIdPrefix`, in DOM order */
+const visibleFieldOrder = (scope: Locator, testIdPrefix: string) =>
+  filterVisibleElements(scope.getByCss(`[data-testid^="${testIdPrefix}"]`).elements())
+    .map(el => el.getAttribute('data-testid'))
+
 // Helper function to verify field rendering order
-const verifyFieldOrder = (expectedOrder: string[], prefix?: string) => {
+const verifyFieldOrder = async (expectedOrder: string[], prefix?: string, scope: Locator = page.elementLocator(document.body)) => {
   const fieldPrefix = prefix ? `${prefix}.` : ''
-  cy.get(`[data-testid^="${getFieldTestId(`${fieldPrefix}${getFieldName()}`)}"]`).then(($fields) => {
-    const visibleFields = filterVisibleElements($fields.toArray())
-    const actualOrder = visibleFields.map(el => el.getAttribute('data-testid'))
-    expect(actualOrder).to.deep.equal(expectedOrder.map(name => getFieldTestId(`${fieldPrefix}${getFieldName(name)}`)))
-  })
+  await expect.poll(() => visibleFieldOrder(scope, getFieldTestId(`${fieldPrefix}${getFieldName()}`)))
+    .toEqual(expectedOrder.map(name => getFieldTestId(`${fieldPrefix}${getFieldName(name)}`)))
 }
 
 // Helper function to verify all fields exist
-const verifyFieldsExist = (...fieldNames: string[]) => {
-  fieldNames.forEach(name => {
-    cy.getTestId(getFieldTestId(getFieldName(name))).should('exist')
-  })
+const verifyFieldsExist = async (screen: Screen, ...fieldNames: string[]) => {
+  for (const name of fieldNames) {
+    await expect.element(screen.getByTestId(getFieldTestId(getFieldName(name)))).toBeInTheDocument()
+  }
 }
+
+/** The input of a field of `createSchema` */
+const field = (screen: Screen, name: string) => screen.getByTestId(getFieldTestId(getFieldName(name)))
+
+/** Check a visually hidden checkbox, like `.check({ force: true })` in Cypress */
+const forceCheck = async (locator: Locator) => {
+  await expect.element(locator).toBeInTheDocument()
+  if (!(locator.element() as HTMLInputElement).checked) {
+    (locator.element() as HTMLInputElement).click()
+  }
+}
+
+/** Whether `onChange` has been called with a value that `match` accepts */
+const calledWithMatch = (onChange: ReturnType<typeof vi.fn>, match: (value: any) => boolean) =>
+  onChange.mock.calls.some(([value]) => match(value))
 
 describe('Render Rules', () => {
   describe('Bundles', () => {
     describe('Basic bundle functionality', () => {
-      it('should reorder fields with a single bundle', () => {
+      it('should reorder fields with a single bundle', async () => {
         const schema = createSchema('a', 'b', 'c', 'd')
 
         const renderRules: RenderRules = {
           bundles: createBundles(['c', 'b']),
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
 
-        verifyFieldsExist('a', 'b', 'c', 'd')
-        verifyFieldOrder(['a', 'c', 'b', 'd'])
+        await verifyFieldsExist(screen, 'a', 'b', 'c', 'd')
+        await verifyFieldOrder(['a', 'c', 'b', 'd'])
       })
 
-      it('should apply multiple bundles simultaneously', () => {
+      it('should apply multiple bundles simultaneously', async () => {
         const schema = createSchema('a', 'b', 'c', 'd', 'e')
 
         const renderRules: RenderRules = {
           bundles: createBundles(['d', 'a'], ['c', 'b']),
         }
 
-        cy.mount(Form, {
+        await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
 
-        verifyFieldOrder(['c', 'b', 'd', 'a', 'e'])
+        await verifyFieldOrder(['c', 'b', 'd', 'a', 'e'])
       })
 
-      it('should handle transitive dependencies with cascading triggers', () => {
+      it('should handle transitive dependencies with cascading triggers', async () => {
         const schema = createSchema('a', 'b', 'c', 'd')
 
         const renderRules: RenderRules = {
           bundles: createBundles(['c', 'b'], ['b', 'a']),
         }
 
-        cy.mount(Form, {
+        await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
 
-        verifyFieldOrder(['c', 'b', 'a', 'd'])
+        await verifyFieldOrder(['c', 'b', 'a', 'd'])
       })
 
-      it('should maintain original order for non-bundled fields', () => {
+      it('should maintain original order for non-bundled fields', async () => {
         const schema = createSchema('a', 'b', 'c', 'd', 'e', 'f')
 
         const renderRules: RenderRules = {
           bundles: createBundles(['a', 'b'], ['e', 'f']),
         }
 
-        cy.mount(Form, {
+        await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
 
-        verifyFieldOrder(['a', 'b', 'c', 'd', 'e', 'f'])
+        await verifyFieldOrder(['a', 'b', 'c', 'd', 'e', 'f'])
       })
     })
 
     describe('Bundle edge cases', () => {
-      it('should handle bundle references to non-existent fields gracefully', () => {
+      it('should handle bundle references to non-existent fields gracefully', async () => {
         const schema = createSchema('a', 'b', 'c')
 
         const renderRules: RenderRules = {
           bundles: createBundles(['x', 'b']), // x doesn't exist
         }
 
-        cy.mount(Form, {
+        await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
 
-        verifyFieldOrder(['a', 'b', 'c'])
+        await verifyFieldOrder(['a', 'b', 'c'])
       })
 
-      it('should not affect rendering when bundles array is empty', () => {
+      it('should not affect rendering when bundles array is empty', async () => {
         const schema = createSchema('a', 'b', 'c', 'd')
 
         const renderRules: RenderRules = {
           bundles: [],
         }
 
-        cy.mount(Form, {
+        await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
 
-        verifyFieldOrder(['a', 'b', 'c', 'd'])
+        await verifyFieldOrder(['a', 'b', 'c', 'd'])
       })
     })
 
     describe('Nested bundle scenarios', () => {
-      it('should apply bundles to fields within ObjectField', () => {
+      it('should apply bundles to fields within ObjectField', async () => {
         const schema: FormSchema = {
           type: 'record',
           fields: [
@@ -181,24 +204,22 @@ describe('Render Rules', () => {
           bundles: createBundles(['config.z', 'config.x']),
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
 
-        cy.getTestId('ff-object-switch-config').should('exist')
-        cy.getTestId('ff-object-switch-config').check({ force: true })
+        await expect.element(screen.getByTestId('ff-object-switch-config')).toBeInTheDocument()
+        await forceCheck(screen.getByTestId('ff-object-switch-config'))
 
         // Verify order within config object
-        cy.getTestId('ff-object-config').within(() => {
-          verifyFieldOrder(['y', 'z', 'x'], 'config')
-        })
+        await verifyFieldOrder(['y', 'z', 'x'], 'config', screen.getByTestId('ff-object-config'))
 
       })
 
-      it('should support independent bundles at different nesting levels', () => {
+      it('should support independent bundles at different nesting levels', async () => {
         const schema: FormSchema = {
           type: 'record',
           fields: [
@@ -217,7 +238,7 @@ describe('Render Rules', () => {
           bundles: createBundles(['field_b', 'field_a'], ['config.y', 'config.x']),
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -225,29 +246,27 @@ describe('Render Rules', () => {
         })
 
         // Verify root level order: field_b, field_a
-        cy.getTestId('ff-field_b').should('exist')
-        cy.getTestId('ff-field_a').should('exist')
+        await expect.element(screen.getByTestId('ff-field_b')).toBeInTheDocument()
+        await expect.element(screen.getByTestId('ff-field_a')).toBeInTheDocument()
 
         // Enable config object
-        cy.getTestId('ff-object-switch-config').should('exist')
-        cy.getTestId('ff-object-switch-config').check({ force: true })
+        await expect.element(screen.getByTestId('ff-object-switch-config')).toBeInTheDocument()
+        await forceCheck(screen.getByTestId('ff-object-switch-config'))
 
         // Verify nested level order: y, x within config
-        cy.getTestId('ff-object-config').within(() => {
-          verifyFieldOrder(['y', 'x'], 'config')
-        })
+        await verifyFieldOrder(['y', 'x'], 'config', screen.getByTestId('ff-object-config'))
       })
     })
 
     describe('Bundle validation errors', () => {
-      it('should report error when bundle contains less than 2 fields', () => {
+      it('should report error when bundle contains less than 2 fields', async () => {
         const schema = createSchema('a', 'b', 'c')
 
         const renderRules: RenderRules = {
           bundles: createBundles(['a']), // Only one field
         }
 
-        cy.mount(Form, {
+        await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -255,19 +274,19 @@ describe('Render Rules', () => {
         })
 
         // Fields should render in original order despite error
-        verifyFieldOrder(['a', 'b', 'c'])
+        await verifyFieldOrder(['a', 'b', 'c'])
 
         // TODO: Verify console error message when validation is implemented
       })
 
-      it('should handle circular bundle references without infinite loops', () => {
+      it('should handle circular bundle references without infinite loops', async () => {
         const schema = createSchema('a', 'b', 'c')
 
         const renderRules: RenderRules = {
           bundles: createBundles(['a', 'b'], ['b', 'a']),
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -275,14 +294,14 @@ describe('Render Rules', () => {
         })
 
         // Should render without hanging
-        verifyFieldsExist('a', 'b', 'c')
+        await verifyFieldsExist(screen, 'a', 'b', 'c')
       })
     })
   })
 
   describe('Dependencies', () => {
     describe('Basic dependency functionality', () => {
-      it('should show or hide field based on string value dependency', () => {
+      it('should show or hide field based on string value dependency', async () => {
         const schema = createSchema('a', 'b', 'c')
 
         const renderRules: RenderRules = {
@@ -291,7 +310,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -299,23 +318,24 @@ describe('Render Rules', () => {
         })
 
         // Initially field_b should be hidden (field_a has no value)
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
 
         // Set field_a to 'show'
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('show')
+        await field(screen, 'a').fill('show')
 
         // Now field_b should be visible
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('exist').should('be.visible')
+        await expect.element(field(screen, 'b')).toBeInTheDocument()
+        await expect.element(field(screen, 'b')).toBeVisible()
 
         // Change field_a to something else
-        cy.getTestId(getFieldTestId(getFieldName('a'))).clear()
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('hide')
+        await field(screen, 'a').clear()
+        await field(screen, 'a').fill('hide')
 
         // field_b should be hidden again
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
       })
 
-      it('should support object value dependency with deep equality comparison', () => {
+      it('should support object value dependency with deep equality comparison', async () => {
         const schema: FormSchema = {
           type: 'record',
           fields: [
@@ -337,7 +357,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -345,12 +365,12 @@ describe('Render Rules', () => {
         })
 
         // redis_config should be hidden initially
-        cy.getTestId('ff-redis_config').should('not.be.visible')
+        await expect.element(screen.getByTestId('ff-redis_config')).not.toBeVisible()
 
         // TODO: Test with actual object value setting when form supports it
       })
 
-      it('should support null or undefined value dependencies', () => {
+      it('should support null or undefined value dependencies', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -359,7 +379,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -367,18 +387,19 @@ describe('Render Rules', () => {
         })
 
         // field_b should be visible when field_a is null/undefined
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('exist').should('be.visible')
+        await expect.element(field(screen, 'b')).toBeInTheDocument()
+        await expect.element(field(screen, 'b')).toBeVisible()
 
         // Set field_a to a value
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('value')
+        await field(screen, 'a').fill('value')
 
         // field_b should be hidden
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
       })
     })
 
     describe('Array any-of dependencies', () => {
-      it('should toggle visibility when switching between matching and non-matching values', () => {
+      it('should toggle visibility when switching between matching and non-matching values', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -387,25 +408,25 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, { props: { schema, renderRules } })
+        const screen = await renderComponent(Form, { props: { schema, renderRules } })
 
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
 
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('valueA')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('be.visible')
+        await field(screen, 'a').fill('valueA')
+        await expect.element(field(screen, 'b')).toBeVisible()
 
-        cy.getTestId(getFieldTestId(getFieldName('a'))).clear()
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('other')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await field(screen, 'a').clear()
+        await field(screen, 'a').fill('other')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
 
-        cy.getTestId(getFieldTestId(getFieldName('a'))).clear()
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('valueB')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('be.visible')
+        await field(screen, 'a').clear()
+        await field(screen, 'a').fill('valueB')
+        await expect.element(field(screen, 'b')).toBeVisible()
       })
     })
 
     describe('Exact array value dependencies', () => {
-      it('should show field when dependency exactly equals the specified array', () => {
+      it('should show field when dependency exactly equals the specified array', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -414,7 +435,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -422,10 +443,10 @@ describe('Render Rules', () => {
           },
         })
 
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('be.visible')
+        await expect.element(field(screen, 'b')).toBeVisible()
       })
 
-      it('should hide field when dependency is a partial match of the array', () => {
+      it('should hide field when dependency is a partial match of the array', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -434,7 +455,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -442,10 +463,10 @@ describe('Render Rules', () => {
           },
         })
 
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
       })
 
-      it('should not treat { type: "exact" } as any-of when dependency value is a plain string element', () => {
+      it('should not treat { type: "exact" } as any-of when dependency value is a plain string element', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -454,16 +475,16 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, { props: { schema, renderRules } })
+        const screen = await renderComponent(Form, { props: { schema, renderRules } })
 
         // 'x' is an element of the array but should NOT satisfy an exact-match against ['x', 'y']
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('x')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await field(screen, 'a').fill('x')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
       })
     })
 
     describe('Dependency value cleanup', () => {
-      it('should clear field value when dependency is not satisfied', () => {
+      it('should clear field value when dependency is not satisfied', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -472,9 +493,9 @@ describe('Render Rules', () => {
           },
         }
 
-        const onChangeSpy = cy.spy().as('onChangeSpy')
+        const onChangeSpy = vi.fn()
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -484,31 +505,32 @@ describe('Render Rules', () => {
         })
 
         // Set field_a to 'show' to make field_b visible
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('show')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('exist').should('be.visible')
+        await field(screen, 'a').fill('show')
+        await expect.element(field(screen, 'b')).toBeInTheDocument()
+        await expect.element(field(screen, 'b')).toBeVisible()
 
         // Enter value in field_b
-        cy.getTestId(getFieldTestId(getFieldName('b'))).type('test_value')
+        await field(screen, 'b').fill('test_value')
 
         // Verify onChange was called with field_b value set
-        cy.get('@onChangeSpy').should('have.been.calledWith', Cypress.sinon.match((value: any) => {
+        await expect.poll(() => calledWithMatch(onChangeSpy, (value: any) => {
           return value[getFieldName('b')] === 'test_value'
-        }))
+        })).toBe(true)
 
         // Change field_a to hide field_b
-        cy.getTestId(getFieldTestId(getFieldName('a'))).clear()
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('hide')
+        await field(screen, 'a').clear()
+        await field(screen, 'a').fill('hide')
 
         // field_b should be hidden
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
 
         // Verify that field_b value is cleared from formData
-        cy.get('@onChangeSpy').should('have.been.calledWith', Cypress.sinon.match((value: any) => {
+        await expect.poll(() => calledWithMatch(onChangeSpy, (value: any) => {
           return value[getFieldName('b')] === null
-        }))
+        })).toBe(true)
       })
 
-      it('should restore previous value when dependency is satisfied again', () => {
+      it('should restore previous value when dependency is satisfied again', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -517,7 +539,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -525,24 +547,24 @@ describe('Render Rules', () => {
         })
 
         // Show field_b and enter value
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('show')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).type('test_value')
+        await field(screen, 'a').fill('show')
+        await field(screen, 'b').fill('test_value')
 
         // Hide field_b
-        cy.getTestId(getFieldTestId(getFieldName('a'))).clear()
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('hide')
+        await field(screen, 'a').clear()
+        await field(screen, 'a').fill('hide')
 
         // Show field_b again
-        cy.getTestId(getFieldTestId(getFieldName('a'))).clear()
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('show')
+        await field(screen, 'a').clear()
+        await field(screen, 'a').fill('show')
 
         // field_b should be test_value, value restored
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('have.value', 'test_value')
+        await expect.element(field(screen, 'b')).toHaveValue('test_value')
       })
     })
 
     describe('Nested dependency scenarios', () => {
-      it('should support dependencies within nested objects', () => {
+      it('should support dependencies within nested objects', async () => {
         // Test case 2.3.1: Nested object dependencies
         const schema: FormSchema = {
           type: 'record',
@@ -566,7 +588,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -574,29 +596,32 @@ describe('Render Rules', () => {
         })
 
         // Enable config object
-        cy.getTestId('ff-object-switch-config').should('exist')
-        cy.getTestId('ff-object-switch-config').check({ force: true })
+        await expect.element(screen.getByTestId('ff-object-switch-config')).toBeInTheDocument()
+        await forceCheck(screen.getByTestId('ff-object-switch-config'))
 
         // Initially field_redis should be hidden (field_strategy has no value)
-        cy.getTestId('ff-config.field_strategy').should('exist').should('be.visible')
-        cy.getTestId('ff-config.field_redis').should('not.be.visible')
-        cy.getTestId('ff-config.field_other').should('exist').should('be.visible')
+        await expect.element(screen.getByTestId('ff-config.field_strategy')).toBeInTheDocument()
+        await expect.element(screen.getByTestId('ff-config.field_strategy')).toBeVisible()
+        await expect.element(screen.getByTestId('ff-config.field_redis')).not.toBeVisible()
+        await expect.element(screen.getByTestId('ff-config.field_other')).toBeInTheDocument()
+        await expect.element(screen.getByTestId('ff-config.field_other')).toBeVisible()
 
         // Set field_strategy to 'redis'
-        cy.getTestId('ff-config.field_strategy').type('redis')
+        await screen.getByTestId('ff-config.field_strategy').fill('redis')
 
         // Now field_redis should be visible
-        cy.getTestId('ff-config.field_redis').should('exist').should('be.visible')
+        await expect.element(screen.getByTestId('ff-config.field_redis')).toBeInTheDocument()
+        await expect.element(screen.getByTestId('ff-config.field_redis')).toBeVisible()
 
         // Change field_strategy to something else
-        cy.getTestId('ff-config.field_strategy').clear()
-        cy.getTestId('ff-config.field_strategy').type('local')
+        await screen.getByTestId('ff-config.field_strategy').clear()
+        await screen.getByTestId('ff-config.field_strategy').fill('local')
 
         // field_redis should be hidden again
-        cy.getTestId('ff-config.field_redis').should('not.be.visible')
+        await expect.element(screen.getByTestId('ff-config.field_redis')).not.toBeVisible()
       })
 
-      it('should support chained dependencies', () => {
+      it('should support chained dependencies', async () => {
         const schema = createSchema('a', 'b', 'c')
 
         const renderRules: RenderRules = {
@@ -606,7 +631,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -614,23 +639,26 @@ describe('Render Rules', () => {
         })
 
         // Initially only field_a should be visible
-        cy.getTestId(getFieldTestId(getFieldName('a'))).should('exist').should('be.visible')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
-        cy.getTestId(getFieldTestId(getFieldName('c'))).should('not.be.visible')
+        await expect.element(field(screen, 'a')).toBeInTheDocument()
+        await expect.element(field(screen, 'a')).toBeVisible()
+        await expect.element(field(screen, 'b')).not.toBeVisible()
+        await expect.element(field(screen, 'c')).not.toBeVisible()
 
         // Show field_b
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('show_b')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('exist').should('be.visible')
-        cy.getTestId(getFieldTestId(getFieldName('c'))).should('not.be.visible')
+        await field(screen, 'a').fill('show_b')
+        await expect.element(field(screen, 'b')).toBeInTheDocument()
+        await expect.element(field(screen, 'b')).toBeVisible()
+        await expect.element(field(screen, 'c')).not.toBeVisible()
 
         // Show field_c
-        cy.getTestId(getFieldTestId(getFieldName('b'))).type('show_c')
-        cy.getTestId(getFieldTestId(getFieldName('c'))).should('exist').should('be.visible')
+        await field(screen, 'b').fill('show_c')
+        await expect.element(field(screen, 'c')).toBeInTheDocument()
+        await expect.element(field(screen, 'c')).toBeVisible()
       })
     })
 
     describe('Dependencies combined with bundles', () => {
-      it('should apply both bundles and dependencies together', () => {
+      it('should apply both bundles and dependencies together', async () => {
         const schema = createSchema('a', 'b', 'c', 'd')
 
         const renderRules: RenderRules = {
@@ -640,42 +668,36 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
           },
         })
+        const body = page.elementLocator(document.body)
 
         // Verify bundle order: b, a, d (c is hidden)
-        cy.get(`[data-testid^="${getFieldTestId(getFieldName())}"]`).then(($fields) => {
-          const visibleFields = filterVisibleElements($fields.toArray())
-          const order = visibleFields.map(el => el.getAttribute('data-testid'))
-          expect(order).to.deep.equal([
-            getFieldTestId(getFieldName('b')),
-            getFieldTestId(getFieldName('a')),
-            getFieldTestId(getFieldName('d')),
-          ])
-        })
+        await expect.poll(() => visibleFieldOrder(body, getFieldTestId(getFieldName()))).toEqual([
+          getFieldTestId(getFieldName('b')),
+          getFieldTestId(getFieldName('a')),
+          getFieldTestId(getFieldName('d')),
+        ])
 
         // Show field_c by setting field_a
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('value1')
-        cy.getTestId(getFieldTestId(getFieldName('c'))).should('exist').should('be.visible')
+        await field(screen, 'a').fill('value1')
+        await expect.element(field(screen, 'c')).toBeInTheDocument()
+        await expect.element(field(screen, 'c')).toBeVisible()
 
         // Verify order with c visible: b, a, c, d
-        cy.get(`[data-testid^="${getFieldTestId(getFieldName())}"]`).then(($fields) => {
-          const visibleFields = filterVisibleElements($fields.toArray())
-          const order = visibleFields.map(el => el.getAttribute('data-testid'))
-          expect(order).to.deep.equal([
-            getFieldTestId(getFieldName('b')),
-            getFieldTestId(getFieldName('a')),
-            getFieldTestId(getFieldName('c')),
-            getFieldTestId(getFieldName('d')),
-          ])
-        })
+        await expect.poll(() => visibleFieldOrder(body, getFieldTestId(getFieldName()))).toEqual([
+          getFieldTestId(getFieldName('b')),
+          getFieldTestId(getFieldName('a')),
+          getFieldTestId(getFieldName('c')),
+          getFieldTestId(getFieldName('d')),
+        ])
       })
 
-      it('should not affect bundle ordering when fields are hidden by dependencies', () => {
+      it('should not affect bundle ordering when fields are hidden by dependencies', async () => {
         const schema = createSchema('a', 'b', 'c', 'd')
 
         const renderRules: RenderRules = {
@@ -685,7 +707,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -693,19 +715,20 @@ describe('Render Rules', () => {
         })
 
         // field_b is hidden, verify order: a, c, d
-        verifyFieldOrder(['a', 'c', 'd'])
+        await verifyFieldOrder(['a', 'c', 'd'])
 
         // Show field_b
-        cy.getTestId(getFieldTestId(getFieldName('d'))).type('show')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('exist').should('be.visible')
+        await field(screen, 'd').fill('show')
+        await expect.element(field(screen, 'b')).toBeInTheDocument()
+        await expect.element(field(screen, 'b')).toBeVisible()
 
         // Verify order: a, b, c, d
-        verifyFieldOrder(['a', 'b', 'c', 'd'])
+        await verifyFieldOrder(['a', 'b', 'c', 'd'])
       })
     })
 
     describe('Dependency validation errors', () => {
-      it('should detect and report circular dependencies', () => {
+      it('should detect and report circular dependencies', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -715,7 +738,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -723,12 +746,12 @@ describe('Render Rules', () => {
         })
 
         // Should render despite circular dependency
-        verifyFieldsExist('a', 'b')
+        await verifyFieldsExist(screen, 'a', 'b')
 
         // TODO: Verify console error message when validation is implemented
       })
 
-      it('should detect and report self-dependencies', () => {
+      it('should detect and report self-dependencies', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -737,7 +760,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -745,7 +768,7 @@ describe('Render Rules', () => {
         })
 
         // Should render despite self-dependency
-        verifyFieldsExist('a', 'b')
+        await verifyFieldsExist(screen, 'a', 'b')
 
         // TODO: Verify console error message when validation is implemented
       })
@@ -759,7 +782,7 @@ describe('Render Rules', () => {
     // `hiddenPaths` (`config.entries.kid:N.secret`) would no longer match the
     // deserialized tree (`config.entries.primary.secret`) and the hidden field
     // would leak into the emitted payload.
-    it('resets a hidden field inside a map value, keyed by its real name', () => {
+    it('resets a hidden field inside a map value, keyed by its real name', async () => {
       const schema: FormSchema = {
         type: 'record',
         fields: [
@@ -793,9 +816,9 @@ describe('Render Rules', () => {
         },
       }
 
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+      const onChangeSpy = vi.fn()
 
-      cy.mount(Form, {
+      await renderComponent(Form, {
         props: {
           schema,
           renderRules,
@@ -807,17 +830,17 @@ describe('Render Rules', () => {
       // secret is hidden (strategy !== 'redis') → must be null in the output,
       // and the entry must be keyed by 'primary' (proving deserialize ran and
       // kid-space matching worked).
-      cy.get('@onChangeSpy').should('have.been.calledWith', Cypress.sinon.match((value: any) => {
+      await expect.poll(() => calledWithMatch(onChangeSpy, (value: any) => {
         const entry = value?.config?.entries?.primary
         return !!entry && entry.strategy === 'local' && entry.secret === null
-      }))
+      })).toBe(true)
     })
 
     // Companion to the test above with the dependency SATISFIED: the map-nested
     // field must stay visible and keep its value. This is the case that only
     // works when the dependency's actual value is read with a kid-keyed path
     // that matches `innerData` — i.e. pruning happens before `deserialize`.
-    it('keeps a shown field inside a map value, keyed by its real name', () => {
+    it('keeps a shown field inside a map value, keyed by its real name', async () => {
       const schema: FormSchema = {
         type: 'record',
         fields: [
@@ -850,9 +873,9 @@ describe('Render Rules', () => {
         },
       }
 
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+      const onChangeSpy = vi.fn()
 
-      cy.mount(Form, {
+      await renderComponent(Form, {
         props: {
           schema,
           renderRules,
@@ -862,10 +885,10 @@ describe('Render Rules', () => {
         },
       })
 
-      cy.get('@onChangeSpy').should('have.been.calledWith', Cypress.sinon.match((value: any) => {
+      await expect.poll(() => calledWithMatch(onChangeSpy, (value: any) => {
         const entry = value?.config?.entries?.primary
         return !!entry && entry.strategy === 'redis' && entry.secret === 'keep'
-      }))
+      })).toBe(true)
     })
   })
 
@@ -874,7 +897,7 @@ describe('Render Rules', () => {
     // form, so render-rule dependencies must never hide or reset them — even
     // when a non-omitted sibling under the same condition IS hidden. Locks the
     // omittedRegistry branch introduced when visibility became purely derived.
-    it('never hides/resets an omitted field, while a non-omitted sibling still resets', () => {
+    it('never hides/resets an omitted field, while a non-omitted sibling still resets', async () => {
       const schema: FormSchema = {
         type: 'record',
         fields: [
@@ -899,9 +922,9 @@ describe('Render Rules', () => {
         },
       }
 
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+      const onChangeSpy = vi.fn()
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema,
           renderRules,
@@ -916,13 +939,13 @@ describe('Render Rules', () => {
 
       // Interact so an emit happens with the omit registration already in place
       // (avoids depending on initial-emit vs. child-mount ordering).
-      cy.getTestId('ff-config.strategy').type('x')
+      await userEvent.type(screen.getByTestId('ff-config.strategy'), 'x')
 
-      cy.get('@onChangeSpy').should('have.been.calledWith', Cypress.sinon.match((value: any) => {
+      await expect.poll(() => calledWithMatch(onChangeSpy, (value: any) => {
         const config = value?.config
         // redis omitted → preserved; other not omitted, dependency unmet → reset to null
         return !!config && config.redis === 'keep-me' && config.other === null
-      }))
+      })).toBe(true)
     })
 
     // Regression test for `ConfigForm.vue`'s default-visible/advanced split:
@@ -931,7 +954,7 @@ describe('Render Rules', () => {
     // means "not rendered by THIS instance", not "host-managed / exempt from
     // all rules" — a field must stay governed by its dependency rule as long
     // as at least one sibling actually renders it.
-    it('keeps a field subject to its dependency rule when a sibling ObjectField at the same path omits it', () => {
+    it('keeps a field subject to its dependency rule when a sibling ObjectField at the same path omits it', async () => {
       const schema: FormSchema = {
         type: 'record',
         fields: [
@@ -954,9 +977,9 @@ describe('Render Rules', () => {
         },
       }
 
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+      const onChangeSpy = vi.fn()
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema,
           renderRules,
@@ -971,23 +994,23 @@ describe('Render Rules', () => {
         },
       })
 
-      cy.getTestId('ff-config.strategy').type('x')
+      await userEvent.type(screen.getByTestId('ff-config.strategy'), 'x')
 
-      cy.get('@onChangeSpy').should('have.been.calledWith', Cypress.sinon.match((value: any) => {
+      await expect.poll(() => calledWithMatch(onChangeSpy, (value: any) => {
         const config = value?.config
         // redis is rendered by the second ObjectField (not omitted there), so
         // its dependency rule still applies and it gets reset to null.
         return !!config && config.redis === null && config.other === 'kept'
-      }))
+      })).toBe(true)
     })
   })
 
   describe('Reactivity', () => {
     describe('Props change reactivity', () => {
-      it('should react to renderRules prop changes at runtime', () => {
+      it('should react to renderRules prop changes at runtime', async () => {
         const schema = createSchema('a', 'b', 'c', 'd')
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules: { bundles: [] },
@@ -995,28 +1018,27 @@ describe('Render Rules', () => {
         })
 
         // Initially no bundles, original order
-        verifyFieldOrder(['a', 'b', 'c', 'd'])
+        await verifyFieldOrder(['a', 'b', 'c', 'd'])
 
-        // Update renderRules with bundles
-        cy.then(() => {
-          cy.mount(Form, {
-            props: {
-              schema,
-              renderRules: {
-                bundles: createBundles(['d', 'c']),
-              },
+        // Update renderRules with bundles (remount, as the Cypress spec did)
+        await screen.unmount()
+        await renderComponent(Form, {
+          props: {
+            schema,
+            renderRules: {
+              bundles: createBundles(['d', 'c']),
             },
-          })
+          },
         })
 
         // Verify new order
-        verifyFieldOrder(['a', 'b', 'd', 'c'])
+        await verifyFieldOrder(['a', 'b', 'd', 'c'])
       })
 
-      it('should restore default behavior when renderRules is removed', () => {
+      it('should restore default behavior when renderRules is removed', async () => {
         const schema = createSchema('a', 'b', 'c', 'd')
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules: {
@@ -1026,25 +1048,24 @@ describe('Render Rules', () => {
         })
 
         // Verify bundled order
-        verifyFieldOrder(['a', 'b', 'd', 'c'])
+        await verifyFieldOrder(['a', 'b', 'd', 'c'])
 
-        // Remove renderRules
-        cy.then(() => {
-          cy.mount(Form, {
-            props: {
-              schema,
-              renderRules: undefined,
-            },
-          })
+        // Remove renderRules (remount, as the Cypress spec did)
+        await screen.unmount()
+        await renderComponent(Form, {
+          props: {
+            schema,
+            renderRules: undefined,
+          },
         })
 
         // Verify original order restored
-        verifyFieldOrder(['a', 'b', 'c', 'd'])
+        await verifyFieldOrder(['a', 'b', 'c', 'd'])
       })
     })
 
     describe('Data change reactivity', () => {
-      it('should update dependent fields immediately when dependency field value changes', () => {
+      it('should update dependent fields immediately when dependency field value changes', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -1053,7 +1074,7 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
@@ -1061,17 +1082,18 @@ describe('Render Rules', () => {
         })
 
         // field_b should be hidden
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
 
         // Type 'show' character by character and verify real-time updates
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('s')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await userEvent.type(field(screen, 'a'), 's')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
 
-        cy.getTestId(getFieldTestId(getFieldName('a'))).type('how')
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('exist').should('be.visible')
+        await userEvent.type(field(screen, 'a'), 'how')
+        await expect.element(field(screen, 'b')).toBeInTheDocument()
+        await expect.element(field(screen, 'b')).toBeVisible()
       })
 
-      it('should reevaluate dependencies when data prop is updated externally', () => {
+      it('should reevaluate dependencies when data prop is updated externally', async () => {
         const schema = createSchema('a', 'b')
 
         const renderRules: RenderRules = {
@@ -1080,28 +1102,25 @@ describe('Render Rules', () => {
           },
         }
 
-        cy.mount(Form, {
+        const screen = await renderComponent(Form, {
           props: {
             schema,
             renderRules,
             data: {},
           },
-        }).then(({ wrapper }) => {
-          cy.wrap(wrapper).as('wrapper')
         })
 
         // field_b should be hidden
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('not.be.visible')
+        await expect.element(field(screen, 'b')).not.toBeVisible()
 
         // Update data prop externally
-        cy.get('@wrapper').then((wrapper: any) => {
-          wrapper.setProps({
-            data: { [getFieldName('a')]: 'show' },
-          })
+        await screen.rerender({
+          data: { [getFieldName('a')]: 'show' },
         })
 
         // field_b should now be visible
-        cy.getTestId(getFieldTestId(getFieldName('b'))).should('exist').should('be.visible')
+        await expect.element(field(screen, 'b')).toBeInTheDocument()
+        await expect.element(field(screen, 'b')).toBeVisible()
       })
     })
   })

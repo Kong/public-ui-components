@@ -1,4 +1,6 @@
+import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
+import { renderComponent } from '@test-utils/browser'
 import Form from './Form.vue'
 import Field from './Field.vue'
 import RevealTabs from './RevealTabs.vue'
@@ -30,10 +32,10 @@ const IssuerPicker = defineComponent({
 
 type FormApi = { reveal: (path: string) => Promise<RevealResult | null> }
 
-function mountTabs(withModel: boolean) {
+async function renderTabs(withModel: boolean) {
   const active = ref('#general')
   let form: FormApi
-  cy.mount(() => h(Form, { ref: (instance: unknown) => (form = instance as FormApi), schema, data: { host: 'a', issuer: 'b', scopes: 'c' } }, {
+  const screen = await renderComponent(() => h(Form, { ref: (instance: unknown) => (form = instance as FormApi), schema, data: { host: 'a', issuer: 'b', scopes: 'c' } }, {
     default: () => [
       h(RevealTabs, withModel
         ? { tabs: TABS, modelValue: active.value, 'onUpdate:modelValue': (value: string | undefined) => (active.value = value ?? '') }
@@ -43,34 +45,34 @@ function mountTabs(withModel: boolean) {
       }),
     ],
   }))
-  return { active, form: () => form }
+  return { screen, active, form: () => form }
 }
 
 describe('RevealTabs', () => {
   for (const withModel of [true, false]) {
     describe(withModel ? 'with v-model' : 'without v-model', () => {
-      it('switches to the tab of a field written in its slot', () => {
-        const { form } = mountTabs(withModel)
-        cy.getTestId('ff-host').should('be.visible')
+      it('switches to the tab of a field written in its slot', async () => {
+        const { screen, form } = await renderTabs(withModel)
+        await expect.element(screen.getByTestId('ff-host')).toBeVisible()
 
-        cy.then(() => form().reveal('scopes')).should('deep.equal', { path: 'scopes', exact: true })
-        cy.getTestId('ff-scopes').should('have.focus')
+        expect(await form().reveal('scopes')).toEqual({ path: 'scopes', exact: true })
+        await expect.element(screen.getByTestId('ff-scopes')).toHaveFocus()
       })
 
-      it('switches back to a tab the user left', () => {
-        const { active, form } = mountTabs(withModel)
-        cy.getTestId('issuer-picker').should('be.visible')
+      it('switches back to a tab the user left', async () => {
+        const { screen, active, form } = await renderTabs(withModel)
+        await expect.element(screen.getByTestId('issuer-picker')).toBeVisible()
 
-        cy.getTestId('auth-tab').find('.tab-link').click()
-        cy.getTestId('issuer-picker').should('not.exist')
+        await screen.getByTestId('auth-tab').getByCss('.tab-link').click()
+        await expect.element(screen.getByTestId('issuer-picker')).not.toBeInTheDocument()
         if (withModel) {
-          cy.then(() => active.value).should('equal', '#auth')
+          await expect.poll(() => active.value).toBe('#auth')
         }
 
-        cy.then(() => form().reveal('issuer')).should('deep.equal', { path: 'issuer', exact: true })
-        cy.getTestId('issuer-picker').should('have.focus')
+        expect(await form().reveal('issuer')).toEqual({ path: 'issuer', exact: true })
+        await expect.element(screen.getByTestId('issuer-picker')).toHaveFocus()
         if (withModel) {
-          cy.then(() => active.value).should('equal', '#general')
+          await expect.poll(() => active.value).toBe('#general')
         }
       })
     })

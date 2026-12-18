@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
 import { assertFormRendering } from './test-utils'
 import { buildMockingSchema } from './free-form-mocking'
 import Form from './Form.vue'
@@ -5,19 +7,19 @@ import type { FormSchema } from '../form-schema'
 import StringField from './StringField.vue'
 import FieldRenderer from './FieldRenderer.vue'
 import { FIELD_RENDERERS } from '../composables'
-import { ref, h } from 'vue'
+import { nextTick, ref, h } from 'vue'
 
 describe('Free Form', () => {
-  it('Auto render', () => {
+  it('Auto render', async () => {
     const schema = buildMockingSchema()
 
-    cy.mount(() => h('div', { style: 'padding: 20px' }, h(Form, { schema })))
+    await renderComponent(() => h('div', { style: 'padding: 20px' }, h(Form, { schema })))
 
-    assertFormRendering(schema)
+    await assertFormRendering(schema)
   })
 
   describe('Rendering overrides', () => {
-    it('should override a field by named slot', () => {
+    it('should override a field by named slot', async () => {
       const schema: FormSchema = {
         type: 'record',
         fields: [
@@ -29,7 +31,7 @@ describe('Free Form', () => {
         ],
       }
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema,
         },
@@ -38,11 +40,11 @@ describe('Free Form', () => {
         },
       })
 
-      cy.getTestId('ff-field-custom_field').should('not.exist')
-      cy.getTestId('my-custom-field').should('exist')
+      await expect.element(screen.getByTestId('ff-field-custom_field')).not.toBeInTheDocument()
+      await expect.element(screen.getByTestId('my-custom-field')).toBeInTheDocument()
     })
 
-    it('should override a field by field name in default slot', () => {
+    it('should override a field by field name in default slot', async () => {
       const schema: FormSchema = {
         type: 'record',
         fields: [
@@ -54,7 +56,7 @@ describe('Free Form', () => {
         ],
       }
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema,
         },
@@ -68,12 +70,11 @@ describe('Free Form', () => {
         },
       })
 
-      cy.getTestId('ff-label-custom_field')
-        .should('exist')
-        .should('contain', 'My Field')
+      await expect.element(screen.getByTestId('ff-label-custom_field')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('ff-label-custom_field')).toHaveTextContent('My Field')
     })
 
-    it('should override fields by matching', () => {
+    it('should override fields by matching', async () => {
       const schema: FormSchema = {
         type: 'record',
         fields: [
@@ -95,7 +96,7 @@ describe('Free Form', () => {
         ],
       }
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema,
         },
@@ -120,9 +121,9 @@ describe('Free Form', () => {
         },
       })
 
-      cy.get('textarea[data-testid="ff-a_by_lua"]').should('exist')
-      cy.get('textarea[data-testid="ff-b_by_lua"]').should('exist')
-      cy.get('input[data-testid="ff-c"]').should('exist')
+      await expect.element(screen.getByCss('textarea[data-testid="ff-a_by_lua"]')).toBeInTheDocument()
+      await expect.element(screen.getByCss('textarea[data-testid="ff-b_by_lua"]')).toBeInTheDocument()
+      await expect.element(screen.getByCss('input[data-testid="ff-c"]')).toBeInTheDocument()
     })
   })
 
@@ -141,63 +142,59 @@ describe('Free Form', () => {
       }
     }
 
-    it('should call onChange with default value when initialized', () => {
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+    it('should call onChange with default value when initialized', async () => {
+      const onChangeSpy = vi.fn()
 
-      cy.mount(Form, {
+      await renderComponent(Form, {
         props: {
           schema: getSchema('Default Name'),
           onChange: onChangeSpy,
         },
       })
-      cy.get('@onChangeSpy')
-        .should('have.been.calledOnce')
-        .should('have.been.calledWith', { name: 'Default Name' })
+      await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+      expect(onChangeSpy).toHaveBeenCalledWith({ name: 'Default Name' })
     })
 
-    it('should call onChange with initial value when initialized', () => {
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+    it('should call onChange with initial value when initialized', async () => {
+      const onChangeSpy = vi.fn()
       const initialData = { name: 'Initial Name' }
 
-      cy.mount(Form, {
+      await renderComponent(Form, {
         props: {
           schema: getSchema(),
           onChange: onChangeSpy,
           data: initialData,
         },
       })
-      cy.get('@onChangeSpy')
-        .should('have.been.calledOnce')
-        .should('have.been.calledWith', initialData)
+      await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+      expect(onChangeSpy).toHaveBeenCalledWith(initialData)
     })
 
-    it('should call onChange when data changes', () => {
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+    it('should call onChange when data changes', async () => {
+      const onChangeSpy = vi.fn()
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema: getSchema(),
           onChange: onChangeSpy,
         },
       })
 
-      cy.get('@onChangeSpy')
-        .should('have.been.calledOnce')
-        .should('have.been.calledWith', { name: null })
+      await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+      expect(onChangeSpy).toHaveBeenCalledWith({ name: null })
 
-      cy.getTestId('ff-name').type('n')
-      cy.get('@onChangeSpy')
-        .should('have.been.calledTwice')
-        .should('have.been.calledWith', { name: 'n' })
+      await screen.getByTestId('ff-name').fill('n')
+      await expect.poll(() => onChangeSpy).toHaveBeenCalledTimes(2)
+      expect(onChangeSpy).toHaveBeenCalledWith({ name: 'n' })
     })
 
-    it('should update form when data prop changes', () => {
-      const onChangeSpy = cy.spy().as('onChangeSpy')
+    it('should update form when data prop changes', async () => {
+      const onChangeSpy = vi.fn()
 
       const data = ref({ name: 'Initial Name' })
       const newData = { name: 'New Name' }
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema: getSchema(),
           data,
@@ -205,43 +202,39 @@ describe('Free Form', () => {
         },
       })
 
-      cy.getTestId('ff-name').should('have.value', 'Initial Name')
-      cy.get('@onChangeSpy')
-        .should('have.been.calledOnce')
-        .should('have.been.calledWith', data.value)
+      await expect.element(screen.getByTestId('ff-name')).toHaveValue('Initial Name')
+      await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+      expect(onChangeSpy).toHaveBeenCalledWith(data.value)
 
-      // eslint-disable-next-line cypress/no-unnecessary-waiting
-      cy.wait(0).then(() => { // wait for next tick
-        data.value = newData
-        cy.getTestId('ff-name').should('have.value', 'New Name')
-        cy.get('@onChangeSpy')
-          .should('have.been.calledTwice')
-          .should('have.been.calledWith', newData)
-      })
+      await nextTick() // wait for next tick
+      data.value = newData
+      await expect.element(screen.getByTestId('ff-name')).toHaveValue('New Name')
+      await expect.poll(() => onChangeSpy).toHaveBeenCalledTimes(2)
+      expect(onChangeSpy).toHaveBeenCalledWith(newData)
     })
 
-    it('should call `prepareFormData` on initial data', () => {
-      const prepareFormData = cy.spy(() => {
+    it('should call `prepareFormData` on initial data', async () => {
+      const prepareFormData = vi.fn(() => {
         return {
           name: 'New Name from prepareFormData',
         }
-      }).as('prepareFormDataSpy')
+      })
 
-      cy.mount(Form, {
+      const screen = await renderComponent(Form, {
         props: {
           schema: getSchema(),
           config: { prepareFormData },
         },
       })
 
-      cy.getTestId('ff-name').should('have.value', 'New Name from prepareFormData')
-      cy.get('@prepareFormDataSpy').should('have.been.calledOnce')
+      await expect.element(screen.getByTestId('ff-name')).toHaveValue('New Name from prepareFormData')
+      await expect.poll(() => prepareFormData).toHaveBeenCalledOnce()
     })
 
-    it('should call `hasValue` on initial changes', () => {
-      const hasValue = cy.spy(() => false).as('hasValueSpy')
+    it('should call `hasValue` on initial changes', async () => {
+      const hasValue = vi.fn(() => false)
 
-      cy.mount(Form, {
+      await renderComponent(Form, {
         props: {
           schema: getSchema(),
           data: { name: 'Some Name' },
@@ -249,14 +242,15 @@ describe('Free Form', () => {
         },
       })
 
-      cy.get('@hasValueSpy')
-        .should('have.been.calledOnce')
-        .should('have.been.calledWith', { name: 'Some Name' })
+      await expect.poll(() => hasValue).toHaveBeenCalledOnce()
+      expect(hasValue).toHaveBeenCalledWith({ name: 'Some Name' })
     })
 
     describe('MapField', () => {
-      it('should initialize with null value', () => {
-        cy.mount(Form, {
+      it('should initialize with null value', async () => {
+        const onChangeSpy = vi.fn()
+
+        await renderComponent(Form, {
           props: {
             schema: {
               type: 'record',
@@ -264,17 +258,18 @@ describe('Free Form', () => {
                 kv: { type: 'map', keys: { type: 'string' }, values: { type: 'string' } },
               }],
             } as FormSchema,
-            onChange: cy.spy().as('onChangeSpy'),
+            onChange: onChangeSpy,
           },
         })
 
-        cy.get('@onChangeSpy')
-          .should('have.been.calledOnce')
-          .should('have.been.calledWith', { kv: null })
+        await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+        expect(onChangeSpy).toHaveBeenCalledWith({ kv: null })
       })
 
-      it('should initialize with {} when required is true', () => {
-        cy.mount(Form, {
+      it('should initialize with {} when required is true', async () => {
+        const onChangeSpy = vi.fn()
+
+        await renderComponent(Form, {
           props: {
             schema: {
               type: 'record',
@@ -282,17 +277,18 @@ describe('Free Form', () => {
                 kv: { type: 'map', keys: { type: 'string' }, values: { type: 'string' }, required: true },
               }],
             } as FormSchema,
-            onChange: cy.spy().as('onChangeSpy'),
+            onChange: onChangeSpy,
           },
         })
 
-        cy.get('@onChangeSpy')
-          .should('have.been.calledOnce')
-          .should('have.been.calledWith', { kv: {} })
+        await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+        expect(onChangeSpy).toHaveBeenCalledWith({ kv: {} })
       })
 
-      it('should initialize with default value', () => {
-        cy.mount(Form, {
+      it('should initialize with default value', async () => {
+        const onChangeSpy = vi.fn()
+
+        await renderComponent(Form, {
           props: {
             schema: {
               type: 'record',
@@ -300,17 +296,18 @@ describe('Free Form', () => {
                 kv: { type: 'map', keys: { type: 'string' }, values: { type: 'string' }, default: { key1: 'value1' } },
               }],
             } as FormSchema,
-            onChange: cy.spy().as('onChangeSpy'),
+            onChange: onChangeSpy,
           },
         })
 
-        cy.get('@onChangeSpy')
-          .should('have.been.calledOnce')
-          .should('have.been.calledWith', { kv: { key1: 'value1' } })
+        await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+        expect(onChangeSpy).toHaveBeenCalledWith({ kv: { key1: 'value1' } })
       })
 
-      it('should initialize with {} when default value is {}', () => {
-        cy.mount(Form, {
+      it('should initialize with {} when default value is {}', async () => {
+        const onChangeSpy = vi.fn()
+
+        await renderComponent(Form, {
           props: {
             schema: {
               type: 'record',
@@ -318,13 +315,12 @@ describe('Free Form', () => {
                 kv: { type: 'map', keys: { type: 'string' }, values: { type: 'string' }, default: {} },
               }],
             } as FormSchema,
-            onChange: cy.spy().as('onChangeSpy'),
+            onChange: onChangeSpy,
           },
         })
 
-        cy.get('@onChangeSpy')
-          .should('have.been.calledOnce')
-          .should('have.been.calledWith', { kv: {} })
+        await expect.poll(() => onChangeSpy).toHaveBeenCalledOnce()
+        expect(onChangeSpy).toHaveBeenCalledWith({ kv: {} })
       })
     })
 
