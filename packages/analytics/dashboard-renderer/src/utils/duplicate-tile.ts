@@ -1,5 +1,6 @@
 import type { GridTile } from '../types'
 import type {
+  MarkdownTileDefinition,
   TileConfig,
   TileDefinition,
   TileLayout,
@@ -7,6 +8,7 @@ import type {
 
 /**
  * Creates a tile copy with a new id, origin position, and preserved size. Slottable tiles get a new id (slot name).
+ * Markdown tiles keep their content.
  * Legacy Chart tiles get copied chart metadata, with titles prefixed when supported.
  *
  * @param tile The existing dashboard grid tile to duplicate.
@@ -25,6 +27,15 @@ export const duplicateChartTile = (tile: GridTile<TileDefinition>): TileConfig =
     return {
       id: crypto.randomUUID(),
       type: 'slottable',
+      layout,
+    }
+  }
+
+  if (tile.type === 'markdown') {
+    return {
+      id: crypto.randomUUID(),
+      type: 'markdown',
+      definition: { ...(tile.meta as unknown as MarkdownTileDefinition) },
       layout,
     }
   }
