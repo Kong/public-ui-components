@@ -691,6 +691,29 @@ interface TileConfig {
 }
 ```
 
+#### Markdown tiles
+
+A `markdown` tile shows text instead of a chart:
+
+```typescript
+{
+  id: 'notes',
+  type: 'markdown',
+  definition: {
+    content: '## About this dashboard\n\nNotes, links and lists.',
+  },
+  layout: {
+    position: { col: 0, row: 0 },
+    size: { cols: 6, rows: 2 },
+  },
+}
+```
+
+- `content` is limited to `MARKDOWN_TILE_MAX_LENGTH` (10,000) characters, exported from `@kong-ui-public/analytics-utilities`.
+- It runs no query, so it isn't counted for the `tiles-loaded` event, and it can't be part of a tile group.
+- In edit mode it has an edit button, which emits `edit-tile` with the tile (`type: 'markdown'`, `meta` holding the definition), and a menu with Duplicate and Delete. Editing the content is up to the host app.
+- `@kong/markdown` is only loaded when a dashboard has a markdown tile.
+
 ### Tile Definition
 Configuration for the renderer and query within a tile.
 
