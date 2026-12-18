@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.20.19](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.20.18...%40kong-ui-public%2Fentities-vaults%404.20.19) (2026-12-18)
+
+### Bug Fixes
+
+* **entities-vaults:** keep shared config stores on vault deletion [KM-3966] ([#4221](https://github.com/Kong/public-ui-components/issues/4221)) ([9e60b37](https://github.com/Kong/public-ui-components/commit/9e60b37ceccbb83c8b62f082c9890bb9c4689e71))
+
+
 ## [4.20.18](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.20.17...%40kong-ui-public%2Fentities-vaults%404.20.18) (2026-12-17)
 
 ### Bug Fixes
