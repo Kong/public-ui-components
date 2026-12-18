@@ -11,6 +11,7 @@
     "src/components/free-form/core/components/test-utils.ts",
     "src/components/free-form/core/filler/**",
     "src/components/free-form/plugins/datakit/test-utils/**",
+    "src/components/free-form/plugins/openid-connect/test-utils/**",
     "sandbox",
     "dist"
   ]
