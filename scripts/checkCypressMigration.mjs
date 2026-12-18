@@ -13,6 +13,9 @@
  *   - assertion count: `.should('...')` / `.and('...')` / `expect(` against `expect(` / `expect.element(` /
  *     `expect.poll(` (warning when it drops: explain it in the PR, or restore the assertions)
  *
+ * A `*.cy.ts` whose whole directory is gone at HEAD was removed with the code it tested, not
+ * migrated: it is listed, but not checked.
+ *
  * Usage: node scripts/checkCypressMigration.mjs [--base <ref>]   (default base: origin/main)
  * Exits with 1 when there's an error.
  */
@@ -54,6 +57,7 @@ const vitestAssertions = (source) => countMatches(source, /\bexpect(?:\.element|
 let errors = 0
 let warnings = 0
 const rows = []
+const removed = []
 
 // `<stem>.browser.spec.ts`, or its parts `<stem>.<part>.browser.spec.ts`, next to `<stem>.cy.ts`
 const migratedSpecs = (cyPath) => {
@@ -68,7 +72,15 @@ const migratedSpecs = (cyPath) => {
     .map((name) => join(dir, name))
 }
 
+// No file left in the spec's directory at HEAD
+const isDirectoryRemoved = (cyPath) => !git('ls-tree', '--name-only', 'HEAD', '--', `${dirname(cyPath)}/`).trim()
+
 for (const cyPath of deletedCy) {
+  if (isDirectoryRemoved(cyPath)) {
+    removed.push(cyPath)
+    continue
+  }
+
   const specPaths = migratedSpecs(cyPath)
   const specPath = specPaths.length > 1
     ? join(dirname(cyPath), `${basename(cyPath, '.cy.ts')}.*.browser.spec.ts`)
@@ -119,5 +131,9 @@ for (const row of rows) {
   }
 }
 
-console.log(`\n${rows.length} migrated spec(s), ${errors} error(s), ${warnings} warning(s) (base ${base} @ ${mergeBase.slice(0, 9)})`)
+for (const cyPath of removed) {
+  console.log(`- ${cyPath}  removed with its directory, not migrated`)
+}
+
+console.log(`\n${rows.length} migrated spec(s), ${removed.length} removed, ${errors} error(s), ${warnings} warning(s) (base ${base} @ ${mergeBase.slice(0, 9)})`)
 process.exit(errors ? 1 : 0)
