@@ -16,6 +16,16 @@ export default defineConfig({
     supportFile: 'cypress/support/index.ts',
     specPattern: '**/src/**/*.cy.ts',
     excludeSpecPattern: '**/__template__/**/*.cy.ts',
+    setupNodeEvents(on) {
+      on('before:browser:launch', (browser, launchOptions) => {
+        // Headless Chrome 159+ no longer falls back to software WebGL, which maplibre needs
+        if (browser.family === 'chromium') {
+          launchOptions.args.push('--use-angle=swiftshader')
+        }
+
+        return launchOptions
+      })
+    },
   },
   includeShadowDom: true,
   fixturesFolder: 'cypress/fixtures',
