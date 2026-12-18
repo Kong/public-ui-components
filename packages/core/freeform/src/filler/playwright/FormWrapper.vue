@@ -4,12 +4,16 @@ import type { FormSchema } from '../../form-schema'
 
 defineProps<{
   schema: FormSchema
+  data?: Record<string, any>
 }>()
 </script>
 
 <template>
   <div class="form-wrapper">
-    <Form :schema="schema" />
+    <Form
+      :data="data"
+      :schema="schema"
+    />
   </div>
 </template>
 

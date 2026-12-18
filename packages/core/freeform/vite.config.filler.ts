@@ -8,7 +8,6 @@ export default defineConfig({
     emptyOutDir: false,
     lib: {
       entry: {
-        'cypress/index': resolve(dirname(fileURLToPath(import.meta.url)), './src/filler/cypress/index.ts'),
         'playwright/index': resolve(dirname(fileURLToPath(import.meta.url)), './src/filler/playwright/index.ts'),
       },
       formats: ['es'],
@@ -16,7 +15,6 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [
-        'cypress',
         '@playwright/test',
         'lodash-es',
       ],

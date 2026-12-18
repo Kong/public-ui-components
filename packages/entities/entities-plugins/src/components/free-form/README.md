@@ -212,16 +212,15 @@ Plugins can override how specific fields render using `FieldRenderer` (the compo
 
 ## Testing Infrastructure
 
-The filler test utilities (auto-fill for Cypress/Playwright) live in `@kong-ui-public/freeform` and are
-re-exported from `@kong-ui-public/entities-plugins/filler/cypress` and `/filler/playwright` for backward
-compatibility:
+The filler test utilities (auto-fill for Playwright) live in `@kong-ui-public/freeform` and are
+re-exported from `@kong-ui-public/entities-plugins/filler/playwright` for backward compatibility:
 
 ```typescript
-import { createFiller } from '@kong-ui-public/entities-plugins/filler/cypress'
+import { createFiller } from '@kong-ui-public/entities-plugins/filler/playwright'
 
-const filler = createFiller(schema)
-filler.fill({ config: { host: 'localhost', port: 6379 } })
-filler.fillField('config.host', 'example.com')
+const filler = createFiller(page, schema)
+await filler.fill({ config: { host: 'localhost', port: 6379 } })
+await filler.fillField('config.host', 'example.com')
 ```
 
 ### Tests

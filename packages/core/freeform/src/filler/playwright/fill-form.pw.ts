@@ -1093,4 +1093,52 @@ test.describe('Filler - Playwright', () => {
       await expect(page.locator('[data-testid="ff-map-headers"]')).toBeVisible()
     })
   })
+
+  test.describe('Expression fields', () => {
+    const expressibleSchema: FormSchema = {
+      type: 'record',
+      fields: [
+        {
+          config: {
+            type: 'record',
+            required: true,
+            fields: [
+              { limit: { type: 'array', expressible: true, elements: { type: 'number' } } },
+            ],
+          },
+        },
+        {
+          expressions: {
+            type: 'record',
+            fields: [
+              {
+                limit: {
+                  type: 'array',
+                  elements: {
+                    type: 'string',
+                    expressible_kong_type: 'number',
+                    source_field: { type: 'number' },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      ],
+    } as FormSchema
+
+    test('should fill array expressions per index, without adding rows', async ({ mount, page }) => {
+      // The rows come from the source array, so they must already exist.
+      await mount(FormWrapper, { props: { schema: expressibleSchema, data: { config: { limit: [10, 20] } } } })
+
+      const filler = createFiller(page, expressibleSchema)
+      await filler.fill({ expressions: { limit: ['', 'req.size'] } })
+
+      await expect(page.locator('[data-testid="ff-expressions.limit.1"]')).toHaveValue('req.size')
+      // Index 0 holds the empty-slot sentinel, so it is skipped and its editor
+      // stays collapsed rather than being opened on an empty value.
+      await expect(page.locator('[data-testid="ff-expressions.limit.0"]')).toHaveCount(0)
+      await expect(page.locator('[data-testid="ff-expression-add-config.limit.0"]')).toBeVisible()
+    })
+  })
 })
