@@ -1,4 +1,6 @@
 import { defineComponent, h } from 'vue'
+import { vi } from 'vitest'
+import { renderComponent } from '@test-utils/browser'
 import { FORMS_CONFIG } from '../../../const'
 import { provideEditorStore } from '../flow-editor/store/store'
 
@@ -15,26 +17,26 @@ interface MountWithStoreOptions {
 }
 
 /**
- * Mount a flow editor component under a real editor store (for Cypress component tests).
+ * Render a flow editor component under a real editor store (for Vitest Browser Mode).
  *
- * Every store `onChange` is recorded by the `@storeChange` spy.
- * Yields the store so tests can assert on its state or serialization.
+ * Every store `onChange` is recorded by the returned `onStoreChange` spy.
+ * Returns the store so tests can assert on its state or serialization.
  */
-export function mountWithStore(
+export async function mountWithStore(
   component: Component,
   { pluginData = { config: { nodes: [] } }, props = {}, isEditing = false, global = {} }: MountWithStoreOptions = {},
-): Cypress.Chainable<EditorStore> {
-  const onChange = cy.spy().as('storeChange')
+) {
+  const onStoreChange = vi.fn()
   let store!: EditorStore
 
   const Harness = defineComponent({
     setup() {
-      store = provideEditorStore(pluginData, { isEditing, onChange })
+      store = provideEditorStore(pluginData, { isEditing, onChange: onStoreChange })
       return () => h(component, props)
     },
   })
 
-  return cy.mount(Harness, {
+  const screen = await renderComponent(Harness, {
     global: {
       ...global,
       provide: {
@@ -42,5 +44,7 @@ export function mountWithStore(
         ...global.provide,
       },
     },
-  }).then(() => store)
+  })
+
+  return { screen, store, onStoreChange }
 }
