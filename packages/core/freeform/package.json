@@ -15,10 +15,6 @@
       "require": "./dist/freeform.umd.js"
     },
     "./style.css": "./dist/style.css",
-    "./filler/cypress": {
-      "types": "./dist/filler/packages/core/freeform/src/filler/cypress/index.d.ts",
-      "import": "./dist/filler/cypress/index.js"
-    },
     "./filler/playwright": {
       "types": "./dist/filler/packages/core/freeform/src/filler/playwright/index.d.ts",
       "import": "./dist/filler/playwright/index.js"

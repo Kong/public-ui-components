@@ -20,10 +20,6 @@
       "types": "./dist/endpoints/plugins-endpoints.d.ts",
       "require": "./dist/endpoints/plugins-endpoints.js"
     },
-    "./filler/cypress": {
-      "types": "./dist/filler/packages/entities/entities-plugins/src/filler/cypress/index.d.ts",
-      "import": "./dist/filler/cypress/index.js"
-    },
     "./filler/playwright": {
       "types": "./dist/filler/packages/entities/entities-plugins/src/filler/playwright/index.d.ts",
       "import": "./dist/filler/playwright/index.js"
@@ -58,9 +54,6 @@
   },
   "peerDependenciesMeta": {
     "@playwright/test": {
-      "optional": true
-    },
-    "cypress": {
       "optional": true
     }
   },
