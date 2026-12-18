@@ -13,8 +13,9 @@
  *   - assertion count: `.should('...')` / `.and('...')` / `expect(` against `expect(` / `expect.element(` /
  *     `expect.poll(` (warning when it drops: explain it in the PR, or restore the assertions)
  *
- * A `*.cy.ts` whose whole directory is gone at HEAD was removed with the code it tested, not
- * migrated: it is listed, but not checked.
+ * A `*.cy.ts` whose whole directory is gone at HEAD is not checked, as it was likely removed with
+ * the code it tested. The script can't tell that from a directory moved elsewhere, so it is a
+ * warning: say in the PR where those tests went.
  *
  * Usage: node scripts/checkCypressMigration.mjs [--base <ref>]   (default base: origin/main)
  * Exits with 1 when there's an error.
@@ -78,6 +79,7 @@ const isDirectoryRemoved = (cyPath) => !git('ls-tree', '--name-only', 'HEAD', '-
 for (const cyPath of deletedCy) {
   if (isDirectoryRemoved(cyPath)) {
     removed.push(cyPath)
+    warnings++
     continue
   }
 
@@ -132,7 +134,7 @@ for (const row of rows) {
 }
 
 for (const cyPath of removed) {
-  console.log(`- ${cyPath}  removed with its directory, not migrated`)
+  console.log(`⚠ ${cyPath}  removed with its directory, not checked`)
 }
 
 console.log(`\n${rows.length} migrated spec(s), ${removed.length} removed, ${errors} error(s), ${warnings} warning(s) (base ${base} @ ${mergeBase.slice(0, 9)})`)
