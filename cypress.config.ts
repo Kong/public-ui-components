@@ -23,6 +23,10 @@ export default defineConfig({
           launchOptions.args.push('--use-angle=swiftshader')
         }
 
+        if (browser.name === 'chrome') {
+          launchOptions.args.push('--disable-extensions')
+        }
+
         return launchOptions
       })
     },
