@@ -11,7 +11,8 @@
   "delete": {
     "title": "Delete a vault",
     "title_for_secret": "Delete a secret",
-    "description": "This action cannot be reversed."
+    "description": "This action cannot be reversed.",
+    "description_with_secrets": "Secrets stored in this vault are also deleted, unless another vault shares them. This action cannot be reversed."
   },
   "errors": {
     "general": "Vaults could not be retrieved",

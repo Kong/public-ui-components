@@ -1385,6 +1385,70 @@ describe('<VaultForm />', () => {
     })
   })
 
+  describe('Config store cleanup', () => {
+    const konnectUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}`
+    const aiGatewayUrl = `${baseConfigKonnect.apiBaseUrl}/v1/ai-gateways/ai-gw-1234`
+
+    const submit = (props: Record<string, unknown>) => {
+      cy.mount(VaultForm, {
+        props: { ...props, onError: cy.spy().as('onErrorSpy'), onUpdate: cy.spy().as('onUpdateSpy') },
+      }).then(({ wrapper }) => wrapper).as('vueWrapper')
+
+      if (props.vaultId) {
+        cy.wait('@getVault')
+        cy.get('.kong-ui-entities-vault-form form').should('be.visible')
+      }
+      cy.get('@vueWrapper').then(wrapper => wrapper.findComponent(EntityBaseForm).vm.$emit('submit'))
+    }
+
+    const testCases = [
+      {
+        name: 'Konnect',
+        config: { ...baseConfigKonnect, workspace: 'default' },
+        configStoresUrl: `${konnectUrl}/default/config-stores`,
+        vaultsUrl: `${konnectUrl}/core-entities/default/vaults`,
+      },
+      {
+        name: 'AI Gateway',
+        config: { ...baseConfigKonnect, apiType: 'aiGateway', aiGatewayId: 'ai-gw-1234' },
+        configStoresUrl: `${aiGatewayUrl}/config-stores`,
+        vaultsUrl: `${aiGatewayUrl}/vaults`,
+      },
+    ]
+
+    for (const { name, config, configStoresUrl, vaultsUrl } of testCases) {
+      for (const deleteStatus of [204, 500]) {
+        it(`${name}: deletes the new config store when vault creation fails (store deletion returns ${deleteStatus})`, () => {
+          cy.intercept('POST', configStoresUrl, { statusCode: 201, body: { id: 'store-1' } }).as('createConfigStore')
+          cy.intercept('POST', vaultsUrl, { statusCode: 400, body: { message: 'vault creation failed' } }).as('createVault')
+          cy.intercept('DELETE', `${configStoresUrl}/store-1`, { statusCode: deleteStatus, body: {} }).as('deleteConfigStore')
+
+          submit({ config })
+
+          cy.wait(['@createConfigStore', '@createVault', '@deleteConfigStore'])
+          cy.getTestId('form-error').should('contain.text', 'vault creation failed')
+          cy.get('@onErrorSpy').should('have.been.calledOnce')
+          cy.get('@onUpdateSpy').should('not.have.been.called')
+        })
+      }
+    }
+
+    it('keeps the new config store when a vault update fails, because the vault may already use it', () => {
+      cy.intercept('GET', `${konnectUrl}/core-entities/vaults/${vault.id}`, {
+        body: { ...vault, name: 'konnect', config: {} },
+      }).as('getVault')
+      cy.intercept('POST', `${konnectUrl}/config-stores`, { statusCode: 201, body: { id: 'store-1' } }).as('createConfigStore')
+      cy.intercept('PUT', `${konnectUrl}/core-entities/vaults/${vault.id}`, { statusCode: 504, body: {} }).as('updateVault')
+      cy.intercept('DELETE', `${konnectUrl}/config-stores/**`, { statusCode: 204 }).as('deleteConfigStore')
+
+      submit({ config: baseConfigKonnect, vaultId: vault.id })
+
+      cy.wait(['@createConfigStore', '@updateVault'])
+      cy.get('@onErrorSpy').should('have.been.calledOnce')
+      cy.get('@deleteConfigStore.all').should('have.length', 0)
+    })
+  })
+
   describe('Kong AI Gateway', () => {
     const aiGatewayId = 'ai-gw-1234'
     const baseConfigAiGateway: KonnectVaultFormConfig = {

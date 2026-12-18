@@ -162,6 +162,8 @@ A `@copy:error` event is emitted when an error occurs when trying to copy a vaul
 
 A `@delete:success` event is emitted when a vault is successfully deleted. The event payload is the vault item data object.
 
+Deleting a Konnect vault also deletes its config store, unless another vault uses the same store. If the config store could not be deleted, its ID is passed as the second argument, so that the host app can tell the user that the secrets were not removed.
+
 ### Usage example
 
 Please refer to the [sandbox](../sandbox/pages/VaultListPage.vue).
