@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.20.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-upstreams-targets%403.20.5...%40kong-ui-public%2Fentities-upstreams-targets%403.20.6) (2026-12-18)
+
+### Bug Fixes
+
+* **ci:** ignore `ResizeObserver` related errors for `<UpstreamsForm/>` ([#4233](https://github.com/Kong/public-ui-components/issues/4233)) ([a57f544](https://github.com/Kong/public-ui-components/commit/a57f5441322c82072c50997feb9e4bfc8b851b58))
+
+
 ## [3.20.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-upstreams-targets%403.20.4...%40kong-ui-public%2Fentities-upstreams-targets%403.20.5) (2026-12-17)
 
 ### Bug Fixes
