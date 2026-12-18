@@ -3,6 +3,43 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.18.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.10...%40kong-ui-public%2Ffreeform%400.18.0) (2026-12-18)
+
+* chore(freeform)!: remove the unused Cypress form filler [KM-3977] (#4232) ([7bc6a67](https://github.com/Kong/public-ui-components/commit/7bc6a67808eadf09a5320ae2c2e7e118348c5ae8)), closes [#4232](https://github.com/Kong/public-ui-components/issues/4232) [#4230](https://github.com/Kong/public-ui-components/issues/4230)
+
+### BREAKING CHANGES
+
+* `@kong-ui-public/freeform/filler/cypress` and
+  `@kong-ui-public/entities-plugins/filler/cypress` are removed. Use the
+  `/filler/playwright` export instead.
+
+  * ci: don't treat Cypress specs removed with their directory as migrated [KM-3977]
+
+  The migration check required a `*.browser.spec.ts` for every deleted
+  `*.cy.ts`, so removing a feature along with its Cypress specs failed it. A
+  spec whose whole directory is gone at HEAD is now listed as removed instead
+  of checked. A spec deleted from a directory that still exists is checked as
+  before.
+
+  * chore(freeform): drop the Cypress component test scripts [KM-3977]
+
+  The package has no Cypress spec left: its component specs run in Vitest
+  Browser Mode ([#4230](https://github.com/Kong/public-ui-components/issues/4230)), and the Cypress filler specs are removed with the
+  filler.
+
+  * test(freeform): cover the expression array branch of the Playwright filler [KM-3977]
+
+  The removed Cypress filler spec was the only one that filled an array of
+  expressions, so port its case to the Playwright filler spec. `FormWrapper`
+  takes the form data, as the rows come from the source array.
+
+  * ci: warn about Cypress specs removed with their directory [KM-3977]
+
+  Address review: the check can't tell a directory removed with its code from
+  one moved elsewhere, so a skipped spec is a warning the PR must explain, not
+  a silent pass.
+
+
 ## [0.17.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.9...%40kong-ui-public%2Ffreeform%400.17.10) (2026-12-18)
 
 **Note:** Version bump only for package @kong-ui-public/freeform
