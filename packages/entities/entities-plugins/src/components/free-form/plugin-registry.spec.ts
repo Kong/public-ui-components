@@ -48,3 +48,13 @@ describe('fieldErrors', () => {
     expect(getPluginConfig('datakit')?.fieldErrors).toBe(false)
   })
 })
+
+describe('agentTools', () => {
+  it('is on by default', () => {
+    expect(getPluginConfig('cors')?.agentTools?.disabled).toBeFalsy()
+  })
+
+  it('is off for Datakit', () => {
+    expect(getPluginConfig('datakit')?.agentTools?.disabled).toBe(true)
+  })
+})

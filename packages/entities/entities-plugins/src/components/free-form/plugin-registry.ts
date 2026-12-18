@@ -9,6 +9,7 @@ export interface ResolvedPluginFormConfig {
   fieldRenderers: FieldRendererRule[]
   /** Hosts build these entries too (e.g. AI Manager), so absent means on, as in `PluginFormConfig` */
   fieldErrors?: boolean
+  agentTools?: PluginFormConfig['agentTools']
 }
 
 type PluginConfigModule = PluginFormConfig
@@ -54,6 +55,7 @@ export function buildPluginConfigRegistry(
       renderRules: pluginConfig.renderRules,
       fieldRenderers: pluginConfig.fieldRenderers ?? [],
       fieldErrors: pluginConfig.fieldErrors ?? true,
+      agentTools: pluginConfig.agentTools,
     }
   }
 

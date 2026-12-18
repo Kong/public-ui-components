@@ -82,7 +82,7 @@ export interface Props<T extends Record<string, any> = Record<string, any>> exte
 
 <script setup lang="ts" generic="T extends Record<string, any>">
 import '@kong-ui-public/freeform/style.css'
-import { computed, inject, onBeforeUnmount, useAttrs, useId, useTemplateRef, watchEffect } from 'vue'
+import { computed, inject, onBeforeUnmount, shallowRef, useAttrs, useId, useTemplateRef, watchEffect } from 'vue'
 import { pick } from 'lodash-es'
 import { Form, isExpressionFieldSchema, normalizeMatch, FieldRenderer, FIELD_RENDERERS, useSchemaExposer } from '@kong-ui-public/freeform'
 import type { FieldError, FieldRendererRule, FormConfig, FormSchema } from '@kong-ui-public/freeform'
@@ -92,7 +92,9 @@ import ExpressionCelField from './ExpressionCelField'
 import RedisSelector from './RedisSelector.vue'
 import ErrorSummary from './ErrorSummary.vue'
 import { appendEntityChecksFromMetadata, convertConfigSetsToArrays, distributeEntityChecks } from '../schema-enhancement'
+import { usePluginFormAgentTools } from '../agent'
 import type { PluginConfigurationBaseProps } from '../layout/provider'
+import type { ResolvedPluginFormConfig } from '../plugin-registry'
 
 defineOptions({ inheritAttrs: false })
 
@@ -191,4 +193,23 @@ if (fieldErrors) {
 }
 
 useSchemaExposer(() => finalSchema.value, instanceId)
+
+// Browser agents read and fill the form through WebMCP, when the host exposes its plugin forms to them
+// The plugin registry is loaded at runtime, not imported: it imports every plugin's form,
+// which renders this one, so a static import would be a cycle
+const getPluginConfig = shallowRef<(pluginName: string) => ResolvedPluginFormConfig | undefined>()
+import('../plugin-registry')
+  .then((registry) => {
+    getPluginConfig.value = registry.getPluginConfig
+  })
+  .catch(() => {
+    // No registry, no tools: a plugin can't tell whether it opts out
+  })
+usePluginFormAgentTools({
+  pluginName: () => props.pluginName,
+  schema: () => finalSchema.value,
+  form: () => formRef.value,
+  // Until the registry loads, a plugin may still opt out (`agentTools.disabled`)
+  disabled: () => !getPluginConfig.value || !!getPluginConfig.value(props.pluginName)?.agentTools?.disabled,
+})
 </script>

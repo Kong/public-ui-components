@@ -22,6 +22,7 @@ free-form/
 │   ├── DynamicLayout.vue (+ .cy.ts) # Runtime-selected layout wrapper
 │   └── StandardLayout.vue (+ .cy.ts, .expressions.spec.ts) # Default API Gateway layout with form/code modes
 ├── plugin-context/          # Plugin-specific injected context (openid-connect)
+├── agent/                   # WebMCP tools for browser agents, see "Browser Agents (WebMCP)"
 ├── const.ts                 # Injection keys (REDIS_PARTIAL_INFO, FORM_EDITING)
 ├── define-plugin-config.ts  # Plugin config helper with CommonForm fallback
 ├── plugin-registry.ts       # Auto-discovers plugins/*.ts and plugins/*/index.ts
@@ -193,6 +194,45 @@ schema -> appendEntityChecksFromMetadata(pluginName, schema)
        -> convertConfigSetsToArrays(schema)
        -> the schema the form renders
 ```
+
+## Browser Agents (WebMCP)
+
+`PluginConfigurationForm` exposes the form it renders to browser AI agents as
+[WebMCP](https://webmachinelearning.github.io/webmcp/) tools (`agent/`), so an agent in the user's
+browser can read and fill it. The user still reviews and saves the form: no tool saves.
+
+It is off unless the host opts in, e.g. behind a feature flag, above the layout:
+
+```ts
+import { useProvidePluginFormAgent } from '@kong-ui-public/entities-plugins'
+
+if (isWebMcpEnabled) {
+  // Plugins: links `developer.konghq.com/plugins/{name}` by default
+  useProvidePluginFormAgent()
+  // Or another page's docs, e.g. AI Gateway policies
+  useProvidePluginFormAgent({
+    docs: name => ({
+      overview: `https://developer.konghq.com/ai-gateway/policies/${name}.md`,
+      reference: `https://developer.konghq.com/ai-gateway/policies/${name}/reference.md`,
+    }),
+  })
+}
+```
+
+In a browser without WebMCP (`document.modelContext`, or Chrome's older `navigator.modelContext`) it
+does nothing. One form's tools are registered at a time, from mount to unmount:
+
+| Tool (`kong_plugin_form.*`) | Does |
+|---|---|
+| `get_schema({ path?, depth? })` | The JSON Schema of the form, or of the field at a path, from `utils/lua-schema-to-zod`. Records deeper than `depth` (default 3) are not expanded. Its description links the plugin's docs in Markdown |
+| `get_value({ paths? })` | The form's values, as `Form.getValue()` gives them |
+| `set_fields({ patches })` | Checks each `{ path, value }` against the Zod schema of its field, then writes them all through `Form.setValue()`, or none when any is invalid |
+| `reveal({ path })` | `Form.reveal()` |
+| `validate()` | Only where the component that saves the form provides `PLUGIN_FORM_AGENT_VALIDATE`. `PluginForm` does for Konnect plugins: it posts the payload saving would send to `core-entities/schemas/plugins/validate` |
+
+The schema is the one the form renders, so fields a layout adds (`instance_name`, `tags`, AI
+Gateway's `display_name`) are tools' fields too. Paths are in the `formatDataPath` format
+(`config.limits.0`, `config.headers["x.y"]`).
 
 ## Custom Field Rendering
 

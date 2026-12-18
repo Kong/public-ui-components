@@ -49,6 +49,8 @@ export default {
         forEntity: `${konnectBaseApiUrl}/{entityType}/{entityId}/plugins/{id}`,
       },
       pluginSchema: '/v2/control-planes/{controlPlaneId}/core-entities/schemas/plugins/{plugin}',
+      // Validates a plugin the way saving it would, without saving it
+      pluginValidate: '/v2/control-planes/{controlPlaneId}/core-entities/schemas/plugins/validate',
       credential: {
         create: `${konnectBaseApiUrl}/{resourceEndpoint}`,
         edit: `${konnectBaseApiUrl}/{resourceEndpoint}/{id}`,
