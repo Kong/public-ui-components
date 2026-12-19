@@ -34,7 +34,10 @@
       "loading": "Loading..."
     },
     "search": {
-      "placeholder": "Filter by exact name or ID",
+      "placeholder": {
+        "name": "Filter by name",
+        "exact": "Filter by exact name or ID"
+      },
       "no_results": "No results found"
     },
     "delete": {

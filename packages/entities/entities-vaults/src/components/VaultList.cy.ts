@@ -944,6 +944,91 @@ describe('<VaultList />', () => {
       cy.wait('@deleteVaultNoWorkspace')
       cy.wait('@deleteConfigStoreNoWorkspace')
     })
+
+    const searchCases = [
+      { title: 'with workspace', workspace: 'default', path: 'core-entities/default/vaults' },
+      { title: 'without workspace', workspace: undefined, path: 'core-entities/vaults' },
+    ]
+
+    searchCases.forEach(({ title, workspace, path }) => {
+      it(`uses the search URL when filtering ${title}`, () => {
+        const baseUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/${path}`
+
+        cy.intercept(
+          { method: 'GET', url: `${baseUrl}*` },
+          (req) => {
+            if (!req.url.includes('/vaults/search')) {
+              req.reply({ statusCode: 200, body: vaults })
+            }
+          },
+        ).as('getList')
+
+        cy.intercept(
+          { method: 'GET', url: `${baseUrl}/search*` },
+          { statusCode: 200, body: { data: [{ id: 'search-hit-id', prefix: 'search-hit' }], offset: null } },
+        ).as('search')
+
+        cy.mount(VaultList, {
+          props: {
+            cacheIdentifier: `vault-list-${uuidv4()}`,
+            config: { ...baseConfigKonnect, workspace },
+            canCreate: () => false,
+            canEdit: () => false,
+            canDelete: () => false,
+            canRetrieve: () => false,
+          },
+        })
+
+        cy.wait('@getList')
+        cy.get('.kong-ui-entity-filter-input input')
+          .should('have.attr', 'placeholder', 'Filter by prefix')
+          .type('search-hit')
+        cy.wait('@search').its('request.url').should((url: string) => {
+          // Parse instead of matching the raw string: the url builder re-serializes
+          // the url, so `filter[name][contains]` arrives percent-encoded
+          const { pathname, searchParams } = new URL(url)
+          expect(pathname.endsWith(`${path}/search`)).to.equal(true)
+          expect(searchParams.get('filter[name][contains]')).to.equal('search-hit')
+        })
+        cy.get('.kong-ui-entities-vaults-list tbody').should('contain.text', 'search-hit')
+      })
+    })
+
+    it('keeps the exact lookup when isExactMatch is set', () => {
+      const baseUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/vaults`
+
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}*` },
+        (req) => {
+          if (req.url.includes('/vaults/search')) {
+            throw new Error(`unexpected search request: ${req.url}`)
+          }
+          req.reply({ statusCode: 200, body: vaults })
+        },
+      ).as('getList')
+
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}/search-hit*` },
+        { statusCode: 200, body: { id: 'search-hit-id', name: 'env', prefix: 'search-hit' } },
+      ).as('getExact')
+
+      cy.mount(VaultList, {
+        props: {
+          cacheIdentifier: `vault-list-${uuidv4()}`,
+          config: { ...baseConfigKonnect, isExactMatch: true },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getList')
+      cy.get('.kong-ui-entity-filter-input input')
+        .should('have.attr', 'placeholder', 'Filter by exact prefix or ID')
+        .type('search-hit')
+      cy.wait('@getExact').its('request.url').should('match', /\/core-entities\/vaults\/search-hit(\?|$)/)
+    })
   })
 
   describe('Konnect - config store deletion', () => {

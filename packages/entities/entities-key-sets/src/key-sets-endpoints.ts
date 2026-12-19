@@ -6,6 +6,9 @@ export default {
     konnect: `${konnectBaseApiUrl}/key-sets`,
     kongManager: `${KMBaseApiUrl}/key-sets`,
   },
+  search: {
+    konnect: `${konnectBaseApiUrl}/key-sets/search`,
+  },
   form: {
     konnect: {
       create: `${konnectBaseApiUrl}/key-sets`,
