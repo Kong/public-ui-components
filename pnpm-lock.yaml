@@ -303,8 +303,8 @@ importers:
         specifier: ^10.16.0
         version: 10.16.0(jiti@2.5.1)(supports-color@8.1.1)
       js-yaml:
-        specifier: ^5.5.0
-        version: 5.5.0
+        specifier: ^5.5.1
+        version: 5.6.0
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -420,7 +420,7 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       chart.js:
-        specifier: ^4.6.2
+        specifier: ^4.6.3
         version: 4.6.3
       chartjs-adapter-date-fns:
         specifier: ^3.0.0
@@ -1022,8 +1022,8 @@ importers:
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.47(typescript@5.9.3))
       shiki-codegen:
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
     devDependencies:
       '@kong-ui-public/i18n':
         specifier: workspace:^
@@ -1041,8 +1041,8 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0(@peculiar/asn1-schema@3.0.0(asn1js@4.0.0))(asn1js@4.0.0)
       '@shikijs/monaco':
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       jsonc-parser:
         specifier: ^3.3.1
         version: 3.3.1
@@ -1053,8 +1053,8 @@ importers:
         specifier: ^0.2.2
         version: 0.2.2
       shiki:
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -1477,8 +1477,8 @@ importers:
         specifier: ^0.2.2
         version: 0.2.2
       shiki:
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -1611,17 +1611,17 @@ importers:
         specifier: 9.66.19
         version: 9.66.19(@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript@5.9.3)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue-router@5.7.1(@swc/core@1.15.7)(@vue/compiler-sfc@3.5.43)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.5.1)(rollup@4.62.2)(supports-color@8.1.1)(vite@7.3.8(@types/node@24.19.5)(jiti@2.5.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3))(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)(webpack@5.113.0))(vue@3.5.47(typescript@5.9.3))
       '@shikijs/core':
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       '@shikijs/engine-javascript':
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       '@shikijs/langs':
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       '@shikijs/themes':
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.47(typescript@5.9.3))
@@ -1632,8 +1632,8 @@ importers:
         specifier: ^0.55.1
         version: 0.55.1
       shiki:
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -1823,7 +1823,7 @@ importers:
         version: 5.4.3
       webpack-cli:
         specifier: ^7.3.1
-        version: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
+        version: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
       webpack-dev-server:
         specifier: ^5.2.7
         version: 5.2.7(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0)
@@ -3792,48 +3792,48 @@ packages:
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
 
-  '@shikijs/core@4.6.0':
-    resolution: {integrity: sha512-bfd4OKgvoyXYiYmMRuleA656P4V7M/Du9lcTl38Ngm6KszMj7bq4J1IGZwSYR4c95Tv5UQALtYNWUwaI9UT3xw==}
+  '@shikijs/core@4.6.1':
+    resolution: {integrity: sha512-uYEPnOiM5pR40dS6J1GpG3iL36M3VW884FTArGwI9rDqo9rYcEVyHhNHxiXVh/z0K3kcUC/m3cBVlQtzGCO/Ig==}
     engines: {node: '>=20'}
 
-  '@shikijs/engine-javascript@4.6.0':
-    resolution: {integrity: sha512-K0oqxFoL+kEMdz89mHLFO15Tsbv3kFZ6WR1cXZKMvLSc+oqaM00A6pyga1qSeXB22dP0tTiSApRcGBaKWsEccg==}
+  '@shikijs/engine-javascript@4.6.1':
+    resolution: {integrity: sha512-d7Vncc6tOchNie/VwtPpGZwQkG3JObZssJW0Hx9/0aPYYxmYCHznV5nwr8UkYOIDqBcPgAluLQyVlvPnJCSpaQ==}
     engines: {node: '>=20'}
 
   '@shikijs/engine-oniguruma@3.23.0':
     resolution: {integrity: sha512-1nWINwKXxKKLqPibT5f4pAFLej9oZzQTsby8942OTlsJzOBZ0MWKiwzMsd+jhzu8YPCHAswGnnN1YtQfirL35g==}
 
-  '@shikijs/engine-oniguruma@4.6.0':
-    resolution: {integrity: sha512-aggd6Q7SuJOXNnsUbfG2XesxBJKBMAw/PDTUo9PyRjMaaJJ2dNrI+q0C+25ARXAK9yLHAlwxc9oRT2u68YKZ7w==}
+  '@shikijs/engine-oniguruma@4.6.1':
+    resolution: {integrity: sha512-wunjYWBE9BPCWoGzS/kKFBJ9u0sX1a9nnxngZVXqvkF4/VwYwNmeBGxGKh329jNW6Y1U1B5mNyySedWVMPIPbA==}
     engines: {node: '>=20'}
 
   '@shikijs/langs@3.23.0':
     resolution: {integrity: sha512-2Ep4W3Re5aB1/62RSYQInK9mM3HsLeB91cHqznAJMuylqjzNVAVCMnNWRHFtcNHXsoNRayP9z1qj4Sq3nMqYXg==}
 
-  '@shikijs/langs@4.6.0':
-    resolution: {integrity: sha512-1yMEX3oCVV54LUq/ovfpRkDQoYDkcvjSWFFa/YLUDMiSoRzMi2uxLJYbv41ahT8Lu9lFMaa7hecd3Q39trqUyg==}
+  '@shikijs/langs@4.6.1':
+    resolution: {integrity: sha512-i03/MF+GCF4BlafJuojpJEcq6oDXNSRJ3BECJbts/C+s/EZG7m/T76RVxzOZloiKgxLyEt4pmfOvXgl2fJno7Q==}
     engines: {node: '>=20'}
 
-  '@shikijs/monaco@4.6.0':
-    resolution: {integrity: sha512-EtnqmFtpKL6IunBuAS8VHDzR+bTYxOJhG3xMZIaiGLSCIQ4DSSyksBx+OwQjD78ijXgmDXFVlMK4uZP8ohl0hA==}
+  '@shikijs/monaco@4.6.1':
+    resolution: {integrity: sha512-87p7o/LEJqwBNFjg3GhSk/JLrrlWyfJ1oAQDwcgP/MGEpicZUGjEh0f9VW2D8HL4dUVyAzy+itXGAW6/kx5wFw==}
     engines: {node: '>=20'}
 
-  '@shikijs/primitive@4.6.0':
-    resolution: {integrity: sha512-c54+TQEo9ToqgfL/AU8FpjnV09+GA9Oa7M5ROkkXteZfp5XzpAJGXjjvZQFQioJOwm/w/6Z3lIzQstAkl8coag==}
+  '@shikijs/primitive@4.6.1':
+    resolution: {integrity: sha512-iOKuil68JfiDNmdbPojpOCv0tuznlJVy2vQJv5RBrREw7mpQIedcvzMLjk+kWoHzIor80Xqq2BEv30QFnhc4fQ==}
     engines: {node: '>=20'}
 
   '@shikijs/themes@3.23.0':
     resolution: {integrity: sha512-5qySYa1ZgAT18HR/ypENL9cUSGOeI2x+4IvYJu4JgVJdizn6kG4ia5Q1jDEOi7gTbN4RbuYtmHh0W3eccOrjMA==}
 
-  '@shikijs/themes@4.6.0':
-    resolution: {integrity: sha512-qHAVAs80RiGD+IRuH9G+JPDOEc9A/kHsng4EzCUCwB9bLzW6Z0y9WETh2YyCcADJBmfrIaJ1Jp7KBNP6FHkgtQ==}
+  '@shikijs/themes@4.6.1':
+    resolution: {integrity: sha512-o2HwYlLvvxmVug8UGrCTrMhgRhNSya393fgH5gZR2KKthhAUCmTHmUdME/qIGtSKlmWCtyoi8CCTjtpFEdTJJA==}
     engines: {node: '>=20'}
 
   '@shikijs/types@3.23.0':
     resolution: {integrity: sha512-3JZ5HXOZfYjsYSk0yPwBrkupyYSLpAE26Qc0HLghhZNGTZg/SKxXIIgoxOpmmeQP0RRSDJTk1/vPfw9tbw+jSQ==}
 
-  '@shikijs/types@4.6.0':
-    resolution: {integrity: sha512-+ENG1adsKt/X7cRYw1Nl7BEpBmPOjmQ7bR/eGmHuMlT8gtOFf3KEi5l31DJYyAWhW6Y6bjP1plU7FmaxWGENFw==}
+  '@shikijs/types@4.6.1':
+    resolution: {integrity: sha512-0YTw9HSOBrPd+z8JzPr/z5HUWd8MqDDnud3zPtovcjtn+qxdEr03eWNRIN63PFDPZHfWeDEsi1J8r15LuENaPA==}
     engines: {node: '>=20'}
 
   '@shikijs/vscode-textmate@10.1.0':
@@ -7501,6 +7501,10 @@ packages:
     resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
     hasBin: true
 
+  js-yaml@5.6.0:
+    resolution: {integrity: sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==}
+    hasBin: true
+
   jsbn@0.1.1:
     resolution: {integrity: sha512-UVU9dibq2JcFWxQPA6KCqj5O42VOmAY3zQUfEKxU0KpTGXwNoCjkX1e13eHNvw/xPynt6pU0rZ1htjWTNTSXsg==}
 
@@ -9547,13 +9551,13 @@ packages:
     resolution: {integrity: sha512-PcByqNyT/38F2kDNi006HAMRJaULuBzq/FOsw3qdZvX/GA9W/jamDaRskgHjubHiftXK5sIFxLNkvrXUwcof6Q==}
     engines: {node: '>= 0.4'}
 
-  shiki-codegen@4.6.0:
-    resolution: {integrity: sha512-mpQ3r9i9rJwMJDrFkYoDgcNu9QFuSZEclgkJb3/U708sp1SuJo/0Wov+jOyyXWWRv9mHX8GPoigdtQbeaY+dzQ==}
+  shiki-codegen@4.6.1:
+    resolution: {integrity: sha512-gmPc4VmCkEMPoI4DMkV4oB7DIqxd284Yoc4erFgueHZHa3KzdCMDm6Cgy9ZJFfpVRLcIpw+NIZ/PjT6wLOgIbg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  shiki@4.6.0:
-    resolution: {integrity: sha512-imjLsVHgPuWhvpU3P+zOekvMYqnel7QmKsFC4Sn0fCuAvaaalBsxwKEsrU8Ko5BdFnZA6Go/8a0RzahS634UgA==}
+  shiki@4.6.1:
+    resolution: {integrity: sha512-5DTMpgkOtBExDcBueXJZ/KcJ9CJtmrlg43cRn/5NMpAHqVfArgwFWatKpG4aJw48t3lv+/8edZ/i/ieYpzaIRA==}
     engines: {node: '>=20'}
 
   short-unique-id@5.2.0:
@@ -13500,17 +13504,17 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@shikijs/core@4.6.0':
+  '@shikijs/core@4.6.1':
     dependencies:
-      '@shikijs/primitive': 4.6.0
-      '@shikijs/types': 4.6.0
+      '@shikijs/primitive': 4.6.1
+      '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
       hast-util-to-html: 9.0.6
 
-  '@shikijs/engine-javascript@4.6.0':
+  '@shikijs/engine-javascript@4.6.1':
     dependencies:
-      '@shikijs/types': 4.6.0
+      '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
       oniguruma-to-es: 4.3.6
 
@@ -13519,28 +13523,28 @@ snapshots:
       '@shikijs/types': 3.23.0
       '@shikijs/vscode-textmate': 10.1.0
 
-  '@shikijs/engine-oniguruma@4.6.0':
+  '@shikijs/engine-oniguruma@4.6.1':
     dependencies:
-      '@shikijs/types': 4.6.0
+      '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
 
   '@shikijs/langs@3.23.0':
     dependencies:
       '@shikijs/types': 3.23.0
 
-  '@shikijs/langs@4.6.0':
+  '@shikijs/langs@4.6.1':
     dependencies:
-      '@shikijs/types': 4.6.0
+      '@shikijs/types': 4.6.1
 
-  '@shikijs/monaco@4.6.0':
+  '@shikijs/monaco@4.6.1':
     dependencies:
-      '@shikijs/core': 4.6.0
-      '@shikijs/types': 4.6.0
+      '@shikijs/core': 4.6.1
+      '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
 
-  '@shikijs/primitive@4.6.0':
+  '@shikijs/primitive@4.6.1':
     dependencies:
-      '@shikijs/types': 4.6.0
+      '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
@@ -13548,16 +13552,16 @@ snapshots:
     dependencies:
       '@shikijs/types': 3.23.0
 
-  '@shikijs/themes@4.6.0':
+  '@shikijs/themes@4.6.1':
     dependencies:
-      '@shikijs/types': 4.6.0
+      '@shikijs/types': 4.6.1
 
   '@shikijs/types@3.23.0':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  '@shikijs/types@4.6.0':
+  '@shikijs/types@4.6.1':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
@@ -15960,13 +15964,13 @@ snapshots:
   cosmiconfig@10.0.1:
     dependencies:
       env-paths: 2.2.1
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
 
   cosmiconfig@9.0.2(typescript@5.9.3):
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 5.9.3
@@ -18157,6 +18161,10 @@ snapshots:
       esprima: 4.0.1
 
   js-yaml@5.5.0:
+    dependencies:
+      argparse: 3.0.4
+
+  js-yaml@5.6.0:
     dependencies:
       argparse: 3.0.4
 
@@ -20730,20 +20738,20 @@ snapshots:
 
   shell-quote@1.12.0: {}
 
-  shiki-codegen@4.6.0:
+  shiki-codegen@4.6.1:
     dependencies:
       cac: 7.1.0
       prettier: 3.9.10
-      shiki: 4.6.0
+      shiki: 4.6.1
 
-  shiki@4.6.0:
+  shiki@4.6.1:
     dependencies:
-      '@shikijs/core': 4.6.0
-      '@shikijs/engine-javascript': 4.6.0
-      '@shikijs/engine-oniguruma': 4.6.0
-      '@shikijs/langs': 4.6.0
-      '@shikijs/themes': 4.6.0
-      '@shikijs/types': 4.6.0
+      '@shikijs/core': 4.6.1
+      '@shikijs/engine-javascript': 4.6.1
+      '@shikijs/engine-oniguruma': 4.6.1
+      '@shikijs/langs': 4.6.1
+      '@shikijs/themes': 4.6.1
+      '@shikijs/types': 4.6.1
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
@@ -21182,7 +21190,7 @@ snapshots:
       deepmerge: 4.3.1
       fast-json-patch: 3.1.1
       is-plain-object: 5.1.0
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
       node-abort-controller: 3.1.1
       node-fetch-commonjs: 3.3.2
       qs: 6.17.1
@@ -21203,7 +21211,7 @@ snapshots:
       ieee754: 1.2.1
       immutable: 4.3.9
       js-file-download: 0.4.12
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
       lodash: 4.18.1
       patch-package: 8.0.0
       prop-types: 15.8.1
@@ -22288,7 +22296,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@7.2.0)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0):
+  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@7.2.0)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
@@ -22298,7 +22306,7 @@ snapshots:
       webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.35)(supports-color@7.2.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)
       webpack-merge: 6.0.1
     optionalDependencies:
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
       json5: 2.2.3
       webpack-bundle-analyzer: 5.4.3
       webpack-dev-server: 5.2.7(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0)
@@ -22308,7 +22316,7 @@ snapshots:
       - supports-color
     optional: true
 
-  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0):
+  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
@@ -22318,7 +22326,7 @@ snapshots:
       webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.35)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)
       webpack-merge: 6.0.1
     optionalDependencies:
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
       json5: 2.2.3
       webpack-bundle-analyzer: 5.4.3
       webpack-dev-server: 5.2.7(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0)
@@ -22328,7 +22336,7 @@ snapshots:
       - supports-color
     optional: true
 
-  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0):
+  webpack-cli@7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 14.0.3
@@ -22338,7 +22346,7 @@ snapshots:
       webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.35)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)
       webpack-merge: 6.0.1
     optionalDependencies:
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
       json5: 2.2.3
       webpack-bundle-analyzer: 5.4.3
       webpack-dev-server: 5.2.7(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.9.1)(webpack-cli@7.3.1)(webpack@5.113.0)
@@ -22435,7 +22443,7 @@ snapshots:
       ws: 8.23.1
     optionalDependencies:
       webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.35)(supports-color@7.2.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@7.2.0)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@7.2.0)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@swc/core'
       - bufferutil
@@ -22477,7 +22485,7 @@ snapshots:
       ws: 8.23.1
     optionalDependencies:
       webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.35)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@swc/core'
       - bufferutil
@@ -22519,7 +22527,7 @@ snapshots:
       ws: 8.23.1
     optionalDependencies:
       webpack: 5.113.0(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.35)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@swc/core'
       - bufferutil
@@ -22557,7 +22565,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@7.2.0)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@7.2.0)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
@@ -22599,7 +22607,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@7.2.0))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
@@ -22641,7 +22649,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.5.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
+      webpack-cli: 7.3.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(js-yaml@5.6.0)(json5@2.2.3)(supports-color@8.1.1)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@5.2.7)(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
