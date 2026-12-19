@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.0...%40kong-ui-public%2Ffreeform%400.18.1) (2026-12-19)
+
+**Note:** Version bump only for package @kong-ui-public/freeform
+
+
+
+
+
 # [0.18.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.17.10...%40kong-ui-public%2Ffreeform%400.18.0) (2026-12-18)
 
 * chore(freeform)!: remove the unused Cypress form filler [KM-3977] (#4232) ([7bc6a67](https://github.com/Kong/public-ui-components/commit/7bc6a67808eadf09a5320ae2c2e7e118348c5ae8)), closes [#4232](https://github.com/Kong/public-ui-components/issues/4232) [#4230](https://github.com/Kong/public-ui-components/issues/4230)

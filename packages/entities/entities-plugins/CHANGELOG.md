@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.0.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.0.0...%40kong-ui-public%2Fentities-plugins%4012.0.1) (2026-12-19)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4238](https://github.com/Kong/public-ui-components/issues/4238)) ([704831a](https://github.com/Kong/public-ui-components/commit/704831ad3722f7b1c53c97984129c1e0337fa9d8))
+
+
 # [12.0.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4011.17.7...%40kong-ui-public%2Fentities-plugins%4012.0.0) (2026-12-18)
 
 * chore(freeform)!: remove the unused Cypress form filler [KM-3977] (#4232) ([7bc6a67](https://github.com/Kong/public-ui-components/commit/7bc6a67808eadf09a5320ae2c2e7e118348c5ae8)), closes [#4232](https://github.com/Kong/public-ui-components/issues/4232) [#4230](https://github.com/Kong/public-ui-components/issues/4230)

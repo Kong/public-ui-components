@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.10.15](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.10.14...%40kong-ui-public%2Fdashboard-renderer%4010.10.15) (2026-12-19)
+
+**Note:** Version bump only for package @kong-ui-public/dashboard-renderer
+
+
+
+
+
 ## [10.10.14](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fdashboard-renderer%4010.10.13...%40kong-ui-public%2Fdashboard-renderer%4010.10.14) (2026-12-18)
 
 **Note:** Version bump only for package @kong-ui-public/dashboard-renderer

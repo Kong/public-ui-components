@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.8.31](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fexpressions%401.8.30...%40kong-ui-public%2Fexpressions%401.8.31) (2026-12-19)
+
+**Note:** Version bump only for package @kong-ui-public/expressions
+
+
+
+
+
 ## [1.8.30](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fexpressions%401.8.29...%40kong-ui-public%2Fexpressions%401.8.30) (2026-12-17)
 
 ### Bug Fixes

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.3.23](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.22...%40kong-ui-public%2Fanalytics-chart%4013.3.23) (2026-12-19)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4238](https://github.com/Kong/public-ui-components/issues/4238)) ([704831a](https://github.com/Kong/public-ui-components/commit/704831ad3722f7b1c53c97984129c1e0337fa9d8))
+
+
 ## [13.3.22](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fanalytics-chart%4013.3.21...%40kong-ui-public%2Fanalytics-chart%4013.3.22) (2026-12-18)
 
 ### Bug Fixes

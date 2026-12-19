@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.28.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmonaco-editor%400.28.9...%40kong-ui-public%2Fmonaco-editor%400.28.10) (2026-12-19)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4238](https://github.com/Kong/public-ui-components/issues/4238)) ([704831a](https://github.com/Kong/public-ui-components/commit/704831ad3722f7b1c53c97984129c1e0337fa9d8))
+
+
 ## [0.28.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fmonaco-editor%400.28.8...%40kong-ui-public%2Fmonaco-editor%400.28.9) (2026-12-17)
 
 ### Bug Fixes

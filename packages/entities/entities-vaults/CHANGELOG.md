@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.20.20](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.20.19...%40kong-ui-public%2Fentities-vaults%404.20.20) (2026-12-19)
+
+**Note:** Version bump only for package @kong-ui-public/entities-vaults
+
+
+
+
+
 ## [4.20.19](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.20.18...%40kong-ui-public%2Fentities-vaults%404.20.19) (2026-12-18)
 
 ### Bug Fixes

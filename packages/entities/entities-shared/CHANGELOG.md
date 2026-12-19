@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.75.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.75.1...%40kong-ui-public%2Fentities-shared%403.75.2) (2026-12-19)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies with stable versions ([#4238](https://github.com/Kong/public-ui-components/issues/4238)) ([704831a](https://github.com/Kong/public-ui-components/commit/704831ad3722f7b1c53c97984129c1e0337fa9d8))
+
+
 ## [3.75.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.75.0...%40kong-ui-public%2Fentities-shared%403.75.1) (2026-12-17)
 
 ### Bug Fixes
