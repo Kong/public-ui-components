@@ -148,3 +148,29 @@ it('duplicates slottable tiles with a new id and reset position', () => {
     },
   })
 })
+
+it('duplicates markdown tiles with their content and reset position', () => {
+  vi.spyOn(crypto, 'randomUUID').mockReturnValue('new-markdown-id')
+  const tile = {
+    id: 'notes',
+    type: 'markdown',
+    layout: {
+      position: { col: 2, row: 5 },
+      size: { cols: 6, rows: 2 },
+    },
+    meta: { content: '## Notes' },
+  } as unknown as GridTile<TileDefinition>
+
+  const duplicate = duplicateChartTile(tile)
+
+  expect(duplicate).toEqual({
+    id: 'new-markdown-id',
+    type: 'markdown',
+    definition: { content: '## Notes' },
+    layout: {
+      position: { col: 0, row: 0 },
+      size: { cols: 6, rows: 2 },
+    },
+  })
+  expect((duplicate as { definition: unknown }).definition).not.toBe(tile.meta)
+})

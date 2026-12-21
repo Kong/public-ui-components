@@ -95,6 +95,7 @@
   },
   "dependencies": {
     "@kong-ui-public/core": "workspace:^",
+    "@kong/markdown": "^1.10.3",
     "@zumer/snapdom": "^2.24.18",
     "ag-grid-community": "^36.3.0",
     "ag-grid-vue3": "^36.3.0",
