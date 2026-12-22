@@ -16,6 +16,9 @@ export default {
       oneForConsumer: `${KMBaseApiUrl}/consumers/{consumerId}/consumer_groups/{consumerGroupId}`,
     },
   },
+  search: {
+    konnect: `${konnectBaseApiUrl}/consumer_groups/search`,
+  },
   form: {
     konnect: {
       consumersList: `${konnectBaseApiUrl}/consumers`,

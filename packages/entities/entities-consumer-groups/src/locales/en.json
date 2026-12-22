@@ -24,7 +24,10 @@
     },
     "title": "Consumer groups",
     "search": {
-      "placeholder": "Filter by exact name or ID"
+      "placeholder": {
+        "nameOrId": "Filter by name or exact ID",
+        "exact": "Filter by exact name or ID"
+      }
     },
     "actions": {
       "add_to_group": "Add to consumer group",

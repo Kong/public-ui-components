@@ -332,8 +332,8 @@ const { defaultTablePreferences, tableHeaders } = useManagedByColumn(baseTableHe
 /**
  * Fetcher & Filtering
  */
-const fetcherBaseUrl = computed<string>(() => {
-  let url = `${props.config.apiBaseUrl}${endpoints.list[endpointKey.value].getAll}`
+const buildFetcherUrl = (endpoint: string): string => {
+  let url = `${props.config.apiBaseUrl}${endpoint}`
 
   if (props.config.app === 'konnect') {
     url = url.replace(/{controlPlaneId}/gi, props.config?.controlPlaneId || '')
@@ -341,6 +341,22 @@ const fetcherBaseUrl = computed<string>(() => {
 
   return withAiGatewayId(url)
     .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : '')
+}
+
+const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(endpoints.list[endpointKey.value].getAll))
+
+// The Konnect vault list endpoint has no prefix filter, so searching goes through
+// /vaults/search, with or without a workspace. Its `filter[name]` matches the vault
+// prefix. An exact match keeps the `/vaults/{prefixOrId}` lookup, which /search
+// does not support. AI Gateway has no /search endpoint.
+const isPrefixSearch = computed<boolean>(() => props.config.app === 'konnect' && !isAiGateway.value && !props.config.isExactMatch)
+
+const activeFetcherUrl = computed<string>(() => {
+  if (isPrefixSearch.value && filterQuery.value) {
+    return buildFetcherUrl(endpoints.search.konnect)
+  }
+
+  return fetcherBaseUrl.value
 })
 
 const filterQuery = ref<string>('')
@@ -350,7 +366,7 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   if (isExactMatch) {
     return {
       isExactMatch: true,
-      placeholder: t('search.placeholder_for_vaults.konnect'),
+      placeholder: t(`search.placeholder_for_vaults.${isPrefixSearch.value ? 'prefixOrId' : 'exact'}`),
     } as ExactMatchFilterConfig
   }
 
@@ -370,9 +386,9 @@ const {
   fetcherCacheKey,
 } = useFetcher(
   computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
-  fetcherBaseUrl,
+  activeFetcherUrl,
   undefined,
-  // A whole vault ID is fetched from `/vaults/{id}` instead of being filtered by prefix.
+  // A whole vault ID is fetched from `/vaults/{id}` instead of being searched by prefix.
   // AI Gateway vaults keep their own lookup.
   () => isAiGateway.value ? undefined : { url: fetcherBaseUrl.value },
 )

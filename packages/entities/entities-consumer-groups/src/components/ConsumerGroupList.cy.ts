@@ -1263,7 +1263,8 @@ describe('<ConsumerGroupList />', () => {
         cy.mount(ConsumerGroupList, {
           props: {
             cacheIdentifier: `consumer-group-list-${uuidv4()}`,
-            config: { ...wsConfig, workspace: 'default' },
+            // `isExactMatch: false` would send the query as fuzzy filter params; leave it unset like Konnect does
+            config: { ...wsConfig, isExactMatch: undefined, workspace: 'default' },
             canCreate: () => false,
             canEdit: () => false,
             canDelete: () => false,
@@ -1288,7 +1289,9 @@ describe('<ConsumerGroupList />', () => {
         ).as('getById')
         mountList()
 
-        cy.get('.kong-ui-entity-filter-input input').type(id)
+        cy.get('.kong-ui-entity-filter-input input')
+          .should('have.attr', 'placeholder', 'Filter by name or exact ID')
+          .type(id)
         cy.wait('@getById').its('request.url').should((url: string) => {
           const { pathname, searchParams } = new URL(url)
           expect(pathname.endsWith(`/core-entities/default/consumer_groups/${id}`)).to.equal(true)
@@ -1312,6 +1315,19 @@ describe('<ConsumerGroupList />', () => {
         cy.get('.kong-ui-entities-consumer-groups-list').should('contain.text', 'No results found')
       })
 
+      it('searches by name for a partial ID', () => {
+        interceptList()
+        cy.intercept(
+          { method: 'GET', url: `${baseUrl}/search*` },
+          { statusCode: 200, body: { data: [], offset: null } },
+        ).as('search')
+        mountList()
+
+        cy.get('.kong-ui-entity-filter-input input').type(id.slice(0, 8))
+        cy.wait('@search').its('request.url').should((url: string) => {
+          expect(new URL(url).searchParams.get('filter[name][contains]')).to.equal(id.slice(0, 8))
+        })
+      })
     })
 
     it('uses workspace-scoped URL when fetching with workspace', () => {
@@ -1386,6 +1402,92 @@ describe('<ConsumerGroupList />', () => {
 
       cy.wait('@getNoWorkspace')
       cy.get('.kong-ui-entities-consumer-groups-list').should('be.visible')
+    })
+
+    const searchCases = [
+      { title: 'with workspace', workspace: 'default', path: 'core-entities/default/consumer_groups' },
+      { title: 'without workspace', workspace: undefined, path: 'core-entities/consumer_groups' },
+    ]
+
+    searchCases.forEach(({ title, workspace, path }) => {
+      it(`uses the search URL when filtering ${title}`, () => {
+        const baseUrl = `${wsConfig.apiBaseUrl}/v2/control-planes/${wsConfig.controlPlaneId}/${path}`
+
+        cy.intercept(
+          { method: 'GET', url: `${baseUrl}*` },
+          (req) => {
+            if (!req.url.includes('/consumer_groups/search')) {
+              req.reply({ statusCode: 200, body: { data: consumerGroups5, total: consumerGroups5.length } })
+            }
+          },
+        ).as('getList')
+
+        cy.intercept(
+          { method: 'GET', url: `${baseUrl}/search*` },
+          { statusCode: 200, body: { data: [{ id: 'search-hit-id', name: 'search-hit' }], offset: null } },
+        ).as('search')
+
+        cy.mount(ConsumerGroupList, {
+          props: {
+            cacheIdentifier: `consumer-group-list-${uuidv4()}`,
+            // Leave isExactMatch unset as Konnect does: `false` makes the url builder send the query as fuzzy filter params
+            config: { ...wsConfig, isExactMatch: undefined, workspace },
+            canCreate: () => false,
+            canEdit: () => false,
+            canDelete: () => false,
+            canRetrieve: () => false,
+          },
+        })
+
+        cy.wait('@getList')
+        cy.get('.kong-ui-entity-filter-input input')
+          .should('have.attr', 'placeholder', 'Filter by name or exact ID')
+          .type('search-hit')
+        cy.wait('@search').its('request.url').should((url: string) => {
+          // Parse instead of matching the raw string: the url builder re-serializes
+          // the url, so `filter[name][contains]` arrives percent-encoded
+          const { pathname, searchParams } = new URL(url)
+          expect(pathname.endsWith(`${path}/search`)).to.equal(true)
+          expect(searchParams.get('filter[name][contains]')).to.equal('search-hit')
+        })
+        cy.get('.kong-ui-entities-consumer-groups-list tbody').should('contain.text', 'search-hit')
+      })
+    })
+
+    it('keeps the exact lookup when isExactMatch is set', () => {
+      const baseUrl = `${wsConfig.apiBaseUrl}/v2/control-planes/${wsConfig.controlPlaneId}/core-entities/consumer_groups`
+
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}*` },
+        (req) => {
+          if (req.url.includes('/consumer_groups/search')) {
+            throw new Error(`unexpected search request: ${req.url}`)
+          }
+          req.reply({ statusCode: 200, body: { data: consumerGroups5, total: consumerGroups5.length } })
+        },
+      ).as('getList')
+
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}/search-hit*` },
+        { statusCode: 200, body: { consumer_group: { id: 'search-hit-id', name: 'search-hit' } } },
+      ).as('getExact')
+
+      cy.mount(ConsumerGroupList, {
+        props: {
+          cacheIdentifier: `consumer-group-list-${uuidv4()}`,
+          config: { ...wsConfig, isExactMatch: true },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getList')
+      cy.get('.kong-ui-entity-filter-input input')
+        .should('have.attr', 'placeholder', 'Filter by exact name or ID')
+        .type('search-hit')
+      cy.wait('@getExact').its('request.url').should('match', /\/core-entities\/consumer_groups\/search-hit(\?|$)/)
     })
   })
 })
