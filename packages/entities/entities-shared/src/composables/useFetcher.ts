@@ -44,7 +44,10 @@ export default function useFetcher(
 
       const requestUrl = withFilterPagination(buildFetchUrl(fetcherParams), fetcherParams)
 
-      const res = await axiosInstance.get(requestUrl)
+      // An exact-match query requests the entity by its ID, so a 404 means "no results".
+      // Resolve it instead of rejecting so that host app interceptors don't treat it as a missing page.
+      const isItemLookup = !!fetcherParams.query && toValue(configRef).isExactMatch === true
+      const res = await axiosInstance.get(requestUrl, isItemLookup ? { validateStatus: acceptNotFound(axiosInstance.defaults.validateStatus) } : undefined)
       // If the host app treats 4xx and 5xx responses as resolved through its validateStatus,
       // we need to throw the error to trigger the catch block
       // because we still need to show the error UI accordingly.
@@ -123,6 +126,13 @@ export default function useFetcher(
   const fetcherCacheKey = useFetcherCacheKey(cacheId)
 
   return { fetcher, fetcherState: state, fetcherCacheKey }
+}
+
+/**
+ * Extend a `validateStatus` so that a 404 response resolves as well.
+ */
+export function acceptNotFound(validateStatus?: ((status: number) => boolean) | null): (status: number) => boolean {
+  return (status: number) => status === 404 || (validateStatus ? validateStatus(status) : status >= 200 && status < 300)
 }
 
 /**
