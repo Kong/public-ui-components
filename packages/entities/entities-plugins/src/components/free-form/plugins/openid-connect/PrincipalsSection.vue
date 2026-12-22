@@ -532,7 +532,7 @@ const isEditing = computed(() => isEditingRef?.value ?? false)
 // Read/write formData directly instead of useFormData(): the latter provides its own
 // field path to descendants, which would corrupt relative path resolution for the
 // `<Field name="config.issuer">` and slot content rendered below this component.
-const { formData, getLabelAttributes, getEmptyOrDefault, getEmptyValue, getSchema, getDefault, getFieldVersionInfo, isSchemaDefaulted, onArrayItemRemoved } = useFormShared<FreeFormPluginData<OidcConfigSubset>>()
+const { formData, getLabelAttributes, getEmptyValue, getSchema, getDefault, getFieldVersionInfo, isSchemaDefaulted, onArrayItemRemoved } = useFormShared<FreeFormPluginData<OidcConfigSubset>>()
 
 // `config.principals.jit` is a required record, so the form always submits one with
 // `all_claims` prefilled: "share all" is the intended starting point and the user
@@ -677,6 +677,28 @@ const hasIncompatibleDataPlane = computed(() =>
   !principalsGuideVisible.value && (formsConfig?.dataPlaneVersions ?? []).some(isVersionBelowMinDpVersion),
 )
 
+// Seed the `principals` record on create, so the lookup fields start from the
+// gateway's defaults instead of blank. FreeForm leaves the record absent (see
+// `currentPrincipals`), and the selectedMode watcher, which also writes these
+// defaults, only runs on a mode change, so a create that stays in its initial
+// mode never got them. That is the usual path in AI Manager, which mounts this
+// form fresh, with an empty config, whenever the auth strategy type switches to
+// OIDC.
+//
+// It runs during setup, before the lookup settings set themselves up, so their
+// one-time `sub` prefill finds the record to write into. It only fills keys that
+// are missing: switching the auth strategy type away and back keeps the config
+// entered so far, and that must survive.
+if (!isEditing.value && formData.config) {
+  const principals: Record<string, unknown> = { ...(formData.config.principals ?? {}) }
+  for (const [key, value] of Object.entries(principalsFieldDefaults())) {
+    if (principals[key] == null) {
+      principals[key] = value
+    }
+  }
+  formData.config.principals = principals as OidcPrincipals
+}
+
 // Immediate so it runs on mount when the host resolves principalsDirectoryName late.
 // Guards on isEditing so saved edit-load values are never overwritten on mount;
 // explicit mode switches are handled by the selectedMode watcher directly.
@@ -804,11 +826,24 @@ function getClientItemsForRow(index: number) {
   }))
 }
 
-// The `principals` record is required with defaults in the schema, so it is normally
-// present on the model; fall back to schema defaults for hosts that omit it.
+// The schema marks the `principals` record optional and gives it no default of its own,
+// so FreeForm leaves it absent on create (`null`, or no key at all under
+// `emptyFieldValue: 'undefined'`). `getDefault` forces the record and fills in its
+// fields' defaults, where `getEmptyOrDefault` would return the empty value for it.
+// Only the record's own scalar fields are kept: its nested records (`jit`, `actors`)
+// each have their own prefill, which honours their version lock.
+function principalsFieldDefaults(): Partial<OidcPrincipals> {
+  const defaults: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(getDefault('config.principals') ?? {})) {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+      defaults[key] = value
+    }
+  }
+  return defaults as Partial<OidcPrincipals>
+}
+
 function currentPrincipals(): OidcPrincipals {
-  return formData.config?.principals
-    ?? (getEmptyOrDefault<OidcPrincipals>('config.principals') ?? {})
+  return formData.config?.principals ?? (principalsFieldDefaults() as OidcPrincipals)
 }
 
 function handleUsePrincipalLookupChange(enabled: boolean) {

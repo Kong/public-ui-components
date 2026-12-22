@@ -71,6 +71,47 @@
     >
       {{ t('plugins.free-form.openid-connect.lookup.section_description') }}
     </p>
+    <!-- The one control in this section that is deliberately NOT narrowed to
+         "subject principal": `error_on_miss` is a single flag that the gateway
+         enforces twice, once when the subject is not found and once when an
+         actor is not found (an actor miss rejects with "actor not found in Kong
+         Identity"). Its label and options stay generic because they govern
+         both, and the option descriptions name the subject principal and the
+         actor so the shared scope is visible. It sits above the fields that
+         concern the subject alone — consumer linking and just-in-time
+         provisioning most visibly, which is why those do say "subject
+         principal" — because it is not something the lookup method or the
+         claim changes. -->
+    <FieldControl
+      v-slot="{ ownErrors }"
+      name="config.principals.error_on_miss"
+    >
+      <div class="principals-field-group">
+        <KLabel>{{ t('plugins.free-form.openid-connect.lookup.error_on_miss.label') }}</KLabel>
+        <KRadio
+          data-testid="principals-error-on-miss-true"
+          :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_description')"
+          :disabled="fieldsDisabled"
+          :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_label')"
+          :model-value="errorOnMiss ?? null"
+          :selected-value="true"
+          @change="errorOnMiss = true"
+        />
+        <KRadio
+          data-testid="principals-error-on-miss-false"
+          :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_description')"
+          :disabled="fieldsDisabled"
+          :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_label')"
+          :model-value="errorOnMiss ?? null"
+          :selected-value="false"
+          @change="errorOnMiss = false"
+        />
+        <FieldErrors
+          :errors="ownErrors"
+          path="config.principals.error_on_miss"
+        />
+      </div>
+    </FieldControl>
     <div class="principals-field-group">
       <FieldControl
         v-slot="{ error, errorMessage }"
@@ -131,45 +172,6 @@
         />
       </FieldControl>
     </div>
-    <!-- The one control in this section that is deliberately NOT narrowed to
-         "subject principal": `error_on_miss` is a single flag that the gateway
-         enforces twice, once when the subject is not found and once when an
-         actor is not found (an actor miss rejects with "actor not found in Kong
-         Identity"). Its label and options stay generic because they govern
-         both, and the option descriptions name the subject principal and the
-         actor so the shared scope is visible. The surrounding fields —
-         consumer linking and just-in-time provisioning — act on the subject
-         only, which is why those do say "subject principal". -->
-    <FieldControl
-      v-slot="{ ownErrors }"
-      name="config.principals.error_on_miss"
-    >
-      <div class="principals-field-group">
-        <KLabel>{{ t('plugins.free-form.openid-connect.lookup.error_on_miss.label') }}</KLabel>
-        <KRadio
-          data-testid="principals-error-on-miss-true"
-          :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_description')"
-          :disabled="fieldsDisabled"
-          :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.reject_label')"
-          :model-value="errorOnMiss ?? null"
-          :selected-value="true"
-          @change="errorOnMiss = true"
-        />
-        <KRadio
-          data-testid="principals-error-on-miss-false"
-          :description="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_description')"
-          :disabled="fieldsDisabled"
-          :label="t('plugins.free-form.openid-connect.lookup.error_on_miss.continue_label')"
-          :model-value="errorOnMiss ?? null"
-          :selected-value="false"
-          @change="errorOnMiss = false"
-        />
-        <FieldErrors
-          :errors="ownErrors"
-          path="config.principals.error_on_miss"
-        />
-      </div>
-    </FieldControl>
 
     <FieldControl
       v-slot="{ ownErrors }"

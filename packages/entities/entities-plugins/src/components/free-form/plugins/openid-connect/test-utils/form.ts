@@ -280,6 +280,8 @@ export interface MountOptions {
   aiManager?: boolean
   /** AIGW minimum runtime version (FormConfig.minRuntimeVersion) */
   minRuntimeVersion?: string
+  /** FormConfig.emptyFieldValue: AI Manager's auth strategy form uses 'undefined' */
+  emptyFieldValue?: 'null' | 'undefined'
   /** Opt in to SecretInput for encrypted free-form fields. */
   useSecretInput?: boolean
   /** The errors of a failed save, shown on the fields and in the error summary */
@@ -299,6 +301,7 @@ export const mountForm = async (options: MountOptions = {}) => {
     withActors = false,
     aiManager = false,
     minRuntimeVersion,
+    emptyFieldValue,
     useSecretInput = false,
     fieldErrors,
   } = options
@@ -308,7 +311,12 @@ export const mountForm = async (options: MountOptions = {}) => {
   const screen = await renderComponent(OpenidConnectForm as any, {
     props: {
       schema: createSchema(withPrincipals, withCredentialClaims, withUnmarkedCredentialClaims, withJit, withActors),
-      formConfig: minRuntimeVersion ? { minRuntimeVersion } : undefined,
+      formConfig: minRuntimeVersion || emptyFieldValue
+        ? {
+          ...(minRuntimeVersion ? { minRuntimeVersion } : {}),
+          ...(emptyFieldValue ? { emptyFieldValue } : {}),
+        }
+        : undefined,
       model,
       isEditing,
       pluginName: 'openid-connect',
