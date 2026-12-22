@@ -13,7 +13,7 @@
   },
   "search": {
     "placeholder": {
-      "konnect": "Filter by name",
+      "konnect": "Filter by name or exact ID",
       "exact": "Filter by exact name or ID",
       "kongManager": "Filter by exact name or ID"
     },

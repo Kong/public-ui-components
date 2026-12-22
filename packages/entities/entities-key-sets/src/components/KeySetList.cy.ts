@@ -763,6 +763,75 @@ describe('<KeySetList />', () => {
   })
 
   describe('Konnect - workspace URL building', () => {
+    describe('ID lookup', () => {
+      const id = '00d6b886-e8a9-445e-bab3-ecf6db908d8f'
+      const baseUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/default/key-sets`
+
+      // Register before the ID intercept: Cypress runs the most recently added match first
+      const interceptList = () => {
+        cy.intercept({ method: 'GET', url: `${baseUrl}*` }, (req) => {
+          if (req.url.includes('/key-sets/search')) {
+            throw new Error(`unexpected search request: ${req.url}`)
+          }
+          req.reply({ statusCode: 200, body: { data: [{
+            id: 'listed-entity-id',
+            name: 'listed-entity',
+            tags: [],
+          }], offset: null } })
+        }).as('getList')
+      }
+
+      const mountList = () => {
+        cy.mount(KeySetList, {
+          props: {
+            cacheIdentifier: `key-set-list-${uuidv4()}`,
+            config: { ...baseConfigKonnect, workspace: 'default' },
+            canCreate: () => false,
+            canEdit: () => false,
+            canDelete: () => false,
+            canRetrieve: () => false,
+          },
+        })
+        cy.wait('@getList')
+      }
+
+      it('fetches a whole ID directly instead of searching', () => {
+        interceptList()
+        cy.intercept(
+          { method: 'GET', url: `${baseUrl}/${id}*` },
+          { statusCode: 200, body: {
+            id,
+            name: 'looked-up-entity',
+            tags: [],
+          } },
+        ).as('getById')
+        mountList()
+
+        cy.get('.kong-ui-entity-filter-input input').type(id)
+        cy.wait('@getById').its('request.url').should((url: string) => {
+          const { pathname, searchParams } = new URL(url)
+          expect(pathname.endsWith(`/core-entities/default/key-sets/${id}`)).to.equal(true)
+          expect(searchParams.has('filter[name][contains]')).to.equal(false)
+        })
+        cy.get('.kong-ui-entities-key-sets-list tbody').should('contain.text', 'looked-up-entity')
+        cy.get('.kong-ui-entities-key-sets-list tbody').should('not.contain.text', 'listed-entity')
+      })
+
+      it('shows no results when the ID does not exist', () => {
+        interceptList()
+        cy.intercept(
+          { method: 'GET', url: `${baseUrl}/${id}*` },
+          { statusCode: 404, body: { message: 'Not found' } },
+        ).as('getById')
+        mountList()
+
+        cy.get('.kong-ui-entity-filter-input input').type(id)
+        cy.wait('@getById')
+        cy.get('.kong-ui-entities-key-sets-list').should('contain.text', 'No results found')
+      })
+
+    })
+
     it('uses workspace-scoped URL when fetching with workspace', () => {
       const configWithWorkspace = { ...baseConfigKonnect, workspace: 'default' }
       cy.intercept(

@@ -335,7 +335,13 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  fetcherBaseUrl,
+  undefined,
+  // A whole key set ID is fetched from `/key-sets/{id}` instead of being filtered by name
+  () => ({ url: fetcherBaseUrl.value }),
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

@@ -41,6 +41,24 @@ export interface FetcherResponse {
   }
 }
 
+/**
+ * Fetch a Konnect entity by its ID when the list query is a whole ID, instead of searching by name.
+ * Lists that use the exact-match item path (`config.isExactMatch: true`) already do so and skip this.
+ */
+export interface FetcherIdLookup {
+  /** The collection to fetch `{url}/{id}` from */
+  url: string
+  /**
+   * Reads the ID from the table query.
+   * @default getIdLookupQuery, a whole UUID
+   */
+  getId?: (query: string) => string | undefined
+  /** Keeps the fetched entity only if it matches the rest of the query */
+  filter?: (row: any, query: string) => boolean
+  /** The response key holding the entity, if it isn't the response itself */
+  dataKey?: string
+}
+
 export enum FetcherStatus {
   InitialLoad,
   Loading,

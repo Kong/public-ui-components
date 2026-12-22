@@ -1,6 +1,7 @@
-import { ref, toValue } from 'vue'
+import { computed, ref, toValue } from 'vue'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import type {
+  FetcherIdLookup,
   FetcherResponse,
   FetcherState,
   KongManagerBaseTableConfig,
@@ -10,6 +11,7 @@ import type {
 import { FetcherStatus } from '../types'
 import useAxios from './useAxios'
 import useFetchUrlBuilder from './useFetchUrlBuilder'
+import { getIdLookupQuery } from '../utils/id-lookup'
 import type { TableDataFetcherParams } from '@kong/kongponents'
 
 // Store cacheIdentifier => fetcherCacheKey globally so that the cache is persisted during the session
@@ -25,26 +27,59 @@ export default function useFetcher(
    * { data: [{ ... }] }
    */
   dataKeyNameRef?: MaybeRefOrGetter<string | undefined>,
+  /**
+   * Fetch the entity by its ID when the query is a whole ID (Konnect only).
+   */
+  idLookupRef?: MaybeRefOrGetter<FetcherIdLookup | undefined>,
 ) {
   const initialLoad = ref<boolean>(true)
   const config = toValue(configRef)
 
   const { axiosInstance } = useAxios(config.axiosRequestConfig)
   const buildFetchUrl = useFetchUrlBuilder(configRef, baseUrl)
+  const buildItemUrl = useFetchUrlBuilder(
+    () => ({ ...toValue(configRef), isExactMatch: true }),
+    computed(() => toValue(idLookupRef)?.url ?? ''),
+  )
+
+  /** The ID to fetch directly, read from this request's own query */
+  const getLookupId = (query?: string): string | undefined => {
+    const idLookup = toValue(idLookupRef)
+    const currentConfig = toValue(configRef)
+    // `isExactMatch: true` already fetches `{url}/{query}`
+    if (!query || !idLookup?.url || currentConfig.app !== 'konnect' || currentConfig.isExactMatch === true) {
+      return undefined
+    }
+
+    return (idLookup.getId ?? getIdLookupQuery)(query)
+  }
 
   const state = ref<FetcherState>({
     status: FetcherStatus.Idle,
   })
 
   const fetcher = async (fetcherParams: TableDataFetcherParams): Promise<FetcherResponse> => {
-    const dataKeyName = toValue(dataKeyNameRef) || 'data'
+    const idLookup = toValue(idLookupRef)
+    const lookupId = getLookupId(fetcherParams.query)
+    const dataKeyName = (lookupId ? idLookup?.dataKey : toValue(dataKeyNameRef)) || 'data'
     try {
       state.value = initialLoad.value ? { status: FetcherStatus.InitialLoad } : { status: FetcherStatus.Loading }
       initialLoad.value = false
 
-      const requestUrl = withFilterPagination(buildFetchUrl(fetcherParams), fetcherParams)
+      const requestUrl = lookupId
+        ? buildItemUrl({ ...fetcherParams, query: lookupId, page: 1 })
+        : withFilterPagination(buildFetchUrl(fetcherParams), fetcherParams)
 
-      const res = await axiosInstance.get(requestUrl)
+      // Both an ID lookup and an exact-match query request a single entity, so a 404 means "no results".
+      // Resolve it instead of rejecting so that host app interceptors don't treat it as a missing page.
+      const isItemLookup = !!lookupId || (!!fetcherParams.query && toValue(configRef).isExactMatch === true)
+      const res = await axiosInstance.get(requestUrl, isItemLookup ? { validateStatus: acceptNotFound(axiosInstance.defaults.validateStatus) } : undefined)
+      if (isItemLookup && res.status === 404) {
+        const response = { data: [], total: 0 }
+        state.value = { status: FetcherStatus.NoResults, response }
+        return response
+      }
+
       // If the host app treats 4xx and 5xx responses as resolved through its validateStatus,
       // we need to throw the error to trigger the catch block
       // because we still need to show the error UI accordingly.
@@ -65,6 +100,12 @@ export default function useFetcher(
       } else {
         // Single object is returned, so wrap in an array
         tableData = Object.keys(data).length ? [data] : []
+      }
+
+      const lookupFilter = lookupId ? idLookup?.filter : undefined
+      if (lookupFilter) {
+        const query = fetcherParams.query ?? ''
+        tableData = tableData.filter((row: Record<string, any>) => lookupFilter(row, query))
       }
 
       const response = {
@@ -123,6 +164,13 @@ export default function useFetcher(
   const fetcherCacheKey = useFetcherCacheKey(cacheId)
 
   return { fetcher, fetcherState: state, fetcherCacheKey }
+}
+
+/**
+ * Extend a `validateStatus` so that a 404 response resolves as well.
+ */
+export function acceptNotFound(validateStatus?: ((status: number) => boolean) | null): (status: number) => boolean {
+  return (status: number) => status === 404 || (validateStatus ? validateStatus(status) : status >= 200 && status < 300)
 }
 
 /**

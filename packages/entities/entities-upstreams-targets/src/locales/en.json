@@ -25,7 +25,7 @@
     "title": "Upstreams",
     "search": {
       "placeholder": {
-        "name": "Filter by name",
+        "nameOrId": "Filter by name or exact ID",
         "exact": "Filter by exact name or ID"
       }
     },

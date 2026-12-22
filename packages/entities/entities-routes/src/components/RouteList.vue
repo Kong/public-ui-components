@@ -474,7 +474,13 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), activeFetcherUrl)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  activeFetcherUrl,
+  undefined,
+  // A whole route ID is fetched from `/routes/{id}` (or the service's `/routes/{id}`) instead of being searched by name
+  () => ({ url: fetcherBaseUrl.value }),
+)
 
 const getCellAttrs = (params: Record<string, any>): Record<string, any> => {
   if (params.headerKey === 'expression') {

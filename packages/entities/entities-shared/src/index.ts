@@ -46,3 +46,4 @@ export { highlightCodeBlock } from './utils/code-block'
 // the same source of truth instead of maintaining a second copy that drifts.
 export { getManagedByLabel, getManagedByFieldLabel, MANAGED_BY_LABELS } from './utils/managed-by'
 export type { ManagedBy } from './utils/managed-by'
+export { getIdLookupQuery } from './utils/id-lookup'

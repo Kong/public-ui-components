@@ -424,7 +424,14 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), activeFetcherUrl, dataKeyName)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  activeFetcherUrl,
+  dataKeyName,
+  // A whole consumer ID is fetched from `/consumers/{id}` instead of being searched by name.
+  // A consumer group page has no filter.
+  () => isConsumerGroupPage.value ? undefined : { url: fetcherBaseUrl.value },
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

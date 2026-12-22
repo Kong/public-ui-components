@@ -370,7 +370,13 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  fetcherBaseUrl,
+  undefined,
+  // A whole SNI ID is fetched from `/snis/{id}` instead of being filtered by name
+  () => ({ url: fetcherBaseUrl.value }),
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

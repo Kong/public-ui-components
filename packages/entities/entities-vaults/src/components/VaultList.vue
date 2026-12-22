@@ -368,7 +368,14 @@ const {
   fetcher: rawFetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  fetcherBaseUrl,
+  undefined,
+  // A whole vault ID is fetched from `/vaults/{id}` instead of being filtered by prefix.
+  // AI Gateway vaults keep their own lookup.
+  () => isAiGateway.value ? undefined : { url: fetcherBaseUrl.value },
+)
 
 // AI Gateway returns vaults in a different shape (type/name/renamed hcv fields);
 // normalize each row to the gateway shape so the table/columns render unchanged.

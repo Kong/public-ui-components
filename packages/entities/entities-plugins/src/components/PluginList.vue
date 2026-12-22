@@ -376,6 +376,7 @@ import type {
 import { AddIcon, BookIcon, PlugIcon } from '@kong/icons'
 
 import composables from '../composables'
+import { getPluginIdLookup, matchesPluginFilter } from '../utils/plugin-id-lookup'
 import endpoints from '../plugins-endpoints'
 import PluginFilter from './PluginFilter.vue'
 
@@ -623,7 +624,17 @@ const {
   // `PluginFilter` (used on Konnect) emits an already wire-ready query string,
   // which the fetcher must forward as-is rather than wrapping into an exact-match path segment.
   ...(isSearchActive.value ? { isExactMatch: false } : {}),
-})), activeFetcherUrl)
+})), activeFetcherUrl, undefined, () => isKonnect.value
+  ? {
+    // A whole plugin ID is fetched from `/plugins/{id}` instead of being searched by name, and the
+    // other filters, including the entity of a nested list, are applied to it in the browser.
+    // A nested `/{entityType}/{entityId}/plugins/{id}` can't stand in for the entity filter:
+    // the service one also returns the plugins of the service's routes.
+    url: buildFetcherUrl(endpoints.list.konnect.all),
+    getId: getPluginIdLookup,
+    filter: matchesPluginFilter,
+  }
+  : undefined)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

@@ -108,6 +108,12 @@ import { ArrowTopLeftIcon, CloseIcon, SearchIcon } from '@kong/icons'
 import composables from '../composables'
 import { PluginScope } from '../types'
 import type { EntityType } from '../types'
+import {
+  PLUGIN_FILTER_PARAMS,
+  PLUGIN_SCOPE_SEPARATOR,
+  PLUGIN_TAGS_OR_SEPARATOR,
+  getPluginEntityFilterParam,
+} from '../utils/plugin-filter-params'
 
 const { i18n: { t } } = composables.useI18n()
 
@@ -248,7 +254,7 @@ const serializedQuery = computed<string>(() => {
   const params = new URLSearchParams()
 
   if (searchText.value) {
-    params.set('filter[name][contains]', searchText.value)
+    params.set(PLUGIN_FILTER_PARAMS.name, searchText.value)
   }
 
   if (!nestedScopeFilterKey.value) {
@@ -259,27 +265,27 @@ const serializedQuery = computed<string>(() => {
         ? [scopeSelection.value]
         : []
     if (scopeValues.length) {
-      params.set('filter[scope][oeq]', scopeValues.join(','))
+      params.set(PLUGIN_FILTER_PARAMS.scope, scopeValues.join(PLUGIN_SCOPE_SEPARATOR))
     }
   }
 
   const statusSelection = filterGroupSelection.value.status
   if (statusSelection?.value) {
-    params.set('filter[enabled]', statusSelection.value === 'true' ? 'true' : 'false')
+    params.set(PLUGIN_FILTER_PARAMS.enabled, statusSelection.value === 'true' ? 'true' : 'false')
   }
 
   const tagsSelection = filterGroupSelection.value.tags
   const tagsValues = Array.isArray(tagsSelection?.value) ? tagsSelection.value : []
   if (tagsValues.length) {
     // Multiple tags can be concatenated using ',' to mean AND or using '/' to mean OR.
-    params.set('tags', tagsValues.join('/'))
+    params.set(PLUGIN_FILTER_PARAMS.tags, tagsValues.join(PLUGIN_TAGS_OR_SEPARATOR))
   }
 
   // On a nested entity page, only scope to that one entity once the user has actually triggered a
   // search/filter - an otherwise-unfiltered load should keep hitting the plain, already
   // entity-scoped (by URL path) list endpoint instead of switching to /plugins/search.
   if (nestedScopeFilterKey.value && entityId && params.toString()) {
-    params.set(`filter[${nestedScopeFilterKey.value}][eq]`, entityId)
+    params.set(getPluginEntityFilterParam(nestedScopeFilterKey.value), entityId)
   }
 
   return params.toString()

@@ -422,7 +422,14 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl, dataKeyName)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  fetcherBaseUrl,
+  dataKeyName,
+  // A whole group ID is fetched from `/consumer_groups/{id}` instead of being filtered by name,
+  // without the full list of the consumers in the group.
+  () => ({ url: `${fetcherBaseUrl.value}?list_consumers=false`, dataKey: 'consumer_group' }),
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

@@ -331,7 +331,7 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   if (useSingleInput) {
     return {
       isExactMatch: useSingleInput,
-      placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : 'name'}`),
+      placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : 'nameOrId'}`),
     } as ExactMatchFilterConfig
   }
 
@@ -349,7 +349,13 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), activeFetcherUrl)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  activeFetcherUrl,
+  undefined,
+  // A whole upstream ID is fetched from `/upstreams/{id}` instead of being searched by name
+  () => ({ url: fetcherBaseUrl.value }),
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''
