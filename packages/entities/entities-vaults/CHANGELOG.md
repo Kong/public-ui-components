@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.21.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.20.20...%40kong-ui-public%2Fentities-vaults%404.21.0) (2026-12-22)
+
+### Features
+
+* **entities:** look up a whole ID directly in Konnect entity lists [KM-4009] ([#4240](https://github.com/Kong/public-ui-components/issues/4240)) ([02faee2](https://github.com/Kong/public-ui-components/commit/02faee2ae3ba356ca13ab14c16eceb6389b57962))
+
+
 ## [4.20.20](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.20.19...%40kong-ui-public%2Fentities-vaults%404.20.20) (2026-12-19)
 
 **Note:** Version bump only for package @kong-ui-public/entities-vaults

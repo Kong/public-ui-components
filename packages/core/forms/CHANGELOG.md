@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.36.36](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.35...%40kong-ui-public%2Fforms%404.36.36) (2026-12-22)
+
+**Note:** Version bump only for package @kong-ui-public/forms
+
+
+
+
+
 ## [4.36.35](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.34...%40kong-ui-public%2Fforms%404.36.35) (2026-12-22)
 
 ### Bug Fixes
