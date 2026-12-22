@@ -33,7 +33,11 @@ describe('<RLAForm />', () => {
     cy.getTestId('collapse-trigger-label').click()
     cy.getTestId('config-strategy-items').click()
     cy.getTestId('select-item-local').should('be.visible').click()
-    cy.getTestId('select-item-redis').click()
+    // Picking an item closes the popover. Wait for it to close and reopen it before picking the next item;
+    // otherwise the click on `redis` races the popover's hide and fails when it has already been hidden.
+    cy.getTestId('select-item-local').should('not.be.visible')
+    cy.getTestId('config-strategy-items').click()
+    cy.getTestId('select-item-redis').should('be.visible').click()
 
     cy.getTestId('redis-config-radio-group').should('not.exist')
     cy.get('.rla-form-redis-card').should('exist')
