@@ -1292,6 +1292,36 @@ describe('<GatewayServiceList />', () => {
       cy.wait('@getNoWorkspace')
       cy.get('.kong-ui-entities-gateway-services-list').should('be.visible')
     })
+
+    it('keeps the exact lookup when isExactMatch is set in a workspace', () => {
+      const baseUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/default/services`
+
+      cy.intercept({ method: 'GET', url: `${baseUrl}*` }, (req) => {
+        if (req.url.includes('/services/search')) {
+          throw new Error(`unexpected search request: ${req.url}`)
+        }
+        req.reply({ statusCode: 200, body: gatewayServices })
+      }).as('getList')
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}/service-1*` },
+        { statusCode: 200, body: gatewayService1 },
+      ).as('getExact')
+
+      cy.mount(GatewayServiceList, {
+        props: {
+          cacheIdentifier: `gateway-service-list-${uuidv4()}`,
+          config: { ...baseConfigKonnect, workspace: 'default', isExactMatch: true },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getList')
+      cy.get('.kong-ui-entity-filter-input input').type('service-1')
+      cy.wait('@getExact').its('request.url').should('match', /\/core-entities\/default\/services\/service-1(\?|$)/)
+    })
   })
 })
 
