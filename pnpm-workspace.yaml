@@ -28,6 +28,9 @@ auditConfig:
     # braces has no patched release. Remove this exception when a fix is available.
     # https://github.com/advisories/GHSA-vfj7-8cjw-p6xm
     - 'GHSA-vfj7-8cjw-p6xm'
+    # promzard has no patched release; it only comes in through lerna's init-package-json.
+    # Remove this exception when a fix is available. https://github.com/advisories/GHSA-fc4x-77cm-c82f
+    - 'GHSA-fc4x-77cm-c82f'
 
 overrides:
   '@vue/server-renderer@<3.5.42': ^3.5.43
