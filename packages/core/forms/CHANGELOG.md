@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.36.35](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.34...%40kong-ui-public%2Fforms%404.36.35) (2026-12-22)
+
+### Bug Fixes
+
+* **tests:** resolve click race condition in `<RLAForm />` test ([#4243](https://github.com/Kong/public-ui-components/issues/4243)) ([2b62769](https://github.com/Kong/public-ui-components/commit/2b627694eca22f7b6e369c91781210d7ee4bfef5))
+
+
 ## [4.36.34](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fforms%404.36.33...%40kong-ui-public%2Fforms%404.36.34) (2026-12-19)
 
 **Note:** Version bump only for package @kong-ui-public/forms
