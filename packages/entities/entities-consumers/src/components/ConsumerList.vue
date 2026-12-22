@@ -429,7 +429,7 @@ const {
   activeFetcherUrl,
   dataKeyName,
   // A whole consumer ID is fetched from `/consumers/{id}` instead of being searched by name.
-  // A consumer group page has no filter, and its consumers have no single-consumer endpoint.
+  // A consumer group page has no filter.
   () => isConsumerGroupPage.value ? undefined : { url: fetcherBaseUrl.value },
 )
 
