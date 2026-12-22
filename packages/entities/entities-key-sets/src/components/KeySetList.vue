@@ -198,6 +198,7 @@ import {
   TableTags,
   getManagedByLabel,
   useManagedByColumn,
+  getIdLookupQuery,
 } from '@kong-ui-public/entities-shared'
 import type {
   KongManagerKeySetListConfig,
@@ -312,6 +313,11 @@ const fetcherBaseUrl = computed<string>(() => {
 })
 
 const filterQuery = ref<string>('')
+// A whole key set ID is fetched from `/key-sets/{id}` instead of being filtered by name
+const idLookup = computed<string | undefined>(() => (
+  props.config.app === 'konnect' && !props.config.isExactMatch ? getIdLookupQuery(filterQuery.value) : undefined
+))
+
 const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['config']>(() => {
   const isExactMatch = (props.config.app === 'konnect' || props.config.isExactMatch)
 
@@ -335,7 +341,11 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl)
+} = useFetcher(computed(() => ({
+  ...props.config,
+  cacheIdentifier: props.cacheIdentifier,
+  ...(idLookup.value ? { isExactMatch: true } : {}),
+})), fetcherBaseUrl)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

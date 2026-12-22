@@ -1142,6 +1142,91 @@ describe('<PluginList />', () => {
       expect(searchPlugins[0].url.href).toContain('filter%5Bname%5D%5Bcontains%5D=basic')
     })
   })
+
+  describe('Konnect - ID lookup', () => {
+    const id = '00d6b886-e8a9-445e-bab3-ecf6db908d8f'
+    const konnectPluginByIdUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/plugins/${id}*`
+    const globalPlugin = {
+      config: {},
+      enabled: true,
+      id,
+      name: 'rate-limiting',
+      protocols: ['http', 'https'],
+      tags: [],
+      created_at: 1610617601,
+      consumer: null,
+      route: null,
+      service: null,
+    }
+
+    const mockList = async (url: string) => {
+      const listPlugins = await mockRequest({
+        method: 'get',
+        url,
+        when: (request) => !request.url.pathname.includes('/plugins/'),
+        status: 200,
+        body: plugins,
+      })
+      const searchPlugins = await mockRequest({
+        method: 'get',
+        url: konnectSearchUrl,
+        status: 200,
+        body: { data: [], offset: null },
+      })
+
+      return { listPlugins, searchPlugins }
+    }
+
+    const renderKonnectList = (config: KonnectPluginListConfig) => renderList({
+      config,
+      canCreate: () => false,
+      canEdit: () => false,
+      canDelete: () => false,
+      canRetrieve: () => false,
+      canToggle: () => false,
+    })
+
+    it('fetches a whole plugin ID from /plugins/{id} instead of searching', async () => {
+      const { listPlugins, searchPlugins } = await mockList(konnectPluginsUrl)
+      const pluginById = await mockRequest({ method: 'get', url: konnectPluginByIdUrl, status: 200, body: globalPlugin })
+
+      const screen = await renderKonnectList(baseConfigKonnect)
+      await waitForRequests(listPlugins)
+
+      await screen.getByCss('[data-testid="search-input"]:visible').fill(` ${id} `)
+      await waitForRequests(pluginById)
+      await expect.element(screen.getByTestId('rate-limiting')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('basic-auth')).not.toBeInTheDocument()
+      expect(searchPlugins).toHaveLength(0)
+    })
+
+    it('shows no results when the plugin ID does not exist', async () => {
+      const { listPlugins } = await mockList(konnectPluginsUrl)
+      const pluginById = await mockRequest({ method: 'get', url: konnectPluginByIdUrl, status: 404, body: { message: 'Not found' } })
+
+      const screen = await renderKonnectList(baseConfigKonnect)
+      await waitForRequests(listPlugins)
+
+      await screen.getByCss('[data-testid="search-input"]:visible').fill(id)
+      await waitForRequests(pluginById)
+      await expect.element(screen.getByText('No results found')).toBeInTheDocument()
+    })
+
+    it('hides a plugin found by ID that the nested entity page does not apply', async () => {
+      const { listPlugins, searchPlugins } = await mockList(
+        `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/routes/route-1/plugins*`,
+      )
+      const pluginById = await mockRequest({ method: 'get', url: konnectPluginByIdUrl, status: 200, body: globalPlugin })
+
+      const screen = await renderKonnectList({ ...baseConfigKonnect, entityType: 'routes', entityId: 'route-1' })
+      await waitForRequests(listPlugins)
+
+      await screen.getByCss('[data-testid="search-input"]:visible').fill(id)
+      await waitForRequests(pluginById)
+      await expect.element(screen.getByText('No results found')).toBeInTheDocument()
+      expect(searchPlugins).toHaveLength(0)
+    })
+  })
 })
 
 describe('<PluginList /> - managed_by column', () => {

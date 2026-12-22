@@ -201,6 +201,7 @@ import {
   TableTags,
   getManagedByLabel,
   useManagedByColumn,
+  getIdLookupQuery,
 } from '@kong-ui-public/entities-shared'
 
 import type {
@@ -344,6 +345,11 @@ const fetcherBaseUrl = computed<string>(() => {
 })
 
 const filterQuery = ref<string>('')
+// A whole vault ID is fetched from `/vaults/{id}` instead of being filtered by prefix
+const idLookup = computed<string | undefined>(() => (
+  props.config.app === 'konnect' && !props.config.isExactMatch && !isAiGateway.value ? getIdLookupQuery(filterQuery.value) : undefined
+))
+
 const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['config']>(() => {
   const isExactMatch = (props.config.app === 'konnect' || props.config.isExactMatch)
 
@@ -368,7 +374,11 @@ const {
   fetcher: rawFetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), fetcherBaseUrl)
+} = useFetcher(computed(() => ({
+  ...props.config,
+  cacheIdentifier: props.cacheIdentifier,
+  ...(idLookup.value ? { isExactMatch: true } : {}),
+})), fetcherBaseUrl)
 
 // AI Gateway returns vaults in a different shape (type/name/renamed hcv fields);
 // normalize each row to the gateway shape so the table/columns render unchanged.

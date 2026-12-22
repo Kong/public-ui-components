@@ -276,6 +276,7 @@ import {
   TableTags,
   getManagedByLabel,
   useManagedByColumn,
+  getIdLookupQuery,
 } from '@kong-ui-public/entities-shared'
 import type {
   KongManagerRouteListConfig,
@@ -437,9 +438,15 @@ const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(
   endpoints.list[props.config.app][props.config.serviceId ? 'forGatewayService' : 'all'],
 ))
 
+// A whole route ID is fetched from `/routes/{id}` (or the service's `/routes/{id}`)
+// instead of being searched by name
+const idLookup = computed<string | undefined>(() => (
+  props.config.app === 'konnect' && !props.config.isExactMatch ? getIdLookupQuery(filterQuery.value) : undefined
+))
+
 const activeFetcherUrl = computed<string>(() => {
   // Only hit the search endpoint once the user is actually searching in workspace
-  if (props.config.app === 'konnect' && props.config.workspace && filterQuery.value) {
+  if (props.config.app === 'konnect' && props.config.workspace && filterQuery.value && !idLookup.value) {
     return buildFetcherUrl(endpoints.list.konnect.search)
   }
 
@@ -474,7 +481,11 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })), activeFetcherUrl)
+} = useFetcher(computed(() => ({
+  ...props.config,
+  cacheIdentifier: props.cacheIdentifier,
+  ...(idLookup.value ? { isExactMatch: true } : {}),
+})), activeFetcherUrl)
 
 const getCellAttrs = (params: Record<string, any>): Record<string, any> => {
   if (params.headerKey === 'expression') {

@@ -24,7 +24,7 @@
   },
   "search": {
     "placeholder": {
-      "konnect": "Filter by name",
+      "konnect": "Filter by name or exact ID",
       "kongManager": "Filter by exact name or ID"
     }
   },

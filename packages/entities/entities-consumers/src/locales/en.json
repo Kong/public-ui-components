@@ -25,7 +25,8 @@
     "title": "Consumers",
     "search": {
       "placeholder": {
-        "konnect": "Filter by name",
+        "konnect": "Filter by name or exact ID",
+        "name": "Filter by name",
         "kongManager": "Filter by exact username or ID"
       }
     },

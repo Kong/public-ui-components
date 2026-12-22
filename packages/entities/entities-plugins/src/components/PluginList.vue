@@ -378,6 +378,7 @@ import { AddIcon, BookIcon, PlugIcon } from '@kong/icons'
 import composables from '../composables'
 import endpoints from '../plugins-endpoints'
 import PluginFilter from './PluginFilter.vue'
+import { getPluginIdLookup, matchesPluginFilter } from '../utils/plugin-id-lookup'
 
 import type {
   KongManagerPluginListConfig,
@@ -389,7 +390,7 @@ import type {
 
 import { PluginIcon } from '@kong-ui-public/entities-plugins-icon'
 
-import type { HeaderTag } from '@kong/kongponents'
+import type { HeaderTag, TableDataFetcherParams } from '@kong/kongponents'
 
 import isEmpty from 'lodash-es/isEmpty'
 import '@kong-ui-public/entities-shared/dist/style.css'
@@ -605,7 +606,15 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
 // Only hit the new search endpoint once the user is actually searching.
 const isSearchActive = computed((): boolean => isKonnect.value && !!filterQuery.value)
 
+// A whole plugin ID is fetched from `/plugins/{id}` instead of being searched by name;
+// the fetcher below applies the other filters to that one plugin.
+const idLookup = computed((): string | undefined => isKonnect.value ? getPluginIdLookup(filterQuery.value) : undefined)
+
 const activeFetcherUrl = computed<string>(() => {
+  if (idLookup.value) {
+    return buildFetcherUrl(endpoints.list.konnect.all)
+  }
+
   if (isSearchActive.value) {
     return buildFetcherUrl(endpoints.list.konnect.search)
   }
@@ -614,7 +623,7 @@ const activeFetcherUrl = computed<string>(() => {
 })
 
 const {
-  fetcher,
+  fetcher: rawFetcher,
   fetcherState,
   fetcherCacheKey,
 } = useFetcher(computed(() => ({
@@ -622,8 +631,21 @@ const {
   cacheIdentifier: props.cacheIdentifier,
   // `PluginFilter` (used on Konnect) emits an already wire-ready query string,
   // which the fetcher must forward as-is rather than wrapping into an exact-match path segment.
-  ...(isSearchActive.value ? { isExactMatch: false } : {}),
+  // An ID lookup is the exact-match path segment.
+  ...(isSearchActive.value ? { isExactMatch: !!idLookup.value } : {}),
 })), activeFetcherUrl)
+
+const fetcher: typeof rawFetcher = async (params: TableDataFetcherParams) => {
+  const id = isKonnect.value ? getPluginIdLookup(params.query) : undefined
+  if (!id) {
+    return rawFetcher(params)
+  }
+
+  const response = await rawFetcher({ ...params, query: id })
+  const data = response.data.filter((row: EntityRow) => matchesPluginFilter(row, params.query ?? ''))
+
+  return { ...response, data, total: data.length }
+}
 
 const clearFilter = (): void => {
   filterQuery.value = ''
