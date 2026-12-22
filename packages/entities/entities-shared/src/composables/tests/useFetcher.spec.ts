@@ -166,7 +166,8 @@ describe('useFetcher()', () => {
 
     it.each([
       ['an exact-match config', { ...config, isExactMatch: true }, `/api/routes/search/${id}`],
-      ['Kong Manager', { app: 'kongManager', apiBaseUrl: '/kong-manager', createRoute: 'create', getViewRoute: () => 'view', getEditRoute: () => 'edit', isExactMatch: true }, `/api/routes/search/${id}`],
+      // Kong Manager's default fuzzy filter, so only the app guard skips the lookup
+      ['Kong Manager', { app: 'kongManager', apiBaseUrl: '/kong-manager', createRoute: 'create', getViewRoute: () => 'view', getEditRoute: () => 'edit', isExactMatch: false }, `/api/routes/search?${id}=`],
     ])('leaves the lookup to %s', async (_label, tableConfig, path) => {
       mockGet.mockResolvedValue({ status: 200, data: { id } })
       const { fetcher } = useFetcher(tableConfig as KonnectBaseTableConfig, '/api/routes/search', undefined, { url: '/api/other' })
@@ -174,6 +175,7 @@ describe('useFetcher()', () => {
       await fetcher({ ...fetchParams, query: id })
 
       expect(mockGet.mock.calls[0][0]).toContain(path)
+      expect(mockGet.mock.calls[0][0]).not.toContain('/api/other')
     })
   })
 })
