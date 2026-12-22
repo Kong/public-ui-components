@@ -489,7 +489,7 @@ describe('OpenidConnectForm', () => {
       await expandSettings(screen)
       const group = await closest(screen.getByTestId('principals-error-on-miss-true'), '.principals-field-group')
       const next = group.element().nextElementSibling
-      expect(next?.querySelector('[data-testid="principals-token-claim"]')).not.toBeNull()
+      expect(next?.querySelector('[data-testid="principals-token-claim"]') ?? null).not.toBeNull()
     })
 
     // The claim is the first thing the user picks; the method only says what the
@@ -599,6 +599,18 @@ describe('OpenidConnectForm', () => {
         match_consumer_groups: true,
         principal_claim: ['email'],
       })
+    })
+
+    // The `jit` record is seeded by the section's own prefill, which needs the
+    // `principals` record to exist first: a create that arrives with a populated
+    // config but no principals record is the AI Manager path.
+    it('prefills jit when the model has no principals record', async () => {
+      const { screen, lastFormChange } = await mountPrincipalsForm({ withJit: true, model: createModel() })
+
+      await expandSettings(screen)
+      await expect.element(screen.getByTestId('principals-jit-all-claims')).toBeChecked()
+
+      await expect.poll(() => lastFormChange().config.principals.jit).toEqual({ all_claims: true, claims: null })
     })
 
     it('does not pre-fill the token claim when editing a record that has none', async () => {

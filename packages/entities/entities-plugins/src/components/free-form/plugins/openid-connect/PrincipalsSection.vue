@@ -534,6 +534,29 @@ const isEditing = computed(() => isEditingRef?.value ?? false)
 // `<Field name="config.issuer">` and slot content rendered below this component.
 const { formData, getLabelAttributes, getEmptyValue, getSchema, getDefault, getFieldVersionInfo, isSchemaDefaulted, onArrayItemRemoved } = useFormShared<FreeFormPluginData<OidcConfigSubset>>()
 
+// Seed the `principals` record on create, so the lookup fields start from the
+// gateway's defaults instead of blank. FreeForm leaves the record absent (see
+// `currentPrincipals`), and the selectedMode watcher, which also writes these
+// defaults, only runs on a mode change, so a create that stayed in its initial
+// mode never got them. That is the usual path in AI Manager, which mounts this
+// form fresh, with an empty config, whenever the auth strategy type switches to
+// OIDC.
+//
+// It runs during setup, before the lookup settings set themselves up, so their
+// one-time `sub` prefill finds the record to write into, and before the `jit`
+// prefill below, whose own prefill needs the record to exist. It only fills keys
+// that are missing: switching the auth strategy type away and back keeps the
+// config entered so far, and that must survive.
+if (!isEditing.value && formData.config) {
+  const principals: Record<string, unknown> = { ...(formData.config.principals ?? {}) }
+  for (const [key, value] of Object.entries(principalsFieldDefaults())) {
+    if (principals[key] == null) {
+      principals[key] = value
+    }
+  }
+  formData.config.principals = principals as OidcPrincipals
+}
+
 // `config.principals.jit` is a required record, so the form always submits one with
 // `all_claims` prefilled: "share all" is the intended starting point and the user
 // narrows it down by picking the sub-and-iss radio.
@@ -676,28 +699,6 @@ const principalsSkeletonVisible = computed(() => principalsCreationGuideVisible.
 const hasIncompatibleDataPlane = computed(() =>
   !principalsGuideVisible.value && (formsConfig?.dataPlaneVersions ?? []).some(isVersionBelowMinDpVersion),
 )
-
-// Seed the `principals` record on create, so the lookup fields start from the
-// gateway's defaults instead of blank. FreeForm leaves the record absent (see
-// `currentPrincipals`), and the selectedMode watcher, which also writes these
-// defaults, only runs on a mode change, so a create that stays in its initial
-// mode never got them. That is the usual path in AI Manager, which mounts this
-// form fresh, with an empty config, whenever the auth strategy type switches to
-// OIDC.
-//
-// It runs during setup, before the lookup settings set themselves up, so their
-// one-time `sub` prefill finds the record to write into. It only fills keys that
-// are missing: switching the auth strategy type away and back keeps the config
-// entered so far, and that must survive.
-if (!isEditing.value && formData.config) {
-  const principals: Record<string, unknown> = { ...(formData.config.principals ?? {}) }
-  for (const [key, value] of Object.entries(principalsFieldDefaults())) {
-    if (principals[key] == null) {
-      principals[key] = value
-    }
-  }
-  formData.config.principals = principals as OidcPrincipals
-}
 
 // Immediate so it runs on mount when the host resolves principalsDirectoryName late.
 // Guards on isEditing so saved edit-load values are never overwritten on mount;
