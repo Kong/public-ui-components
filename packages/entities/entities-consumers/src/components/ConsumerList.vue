@@ -251,7 +251,6 @@ import {
   useTableState,
   getManagedByLabel,
   useManagedByColumn,
-  getIdLookupQuery,
 } from '@kong-ui-public/entities-shared'
 import type {
   KongManagerConsumerListConfig,
@@ -380,15 +379,9 @@ const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(
   endpoints.list[props.config.app][isConsumerGroupPage.value ? 'forConsumerGroup' : 'all'],
 ))
 
-// A whole consumer ID is fetched from `/consumers/{id}` instead of being searched by name.
-// The consumers of a group keep their current lookup.
-const idLookup = computed<string | undefined>(() => (
-  props.config.app === 'konnect' && !props.config.isExactMatch && !isConsumerGroupPage.value ? getIdLookupQuery(filterQuery.value) : undefined
-))
-
 const activeFetcherUrl = computed<string>(() => {
   // Only hit the search endpoint once the user is actually searching in workspace
-  if (props.config.app === 'konnect' && props.config.workspace && filterQuery.value && !idLookup.value) {
+  if (props.config.app === 'konnect' && props.config.workspace && filterQuery.value) {
     return buildFetcherUrl(endpoints.list.konnect.search)
   }
 
@@ -402,8 +395,7 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   if (isExactMatch) {
     return {
       isExactMatch,
-      // The consumers of a group have no ID lookup
-      placeholder: t(`consumers.search.placeholder.${props.config.app === 'konnect' && isConsumerGroupPage.value ? 'name' : props.config.app}`),
+      placeholder: t(`consumers.search.placeholder.${props.config.app}`),
     } as ExactMatchFilterConfig
   }
 
@@ -432,11 +424,14 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({
-  ...props.config,
-  cacheIdentifier: props.cacheIdentifier,
-  ...(idLookup.value ? { isExactMatch: true } : {}),
-})), activeFetcherUrl, dataKeyName)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  activeFetcherUrl,
+  dataKeyName,
+  // A whole consumer ID is fetched from `/consumers/{id}` instead of being searched by name.
+  // A consumer group page has no filter, and its consumers have no single-consumer endpoint.
+  () => isConsumerGroupPage.value ? undefined : { url: fetcherBaseUrl.value },
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

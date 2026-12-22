@@ -245,7 +245,6 @@ import {
   useTableState,
   getManagedByLabel,
   useManagedByColumn,
-  getIdLookupQuery,
 } from '@kong-ui-public/entities-shared'
 import type {
   KongManagerConsumerGroupListConfig,
@@ -368,7 +367,7 @@ const fetcherBaseUrl = computed<string>(() => {
     url = url.replace(/{controlPlaneId}/gi, props.config?.controlPlaneId || '')
     // When doing an exact-match lookup by ID, append list_consumers=false so the
     // fetched item endpoint doesn't return the full consumer list inside the group.
-    if (filterQuery.value && (props.config.isExactMatch || idLookup.value)) {
+    if (filterQuery.value && props.config.isExactMatch) {
       url += '?list_consumers=false'
     }
   }
@@ -379,11 +378,6 @@ const fetcherBaseUrl = computed<string>(() => {
 })
 
 const filterQuery = ref<string>('')
-// A whole group ID is fetched from `/consumer_groups/{id}` instead of being filtered by name
-const idLookup = computed<string | undefined>(() => (
-  props.config.app === 'konnect' && !props.config.isExactMatch ? getIdLookupQuery(filterQuery.value) : undefined
-))
-
 const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['config']>(() => {
   const isExactMatch = (props.config.app === 'konnect' || props.config.isExactMatch)
 
@@ -428,11 +422,14 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({
-  ...props.config,
-  cacheIdentifier: props.cacheIdentifier,
-  ...(idLookup.value ? { isExactMatch: true } : {}),
-})), fetcherBaseUrl, dataKeyName)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  fetcherBaseUrl,
+  dataKeyName,
+  // A whole group ID is fetched from `/consumer_groups/{id}` instead of being filtered by name,
+  // without the full list of the consumers in the group.
+  () => ({ url: `${fetcherBaseUrl.value}?list_consumers=false`, dataKey: 'consumer_group' }),
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

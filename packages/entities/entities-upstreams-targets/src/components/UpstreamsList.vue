@@ -189,7 +189,6 @@ import {
   TableTags,
   getManagedByLabel,
   useManagedByColumn,
-  getIdLookupQuery,
 } from '@kong-ui-public/entities-shared'
 import type { PropType } from 'vue'
 import { computed, onBeforeMount, ref, watch } from 'vue'
@@ -312,16 +311,11 @@ const buildFetcherUrl = (endpoint: string): string => {
 
 const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(endpoints.list[props.config.app]))
 
-// A whole upstream ID is fetched from `/upstreams/{id}` instead of being searched by name
-const idLookup = computed<string | undefined>(() => (
-  props.config.app === 'konnect' && !props.config.isExactMatch ? getIdLookupQuery(filterQuery.value) : undefined
-))
-
 const activeFetcherUrl = computed<string>(() => {
   // The Konnect upstream list endpoint has no name filter, so searching goes
   // through /upstreams/search, with or without a workspace. An exact match
   // keeps the `/upstreams/{nameOrId}` lookup, which /search does not support.
-  if (props.config.app === 'konnect' && !props.config.isExactMatch && filterQuery.value && !idLookup.value) {
+  if (props.config.app === 'konnect' && !props.config.isExactMatch && filterQuery.value) {
     return buildFetcherUrl(endpoints.search.konnect)
   }
 
@@ -337,7 +331,7 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   if (useSingleInput) {
     return {
       isExactMatch: useSingleInput,
-      placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : 'name'}`),
+      placeholder: t(`upstreams.search.placeholder.${props.config.isExactMatch ? 'exact' : 'nameOrId'}`),
     } as ExactMatchFilterConfig
   }
 
@@ -355,11 +349,13 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({
-  ...props.config,
-  cacheIdentifier: props.cacheIdentifier,
-  ...(idLookup.value ? { isExactMatch: true } : {}),
-})), activeFetcherUrl)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  activeFetcherUrl,
+  undefined,
+  // A whole upstream ID is fetched from `/upstreams/{id}` instead of being searched by name
+  () => ({ url: fetcherBaseUrl.value }),
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

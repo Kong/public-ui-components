@@ -305,7 +305,6 @@ import {
   TableTags,
   getManagedByLabel,
   useManagedByColumn,
-  getIdLookupQuery,
 } from '@kong-ui-public/entities-shared'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
@@ -435,14 +434,9 @@ const buildFetcherUrl = (endpoint: string): string => {
 
 const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(endpoints.list[props.config.app].all))
 
-// A whole service ID is fetched from `/services/{id}` instead of being searched by name
-const idLookup = computed<string | undefined>(() => (
-  props.config.app === 'konnect' && !props.config.isExactMatch ? getIdLookupQuery(filterQuery.value) : undefined
-))
-
 const activeFetcherUrl = computed<string>(() => {
   // Only hit the search endpoint once the user is actually searching in workspace
-  if (props.config.app === 'konnect' && props.config.workspace && filterQuery.value && !idLookup.value) {
+  if (props.config.app === 'konnect' && props.config.workspace && filterQuery.value) {
     return buildFetcherUrl(endpoints.list.konnect.search)
   }
 
@@ -480,11 +474,13 @@ const {
   fetcher,
   fetcherState,
   fetcherCacheKey,
-} = useFetcher(computed(() => ({
-  ...props.config,
-  cacheIdentifier: props.cacheIdentifier,
-  ...(idLookup.value ? { isExactMatch: true } : {}),
-})), activeFetcherUrl)
+} = useFetcher(
+  computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
+  activeFetcherUrl,
+  undefined,
+  // A whole service ID is fetched from `/services/{id}` instead of being searched by name
+  () => ({ url: fetcherBaseUrl.value }),
+)
 
 const clearFilter = (): void => {
   filterQuery.value = ''

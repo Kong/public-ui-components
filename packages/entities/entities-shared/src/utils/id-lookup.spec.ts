@@ -8,8 +8,8 @@ describe('getIdLookupQuery', () => {
     expect(getIdLookupQuery(id)).toBe(id)
   })
 
-  it('accepts upper case and surrounding whitespace', () => {
-    expect(getIdLookupQuery(` ${id.toUpperCase()}\n`)).toBe(id.toUpperCase())
+  it('accepts upper case and surrounding whitespace, and returns the canonical form', () => {
+    expect(getIdLookupQuery(` ${id.toUpperCase()}\n`)).toBe(id)
   })
 
   it.each([
