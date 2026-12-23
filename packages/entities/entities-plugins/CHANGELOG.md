@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.1...%40kong-ui-public%2Fentities-plugins%4012.1.2) (2026-12-23)
+
+### Bug Fixes
+
+* **entities-plugins:** prefill the OIDC principal lookup defaults on create ([#4242](https://github.com/Kong/public-ui-components/issues/4242)) ([c775d52](https://github.com/Kong/public-ui-components/commit/c775d527f72b92c3a6f01152ca4f8444f686a4b2))
+
+
 ## [12.1.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.0...%40kong-ui-public%2Fentities-plugins%4012.1.1) (2026-12-23)
 
 ### Bug Fixes
