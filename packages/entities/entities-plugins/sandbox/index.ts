@@ -7,6 +7,16 @@ import App from './App.vue'
 
 const app = createApp(App)
 
+// Components read feature flags with a plain `inject(flagName, false)`, so the
+// sandbox can turn one on by providing it. Flags stay off by default — append
+// `?ff=<flag>` (repeatable) to preview flagged work, e.g.
+// `/plugin/create/openid-connect?ff=km-oidc-grouped-config`.
+const provideFeatureFlags = () => {
+  for (const flag of new URLSearchParams(window.location.search).getAll('ff')) {
+    app.provide(flag, true)
+  }
+}
+
 const init = async () => {
   const router = createRouter({
     history: createWebHistory(),
@@ -122,6 +132,8 @@ const init = async () => {
       },
     ],
   })
+
+  provideFeatureFlags()
 
   app.use(Kongponents)
   app.use(router)
