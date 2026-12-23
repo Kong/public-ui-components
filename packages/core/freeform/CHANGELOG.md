@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.1...%40kong-ui-public%2Ffreeform%400.18.2) (2026-12-23)
+
+### Bug Fixes
+
+* **entities-plugins:** reload the plugin form when the plugin type changes [KM-4025] ([#4247](https://github.com/Kong/public-ui-components/issues/4247)) ([482ddb4](https://github.com/Kong/public-ui-components/commit/482ddb480709dacee0c3b886367157f2f880ff53))
+
+
 ## [0.18.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.0...%40kong-ui-public%2Ffreeform%400.18.1) (2026-12-19)
 
 **Note:** Version bump only for package @kong-ui-public/freeform

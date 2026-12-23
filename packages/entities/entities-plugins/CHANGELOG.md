@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.3...%40kong-ui-public%2Fentities-plugins%4012.1.4) (2026-12-23)
+
+### Bug Fixes
+
+* **entities-plugins:** reload the plugin form when the plugin type changes [KM-4025] ([#4247](https://github.com/Kong/public-ui-components/issues/4247)) ([482ddb4](https://github.com/Kong/public-ui-components/commit/482ddb480709dacee0c3b886367157f2f880ff53))
+
+
 ## [12.1.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.2...%40kong-ui-public%2Fentities-plugins%4012.1.3) (2026-12-23)
 
 **Note:** Version bump only for package @kong-ui-public/entities-plugins
