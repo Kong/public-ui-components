@@ -14,7 +14,11 @@ export interface KongManagerBaseTableConfig extends KongManagerConfig {
   additionMessageForEmptyState?: string
   /** The cache identifier of current table */
   cacheIdentifier?: string
-  /** Whether to use exact match or not */
+  /**
+   * `true` shows a single input and makes the query an exact `/{entity}/{nameOrId}` lookup.
+   * Otherwise the list shows the filter menu and sends its query string as query params.
+   * See "Search and `isExactMatch`" in packages/entities/README.md.
+   */
   isExactMatch?: boolean
   /** Whether to disable table sorting */
   disableSorting?: boolean

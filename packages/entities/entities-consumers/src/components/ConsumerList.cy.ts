@@ -1477,6 +1477,36 @@ describe('<ConsumerList />', () => {
       cy.wait('@getNoWorkspace')
       cy.get('.kong-ui-entities-consumers-list').should('be.visible')
     })
+
+    it('keeps the exact lookup when isExactMatch is set in a workspace', () => {
+      const baseUrl = `${wsConfig.apiBaseUrl}/v2/control-planes/${wsConfig.controlPlaneId}/core-entities/default/consumers`
+
+      cy.intercept({ method: 'GET', url: `${baseUrl}*` }, (req) => {
+        if (req.url.includes('/consumers/search')) {
+          throw new Error(`unexpected search request: ${req.url}`)
+        }
+        req.reply({ statusCode: 200, body: { data: consumers5, total: consumers5.length } })
+      }).as('getList')
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}/consumer.1*` },
+        { statusCode: 200, body: consumers5[0] },
+      ).as('getExact')
+
+      cy.mount(ConsumerList, {
+        props: {
+          cacheIdentifier: `consumer-list-${uuidv4()}`,
+          config: { ...wsConfig, workspace: 'default', isExactMatch: true },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getList')
+      cy.get('.kong-ui-entity-filter-input input').type('consumer.1')
+      cy.wait('@getExact').its('request.url').should('match', /\/core-entities\/default\/consumers\/consumer\.1(\?|$)/)
+    })
   })
 })
 

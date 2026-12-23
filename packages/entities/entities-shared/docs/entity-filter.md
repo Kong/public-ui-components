@@ -37,7 +37,7 @@ Value of the query string.
 - required: `true`
 - default: `{ isExactMatch: true, placeholder: '' }`
 
-Filter configuration:
+Filter configuration. `isExactMatch` here only picks the UI: a single text input (`true`) or the filter menu with a field per column (`false`). It doesn't decide whether the list does an exact lookup or a search; the list config's own `isExactMatch` does. See [Search and `isExactMatch`](../../README.md#search-and-isexactmatch).
 - For exact match, the config should have a shape of `ExactMatchFilterConfig`:
     - `isExactMatch`: `true`
     - `placeholder`: `string`

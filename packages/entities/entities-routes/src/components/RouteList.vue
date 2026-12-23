@@ -438,8 +438,10 @@ const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(
 ))
 
 const activeFetcherUrl = computed<string>(() => {
-  // Only hit the search endpoint once the user is actually searching in workspace
-  if (props.config.app === 'konnect' && props.config.workspace && filterQuery.value) {
+  // Only hit the search endpoint once the user is actually searching in workspace.
+  // An exact match keeps the `/routes/{nameOrId}` lookup, which /search does not support,
+  // and /search can't scope to a service, so the routes of a service keep the service's list.
+  if (props.config.app === 'konnect' && props.config.workspace && !props.config.isExactMatch && !props.config.serviceId && filterQuery.value) {
     return buildFetcherUrl(endpoints.list.konnect.search)
   }
 

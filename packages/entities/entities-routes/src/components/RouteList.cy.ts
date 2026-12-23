@@ -1150,6 +1150,105 @@ describe('<RouteList />', () => {
       cy.wait('@getNoWorkspace')
       cy.get('.kong-ui-entities-routes-list').should('be.visible')
     })
+
+    it('keeps the exact lookup when isExactMatch is set in a workspace', () => {
+      const baseUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/default/routes`
+
+      cy.intercept({ method: 'GET', url: `${baseUrl}*` }, (req) => {
+        if (req.url.includes('/routes/search')) {
+          throw new Error(`unexpected search request: ${req.url}`)
+        }
+        req.reply({ statusCode: 200, body: routes })
+      }).as('getList')
+      cy.intercept(
+        { method: 'GET', url: `${baseUrl}/route-1*` },
+        { statusCode: 200, body: route },
+      ).as('getExact')
+
+      cy.mount(RouteList, {
+        props: {
+          cacheIdentifier: `route-list-${uuidv4()}`,
+          config: { ...baseConfigKonnect, workspace: 'default', isExactMatch: true },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getList')
+      cy.get('.kong-ui-entity-filter-input input').type('route-1')
+      cy.wait('@getExact').its('request.url').should('match', /\/core-entities\/default\/routes\/route-1(\?|$)/)
+    })
+
+    it('looks up the exact name or ID in the service\'s routes in a workspace', () => {
+      const coreEntitiesUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/default`
+      const serviceRoutesUrl = `${coreEntitiesUrl}/services/service-1/routes`
+
+      cy.intercept({ method: 'GET', url: `${coreEntitiesUrl}/routes/search*` }, (req) => {
+        throw new Error(`unexpected search request: ${req.url}`)
+      })
+      cy.intercept(
+        { method: 'GET', url: `${serviceRoutesUrl}*` },
+        { statusCode: 200, body: routes },
+      ).as('getServiceRoutes')
+      cy.intercept(
+        { method: 'GET', url: `${serviceRoutesUrl}/route-1*` },
+        { statusCode: 200, body: route },
+      ).as('getExact')
+
+      cy.mount(RouteList, {
+        props: {
+          cacheIdentifier: `route-list-${uuidv4()}`,
+          // As the Gateway Manager service page configures it
+          config: { ...baseConfigKonnect, workspace: 'default', serviceId: 'service-1', isExactMatch: true },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getServiceRoutes')
+      cy.get('.kong-ui-entity-filter-input input')
+        .should('have.attr', 'placeholder', 'Filter by exact name or ID')
+        .type('route-1')
+      cy.wait('@getExact').its('request.url').should('match', /\/core-entities\/default\/services\/service-1\/routes\/route-1(\?|$)/)
+    })
+
+    it('keeps the service routes when searching without isExactMatch in a workspace', () => {
+      const coreEntitiesUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/default`
+      const serviceRoutesUrl = `${coreEntitiesUrl}/services/service-1/routes`
+
+      cy.intercept({ method: 'GET', url: `${coreEntitiesUrl}/routes/search*` }, (req) => {
+        throw new Error(`unexpected search request: ${req.url}`)
+      })
+      cy.intercept({ method: 'GET', url: `${serviceRoutesUrl}*` }, (req) => {
+        if (new URL(req.url).searchParams.has('filter[name][contains]')) {
+          req.alias = 'getFilteredRoutes'
+        }
+        req.reply({ statusCode: 200, body: routes })
+      }).as('getServiceRoutes')
+
+      cy.mount(RouteList, {
+        props: {
+          cacheIdentifier: `route-list-${uuidv4()}`,
+          config: { ...baseConfigKonnect, workspace: 'default', serviceId: 'service-1' },
+          canCreate: () => false,
+          canEdit: () => false,
+          canDelete: () => false,
+          canRetrieve: () => false,
+        },
+      })
+
+      cy.wait('@getServiceRoutes')
+      cy.get('.kong-ui-entity-filter-input input').type('route-1')
+      cy.wait('@getFilteredRoutes').its('request.url').should((url: string) => {
+        const { pathname, searchParams } = new URL(url)
+        expect(pathname.endsWith('/services/service-1/routes')).to.equal(true)
+        expect(searchParams.get('filter[name][contains]')).to.equal('route-1')
+      })
+    })
   })
 })
 

@@ -3,7 +3,11 @@ import type { Field } from './index'
 
 /** Base filter configuration */
 interface BaseFilterConfig {
-  /** If true, the filter will be an exact match filter, otherwise it will be a fuzzy match filter */
+  /**
+   * Picks the filter UI only: `true` is a single text input, `false` is the filter menu with a field per column.
+   * Whether the list does an exact lookup or a search is decided by the list config's own `isExactMatch`.
+   * See "Search and `isExactMatch`" in packages/entities/README.md.
+   */
   isExactMatch: boolean
 }
 
