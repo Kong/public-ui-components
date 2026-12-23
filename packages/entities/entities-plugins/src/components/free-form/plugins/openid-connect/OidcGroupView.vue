@@ -1,7 +1,15 @@
 <template>
+  <!--
+    The first edit ends the initialization window: after this, a change to the
+    form is the user's rather than the form seeding itself. `.capture` so a
+    control that stops propagation cannot swallow it.
+  -->
   <section
     class="oidc-group-view"
     :data-testid="`oidc-group-${group.id}`"
+    @input.capture="lockBaseline(formData)"
+    @keydown.capture="lockBaseline(formData)"
+    @pointerdown.capture="lockBaseline(formData)"
   >
     <div class="oidc-group-header">
       <h3
@@ -95,7 +103,7 @@ import { EntityChecksAlert, Field, useFormShared } from '@kong-ui-public/freefor
 import AuthMethodsField from './AuthMethodsField.vue'
 import PrincipalsSection from './PrincipalsSection.vue'
 import { NEVER_RENDERED_KEYS, OIDC_GROUPS, PRINCIPALS_OWNED_KEYS, PRINCIPALS_SUBSECTION } from './taxonomy'
-import { buildUnmappedGroup, UNMAPPED_GROUP_ID, useGeneralFieldCount, useOidcFieldIndex } from './useOidcFieldIndex'
+import { buildUnmappedGroup, lockBaseline, UNMAPPED_GROUP_ID, useGeneralFieldCount, useOidcFieldIndex } from './useOidcFieldIndex'
 
 import type { RecordFieldSchema } from '@kong-ui-public/freeform'
 import type { OidcFieldFilter } from './useOidcFieldIndex'
@@ -133,6 +141,7 @@ const emit = defineEmits<{
 
 
 const { filteredCountsByGroup, filteredFields, unmappedKeys } = useOidcFieldIndex(() => filter)
+const { formData } = useFormShared()
 
 const group = computed(() => {
   if (groupId === UNMAPPED_GROUP_ID) {

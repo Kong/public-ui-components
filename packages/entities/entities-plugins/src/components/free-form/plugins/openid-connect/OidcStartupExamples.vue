@@ -70,6 +70,7 @@ import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { useFormShared } from '@kong-ui-public/freeform'
 import { cloneDeep, set } from 'lodash-es'
 import { OIDC_PRESETS } from './presets'
+import { lockBaseline } from './useOidcFieldIndex'
 
 import type { OidcPreset } from './presets'
 
@@ -95,7 +96,7 @@ const COPY = {
   docsLink: 'Full walkthrough',
 } as const
 
-const { getValue, setValue } = useFormShared()
+const { formData, getValue, setValue } = useFormShared()
 
 function settingsLabel(preset: OidcPreset): string {
   const count = Object.keys(preset.config).length
@@ -108,6 +109,9 @@ function apply(preset: OidcPreset): void {
   // render rule re-evaluates, exactly as if the fields had been typed.
   // `cloneDeep` on the value because `OIDC_PRESETS` is a module singleton: the
   // form must not end up holding a reference to a preset's own array.
+  // Applying is an edit on the user's behalf, so close the initialization
+  // window before writing or the baseline absorbs it.
+  lockBaseline(formData)
   const next = getValue()
   for (const [key, value] of Object.entries(preset.config)) {
     set(next, `config.${key}`, cloneDeep(value))

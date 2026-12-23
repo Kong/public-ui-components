@@ -15,7 +15,7 @@
  * Any list-shaping logic belongs in the first half. The composable only reads
  * `useFormShared()` and maps.
  */
-import { computed, inject, toRaw, toValue } from 'vue'
+import { computed, inject, toRaw, toValue, watch } from 'vue'
 import { defaultLabelFormatter, useFormShared } from '@kong-ui-public/freeform'
 import { cloneDeep, get, isEqual } from 'lodash-es'
 import { GENERAL_VIRTUAL_FIELDS, NEVER_RENDERED_KEYS, OIDC_FIELD_INDEX, OIDC_LABEL_OVERRIDES, PRINCIPALS_OWNED_KEYS, PRINCIPALS_SUBSECTION } from './taxonomy'
@@ -358,16 +358,60 @@ export interface UseOidcFieldIndexReturn {
  * on what "unchanged" means regardless of when it mounted. Weak so a closed
  * form is collectable.
  */
-const baselines = new WeakMap<object, Record<string, unknown>>()
+interface Baseline {
+  snapshot: Record<string, unknown>
+  /** Set on the user's first edit; until then, writes are initialization. */
+  locked: boolean
+}
+
+const baselines = new WeakMap<object, Baseline>()
+
+function baselineEntry(formData: Record<string, unknown>): Baseline {
+  const raw = toRaw(formData)
+  let entry = baselines.get(raw)
+  if (!entry) {
+    entry = { snapshot: cloneDeep(raw), locked: false }
+    baselines.set(raw, entry)
+  }
+  return entry
+}
 
 function baselineFor(formData: Record<string, unknown>): Record<string, unknown> {
-  const raw = toRaw(formData)
-  let snapshot = baselines.get(raw)
-  if (!snapshot) {
-    snapshot = cloneDeep(raw)
-    baselines.set(raw, snapshot)
+  return baselineEntry(formData).snapshot
+}
+
+/**
+ * End the initialization window: from here a change is the user's.
+ *
+ * Called on the first edit, and by anything that edits on the user's behalf
+ * (applying a preset) *before* it writes — otherwise the baseline would absorb
+ * those writes and the Modified chip would be empty.
+ */
+export function lockBaseline(formData: Record<string, unknown>): void {
+  baselineEntry(formData).locked = true
+}
+
+/**
+ * Keep the baseline pointed at the form's current state while it initializes.
+ *
+ * The form keeps writing after load: `PrincipalsSection` seeds the `principals`
+ * record and prefills the lookup defaults the first time Identity & provider is
+ * opened, setting `auth_methods`, `principals.directory`,
+ * `principals.jit.all_claims` and `principals.principal_claim`. Against a
+ * snapshot taken at load those read as user edits — merely *opening* a group
+ * reported "4 modified". They are what the form produces untouched, so they
+ * belong in the baseline rather than in the diff against it.
+ *
+ * Comparing against schema defaults instead does not work: a leaf inside an
+ * unmaterialized record, or inside an `array<record>` (whose index path carries
+ * no item index), has a declared default but no value to compare, so it reads
+ * as modified forever — 26 fields did on a pristine form.
+ */
+function syncBaseline(formData: Record<string, unknown>): void {
+  const entry = baselineEntry(formData)
+  if (!entry.locked) {
+    entry.snapshot = cloneDeep(toRaw(formData))
   }
-  return snapshot
 }
 
 /** Every ancestor of a leaf below the root `config` record, outermost first. */
@@ -455,7 +499,6 @@ export function useOidcFieldIndex(
    * pane mounts only once a query is typed, and a snapshot taken then would
    * already contain the user's edits.
    */
-  const baseline = computed(() => baselineFor(formData))
 
   /**
    * A leaf is unreachable if a rule hides it *or* any record above it, since
@@ -476,8 +519,16 @@ export function useOidcFieldIndex(
     return index.value.map((field, i) => hiddenAt(field.formPath) || ancestors.value[i].some(hiddenAt))
   })
 
+  // NOTE: `formData` directly, not `() => formData` — a getter returning the
+  // same object never reports a change, so the watcher silently never fired.
+  watch(formData, () => syncBaseline(formData), { deep: true, flush: 'sync' })
+
   const modified = computed(() => {
-    const initial = baseline.value
+    // Read the entry here rather than through a `computed`: the snapshot is a
+    // plain object that `syncBaseline` *replaces*, so a computed wrapping it
+    // has nothing reactive to invalidate on and would serve the first snapshot
+    // forever. This recomputes because it reads `formData` below.
+    const initial = baselineFor(formData)
     return index.value.map(field =>
       !isEqual(get(formData, field.formPath), get(initial, field.formPath)))
   })
