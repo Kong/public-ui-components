@@ -19,6 +19,7 @@ import schemaCors from '../../fixtures/schemas/cors'
 import schemaMocking from '../../fixtures/schemas/mocking'
 import schemaOidc from '../../fixtures/schemas/oidc'
 import schemaRateLimiting from '../../fixtures/schemas/rate-limiting'
+import schemaRateLimitingAdvanced from '../../fixtures/schemas/rate-limiting-advanced'
 import PluginForm from './PluginForm.vue'
 import { PLUGIN_METADATA } from '../definitions/metadata'
 import basicAuthCredentialSchema from '../definitions/schemas/credentials/mockedBasicAuthSchema.json'
@@ -2122,6 +2123,42 @@ describe('<PluginForm />', () => {
       await expect.element(screen.getByCss('.kong-ui-entities-plugin-form-container')).toHaveClass('new-form-layout')
       await expect.element(screen.getByCss('[data-testid^="ff-"]').first()).toBeInTheDocument()
       await expect.element(screen.getByCss('.vue-form-generator')).not.toBeInTheDocument()
+    })
+
+    it('should render the form of the new plugin when pluginType changes without remounting', async () => {
+      const schemaUrl = `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/schemas/plugins/*`
+      const getRateLimitingSchema = await mockRequest({
+        method: 'get',
+        url: schemaUrl,
+        when: pathMatches(/\/schemas\/plugins\/rate-limiting$/),
+        status: 200,
+        body: schemaRateLimiting,
+      })
+      const getRateLimitingAdvancedSchema = await mockRequest({
+        method: 'get',
+        url: schemaUrl,
+        when: pathMatches(/\/schemas\/plugins\/rate-limiting-advanced$/),
+        status: 200,
+        body: schemaRateLimitingAdvanced,
+      })
+
+      const screen = await renderComponent(PluginForm, {
+        props: {
+          config: baseConfigKonnect,
+          pluginType: 'rate-limiting',
+        },
+        router,
+      })
+
+      await waitForRequests(getRateLimitingSchema)
+      // `config.minute` exists in rate-limiting only
+      await expect.element(screen.getByTestId('ff-config.minute')).toBeInTheDocument()
+
+      await screen.rerender({ pluginType: 'rate-limiting-advanced' })
+
+      await waitForRequests(getRateLimitingAdvancedSchema)
+      await expect.element(screen.getByTestId('ff-config.sync_rate')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('ff-config.minute')).not.toBeInTheDocument()
     })
 
     describe('Cloned plugins', () => {

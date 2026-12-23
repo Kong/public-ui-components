@@ -65,6 +65,7 @@
 
       <PluginEntityForm
         v-else-if="loadedSchema?.fields"
+        :key="pluginType"
         :config="config"
         :developer="developer"
         :editing="formType === EntityBaseFormType.Edit"
@@ -211,7 +212,7 @@ import {
 import '@kong-ui-public/entities-shared/dist/style.css'
 import type { Tab } from '@kong/kongponents'
 import { isAxiosError, type AxiosError, type AxiosResponse } from 'axios'
-import { computed, onBeforeMount, provide, reactive, ref, toRef, useTemplateRef, type PropType, inject } from 'vue'
+import { computed, onBeforeMount, provide, reactive, ref, toRef, useTemplateRef, watch, type PropType, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import composables from '../composables'
 import { CREDENTIAL_METADATA, CREDENTIAL_SCHEMAS, PLUGIN_METADATA } from '../definitions/metadata'
@@ -941,8 +942,22 @@ const schemaUrl = computed((): string => {
 const credentialType = ref('')
 const schemaLoading = ref(false)
 const fetchSchemaError = ref('')
-onBeforeMount(async () => {
+// Bumped on every load, so the response of a superseded load (the plugin type changed meanwhile) is dropped
+let schemaLoadId = 0
+async function loadSchema(): Promise<void> {
+  const loadId = ++schemaLoadId
+  const isStale = () => loadId !== schemaLoadId
+
   schemaLoading.value = true
+  loadedSchema.value = undefined
+  fetchSchemaError.value = ''
+  clonedSourcePlugin.value = null
+  pluginRedisPartials.value = []
+  // The previous plugin's errors must not outlive it, a client error would block saving the new plugin
+  clientSideErrors.value.clear()
+  fieldErrors.clear()
+  form.clientErrorMessage = ''
+  form.serverErrorMessage = ''
 
   try {
     // handling for plugin credentials
@@ -954,7 +969,9 @@ onBeforeMount(async () => {
         credentialType.value = schemaEndpoint
         loadedSchema.value = CREDENTIAL_SCHEMAS[schemaEndpoint]
       } else {
-        loadedSchema.value = props.schema ?? (await axiosInstance.get(schemaUrl.value)).data
+        const data = props.schema ?? (await axiosInstance.get(schemaUrl.value)).data
+        if (isStale()) return
+        loadedSchema.value = data
       }
     } else { // handling for standard plugins
       // Resolve a custom plugin's source plugin in parallel with the schema fetch (404 = not a clone).
@@ -966,6 +983,7 @@ onBeforeMount(async () => {
         schemaPromise,
         shouldResolveClone ? getClonedPlugin(props.pluginType) : Promise.resolve(),
       ])
+      if (isStale()) return
       loadedSchema.value = data
 
       if (data) {
@@ -975,19 +993,32 @@ onBeforeMount(async () => {
       }
     }
   } catch (error: any) {
+    if (isStale()) return
     console.error(error)
     fetchSchemaError.value = getMessageFromError(error)
     // Emit the error for the host app
     emit('error:fetch-schema', error)
   } finally {
-    schemaLoading.value = false
+    if (!isStale()) {
+      schemaLoading.value = false
+    }
   }
-})
+}
+
+onBeforeMount(loadSchema)
+
+// The route component is reused when navigating from one plugin form to another, so load the new
+// plugin's schema instead of rendering its fields against the previous plugin's schema
+watch(() => props.pluginType, loadSchema)
 
 async function getClonedPlugin(clonedPluginName: string): Promise<void> {
+  const loadId = schemaLoadId
   try {
     const detail = await fetchClonedPluginDetail(clonedPluginName)
-    clonedSourcePlugin.value = detail?.ref ?? null
+    // Drop the lookup of a plugin type that was switched away from meanwhile
+    if (loadId === schemaLoadId) {
+      clonedSourcePlugin.value = detail?.ref ?? null
+    }
   } catch (error: unknown) {
     // A 404 means this custom plugin is not a clone — leave clonedSourcePlugin null and stay quiet.
     if (isAxiosError(error) && error.response?.status === 404) {
