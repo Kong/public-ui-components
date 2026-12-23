@@ -83,96 +83,103 @@
             @select="selectGroup"
           />
 
-          <OidcGroupView
-            v-else
-            :filter="activeFilter"
-            :general-count="generalFieldCount"
-            :group-id="activeGroupId"
-            :principals-mode="principalsMode"
-            :show-principals-ui="showPrincipalsUi"
-            @click:create-entity="(payload) => emit('click:create-entity', payload)"
-            @click:learn-more="(entity) => emit('click:learn-more', entity)"
-            @update:principals-mode="principalsMode = $event"
-          >
-            <template #general-fields>
-              <SwitchField
-                v-if="freeFormFieldNames.has('enabled')"
-                :disabled-text="t('plugins.form.fields.plugin_status.text_off')"
-                :enabled-text="t('plugins.form.fields.plugin_status.text_on')"
-                :label="t('plugins.form.fields.plugin_status.label')"
-                name="enabled"
-              />
+          <template v-else>
+            <OidcStartupExamples
+              v-if="showStartupExamples"
+              @apply="handlePresetApplied"
+              @dismiss="handlePresetsDismissed"
+            />
 
-              <component
-                :is="scopeOptions?.disabled ? KTooltip : 'div'"
-                v-if="scopeOptions"
-                v-bind="scopeWrapperAttrs"
-              >
-                <div class="radio-group">
-                  <KRadio
-                    v-model="scoped"
-                    card
-                    card-orientation="horizontal"
-                    v-bind="scopeOptions?.global"
-                    :disabled="scopeOptions?.disabled"
-                    :selected-value="false"
-                    @update:model-value="handleScopeChange"
-                  />
-                  <KRadio
-                    v-if="scopeOptions?.scoped"
-                    v-model="scoped"
-                    card
-                    card-orientation="horizontal"
-                    v-bind="scopeOptions.scoped"
-                    :disabled="scopeOptions.disabled"
-                    :selected-value="true"
-                    @update:model-value="handleScopeChange"
+            <OidcGroupView
+              :filter="activeFilter"
+              :general-count="generalFieldCount"
+              :group-id="activeGroupId"
+              :principals-mode="principalsMode"
+              :show-principals-ui="showPrincipalsUi"
+              @click:create-entity="(payload) => emit('click:create-entity', payload)"
+              @click:learn-more="(entity) => emit('click:learn-more', entity)"
+              @update:principals-mode="principalsMode = $event"
+            >
+              <template #general-fields>
+                <SwitchField
+                  v-if="freeFormFieldNames.has('enabled')"
+                  :disabled-text="t('plugins.form.fields.plugin_status.text_off')"
+                  :enabled-text="t('plugins.form.fields.plugin_status.text_on')"
+                  :label="t('plugins.form.fields.plugin_status.label')"
+                  name="enabled"
+                />
+
+                <component
+                  :is="scopeOptions?.disabled ? KTooltip : 'div'"
+                  v-if="scopeOptions"
+                  v-bind="scopeWrapperAttrs"
+                >
+                  <div class="radio-group">
+                    <KRadio
+                      v-model="scoped"
+                      card
+                      card-orientation="horizontal"
+                      v-bind="scopeOptions?.global"
+                      :disabled="scopeOptions?.disabled"
+                      :selected-value="false"
+                      @update:model-value="handleScopeChange"
+                    />
+                    <KRadio
+                      v-if="scopeOptions?.scoped"
+                      v-model="scoped"
+                      card
+                      card-orientation="horizontal"
+                      v-bind="scopeOptions.scoped"
+                      :disabled="scopeOptions.disabled"
+                      :selected-value="true"
+                      @update:model-value="handleScopeChange"
+                    />
+                  </div>
+                </component>
+                <div
+                  v-if="scopeOptions && scopeEntityFields.length"
+                  v-show="scoped"
+                  class="scope-detail"
+                >
+                  <ScopeEntityField
+                    v-for="scopeField in scopeEntityFields"
+                    :key="scopeField.name"
+                    :developer="developer"
+                    :disabled="scopeField.disabled"
+                    :disabled-tooltip="scopeField.disabledTooltip"
+                    :entity="scopeField.entity"
+                    :fields="scopeField.fields"
+                    :help="scopeField.help"
+                    :label="scopeField.label"
+                    :label-field="scopeField.labelField"
+                    :name="scopeField.name"
+                    :placeholder="scopeField.placeholder"
                   />
                 </div>
-              </component>
-              <div
-                v-if="scopeOptions && scopeEntityFields.length"
-                v-show="scoped"
-                class="scope-detail"
-              >
-                <ScopeEntityField
-                  v-for="scopeField in scopeEntityFields"
-                  :key="scopeField.name"
-                  :developer="developer"
-                  :disabled="scopeField.disabled"
-                  :disabled-tooltip="scopeField.disabledTooltip"
-                  :entity="scopeField.entity"
-                  :fields="scopeField.fields"
-                  :help="scopeField.help"
-                  :label="scopeField.label"
-                  :label-field="scopeField.labelField"
-                  :name="scopeField.name"
-                  :placeholder="scopeField.placeholder"
+
+                <Field
+                  v-if="freeFormFieldNames.has('protocols')"
+                  name="protocols"
                 />
-              </div>
 
-              <Field
-                v-if="freeFormFieldNames.has('protocols')"
-                name="protocols"
-              />
+                <StringField
+                  v-if="freeFormFieldNames.has('instance_name')"
+                  :label="t('plugins.form.fields.instance_name.label')"
+                  name="instance_name"
+                  :placeholder="t('plugins.form.fields.instance_name.placeholder')"
+                />
 
-              <StringField
-                v-if="freeFormFieldNames.has('instance_name')"
-                :label="t('plugins.form.fields.instance_name.label')"
-                name="instance_name"
-                :placeholder="t('plugins.form.fields.instance_name.placeholder')"
-              />
+                <StringArrayField
+                  v-if="freeFormFieldNames.has('tags')"
+                  :help="t('plugins.form.fields.tags.help')"
+                  name="tags"
+                  :placeholder="t('plugins.form.fields.tags.placeholder')"
+                />
 
-              <StringArrayField
-                v-if="freeFormFieldNames.has('tags')"
-                :help="t('plugins.form.fields.tags.help')"
-                name="tags"
-                :placeholder="t('plugins.form.fields.tags.placeholder')"
-              />
-
-              <ConditionField v-if="enableConditionField" />
-            </template>
-          </OidcGroupView>
+                <ConditionField v-if="enableConditionField" />
+              </template>
+            </OidcGroupView>
+          </template>
         </div>
       </div>
     </div>
@@ -197,7 +204,9 @@ import { FREE_FORM_CONTROLLED_FIELDS, useEditorMode, usePluginFormModel } from '
 import useI18n from '../../../../composables/useI18n'
 import { usePluginMetaData } from '../../../../composables/usePluginMeta'
 import { OIDC_GROUPS } from './taxonomy'
+import { arePresetsDismissed, dismissPresets } from './presets'
 import OidcGroupView from './OidcGroupView.vue'
+import OidcStartupExamples from './OidcStartupExamples.vue'
 import OidcNavRail from './OidcNavRail.vue'
 import OidcSearchResults from './OidcSearchResults.vue'
 
@@ -206,6 +215,7 @@ import type { PluginFormLayoutProps } from '../../layout/provider'
 import type { FreeFormPluginData } from '../../types'
 import type { KongManagerBaseFormConfig, KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'
 import type { EntityCreateEvent } from '../../../../types'
+import type { OidcPreset } from './presets'
 import type { OidcFieldFilter } from './useOidcFieldIndex'
 import type { PrincipalsMode } from './types'
 
@@ -333,6 +343,34 @@ const showPrincipalsUi = computed(() => isKonnect.value && hasPrincipalsInSchema
 // Set by the user toggling the Kong Identity / External radios; stays null on
 // edit-load so AuthMethodsField infers the restriction from the saved issuer.
 const principalsMode = ref<PrincipalsMode | null>(null)
+
+// ── Create-mode starting points (REDESIGN.md §9.1) ───────────────────────────
+
+const presetsHidden = ref(arePresetsDismissed(globalThis.localStorage))
+
+/**
+ * Only on create, and only where the examples are reachable content: an
+ * already-configured plugin has made these decisions, and an edit-mode card
+ * offering to overwrite them is a trap rather than guidance.
+ */
+const showStartupExamples = computed(() =>
+  !props.isEditing && !presetsHidden.value && !isSearching.value)
+
+/**
+ * Applying leaves the preset's own fields as the only modified ones, so landing
+ * on its group with the Modified chip on *is* the review step — the form
+ * reduces to the handful of decisions the example made.
+ */
+function handlePresetApplied(preset: OidcPreset): void {
+  presetsHidden.value = true
+  activeFilter.value = 'modified'
+  selectGroup(preset.landingGroupId)
+}
+
+function handlePresetsDismissed(): void {
+  presetsHidden.value = true
+  dismissPresets(globalThis.localStorage)
+}
 </script>
 
 <style lang="scss" scoped>
