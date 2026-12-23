@@ -190,7 +190,11 @@ export function useFieldAttrs(
   const propsValue = toValue(props)
 
   if (pathValue === undefined) {
-    return computed(() => ({ ...propsValue }))
+    return computed(() => ({
+      ...propsValue,
+      labelAttributes: propsValue.labelAttributes ?? {},
+      label: propsValue.label ?? '',
+    }))
   }
 
   const label = useFieldLabel(pathValue, toRef(() => toValue(props).resetLabelPath))
