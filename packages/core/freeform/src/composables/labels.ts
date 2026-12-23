@@ -173,7 +173,9 @@ export function useFieldLabel(
 }
 
 export function useFieldAttrs(
-  fieldPath: MaybeRefOrGetter<string>,
+  // `undefined` when the field is not in the current schema (`useField` returned an `error`),
+  // e.g. a stale field still rendering while the form switches to another plugin's schema
+  fieldPath: MaybeRefOrGetter<string | undefined>,
   props: MaybeRefOrGetter<{
     label?: string
     labelAttributes?: LabelAttributes
@@ -187,7 +189,11 @@ export function useFieldAttrs(
   const pathValue = toValue(fieldPath)
   const propsValue = toValue(props)
 
-  const label = useFieldLabel(fieldPath, toRef(() => toValue(props).resetLabelPath))
+  if (pathValue === undefined) {
+    return computed(() => ({ ...propsValue }))
+  }
+
+  const label = useFieldLabel(pathValue, toRef(() => toValue(props).resetLabelPath))
 
   return computed(() => ({
     ...propsValue,
