@@ -124,6 +124,8 @@ function apply(preset: OidcPreset): void {
 }
 
 .oidc-startup-header {
+  // Without this the button stretches to the height of the prose beside it.
+  align-items: flex-start;
   display: flex;
   gap: var(--kui-space-60, $kui-space-60);
   justify-content: space-between;
