@@ -109,7 +109,7 @@ import { KInput, KSelect } from '@kong/kongponents'
 import { SearchIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { OIDC_GROUPS } from './taxonomy'
-import { buildUnmappedGroup, countByGroup, searchFields, useOidcFieldIndex } from './useOidcFieldIndex'
+import { buildUnmappedGroup, countByGroup, searchFields, useGeneralFieldCount, useOidcFieldIndex } from './useOidcFieldIndex'
 import type { OidcFieldFilter } from './useOidcFieldIndex'
 
 /**
@@ -124,14 +124,14 @@ import type { OidcFieldFilter } from './useOidcFieldIndex'
 const {
   activeGroupId,
   filter,
-  generalCount,
+  generalFields,
   searchQuery,
 } = defineProps<{
   activeGroupId: string
   searchQuery: string
   filter: OidcFieldFilter
-  /** Rendered General-group fields; the config-only field index cannot count them. */
-  generalCount: number
+  /** Rendered General-group field names; the config-only index cannot see them. */
+  generalFields: string[]
 }>()
 
 const emit = defineEmits<{
@@ -174,6 +174,8 @@ const groups = computed(() => unmappedKeys.value.length
   ? [...OIDC_GROUPS, buildUnmappedGroup(unmappedKeys.value)]
   : OIDC_GROUPS)
 
+const generalCount = useGeneralFieldCount(() => generalFields, () => filter)
+
 const isSearching = computed(() => searchQuery.trim().length > 0)
 
 /** `groupId → match count`, recomputed only while a query is active. */
@@ -184,7 +186,7 @@ const matchCountsByGroup = computed(() => isSearching.value
 function badgeCount(groupId: string): number {
   if (groupId === 'general') {
     // General holds the plugin-framework fields, which search does not cover.
-    return isSearching.value ? 0 : generalCount
+    return isSearching.value ? 0 : generalCount.value
   }
   const counts = isSearching.value ? matchCountsByGroup.value : filteredCountsByGroup.value
   return counts[groupId] ?? 0

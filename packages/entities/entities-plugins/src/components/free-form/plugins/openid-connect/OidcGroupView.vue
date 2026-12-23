@@ -95,7 +95,7 @@ import { EntityChecksAlert, Field, useFormShared } from '@kong-ui-public/freefor
 import AuthMethodsField from './AuthMethodsField.vue'
 import PrincipalsSection from './PrincipalsSection.vue'
 import { OIDC_GROUPS } from './taxonomy'
-import { buildUnmappedGroup, UNMAPPED_GROUP_ID, useOidcFieldIndex } from './useOidcFieldIndex'
+import { buildUnmappedGroup, UNMAPPED_GROUP_ID, useGeneralFieldCount, useOidcFieldIndex } from './useOidcFieldIndex'
 
 import type { RecordFieldSchema } from '@kong-ui-public/freeform'
 import type { OidcFieldFilter } from './useOidcFieldIndex'
@@ -110,7 +110,7 @@ import type { EntityCreateEvent } from '../../../../types'
  * (header, collapse, on/off switch) from the generic dispatcher.
  */
 
-const { filter, generalCount, groupId, showPrincipalsUi } = defineProps<{
+const { filter, generalFields, groupId, showPrincipalsUi } = defineProps<{
   /**
    * Which group to render. An id rather than the group itself: the list
    * includes "Other settings", which only exists once the live schema has an
@@ -118,8 +118,8 @@ const { filter, generalCount, groupId, showPrincipalsUi } = defineProps<{
    */
   groupId: string
   filter: OidcFieldFilter
-  /** Rendered General-group fields; the config-only field index cannot count them. */
-  generalCount: number
+  /** Rendered General-group field names; the config-only index cannot see them. */
+  generalFields: string[]
   /** Konnect + a `config.principals` schema: the guided principals UI applies. */
   showPrincipalsUi: boolean
   principalsMode: PrincipalsMode | null
@@ -207,8 +207,10 @@ function isPinnedPrincipalsSubsection(subsectionId: string): boolean {
 /** Every key this group renders — the scope of its entity-check alert. */
 const renderedKeys = computed(() => visibleSubsections.value.flatMap(subsection => subsection.keys))
 
+const generalCount = useGeneralFieldCount(() => generalFields, () => filter)
+
 const settingsCount = computed(() => isGeneralGroup.value
-  ? generalCount
+  ? generalCount.value
   : filteredCountsByGroup.value[group.value.id] ?? 0)
 
 const settingsCountLabel = computed(() => `${settingsCount.value} ${settingsCount.value === 1 ? 'setting' : 'settings'}`)

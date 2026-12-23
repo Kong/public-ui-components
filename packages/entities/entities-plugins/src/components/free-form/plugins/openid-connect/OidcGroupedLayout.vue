@@ -65,7 +65,7 @@
         <OidcNavRail
           :active-group-id="activeGroupId"
           :filter="activeFilter"
-          :general-count="generalFieldCount"
+          :general-fields="generalFieldNames"
           :search-query="searchInput"
           @update:active-group-id="selectGroup"
           @update:filter="activeFilter = $event"
@@ -92,7 +92,7 @@
 
             <OidcGroupView
               :filter="activeFilter"
-              :general-count="generalFieldCount"
+              :general-fields="generalFieldNames"
               :group-id="activeGroupId"
               :principals-mode="principalsMode"
               :show-principals-ui="showPrincipalsUi"
@@ -314,17 +314,17 @@ function selectGroup(groupId: string) {
 
 /**
  * The General group's fields belong to the plugin entity, not to `config`, so
- * `useOidcFieldIndex` (which walks `config`) cannot count them. Count the ones
- * this layout actually renders.
+ * `useOidcFieldIndex` (which walks `config`) never sees them. Name the ones
+ * this layout actually renders; the rail and the group view apply the filter.
  */
-const generalFieldCount = computed(() => {
+const generalFieldNames = computed(() => {
   const general = OIDC_GROUPS.find(group => group.section === 'general')
   const keys = general?.subsections.flatMap(subsection => subsection.fields) ?? []
   return keys.filter((key) => {
     if (key === 'scope') return !!props.scopeOptions
     if (key === 'condition') return enableConditionField
     return freeFormFieldNames.value.has(key)
-  }).length
+  })
 })
 
 // ── The Konnect principals UI, which spans three groups (REDESIGN.md §3.1) ───

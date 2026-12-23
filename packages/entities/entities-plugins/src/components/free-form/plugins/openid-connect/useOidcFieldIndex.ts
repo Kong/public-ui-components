@@ -18,7 +18,7 @@
 import { computed, toRaw, toValue } from 'vue'
 import { defaultLabelFormatter, useFormShared } from '@kong-ui-public/freeform'
 import { cloneDeep, get, isEqual } from 'lodash-es'
-import { OIDC_FIELD_INDEX, OIDC_LABEL_OVERRIDES } from './taxonomy'
+import { GENERAL_VIRTUAL_FIELDS, OIDC_FIELD_INDEX, OIDC_LABEL_OVERRIDES } from './taxonomy'
 
 import type { ArrayLikeFieldSchema, RecordFieldSchema, UnionFieldSchema } from '@kong-ui-public/freeform'
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
@@ -499,6 +499,42 @@ export function useOidcFieldIndex(
     filteredCountsByGroup: computed(() => countByGroup(filteredFields.value)),
     visibleCount: computed(() => visibleFields.value.length),
   }
+}
+
+/**
+ * How many of the General group's fields match the active filter.
+ *
+ * These are plugin-entity fields (`enabled`, `protocols`, `tags`…), not
+ * `config` ones, so the leaf index does not walk them and the badge used to
+ * show the same rendered count under every chip — "General 6" sitting beside
+ * eight zeroes when nothing had been modified, which reads as a bug.
+ *
+ * `scope` and `condition` are virtual (a radio pair and a composite control,
+ * not schema paths), so they count only under `all`.
+ */
+export function useGeneralFieldCount(
+  fieldNames: MaybeRefOrGetter<readonly string[]>,
+  filter: MaybeRefOrGetter<OidcFieldFilter> = 'all',
+): ComputedRef<number> {
+  const { formData, getSchema } = useFormShared()
+
+  return computed(() => {
+    const names = toValue(fieldNames)
+    const activeFilter = toValue(filter)
+    if (activeFilter === 'all') {
+      return names.length
+    }
+
+    const initial = baselineFor(formData)
+    return names.filter((name) => {
+      if (GENERAL_VIRTUAL_FIELDS.includes(name as typeof GENERAL_VIRTUAL_FIELDS[number]) || name === 'condition') {
+        return false
+      }
+      return activeFilter === 'required'
+        ? getSchema(name)?.required === true
+        : !isEqual(get(formData, name), get(initial, name))
+    }).length
+  })
 }
 
 /**
