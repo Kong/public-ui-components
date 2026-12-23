@@ -27,7 +27,8 @@ const configSchema = (schemaOidc as any).fields.find((f: any) => 'config' in f).
 
 /** Mirrors `OidcGroupView`: which group actually renders a given key. */
 function rendersIn(key: string, showPrincipalsUi: boolean): string | null {
-  if (NEVER_RENDERED_KEYS.includes(key)) {
+  if (!showPrincipalsUi && NEVER_RENDERED_KEYS.includes(key)) {
+    // No bare-record UI and no guided section: unreachable on this host.
     return null
   }
   if (showPrincipalsUi && PRINCIPALS_OWNED_KEYS.includes(key)) {
@@ -40,7 +41,7 @@ function rendersIn(key: string, showPrincipalsUi: boolean): string | null {
 
 /** Mirrors the runtime remap in `useOidcFieldIndex`. */
 function attribute(field: { key: string, groupId: string }, showPrincipalsUi: boolean): string | null {
-  if (NEVER_RENDERED_KEYS.includes(field.key)) {
+  if (!showPrincipalsUi && NEVER_RENDERED_KEYS.includes(field.key)) {
     return null
   }
   return showPrincipalsUi && PRINCIPALS_OWNED_KEYS.includes(field.key)

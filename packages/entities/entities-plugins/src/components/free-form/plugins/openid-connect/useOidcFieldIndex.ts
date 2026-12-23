@@ -426,8 +426,13 @@ export function useOidcFieldIndex(
     const principalsUi = toValue(showPrincipalsUi) === true
 
     return buildFieldIndex(configSchema)
-      // Not rendered anywhere, so not counted and not searchable either.
-      .filter(field => !NEVER_RENDERED_KEYS.includes(field.key))
+      // `principals` has no bare-record UI, so where the guided section is
+      // absent (Kong Manager, or a host without principals support) it is
+      // genuinely unreachable and must not be counted or searchable — a result
+      // that opens a group not containing the field is worse than no result.
+      // Where that section *is* present the fields are configured through it,
+      // so they stay searchable and lead to it.
+      .filter(field => principalsUi || !NEVER_RENDERED_KEYS.includes(field.key))
       // Follow the fields `PrincipalsSection` renders to where it renders them.
       .map(field => principalsUi && PRINCIPALS_OWNED_KEYS.includes(field.key)
         ? { ...field, groupId: PRINCIPALS_SUBSECTION.groupId, subsectionId: PRINCIPALS_SUBSECTION.subsectionId }
