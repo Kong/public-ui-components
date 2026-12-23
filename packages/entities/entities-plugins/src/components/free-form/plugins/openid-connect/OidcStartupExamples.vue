@@ -68,6 +68,7 @@ import { KButton, KExternalLink } from '@kong/kongponents'
 import { CloseIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { useFormShared } from '@kong-ui-public/freeform'
+import { cloneDeep, set } from 'lodash-es'
 import { OIDC_PRESETS } from './presets'
 
 import type { OidcPreset } from './presets'
@@ -94,7 +95,7 @@ const COPY = {
   docsLink: 'Full walkthrough',
 } as const
 
-const { setValue } = useFormShared()
+const { getValue, setValue } = useFormShared()
 
 function settingsLabel(preset: OidcPreset): string {
   const count = Object.keys(preset.config).length
@@ -102,9 +103,16 @@ function settingsLabel(preset: OidcPreset): string {
 }
 
 function apply(preset: OidcPreset): void {
+  // `setValue` replaces the whole form, so read it, write the preset's keys
+  // into that copy, and hand it back — the engine re-serializes and every
+  // render rule re-evaluates, exactly as if the fields had been typed.
+  // `cloneDeep` on the value because `OIDC_PRESETS` is a module singleton: the
+  // form must not end up holding a reference to a preset's own array.
+  const next = getValue()
   for (const [key, value] of Object.entries(preset.config)) {
-    setValue(`config.${key}`, value)
+    set(next, `config.${key}`, cloneDeep(value))
   }
+  setValue(next)
   emit('apply', preset)
 }
 </script>

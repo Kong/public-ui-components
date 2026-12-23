@@ -15,9 +15,9 @@
  * Any list-shaping logic belongs in the first half. The composable only reads
  * `useFormShared()` and maps.
  */
-import { computed, toValue } from 'vue'
+import { computed, toRaw, toValue } from 'vue'
 import { defaultLabelFormatter, useFormShared } from '@kong-ui-public/freeform'
-import { get, isEqual } from 'lodash-es'
+import { cloneDeep, get, isEqual } from 'lodash-es'
 import { OIDC_FIELD_INDEX, OIDC_LABEL_OVERRIDES } from './taxonomy'
 
 import type { ArrayLikeFieldSchema, RecordFieldSchema, UnionFieldSchema } from '@kong-ui-public/freeform'
@@ -61,7 +61,7 @@ export interface IndexedField {
 export interface OidcFieldState extends IndexedField {
   /** Hidden by a render rule — excluded from counts and search results. */
   hidden: boolean
-  /** Value differs from the *schema* default (REDESIGN.md §3.4). */
+  /** Value differs from what the form loaded with (REDESIGN.md §3.4). */
   modified: boolean
 }
 
@@ -352,6 +352,23 @@ export interface UseOidcFieldIndexReturn {
   visibleCount: ComputedRef<number>
 }
 
+/**
+ * One baseline snapshot per form, so every `useOidcFieldIndex` call site agrees
+ * on what "unchanged" means regardless of when it mounted. Weak so a closed
+ * form is collectable.
+ */
+const baselines = new WeakMap<object, Record<string, unknown>>()
+
+function baselineFor(formData: Record<string, unknown>): Record<string, unknown> {
+  const raw = toRaw(formData)
+  let snapshot = baselines.get(raw)
+  if (!snapshot) {
+    snapshot = cloneDeep(raw)
+    baselines.set(raw, snapshot)
+  }
+  return snapshot
+}
+
 /** Every ancestor of a leaf below the root `config` record, outermost first. */
 function ancestorFormPaths(formPath: string): string[] {
   const parts = formPath.split('.')
@@ -379,12 +396,12 @@ function ancestorFormPaths(formPath: string): string[] {
  *   config schema contains no `map` field, so deserialization is a no-op, and
  *   the only leaves pruning rewrites are ones inside a hidden subtree — which
  *   `hidden` below already excludes from every count. `formData` is also the
- *   *more* correct side of the comparison: `getDefault()` returns a serialized
- *   (key-id-keyed) default, which is `formData`'s shape, not `getValue()`'s.
- * - **Cache the schema defaults** (1.07ms → 0.42ms). `getDefault()` is a
- *   schema lookup, not a data lookup — the same path returns the same default
- *   for the life of the schema, verified against 352 live calls. Computing it
- *   per keystroke was two thirds of the cost.
+ *   *more* correct side of the comparison: the baseline snapshot is taken from
+ *   `formData`, so both sides of the comparison share one shape.
+ * - **Snapshot the baseline once** (1.07ms → 0.42ms), rather than resolving a
+ *   per-leaf default on every recompute. The original did the latter with
+ *   `getDefault()`, which was two thirds of the cost — and wrong besides, see
+ *   `baselineFor`.
  * - **Split `hidden` from `modified`.** They watch disjoint parts of the tree:
  *   `hidden` touches only the dozen-odd fields named as render-rule
  *   dependencies, `modified` touches all 352 leaves. Kept together, editing
@@ -394,7 +411,7 @@ function ancestorFormPaths(formPath: string): string[] {
 export function useOidcFieldIndex(
   filter: MaybeRefOrGetter<OidcFieldFilter> = 'all',
 ): UseOidcFieldIndexReturn {
-  const { formData, getDefault, getSchema, isFieldHidden } = useFormShared()
+  const { formData, getSchema, isFieldHidden } = useFormShared()
 
   const index = computed<IndexedField[]>(() => {
     const configSchema = getSchema<RecordFieldSchema>('config')
@@ -404,12 +421,20 @@ export function useOidcFieldIndex(
   const ancestors = computed(() => index.value.map(field => ancestorFormPaths(field.formPath)))
 
   /**
-   * `formPath → schema default`, rebuilt only when the schema does — it reads
-   * no form data, so no keystroke invalidates it.
+   * The form's own starting point, captured once per `formData` object.
+   *
+   * Comparing against `getDefault()` instead looked right and was not: the
+   * schema declares defaults on a *record*, not on each leaf inside it, so
+   * `getDefault('config.client_jwk.kty')` is undefined while the leaf holds a
+   * real value — and 65 fields reported modified on a form nobody had touched,
+   * burying any change the user actually made.
+   *
+   * Keyed on the `formData` object in a module-level `WeakMap` so all three
+   * call sites (rail, group view, results) share one baseline: the results
+   * pane mounts only once a query is typed, and a snapshot taken then would
+   * already contain the user's edits.
    */
-  const defaults = computed(() => new Map<string, unknown>(
-    index.value.map(field => [field.formPath, getDefault(field.formPath)]),
-  ))
+  const baseline = computed(() => baselineFor(formData))
 
   /**
    * A leaf is unreachable if a rule hides it *or* any record above it, since
@@ -431,9 +456,9 @@ export function useOidcFieldIndex(
   })
 
   const modified = computed(() => {
-    const schemaDefaults = defaults.value
+    const initial = baseline.value
     return index.value.map(field =>
-      isFieldModified(get(formData, field.formPath), schemaDefaults.get(field.formPath)))
+      !isEqual(get(formData, field.formPath), get(initial, field.formPath)))
   })
 
   const fields = computed<OidcFieldState[]>(() =>
