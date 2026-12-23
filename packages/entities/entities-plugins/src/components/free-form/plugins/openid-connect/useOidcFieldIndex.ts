@@ -22,6 +22,7 @@ import { OIDC_FIELD_INDEX, OIDC_LABEL_OVERRIDES } from './taxonomy'
 
 import type { ArrayLikeFieldSchema, RecordFieldSchema, UnionFieldSchema } from '@kong-ui-public/freeform'
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
+import type { OidcGroup } from './taxonomy'
 
 /**
  * Group id for a leaf whose top-level key the taxonomy does not list. The
@@ -171,42 +172,82 @@ function normalize(query: string): string {
   return query.trim().toLowerCase()
 }
 
+/** Which text a search hit matched on — the UI highlights that one. */
+export type MatchedOn = 'label' | 'qualifiedLabel'
+
+export interface FieldMatch {
+  on: MatchedOn
+  start: number
+  end: number
+}
+
 /**
- * Case-insensitive substring search over leaf **labels**.
- *
- * Deliberately not over `qualifiedLabel`: matching ancestors would make
- * "redis" hit all 40-odd fields of both Redis records, burying the two fields
- * actually named for it.
- *
- * Ranked by (1) a match at the start of the label, (2) match index ascending,
- * (3) `qualifiedLabel` alphabetically — stable, and the only tiebreak that
- * reads sensibly when six rows all say "Port".
+ * Where `query` matches a field, or `null`. The leaf label is tried first and
+ * the qualified ancestor path second, so `redis` matches both "Rediscovery
+ * lifetime" (on its label) and "Redis › Host" (on its ancestor).
  */
-export function searchFields(index: readonly IndexedField[], query: string): IndexedField[] {
+export function matchField(field: IndexedField, query: string): FieldMatch | null {
+  const needle = normalize(query)
+  if (!needle) {
+    return null
+  }
+
+  const atLabel = field.label.toLowerCase().indexOf(needle)
+  if (atLabel !== -1) {
+    return { on: 'label', start: atLabel, end: atLabel + needle.length }
+  }
+
+  const atPath = field.qualifiedLabel.toLowerCase().indexOf(needle)
+  if (atPath !== -1) {
+    return { on: 'qualifiedLabel', start: atPath, end: atPath + needle.length }
+  }
+
+  return null
+}
+
+/**
+ * Case-insensitive substring search over leaf labels, falling back to the
+ * qualified ancestor path.
+ *
+ * The ancestor fallback is what makes a record findable by its own name: every
+ * leaf under `config.redis` is labelled "Host", "Port", "Username" — nothing in
+ * a leaf label contains "redis", so a label-only search found none of the 40-odd
+ * Redis fields. Ranking ancestor matches strictly below label matches keeps the
+ * two fields actually *named* for the query on top, which is what the
+ * label-only rule was protecting.
+ *
+ * Ranked by (1) match tier — label-start, then label-contains, then ancestor,
+ * (2) a reachable field before one a render rule currently hides, (3) match
+ * index ascending, (4) `qualifiedLabel` alphabetically — stable, and the only
+ * tiebreak that reads sensibly when six rows all say "Port".
+ */
+export function searchFields<T extends IndexedField>(index: readonly T[], query: string): T[] {
   const needle = normalize(query)
   if (!needle) {
     return []
   }
 
-  const matched: Array<{ field: IndexedField, at: number }> = []
+  const matched: Array<{ field: T, tier: number, at: number, hidden: boolean }> = []
   for (const field of index) {
-    const at = field.label.toLowerCase().indexOf(needle)
-    if (at !== -1) {
-      matched.push({ field, at })
+    const match = matchField(field, needle)
+    if (!match) {
+      continue
     }
+    const tier = match.on === 'qualifiedLabel' ? 2 : (match.start === 0 ? 0 : 1)
+    matched.push({
+      field,
+      tier,
+      at: match.start,
+      // `hidden` is only present on `OidcFieldState`; a bare index has none.
+      hidden: (field as IndexedField & { hidden?: boolean }).hidden === true,
+    })
   }
 
-  matched.sort((a, b) => {
-    const aStarts = a.at === 0
-    const bStarts = b.at === 0
-    if (aStarts !== bStarts) {
-      return aStarts ? -1 : 1
-    }
-    if (a.at !== b.at) {
-      return a.at - b.at
-    }
-    return a.field.qualifiedLabel.localeCompare(b.field.qualifiedLabel)
-  })
+  matched.sort((a, b) =>
+    a.tier - b.tier
+    || Number(a.hidden) - Number(b.hidden)
+    || a.at - b.at
+    || a.field.qualifiedLabel.localeCompare(b.field.qualifiedLabel))
 
   return matched.map(({ field }) => field)
 }
@@ -289,6 +330,20 @@ export interface UseOidcFieldIndexReturn {
   visibleFields: ComputedRef<OidcFieldState[]>
   /** `visibleFields` narrowed by the active filter chip. */
   filteredFields: ComputedRef<OidcFieldState[]>
+  /**
+   * What search runs over: the active filter applied, but hidden leaves kept.
+   *
+   * Search is how you find a setting you *cannot* see — `config.redis` is
+   * hidden until `session_storage` is `redis`, so excluding hidden leaves made
+   * every conditional field unfindable exactly when someone went looking for
+   * it. Counts stay honest by excluding them; search does not.
+   */
+  searchableFields: ComputedRef<OidcFieldState[]>
+  /**
+   * Top-level `config` keys the taxonomy does not list, in schema order. Empty
+   * whenever the taxonomy matches the control plane's schema.
+   */
+  unmappedKeys: ComputedRef<string[]>
   /** `groupId → visible leaf count`, for the nav badges. */
   visibleCountsByGroup: ComputedRef<Record<string, number>>
   /** `groupId → visible leaf count` under the active filter. */
@@ -394,12 +449,48 @@ export function useOidcFieldIndex(
     return visibleFields.value.filter(field => matchesFilter(field, activeFilter))
   })
 
+  const searchableFields = computed(() => {
+    const activeFilter = toValue(filter)
+    return fields.value.filter(field => matchesFilter(field, activeFilter))
+  })
+
+  const unmappedKeys = computed(() => {
+    const keys: string[] = []
+    for (const field of index.value) {
+      if (field.groupId === UNMAPPED_GROUP_ID && !keys.includes(field.key)) {
+        keys.push(field.key)
+      }
+    }
+    return keys
+  })
+
   return {
     fields,
     visibleFields,
     filteredFields,
+    searchableFields,
+    unmappedKeys,
     visibleCountsByGroup: computed(() => countByGroup(visibleFields.value)),
     filteredCountsByGroup: computed(() => countByGroup(filteredFields.value)),
     visibleCount: computed(() => visibleFields.value.length),
+  }
+}
+
+/**
+ * The nav group that holds leaves whose top-level key the taxonomy does not
+ * list, so a field a newer gateway adds stays reachable instead of being
+ * silently dropped.
+ *
+ * Without it `UNMAPPED_GROUP_ID` was a dead end: nothing in the rail carried
+ * that id, so a search result tagged "unmapped" selected a group that did not
+ * exist and the content pane fell back to the first one (General).
+ */
+export function buildUnmappedGroup(keys: readonly string[]): OidcGroup {
+  return {
+    id: UNMAPPED_GROUP_ID,
+    label: 'Other settings',
+    section: 'oidc',
+    blurb: 'Settings this version of the form does not group yet — usually because your gateway is newer than this UI. They work exactly as they do elsewhere.',
+    subsections: [{ id: UNMAPPED_SUBSECTION_ID, title: '', fields: [...keys] }],
   }
 }

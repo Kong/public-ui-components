@@ -168,12 +168,25 @@ describe('searchFields', () => {
     expect(searchFields(index, '  Redis  ')).toEqual(lower)
   })
 
-  it('matches the label only, not the ancestor chain', () => {
-    // 'Redis' appears in the qualified label of every leaf of both Redis
-    // records; matching those would bury the fields actually named for it.
+  it('falls back to the ancestor chain, ranked below label matches', () => {
+    // Nothing under `config.redis` has "redis" in its own label — the leaves are
+    // "Host", "Port", "Username". Without the ancestor fallback the record was
+    // unfindable by name; with it, the field actually *named* for the query
+    // must still come first.
     const results = searchFields(index, 'redis')
-    expect(results.every(field => field.label.toLowerCase().includes('redis'))).toBe(true)
-    expect(results.some(field => field.path === 'redis.port')).toBe(false)
+    expect(results.some(field => field.path === 'redis.port')).toBe(true)
+
+    const labelMatches = results.filter(field => field.label.toLowerCase().includes('redis'))
+    expect(labelMatches.length).toBeGreaterThan(0)
+    const lastLabelMatch = results.indexOf(labelMatches[labelMatches.length - 1])
+    const firstAncestorMatch = results.findIndex(field => !field.label.toLowerCase().includes('redis'))
+    expect(lastLabelMatch).toBeLessThan(firstAncestorMatch)
+  })
+
+  it('finds nothing by ancestor when the leaf label already matches', () => {
+    // A label match wins outright, so a leaf is never listed twice.
+    const results = searchFields(index, 'port')
+    expect(new Set(results.map(f => f.path)).size).toBe(results.length)
   })
 
   it('finds nothing for a query no label contains', () => {

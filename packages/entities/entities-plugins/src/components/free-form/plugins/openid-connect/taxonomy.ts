@@ -74,6 +74,10 @@ export const FIELDS_NOT_IN_FIXTURE = [
   'protected_resource_metadata',
   // Plural replacement for the deprecated `credential_claim`.
   'credential_claims',
+  // Which items the cluster cache backend stores (`introspection`, `tokens`).
+  'cluster_cache_items',
+  // The shared Kong Identity principal cache, keyed by an HMAC pepper.
+  'principals_cache',
 ] as const
 
 export const OIDC_GROUPS: OidcGroup[] = [
@@ -495,7 +499,15 @@ export const OIDC_GROUPS: OidcGroup[] = [
         title: 'Cluster cache',
         fields: [
           'cluster_cache_strategy',
+          'cluster_cache_items',
           'cluster_cache_redis',
+        ],
+      },
+      {
+        id: 'principal-cache',
+        title: 'Principal cache',
+        fields: [
+          'principals_cache',
         ],
       },
     ],

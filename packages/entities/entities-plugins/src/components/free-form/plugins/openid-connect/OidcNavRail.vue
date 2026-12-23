@@ -64,7 +64,7 @@
       class="oidc-rail-nav"
     >
       <div
-        v-for="section in NAV_SECTIONS"
+        v-for="section in navSections"
         :key="section.id"
         class="oidc-nav-section"
       >
@@ -109,7 +109,7 @@ import { KInput, KSelect } from '@kong/kongponents'
 import { SearchIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { OIDC_GROUPS } from './taxonomy'
-import { countByGroup, searchFields, useOidcFieldIndex } from './useOidcFieldIndex'
+import { buildUnmappedGroup, countByGroup, searchFields, useOidcFieldIndex } from './useOidcFieldIndex'
 import type { OidcFieldFilter } from './useOidcFieldIndex'
 
 /**
@@ -160,20 +160,25 @@ const FILTER_CHIPS: Array<{ value: OidcFieldFilter, label: string }> = [
   { value: 'required', label: 'Required' },
 ]
 
-const NAV_SECTIONS = [
-  { id: 'general', label: COPY.sections.general, groups: OIDC_GROUPS.filter(group => group.section === 'general') },
-  { id: 'oidc', label: COPY.sections.oidc, groups: OIDC_GROUPS.filter(group => group.section === 'oidc') },
-]
+const navSections = computed(() => [
+  { id: 'general', label: COPY.sections.general, groups: groups.value.filter(group => group.section === 'general') },
+  { id: 'oidc', label: COPY.sections.oidc, groups: groups.value.filter(group => group.section === 'oidc') },
+])
 
 const searchInputId = useId()
 
-const { filteredCountsByGroup, filteredFields, visibleCount } = useOidcFieldIndex(() => filter)
+const { filteredCountsByGroup, searchableFields, unmappedKeys, visibleCount } = useOidcFieldIndex(() => filter)
+
+/** The taxonomy's groups, plus "Other settings" when the schema needs it. */
+const groups = computed(() => unmappedKeys.value.length
+  ? [...OIDC_GROUPS, buildUnmappedGroup(unmappedKeys.value)]
+  : OIDC_GROUPS)
 
 const isSearching = computed(() => searchQuery.trim().length > 0)
 
 /** `groupId → match count`, recomputed only while a query is active. */
 const matchCountsByGroup = computed(() => isSearching.value
-  ? countByGroup(searchFields(filteredFields.value, searchQuery))
+  ? countByGroup(searchFields(searchableFields.value, searchQuery))
   : {})
 
 function badgeCount(groupId: string): number {
@@ -187,7 +192,7 @@ function badgeCount(groupId: string): number {
 
 const searchPlaceholder = computed(() => COPY.searchPlaceholderTemplate(visibleCount.value))
 
-const selectItems = computed(() => OIDC_GROUPS.map(group => ({
+const selectItems = computed(() => groups.value.map(group => ({
   label: `${group.label} (${badgeCount(group.id)})`,
   value: group.id,
 })))

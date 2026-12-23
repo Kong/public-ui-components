@@ -87,7 +87,7 @@
             v-else
             :filter="activeFilter"
             :general-count="generalFieldCount"
-            :group="activeGroup"
+            :group-id="activeGroupId"
             :principals-mode="principalsMode"
             :show-principals-ui="showPrincipalsUi"
             @click:create-entity="(payload) => emit('click:create-entity', payload)"
@@ -291,8 +291,10 @@ const searchInput = ref('')
 const searchQuery = refDebounced(searchInput, 120)
 const isSearching = computed(() => searchQuery.value.trim().length > 0)
 
-const activeGroup = computed(() =>
-  OIDC_GROUPS.find(group => group.id === activeGroupId.value) ?? OIDC_GROUPS[0])
+// The group *list* is resolved by the rail and the group view rather than here:
+// it depends on the live schema through `useOidcFieldIndex`, and this layout's
+// setup runs outside the freeform provider that `PluginConfigurationForm`
+// establishes in the template below. Here we own only the selected id.
 
 /** Selecting a nav item or a search result also clears the query. */
 function selectGroup(groupId: string) {

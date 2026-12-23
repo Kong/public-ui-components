@@ -53,6 +53,15 @@
               {{ groupLabel(result.groupId) }}
             </span>
             <span class="oidc-result-crumb">{{ subsectionTitle(result) }}</span>
+            <!--
+              Hidden leaves stay searchable (that is the point of search), so
+              say why the field will not be visible when the group opens.
+            -->
+            <span
+              v-if="result.hidden"
+              class="oidc-result-hidden-tag"
+              :data-testid="`oidc-result-hidden-${result.path}`"
+            >{{ COPY.hiddenTag }}</span>
           </span>
 
           <span class="oidc-result-label">
@@ -67,7 +76,7 @@
               string: a user-supplied query must never reach `v-html`.
             -->
             <template
-              v-for="(part, index) in highlightParts(result.label)"
+              v-for="(part, index) in highlightParts(result, 'label')"
               :key="index"
             >
               <mark
@@ -86,7 +95,18 @@
           <span
             class="oidc-result-path"
             :data-testid="`oidc-result-path-${result.path}`"
-          >{{ result.qualifiedLabel }}</span>
+          >
+            <template
+              v-for="(part, index) in highlightParts(result, 'qualifiedLabel')"
+              :key="index"
+            >
+              <mark
+                v-if="part.marked"
+                class="oidc-result-mark"
+              >{{ part.text }}</mark>
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </span>
         </button>
       </li>
     </ol>
@@ -97,9 +117,9 @@
 import { computed } from 'vue'
 import { useFormShared } from '@kong-ui-public/freeform'
 import { OIDC_GROUPS } from './taxonomy'
-import { highlightRanges, searchFields, useOidcFieldIndex } from './useOidcFieldIndex'
+import { buildUnmappedGroup, matchField, searchFields, useOidcFieldIndex } from './useOidcFieldIndex'
 
-import type { IndexedField, OidcFieldFilter } from './useOidcFieldIndex'
+import type { IndexedField, OidcFieldFilter, OidcFieldState } from './useOidcFieldIndex'
 
 /**
  * The content pane while a query is active: a flat, ranked list of leaves, each
@@ -125,14 +145,17 @@ const COPY = {
   blurb: (query: string, count: number) =>
     `${count} ${count === 1 ? 'match' : 'matches'} for “${query}”, ranked, each tagged with its group. Select a result to open it in its group.`,
   empty: (query: string) => `No settings match “${query}”.`,
+  hiddenTag: 'Unavailable with current settings',
 } as const
 
-const { filteredFields } = useOidcFieldIndex(() => filter)
+const { searchableFields } = useOidcFieldIndex(() => filter)
 const { reveal } = useFormShared()
 
-const results = computed(() => searchFields(filteredFields.value, query))
+const results = computed(() => searchFields(searchableFields.value, query))
 
-const groupLabels = new Map(OIDC_GROUPS.map(group => [group.id, group.label]))
+// Includes the synthetic "Other settings" group, so a result for a key the
+// taxonomy does not list yet is tagged with a real name rather than its raw id.
+const groupLabels = new Map([...OIDC_GROUPS, buildUnmappedGroup([])].map(group => [group.id, group.label]))
 const subsectionTitles = new Map(OIDC_GROUPS.flatMap(group =>
   group.subsections.map(subsection => [`${group.id}.${subsection.id}`, subsection.title]),
 ))
@@ -145,15 +168,21 @@ function subsectionTitle(field: IndexedField): string {
   return subsectionTitles.get(`${field.groupId}.${field.subsectionId}`) ?? ''
 }
 
-function highlightParts(label: string): Array<{ text: string, marked: boolean }> {
-  const range = highlightRanges(label, query)
-  if (!range) {
-    return [{ text: label, marked: false }]
+/**
+ * Splits `field`'s label or qualified path into marked/unmarked runs. `which`
+ * picks the text; a run is only marked when that is the text the query matched,
+ * so an ancestor match highlights the path and leaves the label plain.
+ */
+function highlightParts(field: OidcFieldState, which: 'label' | 'qualifiedLabel'): Array<{ text: string, marked: boolean }> {
+  const text = field[which]
+  const match = matchField(field, query)
+  if (!match || match.on !== which) {
+    return [{ text, marked: false }]
   }
   return [
-    { text: label.slice(0, range.start), marked: false },
-    { text: label.slice(range.start, range.end), marked: true },
-    { text: label.slice(range.end), marked: false },
+    { text: text.slice(0, match.start), marked: false },
+    { text: text.slice(match.start, match.end), marked: true },
+    { text: text.slice(match.end), marked: false },
   ].filter(part => part.text.length > 0)
 }
 
@@ -166,7 +195,7 @@ function highlightParts(label: string): Array<{ text: string, marked: boolean }>
  * `<Field>` has nothing to bind to. Rather than two kinds of row, every row
  * navigates. `reveal` is a no-op for a field the form cannot anchor.
  */
-function openField(field: IndexedField): void {
+function openField(field: OidcFieldState): void {
   emit('select', field.groupId)
   reveal(field.formPath)
 }
@@ -300,5 +329,13 @@ function openField(field: IndexedField): void {
 .oidc-result-path {
   color: var(--kui-color-text-neutral, $kui-color-text-neutral);
   font-size: var(--kui-font-size-20, $kui-font-size-20);
+}
+
+.oidc-result-hidden-tag {
+  border: var(--kui-border-width-10, $kui-border-width-10) dashed var(--kui-color-border, $kui-color-border);
+  border-radius: var(--kui-border-radius-round, $kui-border-radius-round);
+  color: var(--kui-color-text-neutral, $kui-color-text-neutral);
+  font-size: var(--kui-font-size-10, $kui-font-size-10);
+  padding: var(--kui-space-10, $kui-space-10) var(--kui-space-40, $kui-space-40);
 }
 </style>

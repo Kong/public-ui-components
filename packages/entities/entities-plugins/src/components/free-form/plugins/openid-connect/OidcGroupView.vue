@@ -25,6 +25,7 @@
       to this group's own keys, so each group warns about its own conflicts only.
     -->
     <EntityChecksAlert
+      class="oidc-group-alert"
       :entity-checks="configEntityChecks"
       path="config"
       :visible-fields="renderedKeys"
@@ -93,10 +94,10 @@ import { computed } from 'vue'
 import { EntityChecksAlert, Field, useFormShared } from '@kong-ui-public/freeform'
 import AuthMethodsField from './AuthMethodsField.vue'
 import PrincipalsSection from './PrincipalsSection.vue'
-import { useOidcFieldIndex } from './useOidcFieldIndex'
+import { OIDC_GROUPS } from './taxonomy'
+import { buildUnmappedGroup, UNMAPPED_GROUP_ID, useOidcFieldIndex } from './useOidcFieldIndex'
 
 import type { RecordFieldSchema } from '@kong-ui-public/freeform'
-import type { OidcGroup } from './taxonomy'
 import type { OidcFieldFilter } from './useOidcFieldIndex'
 import type { PrincipalsMode } from './types'
 import type { EntityCreateEvent } from '../../../../types'
@@ -109,8 +110,13 @@ import type { EntityCreateEvent } from '../../../../types'
  * (header, collapse, on/off switch) from the generic dispatcher.
  */
 
-const { filter, generalCount, group, showPrincipalsUi } = defineProps<{
-  group: OidcGroup
+const { filter, generalCount, groupId, showPrincipalsUi } = defineProps<{
+  /**
+   * Which group to render. An id rather than the group itself: the list
+   * includes "Other settings", which only exists once the live schema has an
+   * unmapped key, and that is resolved here — inside the freeform provider.
+   */
+  groupId: string
   filter: OidcFieldFilter
   /** Rendered General-group fields; the config-only field index cannot count them. */
   generalCount: number
@@ -131,10 +137,17 @@ const PRINCIPALS_SUBSECTION = { groupId: 'identity', subsectionId: 'provider' } 
 /** The config keys `PrincipalsSection` renders itself when it applies. */
 const PRINCIPALS_OWNED_KEYS = ['issuer', 'client_id', 'client_secret', 'principals', 'auth_methods']
 
-const { filteredCountsByGroup, filteredFields } = useOidcFieldIndex(() => filter)
+const { filteredCountsByGroup, filteredFields, unmappedKeys } = useOidcFieldIndex(() => filter)
+
+const group = computed(() => {
+  if (groupId === UNMAPPED_GROUP_ID) {
+    return buildUnmappedGroup(unmappedKeys.value)
+  }
+  return OIDC_GROUPS.find(candidate => candidate.id === groupId) ?? OIDC_GROUPS[0]
+})
 const { getSchema } = useFormShared()
 
-const isGeneralGroup = computed(() => group.section === 'general')
+const isGeneralGroup = computed(() => group.value.section === 'general')
 
 const configSchema = computed(() => getSchema<RecordFieldSchema>('config'))
 
@@ -177,17 +190,17 @@ function rendersKey(key: string): boolean {
 
 const visibleSubsections = computed(() => {
   if (isGeneralGroup.value) {
-    return group.subsections.map(subsection => ({ ...subsection, keys: [] as string[] }))
+    return group.value.subsections.map(subsection => ({ ...subsection, keys: [] as string[] }))
   }
 
-  return group.subsections
+  return group.value.subsections
     .map(subsection => ({ ...subsection, keys: subsection.fields.filter(rendersKey) }))
     .filter(subsection => subsection.keys.length > 0 || isPinnedPrincipalsSubsection(subsection.id))
 })
 
 function isPinnedPrincipalsSubsection(subsectionId: string): boolean {
   return showPrincipalsUi
-    && group.id === PRINCIPALS_SUBSECTION.groupId
+    && group.value.id === PRINCIPALS_SUBSECTION.groupId
     && subsectionId === PRINCIPALS_SUBSECTION.subsectionId
 }
 
@@ -196,7 +209,7 @@ const renderedKeys = computed(() => visibleSubsections.value.flatMap(subsection 
 
 const settingsCount = computed(() => isGeneralGroup.value
   ? generalCount
-  : filteredCountsByGroup.value[group.id] ?? 0)
+  : filteredCountsByGroup.value[group.value.id] ?? 0)
 
 const settingsCountLabel = computed(() => `${settingsCount.value} ${settingsCount.value === 1 ? 'setting' : 'settings'}`)
 </script>
@@ -235,6 +248,12 @@ const settingsCountLabel = computed(() => `${settingsCount.value} ${settingsCoun
   line-height: var(--kui-line-height-40, $kui-line-height-40);
   margin: 0 0 var(--kui-space-80, $kui-space-80);
   max-width: 640px;
+}
+
+// The alert renders nothing when a group has no conflicting pair, so the
+// margin lives on it rather than on a wrapper that would leave a phantom gap.
+.oidc-group-alert {
+  margin-bottom: var(--kui-space-80, $kui-space-80);
 }
 
 .oidc-subsection {
