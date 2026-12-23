@@ -5,7 +5,7 @@ import { closest, renderComponent, waitForRequests } from '@test-utils/browser'
 import { Form } from '@kong-ui-public/freeform'
 import type { FieldError } from '@kong-ui-public/freeform'
 import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
-import { KONG_IDENTITY_METHODS, createPrincipalsModel, createSchema, mountForm, mountPrincipalsForm, clickTab, waitFor, errorSummaryLink, forceClick, expandSettings, expandAdditionalSettings, DEFAULT_PRINCIPALS_MODEL, AUTH_METHOD_VALUES } from './test-utils/form'
+import { KONG_IDENTITY_METHODS, createModel, createPrincipalsModel, createSchema, mountForm, mountPrincipalsForm, clickTab, waitFor, errorSummaryLink, forceClick, expandSettings, expandAdditionalSettings, DEFAULT_PRINCIPALS_MODEL, AUTH_METHOD_VALUES } from './test-utils/form'
 import type { MountedForm } from './test-utils/form'
 
 describe('OpenidConnectForm', () => {
@@ -306,6 +306,20 @@ describe('OpenidConnectForm', () => {
       })
     })
 
+    it('adopts the host-resolved principals directory name when the model has no principals record', async () => {
+      const { onFormChange } = await mountPrincipalsForm({
+        model: createModel(),
+        aiManager: true,
+        emptyFieldValue: 'undefined',
+        formsConfig: { principalsDirectoryName: 'my-directory' },
+      })
+
+      await waitFor(() => {
+        const call = onFormChange.mock.calls.find((args: any[]) => args[0]?.config?.principals?.directory === 'my-directory')
+        expect(call, 'directory adoption call not found').not.toBeUndefined()
+      })
+    })
+
     it('resets client_id/client_secret to null (not an array) when the auth server changes', async () => {
       const { screen, lastFormChange, getAuthServers } = await mountPrincipalsForm({
         model: createPrincipalsModel({
@@ -467,6 +481,17 @@ describe('OpenidConnectForm', () => {
       }).toBe(true)
     })
 
+    // The failure choice governs the subject principal and the actors alike, so it
+    // leads the section: the fields below it all concern the subject alone.
+    it('puts the lookup-failure choice above the subject-only fields', async () => {
+      const { screen } = await mountPrincipalsForm()
+
+      await expandSettings(screen)
+      const group = await closest(screen.getByTestId('principals-error-on-miss-true'), '.principals-field-group')
+      const next = group.element().nextElementSibling
+      expect(next?.querySelector('[data-testid="principals-token-claim"]') ?? null).not.toBeNull()
+    })
+
     // The claim is the first thing the user picks; the method only says what the
     // claim's value is matched against.
     it('puts the token claim input above the lookup method select', async () => {
@@ -531,6 +556,61 @@ describe('OpenidConnectForm', () => {
 
       await expandSettings(screen)
       await expect.element(screen.getByTestId('principals-token-claim')).toHaveValue('user.employee_id')
+    })
+
+    // A real create carries no `principals` record: the schema marks it optional
+    // with no default of its own, and AI Manager mounts this form with an empty
+    // config whenever the auth strategy type switches to OIDC. The other cases
+    // here mount with the record already filled in, which hid this.
+    for (const emptyFieldValue of ['null', 'undefined'] as const) {
+      it(`fills in the lookup defaults when the model has no principals record (emptyFieldValue: '${emptyFieldValue}')`, async () => {
+        const { screen, lastFormChange } = await mountPrincipalsForm({ model: createModel(), emptyFieldValue })
+
+        await expandSettings(screen)
+        await expect.element(screen.getByTestId('principals-token-claim')).toHaveValue('sub')
+        await forceClick(screen.getByTestId('use-principal-lookup'))
+
+        await expect.poll(() => lastFormChange().config.principals).toMatchObject({
+          enabled: true,
+          directory: 'default',
+          error_on_miss: true,
+          match_consumer: true,
+          match_consumer_groups: true,
+          principal_claim: ['sub'],
+        })
+      })
+    }
+
+    // Switching AI Manager's auth strategy type away from OIDC and back remounts
+    // this form on the config entered so far.
+    it('keeps the principals config already on a new record and fills in only what is missing', async () => {
+      const { screen, lastFormChange } = await mountPrincipalsForm({
+        model: createModel({ principals: { principal_claim: ['email'], match_consumer: false } }),
+      })
+
+      await expandSettings(screen)
+      await expect.element(screen.getByTestId('principals-token-claim')).toHaveValue('email')
+      await forceClick(screen.getByTestId('use-principal-lookup'))
+
+      await expect.poll(() => lastFormChange().config.principals).toMatchObject({
+        enabled: true,
+        error_on_miss: true,
+        match_consumer: false,
+        match_consumer_groups: true,
+        principal_claim: ['email'],
+      })
+    })
+
+    // The `jit` record is seeded by the section's own prefill, which needs the
+    // `principals` record to exist first: a create that arrives with a populated
+    // config but no principals record is the AI Manager path.
+    it('prefills jit when the model has no principals record', async () => {
+      const { screen, lastFormChange } = await mountPrincipalsForm({ withJit: true, model: createModel() })
+
+      await expandSettings(screen)
+      await expect.element(screen.getByTestId('principals-jit-all-claims')).toBeChecked()
+
+      await expect.poll(() => lastFormChange().config.principals.jit).toEqual({ all_claims: true, claims: null })
     })
 
     it('does not pre-fill the token claim when editing a record that has none', async () => {
