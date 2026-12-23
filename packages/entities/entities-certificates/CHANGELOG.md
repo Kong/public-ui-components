@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.19.22](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-certificates%403.19.21...%40kong-ui-public%2Fentities-certificates%403.19.22) (2026-12-23)
+
+### Bug Fixes
+
+* **entities-*:** keep the exact lookup for routes of a service in a workspace [KM-4017] ([#4244](https://github.com/Kong/public-ui-components/issues/4244)) ([fffe6b5](https://github.com/Kong/public-ui-components/commit/fffe6b52a56b0c86390a8e4c739db01ee52eb745))
+
+
 ## [3.19.21](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-certificates%403.19.20...%40kong-ui-public%2Fentities-certificates%403.19.21) (2026-12-22)
 
 **Note:** Version bump only for package @kong-ui-public/entities-certificates

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.76.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.76.0...%40kong-ui-public%2Fentities-shared%403.76.1) (2026-12-23)
+
+### Bug Fixes
+
+* **entities-*:** keep the exact lookup for routes of a service in a workspace [KM-4017] ([#4244](https://github.com/Kong/public-ui-components/issues/4244)) ([fffe6b5](https://github.com/Kong/public-ui-components/commit/fffe6b52a56b0c86390a8e4c739db01ee52eb745))
+
+
 # [3.76.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-shared%403.75.2...%40kong-ui-public%2Fentities-shared%403.76.0) (2026-12-22)
 
 ### Features
