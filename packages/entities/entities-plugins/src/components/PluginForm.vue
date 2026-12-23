@@ -953,6 +953,11 @@ async function loadSchema(): Promise<void> {
   fetchSchemaError.value = ''
   clonedSourcePlugin.value = null
   pluginRedisPartials.value = []
+  // The previous plugin's errors must not outlive it, a client error would block saving the new plugin
+  clientSideErrors.value.clear()
+  fieldErrors.clear()
+  form.clientErrorMessage = ''
+  form.serverErrorMessage = ''
 
   try {
     // handling for plugin credentials
@@ -1007,9 +1012,13 @@ onBeforeMount(loadSchema)
 watch(() => props.pluginType, loadSchema)
 
 async function getClonedPlugin(clonedPluginName: string): Promise<void> {
+  const loadId = schemaLoadId
   try {
     const detail = await fetchClonedPluginDetail(clonedPluginName)
-    clonedSourcePlugin.value = detail?.ref ?? null
+    // Drop the lookup of a plugin type that was switched away from meanwhile
+    if (loadId === schemaLoadId) {
+      clonedSourcePlugin.value = detail?.ref ?? null
+    }
   } catch (error: unknown) {
     // A 404 means this custom plugin is not a clone — leave clonedSourcePlugin null and stay quiet.
     if (isAxiosError(error) && error.response?.status === 404) {
