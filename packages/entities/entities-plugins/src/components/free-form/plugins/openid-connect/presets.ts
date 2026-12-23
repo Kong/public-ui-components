@@ -13,8 +13,11 @@
  * mechanism; there is no separate "preset mode" state to get out of.
  *
  * Values are checked against the plugin schema by `presets.spec.ts`: every key
- * must exist, and every value must satisfy the field's `one_of`. A preset that
- * drifts from the gateway fails the build rather than writing an invalid config.
+ * must exist, every value must satisfy the field's `one_of`, and — the one that
+ * is easy to get wrong — every value must *differ* from the field's default.
+ * Setting a field to the value it already has is invisible: it does not count
+ * as modified, so the Modified chip would show fewer fields than the card
+ * promised and the mechanism above would quietly under-deliver.
  */
 
 /** A starting point offered in create mode. */
@@ -42,7 +45,6 @@ export const OIDC_PRESETS: OidcPreset[] = [
     blurb: 'Redirect users to the provider, then keep them signed in with a session cookie.',
     config: {
       auth_methods: ['authorization_code', 'session'],
-      session_storage: 'cookie',
       preserve_query_args: true,
     },
     landingGroupId: 'authentication',
@@ -55,7 +57,6 @@ export const OIDC_PRESETS: OidcPreset[] = [
     config: {
       auth_methods: ['bearer'],
       bearer_token_param_type: ['header'],
-      verify_signature: true,
     },
     landingGroupId: 'authentication',
     docsUrl: `${DOCS_BASE}/jwt-access-token/`,
@@ -76,7 +77,6 @@ export const OIDC_PRESETS: OidcPreset[] = [
     blurb: 'Tokens the gateway cannot read on its own, so the provider is asked about each one.',
     config: {
       auth_methods: ['introspection'],
-      cache_introspection: true,
     },
     landingGroupId: 'authentication',
     docsUrl: `${DOCS_BASE}/introspection/`,
@@ -98,7 +98,7 @@ export const OIDC_PRESETS: OidcPreset[] = [
     blurb: 'Resolve each token to a consumer so rate limiting and ACLs apply per user.',
     config: {
       auth_methods: ['bearer'],
-      consumer_by: ['username', 'custom_id'],
+      consumer_claims: ['email'],
     },
     landingGroupId: 'authorization',
     docsUrl: `${DOCS_BASE}/consumer-mapping/`,

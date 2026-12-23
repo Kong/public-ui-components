@@ -51,6 +51,20 @@ describe('OIDC_PRESETS', () => {
     }
   })
 
+  /**
+   * The mechanism in `presets.ts` only works if applying a preset actually
+   * changes something: a value equal to the field's default is not "modified",
+   * so it would be absent from the Modified chip the card sends the user to,
+   * while still being counted in that card's "Sets N settings" label.
+   */
+  it.each(OIDC_PRESETS)('$id only sets values that differ from the default', (preset) => {
+    for (const [key, value] of Object.entries(preset.config)) {
+      const { default: defaultValue } = fieldSchema(key)!
+      expect(value, `config.${key} is already ${JSON.stringify(defaultValue)} by default`)
+        .not.toEqual(defaultValue)
+    }
+  })
+
   it.each(OIDC_PRESETS)('$id points at a plugin docs page', (preset) => {
     expect(preset.docsUrl).toMatch(/^https:\/\/developer\.konghq\.com\/plugins\/openid-connect\//)
   })

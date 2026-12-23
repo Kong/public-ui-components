@@ -13,12 +13,19 @@
         </p>
       </div>
 
+      <!--
+        `secondary` rather than `tertiary`: a tertiary button is bare text, and
+        in a card that is already mostly prose it reads as a heading rather than
+        as the way out. The icon makes the affordance unambiguous.
+      -->
       <KButton
-        appearance="tertiary"
+        appearance="secondary"
+        class="oidc-startup-dismiss"
         data-testid="oidc-startup-dismiss"
         size="small"
         @click="emit('dismiss')"
       >
+        <CloseIcon :size="`var(--kui-icon-size-30, ${KUI_ICON_SIZE_30})`" />
         {{ COPY.dismiss }}
       </KButton>
     </div>
@@ -58,6 +65,8 @@
 
 <script setup lang="ts">
 import { KButton, KExternalLink } from '@kong/kongponents'
+import { CloseIcon } from '@kong/icons'
+import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { useFormShared } from '@kong-ui-public/freeform'
 import { OIDC_PRESETS } from './presets'
 
@@ -81,7 +90,7 @@ const emit = defineEmits<{
 const COPY = {
   title: 'What are you setting up?',
   blurb: 'Start from a Kong-maintained example instead of a blank form. It fills in only the settings that example decides — the Modified filter then shows you exactly those, so you can review every one.',
-  dismiss: 'Start from scratch',
+  dismiss: 'Dismiss',
   docsLink: 'Full walkthrough',
 } as const
 
@@ -108,6 +117,10 @@ function apply(preset: OidcPreset): void {
   border-radius: var(--kui-border-radius-50, $kui-border-radius-50);
   margin-bottom: var(--kui-space-90, $kui-space-90);
   padding: var(--kui-space-70, $kui-space-70);
+}
+
+.oidc-startup-dismiss {
+  flex-shrink: 0;
 }
 
 .oidc-startup-header {
