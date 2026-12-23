@@ -191,7 +191,7 @@ export type Props<T extends FreeFormPluginData = any> = PluginFormLayoutProps<T>
 </script>
 
 <script setup lang="ts" generic="T extends FreeFormPluginData">
-import { computed, inject, ref, useAttrs, useTemplateRef } from 'vue'
+import { computed, inject, provide, ref, useAttrs, useTemplateRef } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import { KRadio, KSegmentedControl, KTooltip } from '@kong/kongponents'
 import { Field, StringArrayField, StringField, SwitchField } from '@kong-ui-public/freeform'
@@ -217,6 +217,7 @@ import type { KongManagerBaseFormConfig, KonnectBaseFormConfig } from '@kong-ui-
 import type { EntityCreateEvent } from '../../../../types'
 import type { OidcPreset } from './presets'
 import type { OidcFieldFilter } from './useOidcFieldIndex'
+import { OIDC_PRINCIPALS_UI } from './types'
 import type { PrincipalsMode } from './types'
 
 /**
@@ -339,6 +340,10 @@ const hasPrincipalsInSchema = computed(() => {
 })
 
 const showPrincipalsUi = computed(() => isKonnect.value && hasPrincipalsInSchema.value)
+
+// `useOidcFieldIndex` runs in the rail, the group view and the results pane;
+// all three must agree with what `PrincipalsSection` actually renders.
+provide(OIDC_PRINCIPALS_UI, showPrincipalsUi)
 
 // Set by the user toggling the Kong Identity / External radios; stays null on
 // edit-load so AuthMethodsField infers the restriction from the saved issuer.

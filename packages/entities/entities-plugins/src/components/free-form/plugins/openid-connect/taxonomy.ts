@@ -80,6 +80,30 @@ export const FIELDS_NOT_IN_FIXTURE = [
   'principals_cache',
 ] as const
 
+/**
+ * Where the guided Kong Identity `PrincipalsSection` is pinned, and the config
+ * keys it renders itself (REDESIGN.md §3.1).
+ *
+ * These keys are the one place the taxonomy does not decide where a field
+ * appears: when that UI applies it renders them inside Identity & provider,
+ * wherever their taxonomy entry says they live. The index must follow, or a
+ * field is counted under one nav item and rendered under another — which is
+ * exactly what happened to `auth_methods`: the Modified chip reported it in
+ * Authentication while the control sat in Identity & provider.
+ */
+export const PRINCIPALS_SUBSECTION = { groupId: 'identity', subsectionId: 'provider' } as const
+
+export const PRINCIPALS_OWNED_KEYS = ['issuer', 'client_id', 'client_secret', 'principals', 'auth_methods']
+
+/**
+ * Keys that never render as a bare field. `principals` is only ever configured
+ * through `PrincipalsSection`; where that UI does not apply (Kong Manager, or a
+ * host without principals support) the record is not user-facing at all. It
+ * must therefore not be counted either — its 14 leaves were inflating the
+ * Authorization badge to 38 against 24 reachable fields.
+ */
+export const NEVER_RENDERED_KEYS = ['principals']
+
 export const OIDC_GROUPS: OidcGroup[] = [
   {
     id: 'general',

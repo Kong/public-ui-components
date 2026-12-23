@@ -15,10 +15,11 @@
  * Any list-shaping logic belongs in the first half. The composable only reads
  * `useFormShared()` and maps.
  */
-import { computed, toRaw, toValue } from 'vue'
+import { computed, inject, toRaw, toValue } from 'vue'
 import { defaultLabelFormatter, useFormShared } from '@kong-ui-public/freeform'
 import { cloneDeep, get, isEqual } from 'lodash-es'
-import { GENERAL_VIRTUAL_FIELDS, OIDC_FIELD_INDEX, OIDC_LABEL_OVERRIDES } from './taxonomy'
+import { GENERAL_VIRTUAL_FIELDS, NEVER_RENDERED_KEYS, OIDC_FIELD_INDEX, OIDC_LABEL_OVERRIDES, PRINCIPALS_OWNED_KEYS, PRINCIPALS_SUBSECTION } from './taxonomy'
+import { OIDC_PRINCIPALS_UI } from './types'
 
 import type { ArrayLikeFieldSchema, RecordFieldSchema, UnionFieldSchema } from '@kong-ui-public/freeform'
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
@@ -413,9 +414,24 @@ export function useOidcFieldIndex(
 ): UseOidcFieldIndexReturn {
   const { formData, getSchema, isFieldHidden } = useFormShared()
 
+  // Provided by the layout, which knows whether the guided principals UI
+  // applies. Default false: Kong Manager and any host without it.
+  const showPrincipalsUi = inject(OIDC_PRINCIPALS_UI, undefined)
+
   const index = computed<IndexedField[]>(() => {
     const configSchema = getSchema<RecordFieldSchema>('config')
-    return isRecordSchema(configSchema) ? buildFieldIndex(configSchema) : []
+    if (!isRecordSchema(configSchema)) {
+      return []
+    }
+    const principalsUi = toValue(showPrincipalsUi) === true
+
+    return buildFieldIndex(configSchema)
+      // Not rendered anywhere, so not counted and not searchable either.
+      .filter(field => !NEVER_RENDERED_KEYS.includes(field.key))
+      // Follow the fields `PrincipalsSection` renders to where it renders them.
+      .map(field => principalsUi && PRINCIPALS_OWNED_KEYS.includes(field.key)
+        ? { ...field, groupId: PRINCIPALS_SUBSECTION.groupId, subsectionId: PRINCIPALS_SUBSECTION.subsectionId }
+        : field)
   })
 
   const ancestors = computed(() => index.value.map(field => ancestorFormPaths(field.formPath)))

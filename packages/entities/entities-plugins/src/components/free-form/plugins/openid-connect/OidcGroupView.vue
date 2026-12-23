@@ -94,7 +94,7 @@ import { computed } from 'vue'
 import { EntityChecksAlert, Field, useFormShared } from '@kong-ui-public/freeform'
 import AuthMethodsField from './AuthMethodsField.vue'
 import PrincipalsSection from './PrincipalsSection.vue'
-import { OIDC_GROUPS } from './taxonomy'
+import { NEVER_RENDERED_KEYS, OIDC_GROUPS, PRINCIPALS_OWNED_KEYS, PRINCIPALS_SUBSECTION } from './taxonomy'
 import { buildUnmappedGroup, UNMAPPED_GROUP_ID, useGeneralFieldCount, useOidcFieldIndex } from './useOidcFieldIndex'
 
 import type { RecordFieldSchema } from '@kong-ui-public/freeform'
@@ -131,11 +131,6 @@ const emit = defineEmits<{
   'update:principalsMode': [mode: PrincipalsMode]
 }>()
 
-/** Where `PrincipalsSection` is pinned, per REDESIGN.md §3.1. */
-const PRINCIPALS_SUBSECTION = { groupId: 'identity', subsectionId: 'provider' } as const
-
-/** The config keys `PrincipalsSection` renders itself when it applies. */
-const PRINCIPALS_OWNED_KEYS = ['issuer', 'client_id', 'client_secret', 'principals', 'auth_methods']
 
 const { filteredCountsByGroup, filteredFields, unmappedKeys } = useOidcFieldIndex(() => filter)
 
@@ -177,12 +172,7 @@ function rendersKey(key: string): boolean {
   if (showPrincipalsUi && PRINCIPALS_OWNED_KEYS.includes(key)) {
     return false
   }
-  // Kong Identity principals are only ever configured through the guided
-  // `PrincipalsSection` UI. Where that UI does not apply — Kong Manager, or a
-  // host with no principals support — the record is not user-facing at all, so
-  // it renders nowhere rather than as a bare record. This matches the tabs
-  // layout, whose `ADVANCED_OMIT` drops `principals` unconditionally.
-  if (key === 'principals') {
+  if (NEVER_RENDERED_KEYS.includes(key)) {
     return false
   }
   return filter === 'all' || keysWithMatches.value.has(key)
