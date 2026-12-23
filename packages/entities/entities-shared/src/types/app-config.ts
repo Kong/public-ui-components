@@ -22,7 +22,12 @@ export interface KonnectConfig extends BaseAppConfig {
   isControlPlaneGroup?: boolean
   /** Identifies whether the control plane is a member of a control plane group (not the group itself) */
   isControlPlaneGroupMember?: boolean
-  /** Should use exact match */
+  /**
+   * `true` makes a list query an exact `/{entity}/{nameOrId}` lookup. Leave it unset to search by name:
+   * `false` makes the list send the query as raw query params, which only `PluginFilter` emits.
+   * Not the same as `EntityFilter`'s `isExactMatch`, which only picks the filter UI.
+   * See "Search and `isExactMatch`" in packages/entities/README.md.
+   */
   isExactMatch?: boolean
   /** The control plane name */
   controlPlaneName?: string

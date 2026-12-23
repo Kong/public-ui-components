@@ -13,6 +13,7 @@
   - [Emits](#emits)
   - [Props](#props)
   - [Fetching / Filtering](#fetching--filtering)
+    - [Search and `isExactMatch`](#search-and-isexactmatch)
   - [Sorting Table Columns](#sorting-table-columns)
 - [Gotchas](#gotchas)
 
@@ -117,6 +118,30 @@ Each list entity will take the following props:
 - Each entity should have computeds for `fetcherBaseUrl` (passed to the `useFetcher` composable) and `filterConfig` (check the KM UI to determine which fields should support filtering in KM)
 - Each entity should correctly handle empty, loading, and error states
 - Each entity will have event handlers for `Copy ID`, `Row Click`, `View Details`, `Edit`, `Delete`
+
+#### Search and `isExactMatch`
+
+Two different flags are called `isExactMatch`. Don't mix them up.
+
+**`EntityFilter`'s `config.isExactMatch` only picks the filter UI.** `true` renders a single text input (`ExactMatchFilterConfig`). `false` renders the Kong Manager filter menu with a field per column (`FuzzyMatchFilterConfig`), which emits a query string such as `name=foo&enabled=true`. Lists compute it as `config.app === 'konnect' || config.isExactMatch`, so Konnect always gets the single input, including when the list searches by partial name.
+
+**The list config's `isExactMatch` decides the request** that `useFetcher` (through `useFetchUrlBuilder`) makes for the query:
+
+| App | List `isExactMatch` | Filter UI | Request for the query |
+| --- | --- | --- | --- |
+| Konnect | unset | single input | Search by name: `filter[name][contains]` on the list endpoint, or the entity's `/search` endpoint. A whole ID is fetched from `/{entity}/{id}` instead when the list passes an ID lookup to `useFetcher`. |
+| Konnect | `true` | single input | Exact lookup: `/{entity}/{nameOrId}`. A 404 shows no results. |
+| Konnect | `false` | single input | The query is appended as raw query params. Only for a filter that emits a ready query string: `PluginList` sets it while `PluginFilter` searches. Never set it for a single input: the typed text would become a param name. |
+| Kong Manager | `true` | single input | Exact lookup: `/{entity}/{nameOrId}`. |
+| Kong Manager | `false` or unset | filter menu | The menu's query string is appended as query params. |
+
+When you change how a list searches:
+
+- Pick the filter UI with `config.app === 'konnect' || config.isExactMatch`, and name that local value after what it does (for example `useSingleInput`), not `isExactMatch`.
+- Pick exact lookup or search with the list config's `isExactMatch` alone.
+- Only switch to a `/search` endpoint when the list config's `isExactMatch` is not set. Otherwise the url builder appends the query to the search path, for example `/routes/search/{query}`.
+- `/search` can't scope to a parent entity, except plugins. A nested list, such as a service's routes or a key set's keys, keeps its own list endpoint.
+- An app that wants Konnect lists to search by name leaves `isExactMatch` unset, not `false`.
 
 ### Sorting Table Columns
 
