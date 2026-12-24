@@ -38,9 +38,10 @@
 
 <script setup lang="ts">
 import { AUTOFILL_SLOT, AUTOFILL_SLOT_NAME } from '../../const'
-import { provide } from 'vue'
+import { computed, provide } from 'vue'
 import { cloneDeep } from 'lodash-es'
 import ConfigForm from './ConfigForm.vue'
+import { mergeFormConfig } from '../_shared/form-config'
 import DynamicLayout from '../../layout/DynamicLayout.vue'
 import { ArrayField, FieldRenderer, StringField } from '@kong-ui-public/freeform'
 import type { FormConfig } from '@kong-ui-public/freeform'
@@ -94,9 +95,11 @@ function prepareFormData(data: RequestCalloutPlugin) {
   return pluginConfig
 }
 
-const formConfig: FormConfig<RequestCalloutPlugin> = {
-  prepareFormData,
-}
+// Keep the host's form config (e.g. `minRuntimeVersion`, `emptyFieldValue`) alongside our own
+const formConfig = computed<FormConfig<RequestCalloutPlugin>>(() => mergeFormConfig(
+  props.formConfig as FormConfig<RequestCalloutPlugin> | undefined,
+  { prepareFormData },
+))
 
 function handleFormChange(value: Partial<RequestCalloutPlugin>, fields?: string[]) {
   if (!value) return

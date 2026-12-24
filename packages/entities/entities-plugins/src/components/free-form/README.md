@@ -158,7 +158,7 @@ Simple plugins and custom plugins follow different patterns:
 2. **Folder-based custom form**: `plugins/<name>/index.ts` exports a config that points to `[Plugin]Form.vue`
 3. **Main wrapper**: custom forms usually use `DynamicLayout`
 4. **Config form**: `ConfigForm.vue` is optional and only exists when plugin-specific composition is needed
-5. **Data hooks**: some custom forms use `prepareFormData()` and custom change handling, but simple configs do not
+5. **Data hooks**: some custom forms use `prepareFormData()` and custom change handling, but simple configs do not (see [`formConfig` in Custom Plugin Forms](plugins/form-config.md))
 6. **Autofill slot**: forms built on `DynamicLayout` typically provide `AUTOFILL_SLOT` for vault secret picker integration
 
 ## Integration with Parent System
@@ -245,6 +245,7 @@ Field-component and framework-composable tests (`free-form-basic.cy.ts`, `expres
 4. Add `fieldRenderers` for flat renderer overrides
 5. Add `renderRules` in the plugin config when free-form layout rules are needed
 6. If the plugin has a custom `component`, make it show field errors, or opt out with `fieldErrors: false` — see [Field errors](plugins/README.md#field-errors)
+7. If the custom `component` passes its own `formConfig`, merge it with the host's — see [`formConfig` in Custom Plugin Forms](plugins/form-config.md)
 
 Adding a new generic field type (not plugin-specific) is now done in `@kong-ui-public/freeform` — see its [Filler](../../../../../core/freeform/docs/filler.md#adding-a-new-field-type) doc.
 
