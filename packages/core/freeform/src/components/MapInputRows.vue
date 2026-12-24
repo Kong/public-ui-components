@@ -62,7 +62,7 @@
       class="ff-map-field-add-entry-btn"
       :data-testid="path && `ff-map-add-btn-${path}`"
       :disabled="disabled || !canAdd"
-      @click="add"
+      @click="add()"
     >
       <AddIcon />
       {{ addLabel }}
@@ -113,21 +113,19 @@ async function focus(index: number) {
   root.value?.querySelector<HTMLInputElement>(`[data-key-input="${index}"]`)?.focus()
 }
 
-function add() {
-  const empty = keys.findIndex(([, key]) => !key)
-  const index = empty === -1 ? keys.length : empty
+function add(index = keys.findIndex(([, key]) => !key)) {
+  if (disabled || !canAdd) return
+  const target = index === -1 ? keys.length : index
   emit('add')
-  focus(index)
+  focus(target)
 }
 
 function handleValueEnter(event: KeyboardEvent, index: number) {
   event.preventDefault()
   if (disabled) return
-  if (index === keys.length - 1) {
-    if (!canAdd) return
-    emit('add')
-  }
-  focus(index + 1)
+  const next = index + 1
+  if (next === keys.length) add(next)
+  else focus(next)
 }
 </script>
 

@@ -285,6 +285,12 @@ describe('MapField', () => {
       await expect.element(items.getByTestId('select-item-user')).toBeInTheDocument()
       await expect.element(items.getByTestId('select-item-assistant')).toBeInTheDocument()
       await expect.element(items.getByTestId('select-item-system')).not.toBeInTheDocument()
+
+      await items.getByTestId('select-item-assistant').click()
+      await getKeyInput(screen, 1).click()
+      const otherItems = screen.getByTestId(`ff-map-key-${FIELD_NAME}.1-items`)
+      await expect.element(otherItems.getByTestId('select-item-user')).toBeInTheDocument()
+      await expect.element(otherItems.getByTestId('select-item-assistant')).not.toBeInTheDocument()
     })
 
     it('should disable the add button when all keys are used', async () => {
