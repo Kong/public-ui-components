@@ -61,7 +61,7 @@
       :aria-label="addLabel"
       class="ff-map-field-add-entry-btn"
       :data-testid="path && `ff-map-add-btn-${path}`"
-      :disabled="disabled || !canAdd"
+      :disabled="addDisabled"
       @click="add()"
     >
       <AddIcon />
@@ -93,6 +93,7 @@ const emit = defineEmits<{
 }>()
 
 const { i18n } = useI18n()
+const addDisabled = computed(() => disabled || !canAdd)
 const addLabel = computed(() => i18n.t('actions.add_entity', { entity }))
 const removeLabel = computed(() => i18n.t('actions.remove_entity', { entity }))
 const root = useTemplateRef('root')
@@ -113,9 +114,9 @@ async function focus(index: number) {
   root.value?.querySelector<HTMLInputElement>(`[data-key-input="${index}"]`)?.focus()
 }
 
-function add(index = keys.findIndex(([, key]) => !key)) {
-  if (disabled || !canAdd) return
-  const target = index === -1 ? keys.length : index
+function add(focusIndex = keys.findIndex(([, key]) => !key)) {
+  if (addDisabled.value) return
+  const target = focusIndex === -1 ? keys.length : focusIndex
   emit('add')
   focus(target)
 }

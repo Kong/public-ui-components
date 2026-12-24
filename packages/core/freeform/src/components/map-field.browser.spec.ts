@@ -308,14 +308,21 @@ describe('MapField', () => {
       await expect.element(addButton).toBeEnabled()
     })
 
-    it('should keep a stored key that is not an option and not count it as used', async () => {
+    it('reserves a choice for a blank entry but not for a stored key outside the schema', async () => {
       const { screen } = await renderMapForm({
         schema: createMapSchema({ keys: enumKeys }),
         data: { kv: { user: 'a', assistant: 'b', legacy: 'c' } },
       })
 
+      const addButton = screen.getByTestId(`ff-map-add-btn-${FIELD_NAME}`)
       await expect.element(getKeyInput(screen, 2)).toHaveValue('legacy')
-      await expect.element(screen.getByTestId(`ff-map-add-btn-${FIELD_NAME}`)).toBeEnabled()
+      await expect.element(addButton).toBeEnabled()
+      await addButton.click()
+      await expect.element(addButton).toBeDisabled()
+      await getKeyInput(screen, 3).click()
+      const items = screen.getByTestId(`ff-map-key-${FIELD_NAME}.3-items`)
+      await expect.element(items.getByTestId('select-item-system')).toBeInTheDocument()
+      await expect.element(items.getByTestId('select-item-legacy')).not.toBeInTheDocument()
     })
   })
 
