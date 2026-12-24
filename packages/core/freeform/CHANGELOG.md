@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.2...%40kong-ui-public%2Ffreeform%400.18.3) (2026-12-24)
+
+### Bug Fixes
+
+* **freeform:** hide fields whose render-rule dependency is hidden [KM-4035] ([#4250](https://github.com/Kong/public-ui-components/issues/4250)) ([e2d03e6](https://github.com/Kong/public-ui-components/commit/e2d03e627dc18697a336026b3633a800a91b91d5))
+* **freeform:** keep field attrs reactive to prop changes [KM-4037] ([#4252](https://github.com/Kong/public-ui-components/issues/4252)) ([17c68ae](https://github.com/Kong/public-ui-components/commit/17c68ae1af765f99c7e83b95d6d9575664dd2b56))
+* **freeform:** keep map entries in subtree defaults [KM-4034] ([#4251](https://github.com/Kong/public-ui-components/issues/4251)) ([5cf5292](https://github.com/Kong/public-ui-components/commit/5cf5292f01a7ccfea52043b3df04a8f02479afa3))
+
+
 ## [0.18.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.1...%40kong-ui-public%2Ffreeform%400.18.2) (2026-12-23)
 
 ### Bug Fixes

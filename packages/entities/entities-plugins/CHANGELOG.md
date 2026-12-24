@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.4...%40kong-ui-public%2Fentities-plugins%4012.1.5) (2026-12-24)
+
+### Bug Fixes
+
+* **entities-plugins:** use stable keys for OIDC client rows [KM-4041] ([#4253](https://github.com/Kong/public-ui-components/issues/4253)) ([28bacbc](https://github.com/Kong/public-ui-components/commit/28bacbc50e25e91e74e55be5cef41a7995ea82f8))
+
+
 ## [12.1.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.3...%40kong-ui-public%2Fentities-plugins%4012.1.4) (2026-12-23)
 
 ### Bug Fixes
