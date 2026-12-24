@@ -215,8 +215,8 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
      * its rules only as it mounts: until then, e.g. in a closed tab, they are
      * read from the tree, so its hidden children don't count or open it.
      */
-    function isHiddenByTreeRules(fieldPath: string): boolean {
-      if (scanning) {
+    function isHiddenByTreeRules(fieldPath: string, visiting: Set<string> = new Set()): boolean {
+      if (scanning || visiting.has(fieldPath)) {
         return false
       }
       const parts = utils.toArray(fieldPath)
@@ -231,7 +231,13 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
           return false
         }
         const [depName, expected] = dependency
-        return !meetsDependency(get(innerData, utils.toArray(utils.resolve(parentPath, depName))), expected)
+        const depPath = utils.resolve(parentPath, depName)
+        // A hidden dependency keeps its stale value; it must not satisfy the rule
+        // (`visiting` guards against cycles, which tree rules are not validated for)
+        if (isFieldHidden(depPath) || isHiddenByTreeRules(depPath, new Set(visiting).add(fieldPath))) {
+          return true
+        }
+        return !meetsDependency(get(innerData, utils.toArray(depPath)), expected)
       })
     }
 
