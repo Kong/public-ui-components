@@ -15,34 +15,31 @@ src/
 ├── filler/               # Test utilities for auto-filling forms (Cypress + Playwright);
 │                         # schema-shape-driven, no plugin/layout knowledge
 └── components/
-    ├── Form.vue             # Root form component (provides context)
-    ├── Field.vue            # Auto-dispatches to correct field component by schema type
-    ├── FieldRenderer.vue    # Register custom field renderers via match function
-    ├── ObjectField.vue      # Nested record rendering (collapsible)
-    ├── ArrayField.vue       # Array rendering (default/card/tabs appearances)
-    ├── StringField.vue (+ .spec.ts) # Text/textarea/password inputs
-    ├── NumberField.vue      # Number/integer inputs
-    ├── BooleanField.vue     # Checkbox inputs
-    ├── EnumField.vue        # Select/multiselect dropdowns (for one_of fields)
-    ├── MapEntries.vue       # Internal map layout, actions and keyboard navigation
-    ├── MapInput.vue         # Standalone v-model binding for ordered key/value entries
-    ├── MapField.vue         # Schema-driven binding with KeyId-backed entry tracking
-    ├── StringArrayField.vue # Tag-like comma-separated string sets
-    ├── JsonField.vue        # JSON textarea editor
-    ├── ForeignField.vue     # Foreign entity reference (stores {id: string})
-    ├── ExpressionEditor.vue # The collapsible expression editor; StringField/NumberField render one inline, or a host places it itself
-    ├── EnhancedInput.vue    # Base input wrapper (help text, errors, tooltips)
-    ├── FieldErrors.vue      # The list of a field's errors, rendered under its control
-    ├── CelInput.vue         # Standalone CEL input using the shared Monaco language API
-    ├── CelField.vue         # CEL form binding; selected by a custom renderer for a string field
-    ├── SwitchField.vue      # Boolean toggle switch (KInputSwitch)
-    ├── SlideTransition.vue  # Height-animated collapse transition
-    ├── RevealTabs.vue       # KTabs that switches to the tab of a revealed field
-    ├── RevealCollapse.vue   # KCollapse that opens for a revealed field
-    ├── EntityChecksAlert.vue (+ .spec.ts) # Validation constraint alerts
-    ├── test-utils.ts        # Cypress mount/assert helpers for the *.cy.ts tests below
-    └── *.cy.ts              # Integration tests for core fields/mechanisms
+    ├── Form.vue              # Provides the form context
+    ├── fields/               # Schema bindings, dispatch, errors and expression editing
+    │   ├── Field.vue         # Chooses a field by schema type
+    │   ├── FieldRenderer.vue # Registers custom field renderers
+    │   ├── MapField.vue      # Tracks entries by KeyId through useMapField
+    │   └── …
+    ├── inputs/               # Standalone v-model controls
+    │   ├── CelInput.vue
+    │   └── MapInput.vue
+    ├── internal/
+    │   ├── MapEntries.vue    # Layout, actions and keyboard navigation
+    │   └── EnhancedInput.vue # Applies the form's updateOnChange setting
+    ├── EntityChecksAlert.vue
+    ├── RevealTabs.vue
+    ├── RevealCollapse.vue
+    └── SlideTransition.vue
 ```
+
+Put controls that work without a `Form` in `inputs/` and test them without a provider.
+Keep schema, field paths, validation and form state in `fields/`. Place tests next to the component.
+For example, `MapInput` edits a `MapEntry[]` and `MapField` binds a schema map.
+They share `internal/MapEntries.vue` for rendering and navigation.
+
+Import public components from `@kong-ui-public/freeform`. Keep new helpers in `internal/` private.
+`EnhancedInput` keeps its existing export for compatibility and still requires a `Form`.
 
 ## Data Flow
 
