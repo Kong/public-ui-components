@@ -212,6 +212,51 @@ describe('OpenidConnectForm', () => {
       await expect.poll(() => screen.getByTestId('external-client-id').elements()).toHaveLength(1)
     })
 
+    describe('keeps per-row state with its row when a middle row is removed', () => {
+      const model = createPrincipalsModel({
+        id: 'plugin-id',
+        issuer: 'https://accounts.example.com',
+        client_id: ['id-1', 'id-2', 'id-3'],
+        client_secret: ['secret-1', 'secret-2', 'secret-3'],
+      })
+
+      it('for External client rows', async () => {
+        const { screen } = await mountPrincipalsForm({ isEditing: true, model })
+        await expect.poll(() => screen.getByTestId('external-client-secret').elements()).toHaveLength(3)
+
+        // Reveal the third row's secret, then remove the second row
+        await closest(screen.getByTestId('external-client-secret').nth(2), '.k-input')
+          .then(input => input.getByCss('.mask-value-toggle-button').click())
+        await expect.element(screen.getByTestId('external-client-secret').nth(2)).toHaveAttribute('type', 'text')
+        await screen.getByTestId('remove-external-client-action').nth(1).click()
+        await expect.poll(() => screen.getByTestId('external-client-secret').elements()).toHaveLength(2)
+
+        await expect.element(screen.getByTestId('external-client-secret').nth(0)).toHaveValue('secret-1')
+        await expect.element(screen.getByTestId('external-client-secret').nth(0)).toHaveAttribute('type', 'password')
+        await expect.element(screen.getByTestId('external-client-secret').nth(1)).toHaveValue('secret-3')
+        await expect.element(screen.getByTestId('external-client-secret').nth(1)).toHaveAttribute('type', 'text')
+      })
+
+      it('for Kong Identity client rows', async () => {
+        const { screen } = await mountPrincipalsForm({
+          formsConfig: { isKongIdentityAuthServersAvailable: false },
+          model: createPrincipalsModel({ client_id: ['id-1', 'id-2', 'id-3'], client_secret: ['secret-1', 'secret-2', 'secret-3'] }),
+        })
+        await expect.poll(() => screen.getByTestId('principals-client-secret').elements()).toHaveLength(3)
+
+        await closest(screen.getByTestId('principals-client-secret').nth(2), '.k-input')
+          .then(input => input.getByCss('.mask-value-toggle-button').click())
+        await expect.element(screen.getByTestId('principals-client-secret').nth(2)).toHaveAttribute('type', 'text')
+        await screen.getByTestId('remove-client-action').nth(1).click()
+        await expect.poll(() => screen.getByTestId('principals-client-secret').elements()).toHaveLength(2)
+
+        await expect.element(screen.getByTestId('principals-client-secret').nth(0)).toHaveValue('secret-1')
+        await expect.element(screen.getByTestId('principals-client-secret').nth(0)).toHaveAttribute('type', 'password')
+        await expect.element(screen.getByTestId('principals-client-secret').nth(1)).toHaveValue('secret-3')
+        await expect.element(screen.getByTestId('principals-client-secret').nth(1)).toHaveAttribute('type', 'text')
+      })
+    })
+
     it('on edit, restores the matching auth server + client from the API, infers Kong Identity mode, keeps saved auth_methods, and prefills issuer + client on selection', async () => {
       const { screen, onFormChange, lastFormChange, getAuthServers, getAuthServerClients } = await mountPrincipalsForm({
         isEditing: true,
