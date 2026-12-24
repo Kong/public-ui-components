@@ -94,7 +94,7 @@ defineSlots<{
 const attrs = useAttrs()
 const field = useField<string | EmptyValue>(toRef(props, 'name'))
 const { config } = useFormShared()
-const fieldAttrs = useFieldAttrs(() => field.path?.value ?? props.name, { ...attrs, labelAttributes: props.labelAttributes })
+const fieldAttrs = useFieldAttrs(() => field.path?.value ?? props.name, () => ({ ...attrs, labelAttributes: props.labelAttributes }))
 // The root takes the host's class and style (see the template), the input the rest
 const omitStyling = (bound: Record<string, unknown>) => omit(bound, ['class', 'style'])
 const isDisabled = computed(() => props.disabled || !!field.versionInfo?.value)

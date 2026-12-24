@@ -123,6 +123,11 @@ export function useLabelPath(fieldName: string, rule: MaybeRefOrGetter<ResetLabe
       finalPath.value = fieldName
       nextSetting.value.isolate = true
       nextSetting.value.parentPath = null
+    } else {
+      // no rule and not isolated: follow the inherited setting
+      finalPath.value = inheritedPath
+      nextSetting.value.isolate = false
+      nextSetting.value.parentPath = inheritedPath
     }
   }, { deep: true, immediate: true })
 
@@ -186,24 +191,32 @@ export function useFieldAttrs(
 ) {
   const { getLabelAttributes, getPlaceholder, getSchema } = useFormShared()
 
-  const pathValue = toValue(fieldPath)
-  const propsValue = toValue(props)
+  // `useFieldLabel` binds to the field name once, so the derived label is only available
+  // when the field is in the schema at setup
+  const initialPath = toValue(fieldPath)
+  const label = initialPath === undefined
+    ? undefined
+    : useFieldLabel(initialPath, toRef(() => toValue(props).resetLabelPath))
 
-  if (pathValue === undefined) {
-    return computed(() => ({
+  // Read `fieldPath` and `props` inside the computed so later changes are picked up
+  return computed(() => {
+    const propsValue = toValue(props)
+    const pathValue = toValue(fieldPath)
+
+    if (pathValue === undefined) {
+      return {
+        ...propsValue,
+        labelAttributes: propsValue.labelAttributes ?? {},
+        label: propsValue.label ?? '',
+      }
+    }
+
+    return {
       ...propsValue,
-      labelAttributes: propsValue.labelAttributes ?? {},
-      label: propsValue.label ?? '',
-    }))
-  }
-
-  const label = useFieldLabel(pathValue, toRef(() => toValue(props).resetLabelPath))
-
-  return computed(() => ({
-    ...propsValue,
-    placeholder: propsValue.placeholder ?? getPlaceholder(pathValue) ?? undefined,
-    labelAttributes: propsValue.labelAttributes ?? getLabelAttributes(pathValue),
-    label: propsValue.label ?? label.value,
-    required: propsValue.required ?? getSchema(pathValue)?.required,
-  }))
+      placeholder: propsValue.placeholder ?? getPlaceholder(pathValue) ?? undefined,
+      labelAttributes: propsValue.labelAttributes ?? getLabelAttributes(pathValue),
+      label: propsValue.label ?? label?.value ?? '',
+      required: propsValue.required ?? getSchema(pathValue)?.required,
+    }
+  })
 }

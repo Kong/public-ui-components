@@ -98,7 +98,7 @@ defineSlots<{
 }>()
 
 const { value: fieldValue, hide, versionInfo, ...field } = useField<string[] | EmptyValue, SetFieldSchema>(toRef(() => name))
-const fieldAttrs = useFieldAttrs(field.path!, toRef({ ...props, ...attrs }))
+const fieldAttrs = useFieldAttrs(field.path!, () => ({ ...props, ...attrs }))
 const noEmptyArray = computed(() => field.schema?.value?.len_min && field.schema.value.len_min > 0)
 
 const isDisabled = computed(() => !!attrs.disabled || !!versionInfo?.value)

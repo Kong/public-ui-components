@@ -100,7 +100,7 @@ const emit = defineEmits<{
 }>()
 
 const { value: fieldValue, hide, versionInfo, ...field } = useField<ValueType, JsonFieldSchema>(toRef(() => name))
-const fieldAttrs = useFieldAttrs(field.path!, toRef({ ...props, ...attrs }))
+const fieldAttrs = useFieldAttrs(field.path!, () => ({ ...props, ...attrs }))
 
 const isDisabled = computed(() => !!attrs.disabled || !!versionInfo?.value)
 
