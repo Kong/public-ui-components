@@ -123,6 +123,7 @@ import { FieldErrors, ObjectField, useField, useFormData } from '@kong-ui-public
 import type { RenderRules } from '@kong-ui-public/freeform'
 import RedisConfigCard from './RedisConfigCard.vue'
 import FieldControl from './FieldControl.vue'
+import { createLatestRequestGuard } from '../latest-request-guard'
 import { onBeforeMount, inject, computed, ref, watch } from 'vue'
 import english from '../../../locales/en.json'
 import { createI18n } from '@kong-ui-public/i18n'
@@ -337,9 +338,13 @@ const handleFormRedisPartialData = () => {
   }
 }
 
+// Only the response of the latest selection may update the config card
+const partialRequestGuard = createLatestRequestGuard()
+
 const redisConfigSelected = async (val: string | undefined) => {
   // Clear select so previous selct isnt left selected
   if (!val) {
+    partialRequestGuard.invalidate()
     selectedRedisConfigItem.value = undefined
     selectedRedisConfig.value = null
     setOwnPartial(undefined)
@@ -353,8 +358,12 @@ const redisConfigSelected = async (val: string | undefined) => {
   // unset redis fields in the form
   redisFieldsValue!.value = undefined
   // show all fields in the same level
+  const isCurrent = partialRequestGuard.start()
+  // Don't keep showing the previous partial's card while this one loads (or if it fails to load)
+  selectedRedisConfig.value = null
   try {
     const configRes = await axiosInstance.get(getOnePartialUrl(val))
+    if (!isCurrent()) return
     if (configRes.data.config) {
       const flattenedConfigRes = Object.assign(configRes.data, configRes.data.config)
       delete flattenedConfigRes.config

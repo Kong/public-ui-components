@@ -462,6 +462,7 @@
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { KButton, KExternalLink, KInput, KPrompt, KRadio, KSelect, KSkeleton } from '@kong/kongponents'
 import FieldControl from '../../components/FieldControl.vue'
+import { createLatestRequestGuard } from '../../latest-request-guard'
 import { AddIcon, BookIcon, CloseIcon, KeyIcon, WorldIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_20, KUI_ICON_SIZE_30, KUI_ICON_SIZE_40 } from '@kong/design-tokens'
 import { AUTOFILL_SLOT, FORMS_CONFIG } from '../../const'
@@ -746,17 +747,25 @@ async function fetchKongIdentityServers() {
   }
 }
 
+// Only the response of the latest server may update the clients
+const clientsRequestGuard = createLatestRequestGuard()
+
 async function fetchClients(serverId: string) {
+  const isCurrent = clientsRequestGuard.start()
   try {
     clientsLoading.value = true
     const { axiosInstance } = useAxios(formsConfig?.axiosRequestConfig)
     const url = `${formsConfig?.apiBaseUrl}/v1/auth-servers/${serverId}/clients`
     const resp = await axiosInstance.get(url)
+    if (!isCurrent()) return
     clients.value = resp.data?.data ?? []
   } catch {
+    if (!isCurrent()) return
     clients.value = []
   } finally {
-    clientsLoading.value = false
+    if (isCurrent()) {
+      clientsLoading.value = false
+    }
   }
 }
 
@@ -778,6 +787,9 @@ function handleServerChange(serverId: string | null) {
   clientsLoading.value = !!serverId
   if (serverId) {
     fetchClients(serverId)
+  } else {
+    // Drop any in-flight response of the previous server
+    clientsRequestGuard.invalidate()
   }
 }
 

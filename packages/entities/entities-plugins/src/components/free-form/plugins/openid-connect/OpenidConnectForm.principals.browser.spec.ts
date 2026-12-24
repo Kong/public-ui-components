@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { h } from 'vue'
-import { closest, renderComponent, waitForRequests } from '@test-utils/browser'
+import { closest, mockRequest, renderComponent, waitForRequests } from '@test-utils/browser'
 import { Form } from '@kong-ui-public/freeform'
 import type { FieldError } from '@kong-ui-public/freeform'
 import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
@@ -252,6 +252,29 @@ describe('OpenidConnectForm', () => {
 
       await expect.poll(() => lastFormChange().config.issuer).toBe('https://other-server.us.identity.konghq.com')
       await expect.poll(() => lastFormChange().config.client_id).toEqual(['client-1-id'])
+    })
+
+    it('ignores the clients of a previously selected server when its response arrives last', async () => {
+      const { screen, getAuthServers } = await mountPrincipalsForm({}, [
+        { id: 'server-1', name: 'Server One', issuer: 'https://one.us.identity.konghq.com' },
+        { id: 'server-2', name: 'Server Two', issuer: 'https://two.us.identity.konghq.com' },
+      ])
+      await mockRequest({ method: 'get', url: '**/v1/auth-servers/server-1/clients', body: { data: [{ id: 'c1', name: 'Client One', client_id: 'client-one' }] }, delay: 800 })
+      await mockRequest({ method: 'get', url: '**/v1/auth-servers/server-2/clients', body: { data: [{ id: 'c2', name: 'Client Two', client_id: 'client-two' }] }, delay: 50 })
+
+      await expect.poll(() => getAuthServers.length).toBeGreaterThanOrEqual(1)
+
+      await screen.getByTestId('principals-directory-select').click()
+      await screen.getByTestId('select-item-server-1').click()
+      await screen.getByTestId('principals-directory-select').click()
+      await screen.getByTestId('select-item-server-2').click()
+
+      // Server 1's slow response has arrived by now
+      await new Promise(resolve => setTimeout(resolve, 1200))
+
+      await screen.getByTestId('principals-client-select').click()
+      await expect.element(screen.getByTestId('select-item-client-two')).toBeInTheDocument()
+      await expect.element(screen.getByTestId('select-item-client-one')).not.toBeInTheDocument()
     })
 
     it('falls back to a free-text issuer input without auth servers access', async () => {
