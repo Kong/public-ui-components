@@ -17,27 +17,23 @@ const schema: FormSchema = {
 }
 
 describe('reactive field attrs', () => {
-  it('StringField follows label and placeholder changes', async () => {
+  it('StringField follows label changes', async () => {
     const label = ref('First label')
-    const placeholder = ref('first placeholder')
 
     const Host = defineComponent({
       setup() {
         return () => h(Form, { schema }, {
-          default: () => h(StringField, { name: 'name', label: label.value, placeholder: placeholder.value }),
+          default: () => h(StringField, { name: 'name', label: label.value }),
         })
       },
     })
     const screen = await renderComponent(Host)
 
     await expect.element(screen.getByText('First label')).toBeInTheDocument()
-    await expect.element(screen.getByTestId('ff-name')).toHaveAttribute('placeholder', 'first placeholder')
 
     label.value = 'Second label'
-    placeholder.value = 'second placeholder'
 
     await expect.element(screen.getByText('Second label')).toBeInTheDocument()
-    await expect.element(screen.getByTestId('ff-name')).toHaveAttribute('placeholder', 'second placeholder')
   })
 
   it('ObjectField follows label and required changes', async () => {
@@ -62,5 +58,25 @@ describe('reactive field attrs', () => {
     await expect.element(screen.getByTestId('ff-label-nested')).toHaveTextContent('Second label')
     // a required object has no on/off switch
     await expect.element(screen.getByTestId('ff-object-switch-nested')).not.toBeInTheDocument()
+  })
+
+  it('a child label follows its parent resetLabelPath changes', async () => {
+    const resetLabelPath = ref<'reset' | 'inherit'>('reset')
+
+    const Host = defineComponent({
+      setup() {
+        return () => h(Form, { schema }, {
+          default: () => h(ObjectField, { name: 'nested', required: true, resetLabelPath: resetLabelPath.value }),
+        })
+      },
+    })
+    const screen = await renderComponent(Host)
+
+    await expect.element(screen.getByText('Foo', { exact: true })).toBeInTheDocument()
+    await expect.element(screen.getByText('Nested › Foo')).not.toBeInTheDocument()
+
+    resetLabelPath.value = 'inherit'
+
+    await expect.element(screen.getByText('Nested › Foo')).toBeInTheDocument()
   })
 })

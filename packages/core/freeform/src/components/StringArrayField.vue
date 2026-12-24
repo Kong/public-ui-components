@@ -11,7 +11,7 @@
     v-show="!hide"
     :data-testid="`ff-tag-${field.path.value}`"
   >
-    <!-- `fieldAttrs` only snapshots `$attrs` on setup, bind `$attrs` again to keep e.g. `error` reactive -->
+    <!-- `useAttrs()` is not reactive, bind `$attrs` again to keep e.g. `error` reactive -->
     <EnhancedInput
       v-bind="{ ...fieldAttrs, ...$attrs }"
       class="ff-tag-field"
