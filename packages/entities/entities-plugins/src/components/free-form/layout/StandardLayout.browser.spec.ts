@@ -472,6 +472,52 @@ describe('<StandardLayout />', () => {
     })
   })
 
+  describe('section titles', () => {
+    it('should render the plugin scope block with its own title and description', async () => {
+      const screen = await mountStandardLayout()
+
+      const scope = screen.getByTestId('form-section-plugin-scope')
+      await expect.element(scope).toHaveTextContent('Plugin scope')
+      await expect.element(scope).toHaveTextContent('Choose whether this plugin applies to all traffic')
+    })
+
+    it('should render the general info block with the general information title', async () => {
+      const screen = await mountStandardLayout()
+
+      const general = screen.getByTestId('form-section-general-info')
+      await expect.element(general).toHaveTextContent('General information')
+      await expect.element(general).toHaveTextContent('Add a name or tags to help you identify')
+    })
+
+    it('should not let legacy general info props or slots override the plugin scope block (KM-4038)', async () => {
+      const withLegacy = await renderComponent(StandardLayout as any, {
+        props: {
+          schema: createBaseSchema(),
+          scopeOptions: createScopeOptions(),
+          model: createBaseModel(),
+          isEditing: false,
+          onFormChange: vi.fn(),
+          pluginName: 'test-plugin',
+          generalInfoTitle: 'Custom general title',
+          generalInfoDescription: 'Custom general description',
+        },
+        slots: {
+          'general-info-title': () => h('span', 'Slot general title'),
+        },
+        global: {
+          provide: {
+            [FORMS_CONFIG]: { app: 'konnect', apiBaseUrl: '/us/kong-api', controlPlaneId: 'cp-1' },
+          },
+        },
+      })
+
+      const scope = withLegacy.getByTestId('form-section-plugin-scope')
+      await expect.element(scope).toHaveTextContent('Plugin scope')
+      await expect.element(scope).not.toHaveTextContent('Custom general title')
+      await expect.element(scope).not.toHaveTextContent('Slot general title')
+    })
+  })
+
   it('should expose freeform schema on window and clean up on unmount', async () => {
     const screen = await mountStandardLayout()
 

@@ -208,8 +208,6 @@ export type PluginFormLayoutProps<T extends FreeFormPluginData = FreeFormPluginD
   hideEditorModeSwitcher?: boolean
   /** Whether the plugin is being created for a portal developer */
   developer?: boolean
-  generalInfoTitle?: string
-  generalInfoDescription?: string
   pluginConfigTitle?: string
   pluginConfigDescription?: string
 }
