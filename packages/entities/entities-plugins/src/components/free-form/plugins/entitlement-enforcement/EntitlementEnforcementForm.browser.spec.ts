@@ -5,7 +5,7 @@ import { ref, shallowRef } from 'vue'
 import EntitlementEnforcementForm from './EntitlementEnforcementForm.vue'
 import { FORMS_CONFIG } from '../../const'
 import { PLUGIN_FORM_FIELD_ERRORS } from '../../field-errors/context'
-import type { FieldError } from '@kong-ui-public/freeform'
+import type { FieldError, FormConfig } from '@kong-ui-public/freeform'
 import entitlementEnforcementSchema from '../../../../../fixtures/schemas/entitlement-enforcement'
 
 const mountForm = async (options: {
@@ -16,8 +16,9 @@ const mountForm = async (options: {
   metering?: { featuresEndpoint?: string, canListFeatures?: boolean, canCreateFeature?: boolean }
   /** The errors of a failed save, shown on the fields and in the error summary */
   fieldErrors?: FieldError[]
+  formConfig?: FormConfig
 }) => {
-  const { isEditing = false, model = {}, geoApiServerUrl, app = 'konnect', metering, fieldErrors } = options
+  const { isEditing = false, model = {}, geoApiServerUrl, app = 'konnect', metering, fieldErrors, formConfig } = options
 
   const formsConfig = app === 'konnect'
     ? { app: 'konnect' as const, apiBaseUrl: '/us/kong-api', controlPlaneId: '123', ...(geoApiServerUrl ? { geoApiServerUrl } : {}), ...(metering ? { metering } : {}) }
@@ -33,6 +34,7 @@ const mountForm = async (options: {
       isEditing,
       pluginName: 'entitlement-enforcement',
       onFormChange,
+      formConfig,
       'onClick:create-entity': onCreateEntity,
     },
     global: {
@@ -267,9 +269,33 @@ describe('EntitlementEnforcementForm - entitlement_access_endpoint prefill', () 
     await expect.element(screen.getByTestId('ff-config.entitlement_access_endpoint')).toHaveValue('https://us.api.konghq.com/v3/openmeter/entitlement-access/query')
   })
 
-  it('uses fallback us endpoint when geoApiServerUrl is not available', async () => {
+  it('uses the {{region}} placeholder when geoApiServerUrl is not available', async () => {
     const { screen } = await mountForm({})
 
+    await expect.element(screen.getByTestId('ff-config.entitlement_access_endpoint')).toHaveValue('https://{{region}}.api.konghq.com/v3/openmeter/entitlement-access/query')
+  })
+})
+
+describe('EntitlementEnforcementForm - host formConfig', () => {
+  it('applies the host transformLabel', async () => {
+    const { screen } = await mountForm({ formConfig: { transformLabel: (label) => `host:${label}` } })
+
+    await expect.element(screen.getByTestId('ff-label-config.entitlement_access_endpoint')).toHaveTextContent('host:')
+  })
+
+  it('runs the host prepareFormData and still prefills the endpoint', async () => {
+    const { screen, onFormChange } = await mountForm({
+      geoApiServerUrl: 'https://us.api.konghq.com',
+      formConfig: { prepareFormData: (data: any) => ({ ...data, name: 'from-host' }) },
+    })
+
     await expect.element(screen.getByTestId('ff-config.entitlement_access_endpoint')).toHaveValue('https://us.api.konghq.com/v3/openmeter/entitlement-access/query')
+    await vi.waitFor(() => expect(onFormChange.mock.lastCall?.[0]?.name).toBe('from-host'))
+  })
+
+  it('does not crash on a relative geoApiServerUrl', async () => {
+    const { screen } = await mountForm({ geoApiServerUrl: '/us/kong-api' })
+
+    await expect.element(screen.getByTestId('ff-config.entitlement_access_endpoint')).toHaveValue('https://{{region}}.api.konghq.com/v3/openmeter/entitlement-access/query')
   })
 })
