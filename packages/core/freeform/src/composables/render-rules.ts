@@ -58,7 +58,28 @@ export function createRenderRuleRegistry(
   getFormData: () => Record<string, any>,
 ) {
   type RenderRulesMap = Record<string, RenderRules>
-  const registry = ref<RenderRulesMap>({})
+  // Keyed by the registering field's concrete path, then by registrant
+  // instance id, so that several `ObjectField`s at the same path (see
+  // `ConfigForm.vue`) don't overwrite or delete each other's rules.
+  const registry = ref<Record<string, Record<string, RenderRules>>>({})
+
+  function setRulesForPath(path: string, instanceId: string, rules: RenderRules): void {
+    registry.value[path] = { ...registry.value[path], [instanceId]: rules }
+  }
+
+  function clearRulesForPath(path: string, instanceId: string): void {
+    const forPath = registry.value[path]
+    if (!forPath || !(instanceId in forPath)) return
+
+    const rest = { ...forPath }
+    delete rest[instanceId]
+
+    if (Object.keys(rest).length) {
+      registry.value[path] = rest
+    } else {
+      delete registry.value[path]
+    }
+  }
   // Fields the host form manages itself (ObjectField `omit`), keyed by the
   // registering field's concrete path, then by registrant instance id. A
   // field only counts as host-managed if EVERY currently-registered instance
@@ -308,7 +329,11 @@ export function createRenderRuleRegistry(
     const result: RenderRulesMap = {}
 
     // Iterate through each rule in the registry
-    for (const [registryPath, rules] of Object.entries(registry.value)) {
+    // (several registrants at the same path are processed one after another
+    // and merged into the same result)
+    const entries = Object.entries(registry.value)
+      .flatMap(([registryPath, byInstance]) => Object.values(byInstance).map(rules => [registryPath, rules] as const))
+    for (const [registryPath, rules] of entries) {
       const basePath = registryPath === utils.rootSymbol ? '' : registryPath
 
       // Process bundles
@@ -458,16 +483,16 @@ export function createRenderRuleRegistry(
       () => toValue(omittedFields),
     ], ([newRules, path, omitted], [, oldPath]) => {
       if (newRules) {
-        registry.value[path] = newRules
+        setRulesForPath(path, instanceId, newRules)
       } else {
-        delete registry.value[path]
+        clearRulesForPath(path, instanceId)
       }
 
       setOmittedForPath(path, instanceId, omitted)
 
       // Clean up old path
       if (oldPath && oldPath !== path) {
-        delete registry.value[oldPath]
+        clearRulesForPath(oldPath, instanceId)
         clearOmittedForPath(oldPath, instanceId)
       }
     }, { immediate: true, deep: true })
@@ -477,7 +502,7 @@ export function createRenderRuleRegistry(
     // Clean up on unmount
     onBeforeUnmount(() => {
       const path = toValue(fieldPath)
-      delete registry.value[path]
+      clearRulesForPath(path, instanceId)
       clearOmittedForPath(path, instanceId)
     })
 
@@ -517,6 +542,11 @@ export function createRenderRuleRegistry(
 
     const [depName, expectedValue] = dependency
     const depPath = parentPath ? utils.resolve(parentPath, depName) : depName
+
+    // A hidden dependency must not satisfy the rule with its stale value.
+    // Cycles are rejected in `validateNoCycleInDeps`, so the recursion ends.
+    if (isFieldHidden(depPath)) return true
+
     const actualValue = get(getFormData(), utils.toArray(depPath))
 
     return !meetsDependency(actualValue, expectedValue)
