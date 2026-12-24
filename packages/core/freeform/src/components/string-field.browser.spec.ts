@@ -240,4 +240,15 @@ describe('StringField', () => {
       await expect.element(screen.getByTestId('fake-vault-picker')).toHaveAttribute('data-disabled', 'false')
     })
   })
+
+  it('should honour the type prop', async () => {
+    const screen = await renderComponent(() => h(Form, {
+      schema: createStringSchema(),
+      onChange: vi.fn(),
+    }, {
+      default: () => h(StringField as any, { name: FIELD_NAME, type: 'number' }),
+    }))
+
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toHaveAttribute('type', 'number')
+  })
 })

@@ -142,4 +142,65 @@ describe('ForeignField', () => {
       await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toBeEnabled()
     })
   })
+
+  it('should disable the input when the disabled prop is set', async () => {
+    const screen = await renderComponent(() => h(Form, {
+      schema: createForeignSchema(),
+      onChange: vi.fn(),
+    }, {
+      default: () => h(ForeignField as any, { name: FIELD_NAME, disabled: true }),
+    }))
+
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toBeDisabled()
+  })
+
+  it('should follow the form data when it is replaced with setValue', async () => {
+    let form: { setValue: (data: Record<string, unknown>) => void } | undefined
+    const screen = await renderComponent(() => h(Form, {
+      ref: (instance: unknown) => (form = instance as typeof form),
+      schema: createForeignSchema(),
+      data: { [FIELD_NAME]: { id: 'svc-1' } },
+      onChange: vi.fn(),
+    }))
+
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toHaveValue('svc-1')
+
+    form!.setValue({ [FIELD_NAME]: { id: 'svc-2' } })
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toHaveValue('svc-2')
+
+    form!.setValue({ [FIELD_NAME]: null })
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toHaveValue('')
+  })
+
+  it('should render an alert instead of crashing when the schema is missing', async () => {
+    const screen = await renderComponent(() => h(Form, {
+      schema: createForeignSchema(),
+      onChange: vi.fn(),
+    }, {
+      default: () => h(ForeignField as any, { name: 'not_in_schema' }),
+    }))
+
+    await expect.element(screen.getByCss('.k-alert')).toBeInTheDocument()
+  })
+
+  it('should emit the empty value when the input is whitespace only', async () => {
+    const { screen, onChange } = await renderForeignForm({
+      data: { [FIELD_NAME]: { id: 'svc-1' } },
+    })
+
+    await screen.getByTestId(`ff-${FIELD_NAME}`).fill('   ')
+
+    await assertLastChange(onChange, { [FIELD_NAME]: null })
+  })
+
+  it('should emit the empty value when clearing a field that loaded with an empty id', async () => {
+    const { screen, onChange } = await renderForeignForm({
+      data: { [FIELD_NAME]: { id: '' } },
+    })
+
+    await screen.getByTestId(`ff-${FIELD_NAME}`).fill('abc')
+    await screen.getByTestId(`ff-${FIELD_NAME}`).fill('   ')
+
+    await assertLastChange(onChange, { [FIELD_NAME]: null })
+  })
 })

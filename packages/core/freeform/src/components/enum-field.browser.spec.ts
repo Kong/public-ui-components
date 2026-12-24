@@ -274,4 +274,38 @@ describe('EnumField', () => {
         .toHaveTextContent(/^Custom: Protocols$/)
     })
   })
+
+  it('should emit the normalized value through v-model', async () => {
+    const onModelUpdate = vi.fn()
+    const onUpdate = vi.fn()
+    const screen = await renderComponent(() => h(Form, {
+      schema: getMultiEnumSchema(),
+      data: { [FIELD_NAME]: ['http', 'grpc'] },
+      onChange: vi.fn(),
+    }, {
+      default: () => h(EnumField as any, {
+        name: FIELD_NAME,
+        multiple: true,
+        'onUpdate:modelValue': onModelUpdate,
+        onUpdate,
+      }),
+    }))
+
+    await removeSelectedValue(screen, 'grpc')
+
+    await expect.poll(() => onModelUpdate.mock.lastCall?.[0]).toStrictEqual(['http'])
+    await expect.poll(() => onUpdate.mock.lastCall?.[0]).toStrictEqual(['http'])
+  })
+
+  it('should keep showing the form data when a consumer passes modelValue', async () => {
+    const screen = await renderComponent(() => h(Form, {
+      schema: getMultiEnumSchema(),
+      data: { [FIELD_NAME]: ['http', 'grpc'] },
+      onChange: vi.fn(),
+    }, {
+      default: () => h(EnumField as any, { name: FIELD_NAME, multiple: true, modelValue: ['http'] }),
+    }))
+
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`).getByCss('.multiselect-selection-badge')).toHaveLength(2)
+  })
 })
