@@ -163,18 +163,20 @@ const keySelect = computed(() => {
 
   const options = schema.one_of
   const allowed = new Set(options)
-  const used = new Set(keys.value.map(([, name]) => name))
-  // Blank rows reserve a choice. Stored keys outside the current schema do not.
-  const reserved = keys.value.filter(([, name]) => !name || allowed.has(name)).length
+  const used = new Set<string>()
+  let remaining = options.length
+  for (const [, name] of keys.value) {
+    // A blank entry reserves a choice. A stored key outside the schema does not.
+    if (!name || allowed.has(name)) remaining--
+    used.add(name)
+  }
 
   return {
-    canAdd: reserved < options.length,
+    canAdd: remaining > 0,
     itemsFor(current: string) {
-      const items = options
-        .filter(name => name === current || !used.has(name))
-        .map(name => ({ label: name, value: name }))
-      if (current && !allowed.has(current)) items.unshift({ label: current, value: current })
-      return items
+      const names = options.filter(name => name === current || !used.has(name))
+      if (current && !allowed.has(current)) names.unshift(current)
+      return names.map(name => ({ label: name, value: name }))
     },
   }
 })
