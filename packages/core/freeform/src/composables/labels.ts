@@ -66,7 +66,7 @@ export function replaceByDictionaryInFieldName(fieldName: string) {
     .join(' ')
 }
 
-export function useLabelPath(fieldName: string, rule: MaybeRefOrGetter<ResetLabelPathRule | undefined>) {
+export function useLabelPath(fieldNameSource: MaybeRefOrGetter<string>, rule: MaybeRefOrGetter<ResetLabelPathRule | undefined>) {
   type Setting = {
     parentPath: string | null
     isolate: boolean
@@ -80,14 +80,15 @@ export function useLabelPath(fieldName: string, rule: MaybeRefOrGetter<ResetLabe
   const { parentPath, isolate } = toValue(inheritedSetting)
 
   // default inherit from parent
-  const finalPath = ref(parentPath ? utils.resolve(parentPath, fieldName) : fieldName)
+  const initialName = toValue(fieldNameSource)
+  const finalPath = ref(parentPath ? utils.resolve(parentPath, initialName) : initialName)
 
   const nextSetting = ref<Setting>({
     parentPath: finalPath.value,
     isolate,
   })
 
-  watch([toRef(rule), toRef(inheritedSetting)], ([ruleValue, settingValue]) => {
+  watch([toRef(rule), toRef(inheritedSetting), toRef(fieldNameSource)], ([ruleValue, settingValue, fieldName]) => {
     const { parentPath, isolate } = settingValue
     const inheritedPath = parentPath ? utils.resolve(parentPath, fieldName) : fieldName
 
@@ -123,6 +124,11 @@ export function useLabelPath(fieldName: string, rule: MaybeRefOrGetter<ResetLabe
       finalPath.value = fieldName
       nextSetting.value.isolate = true
       nextSetting.value.parentPath = null
+    } else {
+      // no rule and not isolated: follow the inherited setting
+      finalPath.value = inheritedPath
+      nextSetting.value.isolate = false
+      nextSetting.value.parentPath = inheritedPath
     }
   }, { deep: true, immediate: true })
 
@@ -146,14 +152,13 @@ export function useFieldLabel(
   fieldPath: MaybeRefOrGetter<string>,
   resetLabelPathRule: MaybeRefOrGetter<ResetLabelPathRule | undefined>,
 ) {
-  const pathValue = toValue(fieldPath)
-  const fieldName = utils.getName(pathValue)
+  const fieldName = computed(() => utils.getName(toValue(fieldPath)))
   const { config, getSchema } = useFormShared()
   const parentLabelPath = useLabelPath(fieldName, resetLabelPathRule)
   const ancestors = useFieldAncestors(fieldPath)
 
   return computed(() => {
-    const realPath = parentLabelPath.value ?? fieldName
+    const realPath = parentLabelPath.value ?? fieldName.value
 
     const parentSchema = ancestors.value.parent?.path
       ? getSchema(ancestors.value.parent.path)
@@ -168,7 +173,7 @@ export function useFieldLabel(
 
     const res = defaultLabelFormatter(realPath)
 
-    return config.value.transformLabel ? config.value.transformLabel(res, pathValue) : res
+    return config.value.transformLabel ? config.value.transformLabel(res, toValue(fieldPath)) : res
   })
 }
 
@@ -186,24 +191,28 @@ export function useFieldAttrs(
 ) {
   const { getLabelAttributes, getPlaceholder, getSchema } = useFormShared()
 
-  const pathValue = toValue(fieldPath)
-  const propsValue = toValue(props)
+  // Only read while the path is defined, so the `''` placeholder path is never resolved
+  const label = useFieldLabel(() => toValue(fieldPath) ?? '', toRef(() => toValue(props).resetLabelPath))
 
-  if (pathValue === undefined) {
-    return computed(() => ({
+  // Read `fieldPath` and `props` inside the computed so later changes are picked up
+  return computed(() => {
+    const propsValue = toValue(props)
+    const pathValue = toValue(fieldPath)
+
+    if (pathValue === undefined) {
+      return {
+        ...propsValue,
+        labelAttributes: propsValue.labelAttributes ?? {},
+        label: propsValue.label ?? '',
+      }
+    }
+
+    return {
       ...propsValue,
-      labelAttributes: propsValue.labelAttributes ?? {},
-      label: propsValue.label ?? '',
-    }))
-  }
-
-  const label = useFieldLabel(pathValue, toRef(() => toValue(props).resetLabelPath))
-
-  return computed(() => ({
-    ...propsValue,
-    placeholder: propsValue.placeholder ?? getPlaceholder(pathValue) ?? undefined,
-    labelAttributes: propsValue.labelAttributes ?? getLabelAttributes(pathValue),
-    label: propsValue.label ?? label.value,
-    required: propsValue.required ?? getSchema(pathValue)?.required,
-  }))
+      placeholder: propsValue.placeholder ?? getPlaceholder(pathValue) ?? undefined,
+      labelAttributes: propsValue.labelAttributes ?? getLabelAttributes(pathValue),
+      label: propsValue.label ?? label.value,
+      required: propsValue.required ?? getSchema(pathValue)?.required,
+    }
+  })
 }

@@ -239,7 +239,8 @@ defineSlots<{
 const { i18n: { t } } = useI18n()
 const { getDefault, getSchema, onArrayItemRemoved } = useFormShared()
 const { value: fieldValue, hide, versionInfo, ...field } = useField<T[] | EmptyValue>(toRef(props, 'name'))
-const fieldAttrs = useFieldAttrs(field.path!, toRef({ ...props, ...useAttrs() }))
+const attrs = useAttrs()
+const fieldAttrs = useFieldAttrs(field.path!, () => ({ ...props, ...attrs }))
 
 const isLocked = computed(() => !!versionInfo?.value)
 const subSchema = computed(() => {

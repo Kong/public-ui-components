@@ -88,7 +88,7 @@ if (field.error) {
   throw new Error(field.error.message)
 }
 
-const fieldAttrs = useFieldAttrs(field.path, toRef({ ...props, ...attrs }))
+const fieldAttrs = useFieldAttrs(field.path, () => ({ ...props, ...attrs }))
 
 const isDisabled = computed(() => !!(props as { disabled?: boolean }).disabled || !!versionInfo?.value)
 const initialValue = fieldValue!.value ? fieldValue!.value.id : null

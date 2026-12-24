@@ -252,7 +252,7 @@ const isChildOfMap = computed(() => {
   return false
 })
 
-const fieldAttrs = useFieldAttrs(field.path!, { required, ...props, resetLabelPath })
+const fieldAttrs = useFieldAttrs(field.path!, () => ({ required, ...props, resetLabelPath }))
 
 // The key input names a map entry, so the record value of an entry gets a generic label
 const headerLabel = computed(() => isChildOfMap.value ? i18n.t('map_value_label') : fieldAttrs.value.label)

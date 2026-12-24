@@ -194,7 +194,7 @@ defineSlots<{
 }>()
 
 const { value: fieldValue, hide, versionInfo, ...field } = useField<string | EmptyValue>(toRef(() => name))
-const fieldAttrs = useFieldAttrs(field.path!, toRef({ ...props, ...attrs }))
+const fieldAttrs = useFieldAttrs(field.path!, () => ({ ...props, ...attrs }))
 
 const isDisabled = computed(() => props.disabled || !!versionInfo?.value)
 
