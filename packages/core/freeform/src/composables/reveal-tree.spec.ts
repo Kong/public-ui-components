@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Comment, Fragment, defineComponent, h, Text } from 'vue'
 import { coversFieldPath, findDeepest, isFieldComponent, markFieldComponent, scanRevealTree } from './reveal-tree'
-import ObjectField from '../components/ObjectField.vue'
+import ObjectField from '../components/fields/ObjectField.vue'
 import '../reveal-fields'
 import * as freeform from '../index'
 
