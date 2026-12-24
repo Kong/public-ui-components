@@ -158,7 +158,7 @@ Simple plugins and custom plugins follow different patterns:
 2. **Folder-based custom form**: `plugins/<name>/index.ts` exports a config that points to `[Plugin]Form.vue`
 3. **Main wrapper**: custom forms usually use `DynamicLayout`
 4. **Config form**: `ConfigForm.vue` is optional and only exists when plugin-specific composition is needed
-5. **Data hooks**: some custom forms use `prepareFormData()` and custom change handling, but simple configs do not. A custom form's `formConfig` must be merged with the host's via `mergeFormConfig` — see [`formConfig` in Custom Plugin Forms](plugins/form-config.md)
+5. **Data hooks**: some custom forms use `prepareFormData()` and custom change handling, but simple configs do not (see [`formConfig` in Custom Plugin Forms](plugins/form-config.md))
 6. **Autofill slot**: forms built on `DynamicLayout` typically provide `AUTOFILL_SLOT` for vault secret picker integration
 
 ## Integration with Parent System
