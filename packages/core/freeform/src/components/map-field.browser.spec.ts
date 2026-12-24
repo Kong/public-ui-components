@@ -171,6 +171,36 @@ describe('MapField', () => {
   })
 
   describe('Active update by user operation', () => {
+    it('focuses the first empty key on Add and advances from a value on Enter', async () => {
+      const { screen } = await renderMapForm({ data: { kv: { '': 'one' } } })
+      await screen.getByTestId('ff-map-add-btn-kv').click()
+      await expect.element(getKeyInput(screen, 0)).toHaveFocus()
+
+      await userEvent.type(getValueControl(screen, 0), '{Enter}')
+      await expect.element(getKeyInput(screen, 1)).toHaveFocus()
+      expect(getMapRows(screen).elements()).toHaveLength(2)
+
+      await userEvent.type(getValueControl(screen, 1), '{Enter}')
+      await expect.element(getKeyInput(screen, 2)).toHaveFocus()
+    })
+
+    it('commits keys on change and omits blank keys from legacy output', async () => {
+      const onLegacyValueChange = vi.fn()
+      const screen = await renderComponent(Form, {
+        props: { schema: createMapSchema(), config: { updateOnChange: true }, data: { kv: { foo: 'one' } } },
+        slots: { default: () => h(MapField, { name: FIELD_NAME, onLegacyValueChange }) },
+      })
+
+      await getKeyInput(screen, 0).fill('bar')
+      expect(onLegacyValueChange).not.toHaveBeenCalled()
+      await getValueControl(screen, 0).click()
+      await expect.poll(() => onLegacyValueChange).toHaveBeenCalledWith({ bar: 'one' })
+
+      await getKeyInput(screen, 0).clear()
+      await getValueControl(screen, 0).click()
+      await expect.poll(() => onLegacyValueChange).toHaveBeenLastCalledWith({})
+    })
+
     it('should add a new entry', async () => {
       const { screen, onChange } = await renderMapForm({
         schema: createMapSchema({ required: true }),

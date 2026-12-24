@@ -24,7 +24,9 @@ src/
     ├── NumberField.vue      # Number/integer inputs
     ├── BooleanField.vue     # Checkbox inputs
     ├── EnumField.vue        # Select/multiselect dropdowns (for one_of fields)
-    ├── MapField.vue         # Map/dictionary fields with KeyId-backed entry tracking
+    ├── MapInputRows.vue     # Shared map layout, actions and keyboard navigation
+    ├── MapInput.vue         # Standalone v-model binding for ordered key/value rows
+    ├── MapField.vue         # Schema-driven binding with KeyId-backed entry tracking
     ├── StringArrayField.vue # Tag-like comma-separated string sets
     ├── JsonField.vue        # JSON textarea editor
     ├── ForeignField.vue     # Foreign entity reference (stores {id: string})

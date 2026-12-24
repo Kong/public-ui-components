@@ -6,149 +6,109 @@
     :message="field.error.message"
   />
 
-  <div
+  <MapInputRows
     v-else
     v-show="!field.hide.value"
-    ref="root"
-    class="ff-map-field"
-    :data-testid="`ff-map-${field.path.value}`"
+    :can-add="canAddKey"
+    :disabled="isLocked"
+    :entity="fieldDisplayName"
+    :key-placeholder="keyPlaceholder"
+    :keys="keys"
+    :path="field.path.value"
+    :simple="isSimpleMap"
+    @add="addKey"
+    @remove="removeKey"
   >
-    <header
-      v-if="!!fieldAttrs.label"
-      class="ff-map-field-header"
-      :data-testid="`ff-map-header-${field.path.value}`"
-    >
-      <KLabel
-        class="ff-map-field-label"
-        v-bind="fieldAttrs.labelAttributes"
-        :data-testid="`ff-label-${field.path.value}`"
-        :required="fieldAttrs.required"
-        :tooltip-attributes="fieldAttrs.labelAttributes.tooltipAttributes"
+    <template #header>
+      <header
+        v-if="!!fieldAttrs.label"
+        class="ff-map-field-header"
+        :data-testid="`ff-map-header-${field.path.value}`"
       >
-        <slot
-          :label="fieldAttrs.label"
-          name="label"
+        <KLabel
+          class="ff-map-field-label"
+          v-bind="fieldAttrs.labelAttributes"
+          :data-testid="`ff-label-${field.path.value}`"
+          :required="fieldAttrs.required"
+          :tooltip-attributes="fieldAttrs.labelAttributes.tooltipAttributes"
         >
-          {{ fieldAttrs.label }}
-        </slot>
-        <template
-          v-if="fieldAttrs.labelAttributes?.info || versionInfo"
-          #tooltip
-        >
-          <slot name="tooltip">
-            <p
-              v-if="versionInfo"
-              class="ff-version-compatibility-note"
-            >
-              {{ versionInfo.tooltip }}
-            </p>
-            <!-- eslint-disable-next-line vue/no-v-html, vue/max-attributes-per-line -->
-            <div v-if="fieldAttrs.labelAttributes?.info" class="ff-label-tooltip-info" v-html="fieldAttrs.labelAttributes.info" />
-          </slot>
-        </template>
-      </KLabel>
-    </header>
-
-    <!-- Only this field's own errors: the fields inside show theirs -->
-    <FieldErrors
-      :errors="field.ownFieldErrors?.value"
-      :path="field.path?.value"
-    />
-
-    <component
-      :is="itemTag"
-      v-for="([keyId, name], index) in keys"
-      :key="keyId"
-      class="ff-map-field-item"
-      :class="{
-        'ff-map-field-item-simple': isSimpleMap,
-        'ff-map-field-item-complex': !isSimpleMap,
-      }"
-      :data-testid="`ff-map-container-${field.path.value}.${index}`"
-    >
-      <div class="ff-map-field-item-content">
-        <div class="ff-map-field-fields">
-          <KSelect
-            v-if="keyOptions"
-            class="ff-map-field-fields-key"
-            :data-key-input="index"
-            :data-testid="`ff-map-key-${field.path.value}.${index}`"
-            :disabled="isLocked"
-            :items="getKeyItems(name)"
-            :kpop-attributes="{ 'data-testid': `ff-map-key-${field.path.value}.${index}-items` }"
-            :model-value="name"
-            :placeholder="keyPlaceholder || 'Key'"
-            @update:model-value="(value) => updateKey(keyId, String(value ?? ''))"
-          />
-
-          <EnhancedInput
-            v-else
-            class="ff-map-field-fields-key"
-            :data-key-input="index"
-            :data-testid="`ff-map-key-${field.path.value}.${index}`"
-            :disabled="isLocked"
-            :model-value="name"
-            :placeholder="keyPlaceholder || 'Key'"
-            @keydown.enter.prevent="focus(index)"
-            @update:model-value="(value: string) => updateKey(keyId, value)"
-          />
-
-          <slot :key-id="keyId">
-            <StringField
-              v-if="isStringValue"
-              inline-vault-picker
-              :multiline="appearance?.string?.multiline"
-              :name="keyId"
-              @keydown.enter="handleValueKeydown($event, index)"
-            />
-
-            <Field
-              v-else
-              :name="keyId"
-            />
-          </slot>
-        </div>
-
-        <KTooltip :text="i18n.t('actions.remove_entity', { entity: fieldDisplayName })">
-          <KButton
-            appearance="tertiary"
-            :aria-label="i18n.t('actions.remove_entity', { entity: fieldDisplayName })"
-            :data-testid="`ff-map-remove-btn-${field.path.value}.${index}`"
-            :disabled="isLocked"
-            icon
-            @click="removeKey(keyId)"
+          <slot
+            :label="fieldAttrs.label"
+            name="label"
           >
-            <CloseIcon />
-          </KButton>
-        </KTooltip>
-      </div>
-    </component>
+            {{ fieldAttrs.label }}
+          </slot>
+          <template
+            v-if="fieldAttrs.labelAttributes?.info || versionInfo"
+            #tooltip
+          >
+            <slot name="tooltip">
+              <p
+                v-if="versionInfo"
+                class="ff-version-compatibility-note"
+              >
+                {{ versionInfo.tooltip }}
+              </p>
+              <!-- eslint-disable-next-line vue/no-v-html, vue/max-attributes-per-line -->
+              <div v-if="fieldAttrs.labelAttributes?.info" class="ff-label-tooltip-info" v-html="fieldAttrs.labelAttributes.info" />
+            </slot>
+          </template>
+        </KLabel>
+      </header>
 
-    <KButton
-      appearance="tertiary"
-      :aria-label="i18n.t('actions.add_entity', { entity: fieldDisplayName })"
-      class="ff-map-field-add-entry-btn"
-      :data-testid="`ff-map-add-btn-${field.path.value}`"
-      :disabled="isLocked || !canAddKey"
-      @click="handleAddClick"
-    >
-      <AddIcon />
-      {{ i18n.t('actions.add_entity', { entity: fieldDisplayName }) }}
-    </KButton>
-  </div>
+      <!-- Only this field's own errors: the fields inside show theirs -->
+      <FieldErrors
+        :errors="field.ownFieldErrors?.value"
+        :path="field.path?.value"
+      />
+    </template>
+
+    <template #key="{ keyId, inputAttrs, onEnter }">
+      <KSelect
+        v-if="keyOptions"
+        v-bind="inputAttrs"
+        :items="getKeyItems(inputAttrs.modelValue)"
+        :kpop-attributes="{ 'data-testid': `${inputAttrs['data-testid']}-items` }"
+        @update:model-value="(value) => updateKey(keyId, String(value ?? ''))"
+      />
+
+      <EnhancedInput
+        v-else
+        v-bind="inputAttrs"
+        @keydown.enter.prevent="onEnter"
+        @update:model-value="(value: string) => updateKey(keyId, value)"
+      />
+    </template>
+
+    <template #value="{ keyId, onEnter }">
+      <slot :key-id="keyId">
+        <StringField
+          v-if="isStringValue"
+          inline-vault-picker
+          :multiline="appearance?.string?.multiline"
+          :name="keyId"
+          @keydown.enter="!appearance?.string?.multiline && onEnter($event)"
+        />
+
+        <Field
+          v-else
+          :name="keyId"
+        />
+      </slot>
+    </template>
+  </MapInputRows>
 </template>
 
 <script lang="ts" setup>
-import FieldErrors from './FieldErrors.vue'
-import { toRef, computed, useTemplateRef, nextTick } from 'vue'
-import { AddIcon, CloseIcon } from '@kong/icons'
+import { toRef, computed } from 'vue'
+import { KSelect } from '@kong/kongponents'
 import { useFieldAttrs } from '../composables'
 import type { BaseFieldProps } from '../types'
 import { useMapField } from '../composables/useMapField'
-import Field from './Field.vue'
-import { KCard, KSelect } from '@kong/kongponents'
 import EnhancedInput from './EnhancedInput.vue'
-import useI18n from '../composables/useI18n.ts'
+import Field from './Field.vue'
+import FieldErrors from './FieldErrors.vue'
+import MapInputRows from './MapInputRows.vue'
 import StringField from './StringField.vue'
 
 interface MapFieldProps extends BaseFieldProps {
@@ -160,8 +120,6 @@ interface MapFieldProps extends BaseFieldProps {
   }
   oneLine?: boolean
 }
-
-const { i18n } = useI18n()
 
 const props = defineProps<MapFieldProps>()
 const emit = defineEmits<{
@@ -184,7 +142,7 @@ const {
   removeKey,
   field,
   fieldDisplayName,
-} = useMapField(toRef(props, 'name'), onLegacyValueChange)
+} = useMapField(toRef(props, 'name'), value => emit('legacyValueChange', value))
 
 const fieldAttrs = useFieldAttrs(field.path!, props)
 const versionInfo = field.versionInfo
@@ -236,48 +194,10 @@ const canAddKey = computed(() => {
 
 const isStringValue = computed(() => valueSchema.value?.type === 'string' && !valueSchema.value?.one_of)
 
-const itemTag = computed(() => isSimpleMap.value ? 'div' : KCard)
-
-const root = useTemplateRef('root')
-
-function handleValueKeydown(event: KeyboardEvent, index: number) {
-  if (props.appearance?.string?.multiline) return
-  event.preventDefault()
-  if (index === keys.value.length - 1) {
-    if (!canAddKey.value) return
-    addKey()
-  }
-  focus(index + 1)
-}
-
-async function focus(index: number) {
-  if (!root.value) {
-    return
-  }
-
-  await nextTick()
-  root.value.querySelector<HTMLInputElement>(`[data-key-input="${index}"]`)?.focus()
-}
-
-function handleAddClick() {
-  addKey()
-
-  const index = keys.value.findIndex(([_, name]) => !name)
-  focus(index === -1 ? keys.value.length - 1 : index)
-}
-
-function onLegacyValueChange(newValue: Record<string, unknown> | null) {
-  emit('legacyValueChange', newValue)
-}
-
 </script>
 
 <style scoped lang="scss">
 .ff-map-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--kui-space-40, $kui-space-40);
-
   // .k-label is required to override styles correctly in KM
   &-label.k-label {
     margin-bottom: 0;
@@ -295,45 +215,6 @@ function onLegacyValueChange(newValue: Record<string, unknown> | null) {
     display: flex;
     gap: var(--kui-space-40, $kui-space-40);
     height: 32px;
-  }
-
-  &-item-content {
-    display: flex;
-    width: 100%;
-  }
-
-  &-item-simple {
-    align-items: center;
-    display: flex;
-    gap: var(--kui-space-40, $kui-space-40);
-
-    .ff-map-field-fields {
-      display: grid;
-      flex: 1 1 0;
-      gap: var(--kui-space-40, $kui-space-40);
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  &-item-complex {
-
-    .ff-map-field-item-content {
-      align-items: flex-start;
-      display: flex;
-      flex-direction: row;
-      gap: var(--kui-space-40, $kui-space-40);
-
-      > .ff-map-field-fields {
-        display: flex;
-        flex-direction: column;
-        flex-grow: 1;
-        gap: var(--kui-space-40, $kui-space-40);
-      }
-    }
-  }
-
-  &-add-entry-btn {
-    align-self: flex-start;
   }
 }
 </style>
