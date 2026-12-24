@@ -9,7 +9,7 @@
   <MapInputRows
     v-else
     v-show="!field.hide.value"
-    :can-add="canAddKey"
+    :can-add="keySelect?.canAdd"
     :disabled="isLocked"
     :entity="fieldDisplayName"
     :key-placeholder="keyPlaceholder"
@@ -65,9 +65,9 @@
 
     <template #key="{ keyId, inputAttrs, onEnter }">
       <KSelect
-        v-if="keyOptions"
+        v-if="keySelect"
         v-bind="inputAttrs"
-        :items="getKeyItems(inputAttrs.modelValue)"
+        :items="keySelect.itemsFor(inputAttrs.modelValue)"
         :kpop-attributes="{ 'data-testid': `${inputAttrs['data-testid']}-items` }"
         @update:model-value="(value) => updateKey(keyId, String(value ?? ''))"
       />
@@ -85,9 +85,9 @@
         <StringField
           v-if="isStringValue"
           inline-vault-picker
-          :multiline="appearance?.string?.multiline"
+          :multiline="multiline"
           :name="keyId"
-          @keydown.enter="!appearance?.string?.multiline && onEnter($event)"
+          @keydown.enter="!multiline && onEnter($event)"
         />
 
         <Field
@@ -148,52 +148,36 @@ const fieldAttrs = useFieldAttrs(field.path!, props)
 const versionInfo = field.versionInfo
 const isLocked = computed(() => !!versionInfo?.value)
 
+const mapSchema = computed(() => field.schema?.value?.type === 'map' ? field.schema.value : undefined)
+const valueSchema = computed(() => mapSchema.value?.values)
+const multiline = computed(() => props.appearance?.string?.multiline)
 const simpleValueTypes = ['string', 'number', 'boolean', 'integer', 'foreign']
-
-const isSimpleMap = computed(() => {
-  if (props.oneLine) return true
-
-  return field.schema?.value?.type === 'map'
-    && simpleValueTypes.includes(field.schema.value.values.type)
-    && !props.appearance?.string?.multiline
-})
-
-const valueSchema = computed(() => {
-  return field.schema?.value?.type === 'map' ? field.schema.value.values : undefined
-})
-
-// A `one_of` on the key schema limits the keys to a fixed set: pick them from a select
-const keyOptions = computed(() => {
-  const keySchema = field.schema?.value?.type === 'map' ? field.schema.value.keys : undefined
-  return keySchema?.type === 'string' && keySchema.one_of?.length ? keySchema.one_of : undefined
-})
-
-// Each key can be used only once, so hide the keys that other entries already use
-function getKeyItems(currentName: string) {
-  const usedNames = new Set(keys.value.map(([, name]) => name))
-  const options = keyOptions.value ?? []
-  const items = options
-    .filter(option => option === currentName || !usedNames.has(option))
-    .map(option => ({ label: option, value: option }))
-
-  // Keep a stored key that is not an option, so the entry still shows it
-  if (currentName && !options.includes(currentName)) {
-    items.unshift({ label: currentName, value: currentName })
-  }
-
-  return items
-}
-
-// Only the entries that hold an option, or no key yet, take up an option
-const canAddKey = computed(() => {
-  const options = keyOptions.value
-  if (!options) return true
-
-  return keys.value.filter(([, name]) => !name || options.includes(name)).length < options.length
-})
-
+const isSimpleMap = computed(() => props.oneLine || (
+  !multiline.value && !!valueSchema.value && simpleValueTypes.includes(valueSchema.value.type)
+))
 const isStringValue = computed(() => valueSchema.value?.type === 'string' && !valueSchema.value?.one_of)
 
+const keySelect = computed(() => {
+  const schema = mapSchema.value?.keys
+  if (schema?.type !== 'string' || !schema.one_of?.length) return
+
+  const options = schema.one_of
+  const allowed = new Set(options)
+  const used = new Set(keys.value.map(([, name]) => name))
+  // Blank rows reserve a choice. Stored keys outside the current schema do not.
+  const reserved = keys.value.filter(([, name]) => !name || allowed.has(name)).length
+
+  return {
+    canAdd: reserved < options.length,
+    itemsFor(current: string) {
+      const items = options
+        .filter(name => name === current || !used.has(name))
+        .map(name => ({ label: name, value: name }))
+      if (current && !allowed.has(current)) items.unshift({ label: current, value: current })
+      return items
+    },
+  }
+})
 </script>
 
 <style scoped lang="scss">
