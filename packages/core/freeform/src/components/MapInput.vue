@@ -1,5 +1,5 @@
 <template>
-  <MapInputRows
+  <MapEntries
     class="ff-map-input"
     :disabled="disabled"
     entity="entry"
@@ -19,10 +19,10 @@
     <template #value="{ keyId, index, onEnter }">
       <div>
         <slot
+          :entry="modelValue[index]"
           :index="index"
           name="value"
           :on-enter="onEnter"
-          :row="modelValue[index]"
           :update-value="(value: string) => update(keyId, 'value', value)"
         >
           <KInput
@@ -35,28 +35,28 @@
         </slot>
       </div>
     </template>
-  </MapInputRows>
+  </MapEntries>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { KInput } from '@kong/kongponents'
-import type { MapInputRow } from '../types'
-import MapInputRows from './MapInputRows.vue'
+import type { MapEntry } from '../types'
+import MapEntries from './MapEntries.vue'
 
 const { modelValue, disabled, separator } = defineProps<{
-  modelValue: MapInputRow[]
+  modelValue: MapEntry[]
   disabled?: boolean
   separator?: string
 }>()
 
 const emit = defineEmits<{
-  'update:modelValue': [rows: MapInputRow[]]
+  'update:modelValue': [entries: MapEntry[]]
 }>()
 
 defineSlots<{
   value?: (props: {
-    row: MapInputRow
+    entry: MapEntry
     index: number
     updateValue: (value: string) => void
     onEnter: (event: KeyboardEvent) => void
@@ -65,16 +65,16 @@ defineSlots<{
 
 const keys = computed(() => modelValue.map(({ id, key }) => [id, key] as const))
 
-function update(id: MapInputRow['id'], field: 'key' | 'value', value: string) {
+function update(id: MapEntry['id'], field: 'key' | 'value', value: string) {
   if (disabled) return
-  emit('update:modelValue', modelValue.map(row => row.id === id ? { ...row, [field]: value } : row))
+  emit('update:modelValue', modelValue.map(entry => entry.id === id ? { ...entry, [field]: value } : entry))
 }
 
 function add() {
   emit('update:modelValue', [...modelValue, { id: crypto.randomUUID(), key: '', value: '' }])
 }
 
-function remove(id: MapInputRow['id']) {
-  emit('update:modelValue', modelValue.filter(row => row.id !== id))
+function remove(id: MapEntry['id']) {
+  emit('update:modelValue', modelValue.filter(entry => entry.id !== id))
 }
 </script>

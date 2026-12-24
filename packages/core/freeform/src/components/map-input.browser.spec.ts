@@ -3,58 +3,58 @@ import { userEvent } from 'vitest/browser'
 import { h, ref } from 'vue'
 import { KInput } from '@kong/kongponents'
 import { renderComponent } from '@test-utils/browser'
-import { MapInput, type MapInputRow } from '../index'
+import { MapInput, type MapEntry } from '../index'
 
 const first = { id: 1, key: 'name', value: 'one' }
 const second = { id: 'b', key: '', value: 'two' }
 
-async function renderInput(initialRows: MapInputRow[], separator?: string, value?: InstanceType<typeof MapInput>['$slots']['value']) {
-  const rows = ref(initialRows)
+async function renderInput(initialEntries: MapEntry[], separator?: string, value?: InstanceType<typeof MapInput>['$slots']['value']) {
+  const entries = ref(initialEntries)
   const screen = await renderComponent(() => h(MapInput, {
-    modelValue: rows.value,
+    modelValue: entries.value,
     separator,
     'onUpdate:modelValue': next => {
-      rows.value = next
+      entries.value = next
     },
   }, { value }))
-  return { rows, screen }
+  return { entries, screen }
 }
 
 describe('MapInput', () => {
-  it('keeps duplicate and incomplete rows, their order and their DOM identity without a form', async () => {
-    const { rows, screen } = await renderInput([first, second])
+  it('keeps duplicate and incomplete entries, their order and their DOM identity without a form', async () => {
+    const { entries, screen } = await renderInput([first, second])
     const keys = screen.getByCss('input[placeholder="Key"]')
     const values = screen.getByCss('input[placeholder="Value"]')
     const secondKey = keys.nth(1).element()
 
     await keys.nth(1).fill('name')
     await values.first().clear()
-    expect(rows.value).toEqual([{ id: 1, key: 'name', value: '' }, { id: 'b', key: 'name', value: 'two' }])
+    expect(entries.value).toEqual([{ id: 1, key: 'name', value: '' }, { id: 'b', key: 'name', value: 'two' }])
     expect(first.value).toBe('one')
     expect(second.key).toBe('')
 
     await screen.getByRole('button', { name: 'Remove entry' }).first().click()
     expect(keys.first().element()).toBe(secondKey)
-    expect(rows.value).toEqual([{ id: 'b', key: 'name', value: 'two' }])
+    expect(entries.value).toEqual([{ id: 'b', key: 'name', value: 'two' }])
 
-    rows.value = [first, second]
+    entries.value = [first, second]
     await expect.element(keys.nth(1)).toHaveValue('')
     expect(keys.nth(1).element()).toBe(secondKey)
     await expect.element(values.first()).toHaveValue('one')
   })
 
-  it('adds distinct blank rows and moves focus on Add and Enter', async () => {
-    const { rows, screen } = await renderInput([])
+  it('adds distinct blank entries and moves focus on Add and Enter', async () => {
+    const { entries, screen } = await renderInput([])
     await screen.getByRole('button', { name: 'Add entry' }).click()
     const inputs = screen.getByRole('textbox')
     await expect.element(inputs.first()).toHaveFocus()
     await userEvent.type(inputs.nth(1), '{Enter}')
     await expect.element(inputs.nth(2)).toHaveFocus()
-    expect(rows.value).toEqual([
+    expect(entries.value).toEqual([
       { id: expect.any(String), key: '', value: '' },
       { id: expect.any(String), key: '', value: '' },
     ])
-    expect(rows.value[1].id).not.toBe(rows.value[0].id)
+    expect(entries.value[1].id).not.toBe(entries.value[0].id)
   })
 
   it('disables both inputs and both actions', async () => {
@@ -66,12 +66,12 @@ describe('MapInput', () => {
   })
 
   it('renders the separator as text and updates a custom value through the model', async () => {
-    const { rows, screen } = await renderInput([first], '<b>:</b>', ({ row, updateValue }) =>
-      h('button', { onClick: () => updateValue('two') }, row.value))
+    const { entries, screen } = await renderInput([first], '<b>:</b>', ({ entry, updateValue }) =>
+      h('button', { onClick: () => updateValue('two') }, entry.value))
     await expect.element(screen.getByText('<b>:</b>')).toBeVisible()
     await screen.getByRole('button', { name: 'one' }).click()
     await expect.element(screen.getByRole('button', { name: 'two' })).toBeVisible()
-    expect(rows.value).toEqual([{ ...first, value: 'two' }])
+    expect(entries.value).toEqual([{ ...first, value: 'two' }])
   })
 
   it.each([600, 320])('aligns the controls above wrapping value errors at %ipx', async width => {

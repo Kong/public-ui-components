@@ -6,7 +6,7 @@
     :message="field.error.message"
   />
 
-  <MapInputRows
+  <MapEntries
     v-else
     v-show="!field.hide.value"
     :can-add="keySelect?.canAdd"
@@ -96,7 +96,7 @@
         />
       </slot>
     </template>
-  </MapInputRows>
+  </MapEntries>
 </template>
 
 <script lang="ts" setup>
@@ -108,7 +108,7 @@ import { useMapField } from '../composables/useMapField'
 import EnhancedInput from './EnhancedInput.vue'
 import Field from './Field.vue'
 import FieldErrors from './FieldErrors.vue'
-import MapInputRows from './MapInputRows.vue'
+import MapEntries from './MapEntries.vue'
 import StringField from './StringField.vue'
 
 interface MapFieldProps extends BaseFieldProps {
