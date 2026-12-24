@@ -11,7 +11,6 @@ entities-plugins-specific code (layout, plugin registry, Redis types, credential
 - [Usage](#usage)
   - [Install](#install)
   - [Basic Usage](#basic-usage)
-  - [Standalone MapInput](#standalone-mapinput)
 - [Documentation](#documentation)
 
 ## Usage
@@ -57,32 +56,6 @@ function handleSubmit() {
 </script>
 ```
 
-### Standalone MapInput
-
-`MapInput` edits an ordered array of string key/value pairs without a form or schema.
-Give each initial entry a unique, stable `id`. New entries get an ID automatically.
-Duplicate keys and incomplete entries stay in the model so the host can validate them before saving.
-
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { MapInput, type MapEntry } from '@kong-ui-public/freeform'
-import '@kong/kongponents/dist/style.css'
-import '@kong-ui-public/freeform/style.css'
-
-const labels = ref<MapEntry[]>([{ id: 1, key: 'region', value: 'east' }])
-</script>
-
-<template>
-  <MapInput v-model="labels" separator=":" />
-</template>
-```
-
-Omit `separator` or pass an empty string for two adjacent inputs. Set `disabled` to lock the built-in controls.
-To replace the value input, use `#value="{ entry, index, updateValue, onEnter }"`.
-Bind the control to `entry.value` and call `updateValue(text)` on edit. For single-line controls,
-bind `@keydown.enter="onEnter"` to focus the next key or append an entry.
-
 ## Documentation
 
 - [Architecture](docs/architecture.md): directory structure, data flow, composables, path system
@@ -91,6 +64,7 @@ bind `@keydown.enter="onEnter"` to focus the next key or append an entry.
 - [Empty Field Values](docs/empty-field-values.md): `emptyFieldValue`, `emptyValue` vs. `emptyOrDefaultValue`
 - [Expressible Fields](docs/expressions.md): the `expressions` twin fields
 - [CEL Input](docs/cel-input.md): `CelInput` and `CelField`
+- [Map Input](docs/map-input.md): standalone key/value editing with `MapInput`
 - [Custom Fields](docs/custom-fields.md): `FieldRenderer` and custom field components
 - [Field Navigation](docs/field-navigation.md): `reveal(path)`
 - [Reveal Containers](docs/closed-containers.md): `RevealTabs`, `RevealCollapse` and `useRevealContainer`, for fields in tabs and collapsed sections
