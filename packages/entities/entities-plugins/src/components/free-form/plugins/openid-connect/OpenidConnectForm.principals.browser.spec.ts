@@ -224,7 +224,6 @@ describe('OpenidConnectForm', () => {
         const { screen } = await mountPrincipalsForm({ isEditing: true, model })
         await expect.poll(() => screen.getByTestId('external-client-secret').elements()).toHaveLength(3)
 
-        // Reveal the third row's secret, then remove the second row
         await closest(screen.getByTestId('external-client-secret').nth(2), '.k-input')
           .then(input => input.getByCss('.mask-value-toggle-button').click())
         await expect.element(screen.getByTestId('external-client-secret').nth(2)).toHaveAttribute('type', 'text')
