@@ -11,6 +11,7 @@ entities-plugins-specific code (layout, plugin registry, Redis types, credential
 - [Usage](#usage)
   - [Install](#install)
   - [Basic Usage](#basic-usage)
+  - [Standalone MapInput](#standalone-mapinput)
 - [Documentation](#documentation)
 
 ## Usage
@@ -55,6 +56,32 @@ function handleSubmit() {
 }
 </script>
 ```
+
+### Standalone MapInput
+
+`MapInput` edits an ordered array of string key/value pairs without a form or schema.
+Give each initial row a unique, stable `id`. New rows get an ID automatically.
+Duplicate keys and incomplete rows stay in the model so the host can validate them before saving.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { MapInput, type MapInputRow } from '@kong-ui-public/freeform'
+import '@kong/kongponents/dist/style.css'
+import '@kong-ui-public/freeform/style.css'
+
+const labels = ref<MapInputRow[]>([{ id: 1, key: 'region', value: 'east' }])
+</script>
+
+<template>
+  <MapInput v-model="labels" separator=":" />
+</template>
+```
+
+Omit `separator` or pass an empty string for two adjacent inputs. Set `disabled` to lock the built-in controls.
+To replace the value input, use `#value="{ row, index, updateValue, onEnter }"`.
+Bind the control to `row.value` and call `updateValue(text)` on edit. For single-line controls,
+bind `@keydown.enter="onEnter"` to focus the next key or append a row.
 
 ## Documentation
 
