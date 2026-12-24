@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.5...%40kong-ui-public%2Fentities-plugins%4012.1.6) (2026-12-24)
+
+### Bug Fixes
+
+* **entities-plugins:** keep the host formConfig in custom plugin forms [KM-4040] ([#4256](https://github.com/Kong/public-ui-components/issues/4256)) ([ee6c1be](https://github.com/Kong/public-ui-components/commit/ee6c1be971395d31cfdb511f798f2acee2892a39))
+* **entities-plugins:** remove misbound general info props from StandardLayout [KM-4038] ([#4249](https://github.com/Kong/public-ui-components/issues/4249)) ([4d837dd](https://github.com/Kong/public-ui-components/commit/4d837ddeb45ac6b5793fb29eb7edebf2e6d5ea37))
+
+
 ## [12.1.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.4...%40kong-ui-public%2Fentities-plugins%4012.1.5) (2026-12-24)
 
 ### Bug Fixes
