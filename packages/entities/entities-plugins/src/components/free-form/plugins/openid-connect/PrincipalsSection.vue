@@ -178,7 +178,7 @@
 
       <div
         v-for="(clientId, index) in clientIds"
-        :key="index"
+        :key="clientRowKeys[index]"
         class="client-row"
         :class="{ 'client-row-with-label': index === 0 }"
       >
@@ -300,7 +300,7 @@
     <template v-else>
       <div
         v-for="(clientId, index) in clientIds"
-        :key="index"
+        :key="clientRowKeys[index]"
         class="client-row"
         :class="{ 'client-row-with-label': index === 0 }"
       >
@@ -615,6 +615,19 @@ const clientSecrets = computed<Array<string | null>, Array<string | null> | null
   },
 })
 
+// Client rows hold plain strings, so `useItemKeys` (identity based) can't tell them apart.
+// Keep a parallel list of stable keys instead, so that component state (e.g. a revealed
+// secret) stays with its row when another row is removed.
+let clientRowKeyCounter = 0
+const clientRowKeys = ref<string[]>([])
+watch(() => clientIds.value.length, (length) => {
+  const keys = clientRowKeys.value.slice(0, length)
+  while (keys.length < length) {
+    keys.push(`client-row-${clientRowKeyCounter++}`)
+  }
+  clientRowKeys.value = keys
+}, { immediate: true, flush: 'sync' })
+
 // Decide the initial radio mode from the existing record. On edit we infer the auth source
 // from the issuer; on create we default to Kong Identity and let the user toggle the radios.
 const selectedMode = ref<PrincipalsMode>(
@@ -805,6 +818,7 @@ function removeClientRow(index: number) {
   nextIds.splice(index, 1)
   const nextSecrets = [...clientSecrets.value]
   nextSecrets.splice(index, 1)
+  clientRowKeys.value = clientRowKeys.value.filter((_, i) => i !== index)
 
   // As `ArrayField` does: drop the removed row's errors, and move those of the rows after
   // it. A lone empty row left is no value (see the setters), so its errors go too.
