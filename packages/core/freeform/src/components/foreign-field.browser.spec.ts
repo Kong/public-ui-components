@@ -192,4 +192,15 @@ describe('ForeignField', () => {
 
     await assertLastChange(onChange, { [FIELD_NAME]: null })
   })
+
+  it('should emit the empty value when clearing a field that loaded with an empty id', async () => {
+    const { screen, onChange } = await renderForeignForm({
+      data: { [FIELD_NAME]: { id: '' } },
+    })
+
+    await screen.getByTestId(`ff-${FIELD_NAME}`).fill('abc')
+    await screen.getByTestId(`ff-${FIELD_NAME}`).fill('   ')
+
+    await assertLastChange(onChange, { [FIELD_NAME]: null })
+  })
 })

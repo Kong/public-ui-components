@@ -96,6 +96,11 @@ type EnumFieldProps = {
   labelAttributes?: LabelAttributes
   items?: SelectItem[]
   placeholder?: string
+  /**
+   * Declared only so a consumer's `v-model` / `model-value` doesn't fall through onto the select
+   * and override the form data; the field's value always comes from the form.
+   */
+  modelValue?: EnumValue
 } & (MultipleSelectProps | SingleSelectProps) & BaseFieldProps
 
 const emit = defineEmits<{

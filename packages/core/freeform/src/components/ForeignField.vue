@@ -112,7 +112,7 @@ const rawInputValue = ref(initialValue ?? '')
 
 function handleUpdate(value: string) {
   const trimmed = value.trim()
-  if (initialValue !== undefined && trimmed === '' && trimmed !== initialValue) {
+  if (trimmed === '') {
     fieldValue!.value = field.emptyValue!.value
     emit('update:modelValue', field.emptyValue!.value)
   } else {
