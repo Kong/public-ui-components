@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { renderComponent } from '@test-utils/browser'
 import Form from './Form.vue'
@@ -53,6 +53,25 @@ describe('SwitchField', () => {
       const screen = await renderVersionCompatibilityForm()
 
       await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`).getByCss('input[type="checkbox"]')).toBeEnabled()
+    })
+  })
+
+  describe('default value with a null field value', () => {
+    it('shows the switch and its text from the same default', async () => {
+      const screen = await renderComponent(() => h(Form, {
+        schema: {
+          type: 'record',
+          fields: [{ [FIELD_NAME]: { type: 'boolean', required: true, default: true } }],
+        } as FormSchema,
+        data: { [FIELD_NAME]: null },
+        onChange: vi.fn(),
+      }, {
+        default: () => h(SwitchField as any, { name: FIELD_NAME }),
+      }))
+
+      const field = screen.getByTestId(`ff-${FIELD_NAME}`)
+      await expect.element(field.getByCss('input[type="checkbox"]')).toBeChecked()
+      await expect.element(field).toHaveTextContent('Enabled')
     })
   })
 })

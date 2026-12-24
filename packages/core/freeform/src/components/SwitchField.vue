@@ -16,11 +16,11 @@
       v-bind="fieldAttrs"
       :disabled="isDisabled"
       :disabled-tooltip-text="versionInfo?.tooltip"
-      :model-value="!!(fieldValue == null ? (emptyOrDefaultValue || false) : fieldValue)"
+      :model-value="checked"
       @update:model-value="handleUpdate"
     >
       <template #label>
-        {{ fieldValue ? (enabledText || t('actions.enabled')) : (disabledText || t('actions.disabled')) }}
+        {{ checked ? (enabledText || t('actions.enabled')) : (disabledText || t('actions.disabled')) }}
       </template>
     </KInputSwitch>
 
@@ -53,6 +53,8 @@ const { value: fieldValue, hide, emptyOrDefaultValue, versionInfo, ...field } = 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
+
+const checked = computed(() => !!(fieldValue!.value == null ? (emptyOrDefaultValue!.value || false) : fieldValue!.value))
 
 const isDisabled = computed(() => !!props.disabled || !!versionInfo?.value)
 

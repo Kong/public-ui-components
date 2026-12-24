@@ -107,6 +107,11 @@ import type { BaseFieldProps, EmptyValue, ExpressionEditorFieldProps } from '../
 import useI18n from '../composables/useI18n.ts'
 
 export interface NumberFieldProps extends InputProps, BaseFieldProps {
+  /**
+   * Disables the input. Declared here because `InputProps` has no `disabled`,
+   * so reading it off `props` would always be `undefined`.
+   */
+  disabled?: boolean
   showVaultSecretPicker?: boolean
   labelAttributes?: LabelAttributes
   max?: number | string
@@ -124,7 +129,7 @@ const {
 const { value: fieldValue, hide, versionInfo, ...field } = useField<number | string | EmptyValue>(toRef(() => name))
 const fieldAttrs = useFieldAttrs(field.path!, props)
 
-const isDisabled = computed(() => !!(props as { disabled?: boolean }).disabled || !!versionInfo?.value)
+const isDisabled = computed(() => !!props.disabled || !!versionInfo?.value)
 
 /**
  * `useField` above provides this field's own resolved path to its descendants,
