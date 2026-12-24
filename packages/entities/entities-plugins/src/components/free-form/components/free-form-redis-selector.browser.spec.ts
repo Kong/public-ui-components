@@ -332,6 +332,20 @@ describe('RedisSelector', () => {
         await new Promise(resolve => setTimeout(resolve, 1000))
         await expect.element(screen.getByCss('.partial-config-card')).not.toBeInTheDocument()
       })
+
+      it('does not keep the previous card while the next partial loads or if it fails to load', async () => {
+        await mockRequest({ method: 'get', url: '**/core-entities/partials?size=1000', body: { data: [partialA, partialB] } })
+        await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-a', body: partialA })
+        await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-b', status: 500, body: { message: 'boom' } })
+        const { screen } = await mountForm()
+
+        await select(screen, 'redis-a')
+        await expect.element(screen.getByCss('.partial-config-card')).toHaveTextContent('host-a.example.com')
+
+        await select(screen, 'redis-b')
+        await new Promise(resolve => setTimeout(resolve, 500))
+        await expect.element(screen.getByCss('.partial-config-card')).not.toBeInTheDocument()
+      })
     })
 
     describe('Dedicated Mode Functionality', () => {

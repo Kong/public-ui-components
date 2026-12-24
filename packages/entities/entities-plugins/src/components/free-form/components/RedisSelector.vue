@@ -359,6 +359,8 @@ const redisConfigSelected = async (val: string | undefined) => {
   redisFieldsValue!.value = undefined
   // show all fields in the same level
   const isCurrent = partialRequestGuard.start()
+  // Don't keep showing the previous partial's card while this one loads (or if it fails to load)
+  selectedRedisConfig.value = null
   try {
     const configRes = await axiosInstance.get(getOnePartialUrl(val))
     if (!isCurrent()) return
