@@ -836,6 +836,56 @@ describe('Render Rules', () => {
       })).toBe(true)
     })
 
+    // Hidden fields reset to their default through the serializing helper, so
+    // a map default under a subtree keeps its entries instead of being dropped
+    // by `deserialize` (KM-4034)
+    it.each([
+      ['map', { type: 'map', required: true, keys: { type: 'string' }, values: { type: 'string' }, default: { 'X-Default': 'v' } }, { 'X-Default': 'v' }],
+      ['array of records with a map', {
+        type: 'array',
+        required: true,
+        elements: {
+          type: 'record',
+          fields: [{ headers: { type: 'map', keys: { type: 'string' }, values: { type: 'string' } } }],
+        },
+        default: [{ headers: { 'X-Default': 'v' } }],
+      }, [{ headers: { 'X-Default': 'v' } }]],
+    ])('resets a hidden %s field with a default under a subtree, keeping map entries', async (_name, entriesSchema, expected) => {
+      const schema = {
+        type: 'record',
+        fields: [{
+          config: {
+            type: 'record',
+            fields: [
+              { strategy: { type: 'string' } },
+              { entries: entriesSchema },
+            ],
+          },
+        }],
+      } as FormSchema
+
+      const renderRules: RenderRules = {
+        dependencies: { 'config.entries': ['config.strategy', 'redis'] },
+      }
+      const onChangeSpy = vi.fn()
+      const errorSpy = vi.spyOn(console, 'error')
+
+      await renderComponent(Form, {
+        props: {
+          schema,
+          renderRules,
+          data: { config: { strategy: 'local', entries: null } },
+          onChange: onChangeSpy,
+        },
+      })
+
+      await expect.poll(() => calledWithMatch(onChangeSpy, (value: any) =>
+        JSON.stringify(value?.config?.entries) === JSON.stringify(expected),
+      )).toBe(true)
+      expect(errorSpy).not.toHaveBeenCalledWith(expect.stringContaining('Missing name for key ID'))
+      errorSpy.mockRestore()
+    })
+
     // Companion to the test above with the dependency SATISFIED: the map-nested
     // field must stay visible and keep its value. This is the case that only
     // works when the dependency's actual value is read with a kid-keyed path
