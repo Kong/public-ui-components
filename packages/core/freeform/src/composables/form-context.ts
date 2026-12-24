@@ -166,19 +166,19 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
       hasInitialized = true
     }, { deep: true, immediate: true })
 
-    function serializeIfNeeded(data: any) {
-      if (data != null && typeof data === 'object' && !Array.isArray(data)) {
-        return keyIdMap.serialize(data)
+    function serializeIfNeeded(data: any, path?: string) {
+      if (data != null && typeof data === 'object') {
+        return keyIdMap.serialize(data, path)
       }
       return data
     }
 
     function getDefault(path?: string) {
-      return serializeIfNeeded(getDefaultFromSchema(path))
+      return serializeIfNeeded(getDefaultFromSchema(path), path)
     }
 
     function getEmptyOrDefault<T = unknown>(path?: string): T | EmptyValue {
-      return serializeIfNeeded(getEmptyOrDefaultFromSchema<T>(path))
+      return serializeIfNeeded(getEmptyOrDefaultFromSchema<T>(path), path)
     }
 
     /**
