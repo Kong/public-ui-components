@@ -170,7 +170,7 @@ export interface FieldRendererRule {
 }
 
 /** An editable map entry. Its unique id stays stable when the key changes. */
-export interface MapInputRow {
+export interface MapEntry {
   id: string | number
   key: string
   value: string
