@@ -5,7 +5,7 @@ import type { Locator } from 'vitest/browser'
 import type { FieldError, FormSchema, RenderRules, RevealResult } from '@kong-ui-public/freeform'
 import { REDIS_PARTIAL_INFO } from '../const'
 import { FORMS_CONFIG } from '../const'
-import { h, ref } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import RedisSelector from './RedisSelector.vue'
 
 const createDefaultRedisConfig = () => ({
@@ -158,6 +158,7 @@ const mountForm = async (options?: {
   data?: Record<string, any>
   errors?: FieldError[]
   borderless?: boolean
+  stubs?: Record<string, any>
 }) => {
   const schema = options?.schema ?? (options?.renderRules ? createRedisSchemaWithDependency() : createRedisSchema())
   const redisPartialInfo = createRedisPartialInfo(options?.isEditing ?? false)
@@ -181,6 +182,7 @@ const mountForm = async (options?: {
     ...(options?.errors && { default: () => h(Field, { name: 'config' }) }),
   }), {
     global: {
+      stubs: options?.stubs,
       provide: {
         [REDIS_PARTIAL_INFO as symbol]: redisPartialInfo,
         [FORMS_CONFIG]: createKonnectConfig(),
@@ -273,6 +275,62 @@ describe('RedisSelector', () => {
 
         // Verify RedisConfigCard displays config details
         await expect.element(screen.getByCss('.partial-config-card')).toBeInTheDocument()
+      })
+    })
+
+    describe('Out-of-order partial responses', () => {
+      const partialA = { id: 'redis-a', name: 'Redis A', type: 'redis-ce', config: { host: 'host-a.example.com', port: 6379 } }
+      const partialB = { id: 'redis-b', name: 'Redis B', type: 'redis-ce', config: { host: 'host-b.example.com', port: 6379 } }
+
+      const mockPartials = async (delays: { a: number, b: number }) => {
+        await mockRequest({ method: 'get', url: '**/core-entities/partials?size=1000', body: { data: [partialA, partialB] } })
+        const getA = await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-a', body: partialA, delay: delays.a })
+        const getB = await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-b', body: partialB, delay: delays.b })
+        return { getA, getB }
+      }
+
+      const select = async (screen: Screen, id: string) => {
+        await screen.getByTestId('redis-config-select-trigger').click()
+        await screen.getByTestId(`select-item-${id}`).click()
+      }
+
+      it('shows the card of the latest selection when an earlier response arrives last', async () => {
+        const { getA, getB } = await mockPartials({ a: 800, b: 50 })
+        const { screen, lastValue } = await mountForm()
+
+        await select(screen, 'redis-a')
+        await select(screen, 'redis-b')
+
+        await expect.poll(() => getA.length).toBeGreaterThanOrEqual(1)
+        await expect.poll(() => getB.length).toBeGreaterThanOrEqual(1)
+        await expect.element(screen.getByCss('.partial-config-card')).toHaveTextContent('host-b.example.com')
+
+        // Let A's slow response arrive, it must not replace B's card
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        await expect.element(screen.getByCss('.partial-config-card')).toHaveTextContent('host-b.example.com')
+        await expect.element(screen.getByCss('.partial-config-card')).not.toHaveTextContent('host-a.example.com')
+        expect(lastValue()?.partials).toEqual([{ id: 'redis-b' }])
+      })
+
+      it('does not show a card for a response that arrives after the selection was cleared', async () => {
+        const { getA } = await mockPartials({ a: 600, b: 50 })
+        // The real select can't be cleared from the UI, so stub it with buttons that emit the selection
+        const SelectorStub = defineComponent({
+          emits: ['update:modelValue'],
+          setup: (_, { emit }) => () => h('div', [
+            h('button', { type: 'button', 'data-testid': 'pick-a', onClick: () => emit('update:modelValue', 'redis-a') }),
+            h('button', { type: 'button', 'data-testid': 'clear', onClick: () => emit('update:modelValue', undefined) }),
+          ]),
+        })
+        const { screen, lastValue } = await mountForm({ stubs: { RedisConfigurationSelector: SelectorStub } })
+
+        await screen.getByTestId('pick-a').click()
+        await expect.poll(() => getA.length).toBeGreaterThanOrEqual(1)
+        await screen.getByTestId('clear').click()
+        await expect.poll(() => lastValue()?.partials ?? []).toEqual([])
+
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        await expect.element(screen.getByCss('.partial-config-card')).not.toBeInTheDocument()
       })
     })
 
