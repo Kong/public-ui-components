@@ -36,10 +36,21 @@ describe('RequestCalloutForm - host formConfig', () => {
   })
 
   it('runs the host prepareFormData together with its own', async () => {
-    const hostPrepare = vi.fn((data: any) => ({ ...data, name: 'from-host' }))
+    const hostPrepare = vi.fn((data: any) => ({
+      ...data,
+      name: 'from-host',
+      config: {
+        ...data.config,
+        callouts: [{ name: 'from-host', depends_on: [], request: { body: {} } }],
+      },
+    }))
     const { onFormChange } = await mountForm({ prepareFormData: hostPrepare })
 
-    expect(hostPrepare).toHaveBeenCalled()
-    await vi.waitFor(() => expect(onFormChange.mock.lastCall?.[0]?.name).toBe('from-host'))
+    await vi.waitFor(() => {
+      const payload = onFormChange.mock.lastCall?.[0]
+      expect(payload?.name).toBe('from-host')
+      // Set by the plugin's own prepareFormData
+      expect(payload?.config?.callouts?.[0]?.request?.body?.custom).toEqual({})
+    })
   })
 })
