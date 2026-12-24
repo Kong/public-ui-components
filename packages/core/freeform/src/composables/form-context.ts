@@ -142,7 +142,8 @@ export const [provideFormShared, useOptionalFormShared] = createInjectionState(
         utils.pruneHiddenPaths(
           nextValue,
           isPrunedAsHidden,
-          getEmptyOrDefaultFromSchema,
+          // The serializing wrapper: the tree is still kid-keyed here
+          getEmptyOrDefault,
         )
       }
 

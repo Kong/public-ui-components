@@ -46,7 +46,6 @@ describe('serializeData with a base path', () => {
     expect(ids[0]).toMatch(/^kid:\d+$/)
     expect(serialized.headers[ids[0]]).toBe('bar')
 
-    // Round trip: the entry survives deserialization
     expect(deserializeData({ config: serialized }, getSchema, getName))
       .toEqual({ config: { headers: { 'X-Foo': 'bar' } } })
   })
