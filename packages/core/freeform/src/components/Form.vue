@@ -39,7 +39,7 @@ export type Props<T extends Record<string, any> = Record<string, any>> = {
 import { useSlots, type Slot, computed, toRaw, toRef } from 'vue'
 import { EXPRESSIONS_FIELD, FIELD_RENDERERS, provideFormShared } from '../composables'
 import type { FormSchema, UnionFieldSchema } from '../form-schema'
-import Field from './Field.vue'
+import Field from './fields/Field.vue'
 import '../reveal-fields'
 import type { FieldError, FormConfig, GlobalAction, RenderRules } from '../types'
 import { sortFieldsByBundles, sortFieldsByFieldNames } from '../utils'
