@@ -118,4 +118,3 @@ export const getToggleVisibility = (container: HTMLElement, childrenCount: numbe
 
   return true
 }
-
