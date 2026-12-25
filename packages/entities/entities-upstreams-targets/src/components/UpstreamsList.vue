@@ -201,7 +201,7 @@ import type {
   EntityRow,
   CopyEventPayload,
 } from '../types'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import type {
   BaseTableHeaders,
   ExactMatchFilterConfig,
@@ -270,7 +270,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const router = useRouter()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

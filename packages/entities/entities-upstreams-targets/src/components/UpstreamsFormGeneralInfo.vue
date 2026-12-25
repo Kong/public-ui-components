@@ -95,14 +95,14 @@
 import {
   EntityFormSection, useDebouncedFilter,
 } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../upstreams-endpoints'
 import type { PropType } from 'vue'
 import { computed, onBeforeMount, ref } from 'vue'
 import type { KongManagerUpstreamsFormConfig, KonnectUpstreamsFormConfig } from '../types'
 import type { SelectItem } from '@kong/kongponents'
 
-const { i18nT, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n: { t } } = useI18n()
 
 const props = defineProps({
   config: {
