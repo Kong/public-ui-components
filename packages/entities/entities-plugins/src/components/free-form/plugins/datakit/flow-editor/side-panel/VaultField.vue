@@ -71,7 +71,7 @@
 
 <script setup lang="ts">
 import { computed, ref, toRef } from 'vue'
-import composables from '../../../../../../composables'
+import useI18n from '../../../../../../composables/useI18n'
 import { AddIcon, MoreIcon, KeyIcon } from '@kong/icons'
 import VaultSecretPicker from '../VaultSecretPicker.vue'
 import {
@@ -116,7 +116,7 @@ const selectedEntry = computed(() => {
   }
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const vaultNames = computed(() => {
   return new Set(keys.value.map(([, name]) => name))

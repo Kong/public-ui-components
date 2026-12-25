@@ -155,7 +155,10 @@ import {
 import { computed, onBeforeMount, ref } from 'vue'
 import { omit } from 'lodash-es'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
+import usePluginHelpers from '../composables/usePluginHelpers'
+import { usePluginMetaData } from '../composables/usePluginMeta'
+import { useReferenceEntityNames } from '../composables/useReferenceEntityNames'
 import endpoints from '../plugins-endpoints'
 import { PluginScope } from '../types'
 import DatakitConfigCardCanvas from './free-form/plugins/datakit/DatakitConfigCardCanvas.vue'
@@ -237,9 +240,9 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
-const pluginMetaData = composables.usePluginMetaData()
-const { setFieldType } = composables.usePluginHelpers()
+const { i18n: { t } } = useI18n()
+const pluginMetaData = usePluginMetaData()
+const { setFieldType } = usePluginHelpers()
 const { getPropValue } = useHelpers()
 
 const fetchUrl = computed<string>(() => {
@@ -383,7 +386,7 @@ const codeBlockRecordFormatter = (record: Record<string, any>) => {
 const { getMessageFromError } = useErrors()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 
-const { resolveReferenceNames, getReferenceName, isReferenceNameLoading } = composables.useReferenceEntityNames({
+const { resolveReferenceNames, getReferenceName, isReferenceNameLoading } = useReferenceEntityNames({
   config: props.config,
   axiosInstance,
   onError: (err: AxiosError) => emit('fetch:error', err),

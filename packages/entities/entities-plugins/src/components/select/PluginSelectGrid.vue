@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { computed, ref, type PropType } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import {
   PluginGroup,
   PluginGroupArray,
@@ -142,7 +142,7 @@ const emit = defineEmits<{
   (e: 'delete:success', pluginName: string): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const isHighlightedPluginsCollapsed = ref(false)
 const shouldCollapsed = ref<Record<string, boolean>>(PluginGroupArray.reduce((acc, group) => {
   acc[group] = false

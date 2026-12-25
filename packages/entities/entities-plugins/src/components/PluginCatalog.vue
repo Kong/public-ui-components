@@ -183,7 +183,8 @@ import {
   type CustomPluginDeletePayload,
   type PluginCatalogFilterGroup,
 } from '../types'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
+import { usePluginMetaData } from '../composables/usePluginMeta'
 import endpoints from '../plugins-endpoints'
 import PluginCatalogGrid from './select/PluginCatalogGrid.vue'
 import { useAxios, useHelpers, useErrors } from '@kong-ui-public/entities-shared'
@@ -205,8 +206,8 @@ type PluginCardListExtended = PluginCardList & {
 
 type DeletedCustomPlugin = CustomPluginDeletePayload
 
-const { i18n: { t } } = composables.useI18n()
-const { pluginMetaData } = composables.usePluginMetaData()
+const { i18n: { t } } = useI18n()
+const { pluginMetaData } = usePluginMetaData()
 const { getMessageFromError } = useErrors()
 const { sortAlpha, objectsAreEqual } = useHelpers()
 

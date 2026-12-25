@@ -89,14 +89,14 @@
 import { computed, reactive, ref } from 'vue'
 import type { StepItem } from '@kong/kongponents'
 import { EntityFormBlock, useAxios, useErrors } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import CredentialConfigurationForm from './CredentialConfigurationForm.vue'
 import { CREDENTIAL_METADATA } from '../definitions/metadata'
 import endpoints from '../plugins-endpoints'
 import { resolvePluginConfigUrl } from '../utils/resolve-url'
 import type { CreatedConsumer, CredentialType, KongManagerPluginFormConfig, KonnectPluginFormConfig } from '../types'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const { getMessageFromError } = useErrors()
 
 const { config, credentialType } = defineProps<{

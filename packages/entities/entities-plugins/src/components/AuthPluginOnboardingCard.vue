@@ -13,11 +13,11 @@ import { GroupsIcon, PasskeyIcon } from '@kong/icons'
 import { OnboardingCard } from '@kong-ui-public/entities-shared'
 import type { OnboardingCardItem } from '@kong-ui-public/entities-shared'
 import type { RouteLocationRaw } from 'vue-router'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import type { AuthOnboardingPluginType } from '../types'
 import type { AuthMode } from './fields/kong-identity/types'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const {
   pluginType,
