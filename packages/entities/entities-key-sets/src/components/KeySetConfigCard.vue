@@ -25,7 +25,7 @@ import type {
   KeySetConfigurationSchema,
 } from '../types'
 import endpoints from '../key-sets-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 
 import '@kong-ui-public/entities-shared/dist/style.css'
 
@@ -66,7 +66,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const fetchUrl = computed<string>(() => endpoints.form[props.config.app].edit)
 
 const configSchema = ref<KeySetConfigurationSchema>({
