@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.6...%40kong-ui-public%2Fentities-plugins%4012.1.7) (2026-12-25)
+
+### Bug Fixes
+
+* **entities-plugins:** register analytics-dimensions in plugin metadata ([#4262](https://github.com/Kong/public-ui-components/issues/4262)) ([7006ca0](https://github.com/Kong/public-ui-components/commit/7006ca0ef962364bf67866a8debb1e8c4269b8b2))
+
+
 ## [12.1.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.5...%40kong-ui-public%2Fentities-plugins%4012.1.6) (2026-12-24)
 
 ### Bug Fixes
