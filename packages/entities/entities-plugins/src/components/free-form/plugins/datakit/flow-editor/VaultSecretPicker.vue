@@ -37,8 +37,7 @@ import { inject, ref, computed, watch } from 'vue'
 import { VaultSecretPicker as VaultSecretPickerComponent } from '@kong-ui-public/entities-vaults'
 import { FORMS_CONFIG } from '../../../const'
 import type { KonnectBaseFormConfig, KongManagerBaseFormConfig } from '@kong-ui-public/entities-shared'
-import composables from '../../../../../composables'
-
+import useI18n from '../../../../../composables/useI18n'
 const {
   secretRef,
   secretName: propSecretName,
@@ -56,7 +55,7 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const formConfig = inject<KonnectBaseFormConfig | KongManagerBaseFormConfig | undefined>(FORMS_CONFIG)
 

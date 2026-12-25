@@ -121,7 +121,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import { MoreIcon } from '@kong/icons'
 import DeleteCustomPluginSchemaModal from '../custom-plugins/DeleteCustomPluginSchemaModal.vue'
 import { KUI_COLOR_TEXT_NEUTRAL, KUI_ICON_SIZE_30 } from '@kong/design-tokens'
@@ -155,7 +155,7 @@ const props = defineProps<{
   canEditClonedPlugin?: boolean
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const getCustomPluginBadge = (plugin: PluginType): string => {
   if (plugin.customPluginType === 'cloned' && plugin.clonedFromRef) {

@@ -293,7 +293,7 @@ import type {
 } from '@kong-ui-public/entities-shared'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../routes-endpoints'
 
 const emit = defineEmits<{
@@ -380,7 +380,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp } } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp } } = useI18n()
 const router = useRouter()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

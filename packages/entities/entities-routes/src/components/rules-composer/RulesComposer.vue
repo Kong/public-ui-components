@@ -92,10 +92,10 @@ import { KUI_COLOR_TEXT_NEUTRAL, KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { InfoIcon } from '@kong/icons'
 import { type Tab } from '@kong/kongponents'
 import { computed } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import { RouteFlavor, type RouteFlavors } from '../../types'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const hash = defineModel<string | undefined>({ required: true })
 

@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import {
   PluginFeaturedArray,
   PluginGroupArraySortedAlphabetically,
@@ -90,7 +90,7 @@ const emit = defineEmits<{
   (e: 'delete:success', plugin: DeletedCustomPlugin): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const emitPluginData = (plugin: PluginType) => {
   emit('plugin-clicked', plugin)

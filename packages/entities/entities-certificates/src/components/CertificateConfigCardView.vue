@@ -149,7 +149,8 @@ import type { PropType } from 'vue'
 import { computed } from 'vue'
 import type { EntityRow } from '../types'
 import { EntityConfigCardView, ConfigurationSchemaType, ConfigCardItem, SupportedEntityType, useStringHelpers, useHelpers } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import { useCertificateViewData } from '../composables/useCertificate'
+import useI18n from '../composables/useI18n'
 import { codeBlockRecordFormatter } from '../utils/code-block'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
@@ -169,7 +170,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp }, i18nT } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp }, i18nT } = useI18n()
 const { convertKeyToTitle } = useStringHelpers()
 const { getPropValue } = useHelpers()
 const record = computed(() => props.record as EntityRow)
@@ -198,7 +199,7 @@ const getPropItemValue = (propKey: string, slotProps?: Record<string, any>) => {
  * Parsing Certificate Logic
  */
 
-const parsedCertData = composables.useCertificateViewData(() => record.value.cert)
+const parsedCertData = useCertificateViewData(() => record.value.cert)
 const expiry = computed(() => parsedCertData.value.schemaExpiry ? formatUnixTimeStamp(parsedCertData.value.schemaExpiry) : '')
 const issuer = computed(() => parsedCertData.value.schemaIssuer)
 const sanNames = computed(() => parsedCertData.value.schemaSanNames)

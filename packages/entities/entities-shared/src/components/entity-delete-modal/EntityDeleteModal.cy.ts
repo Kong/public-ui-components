@@ -1,13 +1,13 @@
 // Cypress component test spec file
 import { h } from 'vue'
 import EntityDeleteModal from './EntityDeleteModal.vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 
 // Cypress `mount` typings don’t accept Volar’s SFC type (TS2769)
 const EntityDeleteModalMount = EntityDeleteModal as any
 
 describe('<EntityDeleteModal />', () => {
-  const { i18n: { t } } = composables.useI18n()
+  const { i18n: { t } } = useI18n()
   const entityType = 'route'
   const entityName = 'route-1'
 

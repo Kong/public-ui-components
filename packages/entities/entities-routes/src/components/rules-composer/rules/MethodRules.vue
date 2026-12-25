@@ -30,10 +30,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import composables from '../../../composables'
+import useI18n from '../../../composables/useI18n'
 import { Methods, type Method, type CustomMethod } from '../../../types'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const methods = defineModel<Array<Method | CustomMethod>>('methods', { required: true })
 const customMethods = defineModel<Array<{ label: string, value: string }>>('customMethods', { required: true })

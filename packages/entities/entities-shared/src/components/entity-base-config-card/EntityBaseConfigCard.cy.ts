@@ -7,13 +7,13 @@ import type {
 } from '../../types'
 import { ConfigurationSchemaSection, ConfigurationSchemaType, SupportedEntityType } from '../../types'
 import { gatewayServiceRecord, pluginRecord, emptyKey, keyWithValue } from '../../../fixtures/mockData'
-import composables from '../../composables'
+import useStringHelpers from '../../composables/useStringHelpers'
 import EntityBaseConfigCard from './EntityBaseConfigCard.vue'
 
 /** Cypress `mount` / `findComponent` overloads do not match vue-tsc’s script-setup SFC type */
 const EntityBaseConfigCardMount = EntityBaseConfigCard as unknown as DefineComponent
 
-const { convertKeyToTitle } = composables.useStringHelpers()
+const { convertKeyToTitle } = useStringHelpers()
 
 const controlPlaneId = '1234-abcd-ilove-cats-too'
 const entityId = '1234-cats-rule'

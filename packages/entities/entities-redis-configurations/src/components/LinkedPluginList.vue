@@ -36,7 +36,7 @@
 import { computed, ref } from 'vue'
 import { EntityFilter } from '@kong-ui-public/entities-shared'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import PluginName from './PluginItem.vue'
 import { useLinkedPluginsFetcher, buildLinksCacheKey } from '../composables/useLinkedPlugins'
 
@@ -84,7 +84,7 @@ const emit = defineEmits<{
   (e: 'load', data: { total: number, data: RedisConfigurationLinkedPlugin[] }): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const headers = [
   { key: 'name', label: t('linked_plugins_modal.headers.plugin') },

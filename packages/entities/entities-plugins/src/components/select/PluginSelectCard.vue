@@ -120,7 +120,7 @@ import {
 } from '../../types'
 import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { MoreIcon } from '@kong/icons'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import { PluginIcon } from '@kong-ui-public/entities-plugins-icon'
 
 const emit = defineEmits<{
@@ -178,7 +178,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const pluginIconName = computed((): string => {
   return props.plugin.customPluginType === 'cloned' && props.plugin.clonedFromRef
     ? props.plugin.clonedFromRef

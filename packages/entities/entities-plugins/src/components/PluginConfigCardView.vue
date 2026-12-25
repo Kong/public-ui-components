@@ -106,7 +106,9 @@ import { ConfigurationSchemaSection, ConfigurationSchemaType, EntityConfigCardVi
 import { computed } from 'vue'
 import { omit } from 'lodash-es'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
+import usePluginHelpers from '../composables/usePluginHelpers'
+import { usePluginMetaData } from '../composables/usePluginMeta'
 import { PluginScope } from '../types'
 import DatakitConfigCardCanvas from './free-form/plugins/datakit/DatakitConfigCardCanvas.vue'
 import { supportsCallErrorHandling } from './free-form/plugins/datakit/flow-editor/composables/useNodeForm'
@@ -151,9 +153,9 @@ const props = defineProps({
 
 })
 
-const { i18n: { t } } = composables.useI18n()
-const pluginMetaData = composables.usePluginMetaData()
-const { setFieldType } = composables.usePluginHelpers()
+const { i18n: { t } } = useI18n()
+const pluginMetaData = usePluginMetaData()
+const { setFieldType } = usePluginHelpers()
 const { getApiSchemaField, getPropValue } = useHelpers()
 
 // The local canvas initializes its graph and schema capabilities once; refresh it when they change.

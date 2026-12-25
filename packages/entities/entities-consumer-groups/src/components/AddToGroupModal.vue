@@ -61,11 +61,11 @@ import type {
   KonnectConsumerGroupListConfig,
 } from '../types'
 import { useDebouncedFilter, useAxios } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../consumer-groups-endpoints'
 import type { MultiselectItem } from '@kong/kongponents'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const props = defineProps({
   /** The base konnect or kongManger config. Pass additional config props in the shared entity component as needed. */

@@ -1,8 +1,6 @@
 import { expect, vi } from 'vitest'
 import type { SpyInstance } from 'vitest'
-import composables from '..'
-
-const { useExternalLinkCreator } = composables
+import useExternalLinkCreator from '../useExternalLinkCreator'
 
 const record = {
   id: 'e662e086-84b2-11ee-b962-0242ac120002:ece8ecac-84b2-11ee-b962-0242ac120002',

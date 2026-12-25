@@ -208,7 +208,7 @@ import {
   useHelpers,
 } from '@kong-ui-public/entities-shared'
 import endpoints from '../upstreams-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 import type { AxiosError } from 'axios'
 
@@ -248,7 +248,7 @@ defineEmits<{
   (e: 'fetch:success', data: Record<string, any>): void
 }>()
 
-const { i18n: { t }, i18nT } = composables.useI18n()
+const { i18n: { t }, i18nT } = useI18n()
 const { getPropValue } = useHelpers()
 const fetchUrl = computed<string>(() => endpoints.form[props.config.app].edit)
 

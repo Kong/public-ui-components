@@ -375,7 +375,8 @@ import type {
 } from '@kong-ui-public/entities-shared'
 import { AddIcon, BookIcon, PlugIcon } from '@kong/icons'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
+import { usePluginMetaData } from '../composables/usePluginMeta'
 import { getPluginIdLookup, matchesPluginFilter } from '../utils/plugin-id-lookup'
 import endpoints from '../plugins-endpoints'
 import PluginFilter from './PluginFilter.vue'
@@ -395,7 +396,7 @@ import type { HeaderTag } from '@kong/kongponents'
 import isEmpty from 'lodash-es/isEmpty'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
-const pluginMetaData = composables.usePluginMetaData()
+const pluginMetaData = usePluginMetaData()
 
 const emit = defineEmits<{
   (e: 'error', error: AxiosError): void
@@ -481,7 +482,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp } } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp } } = useI18n()
 const router = useRouter()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

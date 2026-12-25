@@ -510,7 +510,8 @@ import { CheckCircleIcon, ClearIcon } from '@kong/icons'
 import { KUI_COLOR_TEXT_NEUTRAL, KUI_COLOR_TEXT_SUCCESS, KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { KExternalLink } from '@kong/kongponents'
 import { PluginIcon } from '@kong-ui-public/entities-plugins-icon'
-import composables from '../composables'
+import { useCustomPluginApi } from '../composables/useCustomPluginApi'
+import useI18n from '../composables/useI18n'
 import externalLinks from '../external-links'
 import { PLUGIN_METADATA } from '../definitions/metadata'
 import endpoints from '../plugins-endpoints'
@@ -587,7 +588,7 @@ const emit = defineEmits<{
   (e: 'loading', isLoading: boolean): void
 }>()
 
-const { i18n: { t }, i18nT } = composables.useI18n()
+const { i18n: { t }, i18nT } = useI18n()
 const router = useRouter()
 const { getMessageFromError } = useErrors()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
@@ -600,7 +601,7 @@ const {
   getPluginByUnknownType,
   createClonedPlugin,
   updateClonedPlugin,
-} = composables.useCustomPluginApi({
+} = useCustomPluginApi({
   axiosInstance,
   apiBaseUrl: props.config.apiBaseUrl,
   controlPlaneId: (props.config as KonnectCustomPluginFormConfig).controlPlaneId,

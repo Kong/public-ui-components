@@ -214,7 +214,8 @@ import type { Tab } from '@kong/kongponents'
 import { isAxiosError, type AxiosError, type AxiosResponse } from 'axios'
 import { computed, onBeforeMount, provide, reactive, ref, toRef, useTemplateRef, watch, type PropType, inject } from 'vue'
 import { useRouter } from 'vue-router'
-import composables from '../composables'
+import { useCustomPluginApi } from '../composables/useCustomPluginApi'
+import useI18n from '../composables/useI18n'
 import { CREDENTIAL_METADATA, CREDENTIAL_SCHEMAS, PLUGIN_METADATA } from '../definitions/metadata'
 import endpoints from '../plugins-endpoints'
 import {
@@ -374,13 +375,13 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const { getMessageFromError } = useErrors()
 const { objectsAreEqual } = useHelpers()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 
-const { getClonedPlugin: fetchClonedPluginDetail } = composables.useCustomPluginApi({
+const { getClonedPlugin: fetchClonedPluginDetail } = useCustomPluginApi({
   axiosInstance: useAxios({
     ...(props.config?.axiosRequestConfig ?? {}),
     konnect: { bypassGlobal404Handler: true }, // force bypassGlobal404Handler for this call

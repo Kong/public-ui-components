@@ -1,4 +1,4 @@
-import composables from '.'
+import useI18n from './useI18n'
 import type { SelectItem } from '@kong/kongponents'
 
 // originally from
@@ -16,7 +16,7 @@ const looksLikeIPv6 = (host: string): boolean => {
 }
 
 export default function useUrlValidators() {
-  const { i18n: { t } } = composables.useI18n()
+  const { i18n: { t } } = useI18n()
 
   const validateHost = (host: string): string => {
     // check if host is empty

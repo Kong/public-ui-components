@@ -49,7 +49,8 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import { nextTick, ref, computed, onMounted, onUnmounted } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
+import usePluginHelpers from '../../composables/usePluginHelpers'
 import PluginSelectCard from './PluginSelectCard.vue'
 import DeleteCustomPluginSchemaModal from '../custom-plugins/DeleteCustomPluginSchemaModal.vue'
 import type { KongManagerPluginSelectConfig, KonnectPluginSelectConfig, PluginType, CustomPluginType } from '../../types'
@@ -112,8 +113,8 @@ const emit = defineEmits<{
   'delete:success': [pluginName: string]
 }>()
 
-const { i18n: { t } } = composables.useI18n()
-const { getTallestPluginCardHeight, getToggleVisibility } = composables.usePluginHelpers()
+const { i18n: { t } } = useI18n()
+const { getTallestPluginCardHeight, getToggleVisibility } = usePluginHelpers()
 
 const minHeight = 310
 const tallestPluginCardHeight = ref<number>(minHeight) // begin with default height

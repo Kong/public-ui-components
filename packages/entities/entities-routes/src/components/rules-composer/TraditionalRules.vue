@@ -204,7 +204,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import { HTTP_REDIRECT_STATUS_CODES, INITIAL_TRADITIONAL_ROUTE_RULES_VALUES, PATH_HANDLING_OPTIONS, PROTOCOLS_TO_ROUTE_RULES } from '../../constants'
 import { RoutingRulesEntities, type SharedRouteRulesFields, type TraditionalRouteRulesFields } from '../../types'
 import DestinationRules from './rules/DestinationRules.vue'
@@ -215,7 +215,7 @@ import PathRules from './rules/PathRules.vue'
 import SniRules from './rules/SniRules.vue'
 import SourceRules from './rules/SourceRules.vue'
 
-const { i18nT, i18n, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n, i18n: { t } } = useI18n()
 const protocolsLabels = i18n.source.form.protocols as Record<string, string>
 
 const props = defineProps<{

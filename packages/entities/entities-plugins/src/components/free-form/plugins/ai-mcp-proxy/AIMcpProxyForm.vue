@@ -65,7 +65,7 @@ import { kongAclRule, kongFallback } from '@kong-ui-public/monaco-editor/languag
 import PluginCelField from '../../components/PluginCelField'
 import DynamicLayout from '../../layout/DynamicLayout.vue'
 import { ArrayField, FieldRenderer, ObjectField, StringArrayField, MapField } from '@kong-ui-public/freeform'
-import composables from '../../../../composables'
+import useI18n from '../../../../composables/useI18n'
 
 import type { PluginFormLayoutProps as Props } from '../../layout/provider'
 
@@ -85,5 +85,5 @@ const slots = defineSlots<{
 
 provide(AUTOFILL_SLOT, slots?.[AUTOFILL_SLOT_NAME])
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 </script>

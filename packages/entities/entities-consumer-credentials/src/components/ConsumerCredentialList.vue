@@ -184,7 +184,7 @@ import type { PropType } from 'vue'
 import { computed, ref, watch, onBeforeMount } from 'vue'
 import type { AxiosError } from 'axios'
 import { AddIcon } from '@kong/icons'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../consumer-credentials-endpoints'
 import {
   EntityBaseTable,
@@ -262,7 +262,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp } } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp } } = useI18n()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 

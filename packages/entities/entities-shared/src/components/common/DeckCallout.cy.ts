@@ -1,8 +1,8 @@
 import DeckCallout from './DeckCallout.vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 
 describe('<DeckCallout />', () => {
-  const { i18n: { t } } = composables.useI18n()
+  const { i18n: { t } } = useI18n()
 
   beforeEach(() => {
     cy.mount(DeckCallout)

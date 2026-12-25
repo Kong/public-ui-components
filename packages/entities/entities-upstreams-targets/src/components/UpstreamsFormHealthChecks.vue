@@ -67,11 +67,11 @@
 import {
   EntityFormSection,
 } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import links from '../links'
 import { ThresholdMaxNumber, ThresholdMinNumber } from '../constants'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 defineProps({
   activeHealthSwitch: {

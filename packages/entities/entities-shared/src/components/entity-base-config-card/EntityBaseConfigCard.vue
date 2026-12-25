@@ -39,7 +39,10 @@ import type { AxiosError } from 'axios'
 import type { KonnectBaseEntityConfig, KongManagerBaseEntityConfig, ConfigurationSchema, ConfigCardCodeFormat, ConfigCardFormat, PluginConfigurationSchema, SupportedEntityType, PolicyConfigurationSchema } from '../../types'
 import { SupportedEntityTypesArray } from '../../types'
 import type { HeaderTag } from '@kong/kongponents'
-import composables from '../../composables'
+import useAxios from '../../composables/useAxios'
+import useErrors from '../../composables/useErrors'
+import useI18n from '../../composables/useI18n'
+import { useSchema } from '../../composables/useSchema'
 import EntityConfigCardView from './EntityConfigCardView.vue'
 import { withForceShowFields, redactConfigCardRecord } from './record'
 import { READER_CONFIG_CARD_CONTEXT } from './reader-config-card'
@@ -202,10 +205,10 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
-const { getMessageFromError } = composables.useErrors()
-const { axiosInstance } = composables.useAxios(props.config?.axiosRequestConfig)
-const schema = composables.useSchema()
+const { i18n: { t } } = useI18n()
+const { getMessageFromError } = useErrors()
+const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
+const schema = useSchema()
 const isLoading = ref(false)
 const fetchDetailsError = ref(false)
 const status = computed(() => isLoading.value ? 'loading' : fetchDetailsError.value ? 'error' : 'ready')

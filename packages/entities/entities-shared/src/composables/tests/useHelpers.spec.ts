@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import composables from '..'
+import useHelpers from '../useHelpers'
 import { ConfigurationSchemaType } from '../../types'
 import type { ConfigurationSchema } from '../../types'
 
@@ -8,7 +8,7 @@ const {
   getApiSchemaField,
   redactByApiSchema,
   redactByConfigSchema,
-} = composables.useHelpers()
+} = useHelpers()
 
 const REDACTED_MASK = '********'
 

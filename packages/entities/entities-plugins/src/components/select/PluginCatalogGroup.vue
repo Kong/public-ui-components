@@ -60,7 +60,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import PluginCatalogCard from './PluginCatalogCard.vue'
 import DeleteCustomPluginSchemaModal from '../custom-plugins/DeleteCustomPluginSchemaModal.vue'
 import type { KongManagerPluginSelectConfig, KonnectPluginSelectConfig, PluginType, CustomPluginDeletePayload } from '../../types'
@@ -127,7 +127,7 @@ const emit = defineEmits<{
   'delete:success': [plugin: CustomPluginDeletePayload]
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const showAll = ref(false)
 

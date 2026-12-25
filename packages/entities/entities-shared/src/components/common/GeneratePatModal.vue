@@ -53,8 +53,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import composables from '../../composables'
-
+import useI18n from '../../composables/useI18n'
 const props = defineProps<{
   visible: boolean
   generateKonnectPat: (name: string, expiresAt: Date) => string | Promise<string>
@@ -65,7 +64,7 @@ const emit = defineEmits<{
   dismiss: []
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const tokenName = ref('')
 const expirationDays = ref('30')

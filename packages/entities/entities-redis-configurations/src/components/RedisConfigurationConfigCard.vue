@@ -134,7 +134,8 @@ import type {
   CloudGatewaysAddOnState,
   ManagedCacheAddOn,
 } from '../types/cloud-gateways-add-on'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
+import useManagedCacheAddOnDisplaySchema from '../composables/useManagedCacheAddOnDisplaySchema'
 import ManagedRedisDataPlaneGroups from './ManagedRedisDataPlaneGroups.vue'
 import '@kong-ui-public/entities-shared/dist/style.css'
 import endpoints from '../partials-endpoints'
@@ -212,8 +213,8 @@ const onLoadingChange = (isLoading: boolean): void => {
   emit('loading', isLoading)
 }
 
-const { i18n: { t } } = composables.useI18n()
-const { managedAddOnConfigSchema, setManagedAddOnSchemaFromDisplayRecord } = composables.useManagedCacheAddOnDisplaySchema()
+const { i18n: { t } } = useI18n()
+const { managedAddOnConfigSchema, setManagedAddOnSchemaFromDisplayRecord } = useManagedCacheAddOnDisplaySchema()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 
 const fetchUrl = computed((): string => endpoints.form[props.config.app].edit)

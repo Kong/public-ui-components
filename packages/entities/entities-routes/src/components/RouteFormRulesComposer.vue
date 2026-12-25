@@ -117,7 +117,7 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
 import { InfoIcon } from '@kong/icons'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { INITIAL_SHARED_ROUTE_RULES_FIELDS, INITIAL_TRADITIONAL_ROUTE_RULES_VALUES, PROTOCOLS_TO_ROUTE_RULES, DEFAULT_PROTOCOL } from '../constants'
 import {
   RouteFlavor,
@@ -176,7 +176,7 @@ const emit = defineEmits<{
   'update:protocols': [protocols: BaseRouteStateFields['protocols']]
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const configFlavorOptions = [
   {

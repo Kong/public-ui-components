@@ -168,7 +168,8 @@ import {
   type StreamingCustomPluginSchema,
 } from '../types'
 import { useAxios, useHelpers, useErrors } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
+import { usePluginMetaData } from '../composables/usePluginMeta'
 import { fetchAllPages } from '../composables/useCustomPluginApi'
 import endpoints from '../plugins-endpoints'
 import PluginCustomGrid from './custom-plugins/PluginCustomGrid.vue'
@@ -294,8 +295,8 @@ const emit = defineEmits<{
 
 const route = useRoute()
 const router = useRouter()
-const { i18n: { t } } = composables.useI18n()
-const { pluginMetaData } = composables.usePluginMetaData()
+const { i18n: { t } } = useI18n()
+const { pluginMetaData } = usePluginMetaData()
 const { getMessageFromError } = useErrors()
 const { sortAlpha, objectsAreEqual } = useHelpers()
 

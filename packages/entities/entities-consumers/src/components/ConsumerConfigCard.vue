@@ -44,7 +44,7 @@ import type { AxiosError } from 'axios'
 import type { KongManagerConsumerEntityConfig, KonnectConsumerEntityConfig } from '../types'
 import { EntityBaseConfigCard, SupportedEntityType } from '@kong-ui-public/entities-shared'
 import endpoints from '../consumers-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
 defineEmits<{
@@ -84,7 +84,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t }, i18nT } = composables.useI18n()
+const { i18n: { t }, i18nT } = useI18n()
 const fetchUrl = computed((): string => endpoints.form[props.config.app].edit)
 
 const configSchema = createConfigCardSchema(t)

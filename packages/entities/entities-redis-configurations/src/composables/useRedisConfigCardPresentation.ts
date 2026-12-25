@@ -9,8 +9,7 @@ import { addOnApiResponseToDisplayRecord } from '../helpers/managed-cache-add-on
 import { cloudAuthenticationObjectForDisplay } from '../helpers/managed-cache-add-on-display'
 import { pickManagedAddOnCardRecord, buildManagedAddOnCardSchema } from '../helpers/managed-add-on-config-schema'
 import { addOnToTerraformArgs } from '../helpers/managed-cache-add-on-tab-payloads'
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 // Flatten the config object to display in the structure tab
 export function toRedisPartialConfigCardRecord(row: RedisConfigurationResponse, cloudAuthAvailable: boolean | undefined): AddOnRecord {
   const partialConfig = row.config ?? {}
@@ -54,7 +53,7 @@ export function formatPartialRecord(record: AddOnRecord, codeFormat: ConfigCardC
 
 export function useRedisPartialConfigCardPresentation(
   redisType: Readonly<Ref<RedisType>>,
-  t: ReturnType<typeof composables.useI18n>['i18n']['t'],
+  t: ReturnType<typeof useI18n>['i18n']['t'],
 ) {
   // Labels used in legacy detail mode
   const redisTypeText = computed(() => {
@@ -348,7 +347,7 @@ export default function useRedisConfigCardPresentation(
   record: MaybeRefOrGetter<Record<string, any>>,
   cloudAuthAvailable: MaybeRefOrGetter<boolean>,
 ) {
-  const { i18n: { t } } = composables.useI18n()
+  const { i18n: { t } } = useI18n()
   const redisType = computed(() => getRedisType(toValue(record) as RedisConfigurationResponse))
   const { redisTypeText, partialSchema } = useRedisPartialConfigCardPresentation(redisType, t)
   const partialRecord = computed(() => toRedisPartialConfigCardRecord(toValue(record) as RedisConfigurationResponse, toValue(cloudAuthAvailable)))

@@ -5,8 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import composables from '../../composables'
-
+import useI18n from '../../composables/useI18n'
 defineProps({
   status: {
     type: Boolean,
@@ -14,5 +13,5 @@ defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 </script>

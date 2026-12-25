@@ -52,7 +52,7 @@ import {
   type KongManagerPluginSelectConfig,
   type KonnectPluginSelectConfig,
 } from '../../types'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import endpoints from '../../plugins-endpoints'
 import { isPluginSchemaInUseError } from '../../utils/customPluginErrors'
 import { useAxios, useErrors, EntityTypes, EntityDeleteModal } from '@kong-ui-public/entities-shared'
@@ -78,7 +78,7 @@ const emit = defineEmits<{
   proceed: []
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const { getMessageFromError } = useErrors()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

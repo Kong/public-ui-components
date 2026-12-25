@@ -169,7 +169,7 @@ import { VaultSecretPicker, VaultSecretPickerProvider } from '@kong-ui-public/en
 import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
 import '@kong-ui-public/entities-vaults/dist/style.css'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { useVaultSecretPicker } from '../composables/useVaultSecretPicker'
 import { OauthAuthMethod, OauthClientSecretJwtAlg, OauthGrantType } from '../types'
 import StringArrayField from './StringArrayField.vue'
@@ -190,7 +190,7 @@ defineProps<{
 }>()
 const model = defineModel<OauthConfig>({ required: true })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const {
   vaultSecretPickerSetup,
   setUpVaultSecretPicker,

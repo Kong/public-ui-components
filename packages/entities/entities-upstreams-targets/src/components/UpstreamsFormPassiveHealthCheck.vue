@@ -130,7 +130,7 @@
 import {
   EntityFormSection,
 } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import type { PropType } from 'vue'
 import { computed, ref, watch } from 'vue'
 import type { HealthCheckType, HealthCheckTypeSelectItem } from '../types'
@@ -148,7 +148,7 @@ import useMultiselectCreation from '../composables/useMultiselectCreation'
 import type { MultiselectItem, SelectItem } from '@kong/kongponents'
 import links from '../links'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const props = defineProps({
   type: {

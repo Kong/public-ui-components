@@ -80,7 +80,8 @@ import {
   type PluginType,
   type PluginCardList,
 } from '../../types'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
+import usePluginHelpers from '../../composables/usePluginHelpers'
 import PluginSelectCard from '../select/PluginSelectCard.vue'
 import DeleteCustomPluginSchemaModal from './DeleteCustomPluginSchemaModal.vue'
 
@@ -153,8 +154,8 @@ const emit = defineEmits<{
   (e: 'delete:success', pluginName: string): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
-const { getTallestPluginCardHeight, getToggleVisibility } = composables.usePluginHelpers()
+const { i18n: { t } } = useI18n()
+const { getTallestPluginCardHeight, getToggleVisibility } = usePluginHelpers()
 
 const customPluginsCollapsed = ref(true)
 

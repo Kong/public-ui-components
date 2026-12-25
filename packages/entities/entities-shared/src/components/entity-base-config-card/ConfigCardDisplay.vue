@@ -111,7 +111,8 @@ import JsonCodeBlock from '../common/JsonCodeBlock.vue'
 import YamlCodeBlock from '../common/YamlCodeBlock.vue'
 import TerraformCodeBlock from '../common/TerraformCodeBlock.vue'
 import DeckCodeBlock from '../common/DeckCodeBlock.vue'
-import composables from '../../composables'
+import { useBaseEntityDeckOptions } from '../../composables/useDeckOptions'
+import useI18n from '../../composables/useI18n'
 import type { ConfigCardDisplayConfig } from '../../utils/config-card'
 
 export interface PropList {
@@ -208,7 +209,7 @@ defineEmits<{
 }>()
 
 const slots = useSlots()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const deckEntityType = computed(() => SupportedEntityDeckArray.find(type => type === props.entityType))
 
 const hasTooltip = (item: RecordItem): boolean => !!(item.tooltip || slots[`${item.key}-label-tooltip`])
@@ -252,7 +253,7 @@ const {
   isDeckEnabled,
   deckCustomizationOptions,
   deckCalloutPreferenceKey,
-} = composables.useBaseEntityDeckOptions(
+} = useBaseEntityDeckOptions(
   () => props.config,
   () => props.entityType,
 )
