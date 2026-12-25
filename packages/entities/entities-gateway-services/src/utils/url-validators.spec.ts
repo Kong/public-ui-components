@@ -1,11 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import useUrlValidators from './useUrlValidators'
-import useI18n from './useI18n'
+import { validateHost, validatePath, validatePort, validateProtocol } from './url-validators'
+import useI18n from '../composables/useI18n'
 import type { SelectItem } from '@kong/kongponents'
 
 describe('validateHost()', () => {
   const { i18n: { t } } = useI18n()
-  const { validateHost } = useUrlValidators()
   const invalidMessage = t('gateway_services.form.errors.host.invalid')
   const emptyMessage = t('gateway_services.form.errors.host.empty')
 
@@ -85,7 +84,6 @@ describe('validateHost()', () => {
 
 describe('validatePort()', () => {
   const { i18n: { t } } = useI18n()
-  const { validatePort } = useUrlValidators()
   const invalidMessage = t('gateway_services.form.errors.port.invalid')
 
   it('should accept valid ports', () => {
@@ -116,7 +114,6 @@ describe('validatePort()', () => {
 
 describe('validatePath()', () => {
   const { i18n: { t } } = useI18n()
-  const { validatePath } = useUrlValidators()
   const prefixMessage = t('gateway_services.form.errors.path.prefix')
   const invalidMessage = t('gateway_services.form.errors.path.invalid')
 
@@ -157,7 +154,6 @@ describe('validatePath()', () => {
 
 describe('validateProtocol()', () => {
   const { i18n: { t } } = useI18n()
-  const { validateProtocol } = useUrlValidators()
   const emptyMessage = t('gateway_services.form.errors.protocol.empty')
   const invalidMessage = t('gateway_services.form.errors.protocol.invalid')
 
