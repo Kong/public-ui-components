@@ -171,6 +171,36 @@ describe('MapField', () => {
   })
 
   describe('Active update by user operation', () => {
+    it('focuses the first empty key on Add and advances from a value on Enter', async () => {
+      const { screen } = await renderMapForm({ data: { kv: { '': 'one' } } })
+      await screen.getByTestId('ff-map-add-btn-kv').click()
+      await expect.element(getKeyInput(screen, 0)).toHaveFocus()
+
+      await userEvent.type(getValueControl(screen, 0), '{Enter}')
+      await expect.element(getKeyInput(screen, 1)).toHaveFocus()
+      expect(getMapRows(screen).elements()).toHaveLength(2)
+
+      await userEvent.type(getValueControl(screen, 1), '{Enter}')
+      await expect.element(getKeyInput(screen, 2)).toHaveFocus()
+    })
+
+    it('commits keys on change and omits blank keys from legacy output', async () => {
+      const onLegacyValueChange = vi.fn()
+      const screen = await renderComponent(Form, {
+        props: { schema: createMapSchema(), config: { updateOnChange: true }, data: { kv: { foo: 'one' } } },
+        slots: { default: () => h(MapField, { name: FIELD_NAME, onLegacyValueChange }) },
+      })
+
+      await getKeyInput(screen, 0).fill('bar')
+      expect(onLegacyValueChange).not.toHaveBeenCalled()
+      await getValueControl(screen, 0).click()
+      await expect.poll(() => onLegacyValueChange).toHaveBeenCalledWith({ bar: 'one' })
+
+      await getKeyInput(screen, 0).clear()
+      await getValueControl(screen, 0).click()
+      await expect.poll(() => onLegacyValueChange).toHaveBeenLastCalledWith({})
+    })
+
     it('should add a new entry', async () => {
       const { screen, onChange } = await renderMapForm({
         schema: createMapSchema({ required: true }),
@@ -255,6 +285,12 @@ describe('MapField', () => {
       await expect.element(items.getByTestId('select-item-user')).toBeInTheDocument()
       await expect.element(items.getByTestId('select-item-assistant')).toBeInTheDocument()
       await expect.element(items.getByTestId('select-item-system')).not.toBeInTheDocument()
+
+      await items.getByTestId('select-item-assistant').click()
+      await getKeyInput(screen, 1).click()
+      const otherItems = screen.getByTestId(`ff-map-key-${FIELD_NAME}.1-items`)
+      await expect.element(otherItems.getByTestId('select-item-user')).toBeInTheDocument()
+      await expect.element(otherItems.getByTestId('select-item-assistant')).not.toBeInTheDocument()
     })
 
     it('should disable the add button when all keys are used', async () => {
@@ -272,14 +308,21 @@ describe('MapField', () => {
       await expect.element(addButton).toBeEnabled()
     })
 
-    it('should keep a stored key that is not an option and not count it as used', async () => {
+    it('reserves a choice for a blank entry but not for a stored key outside the schema', async () => {
       const { screen } = await renderMapForm({
         schema: createMapSchema({ keys: enumKeys }),
         data: { kv: { user: 'a', assistant: 'b', legacy: 'c' } },
       })
 
+      const addButton = screen.getByTestId(`ff-map-add-btn-${FIELD_NAME}`)
       await expect.element(getKeyInput(screen, 2)).toHaveValue('legacy')
-      await expect.element(screen.getByTestId(`ff-map-add-btn-${FIELD_NAME}`)).toBeEnabled()
+      await expect.element(addButton).toBeEnabled()
+      await addButton.click()
+      await expect.element(addButton).toBeDisabled()
+      await getKeyInput(screen, 3).click()
+      const items = screen.getByTestId(`ff-map-key-${FIELD_NAME}.3-items`)
+      await expect.element(items.getByTestId('select-item-system')).toBeInTheDocument()
+      await expect.element(items.getByTestId('select-item-legacy')).not.toBeInTheDocument()
     })
   })
 

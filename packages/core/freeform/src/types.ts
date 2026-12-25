@@ -169,6 +169,13 @@ export interface FieldRendererRule {
   propsOverrides?: Record<string, unknown> | PropsOverridesFn
 }
 
+/** An editable map entry. Its unique id stays stable when the key changes. */
+export interface MapEntry {
+  id: string | number
+  key: string
+  value: string
+}
+
 export type KeyId = `kid:${number}`
 
 /**
