@@ -76,6 +76,26 @@ describe('StringArrayField', () => {
     })
   })
 
+  it('sanitizes updated label info and removes the previous description', async () => {
+    const info = ref('<strong>Original</strong>')
+    const screen = await renderComponent(() => h(Form, {
+      schema: createTagSchema(),
+    }, {
+      default: () => h(StringArrayField, {
+        name: FIELD_NAME,
+        labelAttributes: { info: info.value },
+      }),
+    }))
+
+    const description = screen.getByCss('.ff-label-tooltip-info')
+    await expect.element(description).toHaveTextContent('Original')
+
+    info.value = '<code onclick="">Updated</code>'
+    await expect.element(description.getByCss('code')).toHaveTextContent('Updated')
+    await expect.element(description.getByCss('code')).not.toHaveAttribute('onclick')
+    await expect.element(description).not.toHaveTextContent('Original')
+  })
+
   describe('label slot', () => {
     it('should render consumer-provided label slot content with the label scoped prop', async () => {
       const { screen } = await renderTagForm({

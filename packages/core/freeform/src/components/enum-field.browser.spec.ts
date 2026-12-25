@@ -259,6 +259,22 @@ describe('EnumField', () => {
     })
   })
 
+  it('keeps formatting but strips event attributes from a custom label tooltip', async () => {
+    const screen = await renderComponent(() => h(Form, {
+      schema: getMultiEnumSchema(),
+    }, {
+      default: () => h(EnumField, {
+        name: FIELD_NAME,
+        multiple: true,
+        labelAttributes: { info: '<strong onclick="">Pick protocols</strong>' },
+      }),
+    }))
+
+    const description = screen.getByCss('.ff-label-tooltip-info strong')
+    await expect.element(description).toHaveTextContent('Pick protocols')
+    await expect.element(description).not.toHaveAttribute('onclick')
+  })
+
   describe('label slot', () => {
     it('should render consumer-provided label slot content with the label scoped prop', async () => {
       const screen = await renderComponent(() => h(Form, {

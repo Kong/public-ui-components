@@ -40,14 +40,10 @@
           #tooltip
         >
           <slot name="tooltip">
-            <p
-              v-if="versionInfo"
-              class="ff-version-compatibility-note"
-            >
-              {{ versionInfo.tooltip }}
-            </p>
-            <!-- eslint-disable-next-line vue/no-v-html, vue/max-attributes-per-line -->
-            <div v-if="fieldAttrs.labelAttributes?.info" class="ff-label-tooltip-info" v-html="fieldAttrs.labelAttributes.info" />
+            <FieldTooltip
+              :info="fieldAttrs.labelAttributes?.info"
+              :version-info="versionInfo"
+            />
           </slot>
         </template>
       </KLabel>
@@ -192,6 +188,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
+import FieldTooltip from './FieldTooltip.vue'
 import FieldErrors from './FieldErrors.vue'
 import { useTemplateRef, nextTick, computed, ref, toValue, toRef, useAttrs, watch } from 'vue'
 import { AddIcon, TrashIcon, CloseIcon } from '@kong/icons'
@@ -468,12 +465,6 @@ const stickyTop = computed(() => {
 
   :deep(.k-tooltip p) {
     margin: 0;
-  }
-
-  // Separate the description from a preceding version-compatibility note with a
-  // blank line — only when both are present (the description is otherwise the sole line).
-  :deep(.k-tooltip .ff-version-compatibility-note + .ff-label-tooltip-info) {
-    margin-top: var(--kui-space-40, $kui-space-40);
   }
 
   &-add-item-btn {

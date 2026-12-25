@@ -57,14 +57,10 @@
           <!-- Replaces the field's own fallback (which reads the twin schema alone):
                the pair locks as one, source first, so the note must come from the
                combined lock. The info tooltip stays regardless. -->
-          <p
-            v-if="versionInfo"
-            class="ff-version-compatibility-note"
-          >
-            {{ versionInfo.tooltip }}
-          </p>
-          <!-- eslint-disable-next-line vue/no-v-html, vue/max-attributes-per-line -->
-          <div class="ff-label-tooltip-info" v-html="labelAttributes.info" />
+          <FieldTooltip
+            :info="labelAttributes.info"
+            :version-info="versionInfo"
+          />
         </template>
         <template #help>
           <slot name="help">
@@ -101,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldTooltip from './FieldTooltip.vue'
 import { computed, isRef, ref, toRef, watch } from 'vue'
 import { AddIcon, CloseIcon } from '@kong/icons'
 import { KButton, KExternalLink, KTooltip } from '@kong/kongponents'

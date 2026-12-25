@@ -36,14 +36,10 @@
           #tooltip
         >
           <slot name="tooltip">
-            <p
-              v-if="versionInfo"
-              class="ff-version-compatibility-note"
-            >
-              {{ versionInfo.tooltip }}
-            </p>
-            <!-- eslint-disable-next-line vue/no-v-html, vue/max-attributes-per-line -->
-            <div v-if="fieldAttrs.labelAttributes?.info" class="ff-label-tooltip-info" v-html="fieldAttrs.labelAttributes.info" />
+            <FieldTooltip
+              :info="fieldAttrs.labelAttributes?.info"
+              :version-info="versionInfo"
+            />
           </slot>
         </template>
       </KLabel>
@@ -150,6 +146,7 @@ import { KCard, KSelect } from '@kong/kongponents'
 import EnhancedInput from './EnhancedInput.vue'
 import useI18n from '../composables/useI18n.ts'
 import StringField from './StringField.vue'
+import FieldTooltip from './FieldTooltip.vue'
 
 interface MapFieldProps extends BaseFieldProps {
   keyPlaceholder?: string
@@ -282,12 +279,6 @@ function onLegacyValueChange(newValue: Record<string, unknown> | null) {
   &-label.k-label {
     margin-bottom: 0;
     margin-top: 0;
-  }
-
-  // Separate the description from a preceding version-compatibility note with a
-  // blank line — only when both are present (the description is otherwise the sole line).
-  :deep(.k-tooltip .ff-version-compatibility-note + .ff-label-tooltip-info) {
-    margin-top: var(--kui-space-40, $kui-space-40);
   }
 
   &-header {
