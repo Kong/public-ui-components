@@ -5,17 +5,22 @@
   >
     {{ versionInfo.tooltip }}
   </p>
-  <!-- eslint-disable vue/no-v-html -- Label overrides can contain rich text, so sanitize at render time. -->
+  <!-- eslint-disable vue/no-v-html -- useFieldAttrs provides sanitized HTML. -->
   <div
     v-if="info"
     class="ff-label-tooltip-info"
-    v-html="DOMPurify.sanitize(info)"
+    v-html="info"
   />
   <!-- eslint-enable vue/no-v-html -->
+  <div
+    v-else-if="$slots.default"
+    class="ff-label-tooltip-info"
+  >
+    <slot />
+  </div>
 </template>
 
 <script setup lang="ts">
-import DOMPurify from 'dompurify'
 import type { VersionInfo } from '../composables/schema'
 
 defineProps<{

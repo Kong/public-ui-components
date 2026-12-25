@@ -57,10 +57,9 @@
           <!-- Replaces the field's own fallback (which reads the twin schema alone):
                the pair locks as one, source first, so the note must come from the
                combined lock. The info tooltip stays regardless. -->
-          <FieldTooltip
-            :info="labelAttributes.info"
-            :version-info="versionInfo"
-          />
+          <FieldTooltip :version-info="versionInfo">
+            {{ labelAttributes.info }}
+          </FieldTooltip>
         </template>
         <template #help>
           <slot name="help">
