@@ -18,10 +18,10 @@ export type CustomPluginWithType =
   | (StreamedPluginResponse & { [CUSTOM_PLUGIN_TYPE_KEY]: 'streamed' })
   | (ClonedPluginResponse & { [CUSTOM_PLUGIN_TYPE_KEY]: 'cloned' })
 
-interface UseKonnectCustomPluginApiOptions {
+interface KonnectCustomPluginApiOptions {
   app: 'konnect'
   controlPlaneId: string
-  // Workspace is supported in this composable, but the entry in Konnect will not include workspace for now.
+  // Workspace is supported by this API client, but the entry in Konnect will not include workspace for now.
   workspace?: string
 }
 
@@ -80,20 +80,20 @@ export const fetchAllPages = async <T>(
   return records.slice(0, MAX_RECORDS)
 }
 
-interface UseKongManagerCustomPluginApiOptions {
+interface KongManagerCustomPluginApiOptions {
   app: 'kongManager'
   workspace: string
 }
 
-type UseCustomPluginApiOptions = (
-  UseKonnectCustomPluginApiOptions
-  | UseKongManagerCustomPluginApiOptions
+type CustomPluginApiOptions = (
+  KonnectCustomPluginApiOptions
+  | KongManagerCustomPluginApiOptions
 ) & {
   axiosInstance: AxiosInstance
   apiBaseUrl: string
 }
 
-export function useCustomPluginApi(options: UseCustomPluginApiOptions) {
+export function createCustomPluginApi(options: CustomPluginApiOptions) {
   const { axiosInstance, apiBaseUrl } = options
 
   const assertKonnectInstalledApi = (): void => {

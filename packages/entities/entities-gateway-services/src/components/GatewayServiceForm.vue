@@ -595,9 +595,9 @@ import type {
   GatewayServiceFormState,
 } from '../types'
 import endpoints from '../gateway-services-endpoints'
-import usePortFromProtocol from '../composables/getPortFromProtocol'
+import { getPortFromProtocol } from '../utils/port'
 import useI18n from '../composables/useI18n'
-import useUrlValidators from '../composables/useUrlValidators'
+import { validateHost, validatePath, validatePort, validateProtocol } from '../utils/url-validators'
 import {
   useAxios,
   useErrors,
@@ -694,7 +694,6 @@ const { i18nT, i18n: { t } } = useI18n()
 const { getErrorFieldsFromError } = useErrors()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 const validators = useValidators()
-const { validateHost, validatePath, validatePort, validateProtocol } = useUrlValidators()
 const { objectsAreEqual } = useHelpers()
 
 const {
@@ -838,7 +837,6 @@ const formType = computed((): EntityBaseFormType => props.gatewayServiceId ? Ent
 const hasExtractPortValue = ref(false)
 const isEditing = computed(() => !!props.gatewayServiceId)
 const checkedGroup = ref(isEditing.value ? 'protocol' : 'url')
-const getPort = usePortFromProtocol()
 const preValidateErrorMessage = ref('')
 const hasPreValidateError = computed((): boolean => !!preValidateErrorMessage.value || !!getFieldErrorById('name'))
 
@@ -977,7 +975,7 @@ const whereToSendTraffic = { url: 'url', protocol: 'protocol' }
 
 const handleProtocolSelect = (item: SelectItem) => {
   form.fields.protocol = item.value as string
-  form.fields.port = getPort.getPortFromProtocol(form.fields.protocol, String(form.fields.port))
+  form.fields.port = getPortFromProtocol(form.fields.protocol, String(form.fields.port))
 }
 
 const handleFloatVal = (oVal: string) => {
@@ -1076,7 +1074,7 @@ const handleValidateFullUrl = (): void => {
       // extract port value from url and convert to number
       const portValue = Number(parsedUrl.port)
       hasExtractPortValue.value = !!portValue
-      form.fields.port = portValue || getPort.getPortFromProtocol(form.fields.protocol)
+      form.fields.port = portValue || getPortFromProtocol(form.fields.protocol)
 
       emit('url-valid:success')
     } catch {
@@ -1396,7 +1394,7 @@ const saveFormData = async (): Promise<AxiosResponse | undefined> => {
       const { data } = response
 
       form.fields.name = data?.name || ''
-      form.fields.port = data.port || getPort.getPortFromProtocol(data.protocol)
+      form.fields.port = data.port || getPortFromProtocol(data.protocol)
       form.fields.protocol = data?.protocol || 'http'
       form.fields.http_version = data?.http_version || '1.1'
       form.fields.host = data?.host || ''

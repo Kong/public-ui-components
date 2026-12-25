@@ -510,7 +510,7 @@ import { CheckCircleIcon, ClearIcon } from '@kong/icons'
 import { KUI_COLOR_TEXT_NEUTRAL, KUI_COLOR_TEXT_SUCCESS, KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { KExternalLink } from '@kong/kongponents'
 import { PluginIcon } from '@kong-ui-public/entities-plugins-icon'
-import { useCustomPluginApi } from '../composables/useCustomPluginApi'
+import { createCustomPluginApi } from '../utils/custom-plugin-api'
 import useI18n from '../composables/useI18n'
 import externalLinks from '../external-links'
 import { PLUGIN_METADATA } from '../definitions/metadata'
@@ -601,7 +601,7 @@ const {
   getPluginByUnknownType,
   createClonedPlugin,
   updateClonedPlugin,
-} = useCustomPluginApi({
+} = createCustomPluginApi({
   axiosInstance,
   apiBaseUrl: props.config.apiBaseUrl,
   controlPlaneId: (props.config as KonnectCustomPluginFormConfig).controlPlaneId,

@@ -1,8 +1,8 @@
 import type { AxiosInstance } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchAllPages, useCustomPluginApi } from './useCustomPluginApi'
+import { createCustomPluginApi, fetchAllPages } from './custom-plugin-api'
 
-describe('useCustomPluginApi', () => {
+describe('createCustomPluginApi', () => {
   let axiosInstance: Pick<AxiosInstance, 'get' | 'post' | 'put' | 'patch'>
 
   beforeEach(() => {
@@ -25,7 +25,7 @@ describe('useCustomPluginApi', () => {
     }
     vi.mocked(axiosInstance.put).mockResolvedValue({ data: response })
 
-    const api = useCustomPluginApi({
+    const api = createCustomPluginApi({
       axiosInstance: axiosInstance as AxiosInstance,
       apiBaseUrl: '/us/kong-api',
       app: 'konnect',
@@ -41,7 +41,7 @@ describe('useCustomPluginApi', () => {
   })
 
   it('throws when installed plugin APIs are called for Kong Manager', async () => {
-    const api = useCustomPluginApi({
+    const api = createCustomPluginApi({
       axiosInstance: axiosInstance as AxiosInstance,
       apiBaseUrl: '/kong-manager',
       app: 'kongManager',
