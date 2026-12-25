@@ -595,7 +595,9 @@ import type {
   GatewayServiceFormState,
 } from '../types'
 import endpoints from '../gateway-services-endpoints'
-import composables from '../composables'
+import usePortFromProtocol from '../composables/getPortFromProtocol'
+import useI18n from '../composables/useI18n'
+import useUrlValidators from '../composables/useUrlValidators'
 import {
   useAxios,
   useErrors,
@@ -688,11 +690,11 @@ const props = defineProps({
 
 const isCollapsed = ref(true)
 const router = useRouter()
-const { i18nT, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n: { t } } = useI18n()
 const { getErrorFieldsFromError } = useErrors()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 const validators = useValidators()
-const { validateHost, validatePath, validatePort, validateProtocol } = composables.useUrlValidators()
+const { validateHost, validatePath, validatePort, validateProtocol } = useUrlValidators()
 const { objectsAreEqual } = useHelpers()
 
 const {
@@ -836,7 +838,7 @@ const formType = computed((): EntityBaseFormType => props.gatewayServiceId ? Ent
 const hasExtractPortValue = ref(false)
 const isEditing = computed(() => !!props.gatewayServiceId)
 const checkedGroup = ref(isEditing.value ? 'protocol' : 'url')
-const getPort = composables.usePortFromProtocol()
+const getPort = usePortFromProtocol()
 const preValidateErrorMessage = ref('')
 const hasPreValidateError = computed((): boolean => !!preValidateErrorMessage.value || !!getFieldErrorById('name'))
 

@@ -30,8 +30,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { SelectItem } from '@kong/kongponents'
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 const props = defineProps<{
   modelValue: string
   readonly: boolean
@@ -41,7 +40,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', val: string): void
 }>()
 
-const { i18nT, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n: { t } } = useI18n()
 
 const selected = computed({
   get: () => props.modelValue,
