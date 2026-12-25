@@ -5,29 +5,23 @@
   >
     {{ versionInfo.tooltip }}
   </p>
+  <!-- eslint-disable vue/no-v-html -- Label overrides can contain rich text, so sanitize at render time. -->
   <div
     v-if="info"
-    v-tooltip-info="info"
     class="ff-label-tooltip-info"
+    v-html="DOMPurify.sanitize(info)"
   />
+  <!-- eslint-enable vue/no-v-html -->
 </template>
 
 <script setup lang="ts">
 import DOMPurify from 'dompurify'
-import type { FunctionDirective } from 'vue'
 import type { VersionInfo } from '../composables/schema'
 
 defineProps<{
   versionInfo?: VersionInfo
   info?: string
 }>()
-
-// Callers can override the sanitized schema description via labelAttributes.info.
-const vTooltipInfo: FunctionDirective<HTMLDivElement, string> = (el, { value, oldValue }) => {
-  if (value !== oldValue) {
-    el.replaceChildren(DOMPurify.sanitize(value, { RETURN_DOM_FRAGMENT: true }) ?? '')
-  }
-}
 </script>
 
 <style lang="scss" scoped>
