@@ -53,7 +53,7 @@ import { VaultSecretPicker, VaultSecretPickerProvider } from '@kong-ui-public/en
 import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
 import '@kong-ui-public/entities-vaults/dist/style.css'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { useVaultSecretPicker } from '../composables/useVaultSecretPicker'
 import { AuthProvider } from '../types'
 
@@ -69,7 +69,7 @@ defineProps<{
 }>()
 const model = defineModel<Required<RedisConfigurationFields['config']>['cloud_authentication']>({ required: true })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const {
   vaultSecretPickerSetup,
   setUpVaultSecretPicker,

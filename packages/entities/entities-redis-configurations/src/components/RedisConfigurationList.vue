@@ -273,7 +273,7 @@ import { KAlert, KExternalLink } from '@kong/kongponents'
 import { getCpgRedisAlertMessageKey, shouldShowCpgRedisAlert } from '../cpgRedisAlert'
 import { MANAGED_CACHE_FOR_REDIS_DOC_URL } from '../constants'
 import endpoints from '../partials-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { getRedisType } from '../helpers'
 import { httpOkOr404 } from '../helpers/managed-cache-add-on-api'
 import { parseManagedAddOn } from '../helpers/managed-cache-add-on-parse'
@@ -375,7 +375,7 @@ const fetcherBaseUrl = computed<string>(() => {
 
 const linkedPluginsModalVisible = ref<boolean>(false)
 const idToBeViewedPlugins = ref<string>('')
-const { i18n: { t }, i18nT } = composables.useI18n()
+const { i18n: { t }, i18nT } = useI18n()
 
 /**
  * loading, Error, Empty state
