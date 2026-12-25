@@ -37,8 +37,7 @@
 <script setup lang="ts">
 import { EntityLink } from '../../src'
 import type { EntityLinkData } from '../../src/types'
-import composables from '../../src/composables'
-
+import useExternalLinkCreator from '../../src/composables/useExternalLinkCreator'
 const record = {
   id: 'e662e086-84b2-11ee-b962-0242ac120002:ece8ecac-84b2-11ee-b962-0242ac120002',
   name: 'record-name',
@@ -58,5 +57,5 @@ const routeParams = [
   record?.id.toString().split(':')[1],
 ]
 
-const generateEntityUrl = (routeParams: string[]) => composables.useExternalLinkCreator(routeParams)
+const generateEntityUrl = (routeParams: string[]) => useExternalLinkCreator(routeParams)
 </script>

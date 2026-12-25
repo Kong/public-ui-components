@@ -171,7 +171,7 @@ import {
   KUI_SPACE_40,
   KUI_SPACE_50,
 } from '@kong/design-tokens'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import type { SensitiveInputLabels } from '../../types'
 import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
@@ -248,7 +248,7 @@ const emit = defineEmits<{
   generated: [key: string]
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const internalMode = ref<'masked' | 'editing'>(mode === 'edit' ? 'masked' : 'editing')
 const revealed = ref(false)

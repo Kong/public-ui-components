@@ -138,11 +138,11 @@ import { computed, ref, watch } from 'vue'
 import { CloseIcon, ChevronDownIcon } from '@kong/icons'
 import { KUI_COLOR_TEXT_NEUTRAL_WEAK } from '@kong/design-tokens'
 import type { ExactMatchFilterConfig, FuzzyMatchFilterConfig } from '../../types'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import type { SelectItem, SelectFilterFunctionParams } from '@kong/kongponents'
 import { FilterIcon } from '@kong/icons'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const props = defineProps({
   // filter config, either exact match or fuzzy match

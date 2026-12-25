@@ -145,7 +145,12 @@ import type {
   PolicyConfigurationSchema,
 } from '../../types'
 import { ConfigurationSchemaType, ConfigurationSchemaSection, SupportedEntityTypesArray } from '../../types'
-import composables from '../../composables'
+import { useBaseEntityDeckOptions } from '../../composables/useDeckOptions'
+import useHelpers from '../../composables/useHelpers'
+import useI18n from '../../composables/useI18n'
+import useManagedByEnabled from '../../composables/useManagedByEnabled'
+import { useSchemaProvider } from '../../composables/useSchema'
+import useStringHelpers from '../../composables/useStringHelpers'
 import ConfigCardDisplay from './ConfigCardDisplay.vue'
 import { READER_CONFIG_CARD_CONTEXT } from './reader-config-card'
 import { CONFIG_CARD_ROW_SCHEMA } from './row-schema'
@@ -259,15 +264,15 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
-const { convertKeyToTitle } = composables.useStringHelpers()
+const { i18n: { t } } = useI18n()
+const { convertKeyToTitle } = useStringHelpers()
 const reader = inject(READER_CONFIG_CARD_CONTEXT, undefined)
 // Views rendered inside field or header slots are independent of the reader.
 provide(READER_CONFIG_CARD_CONTEXT, undefined)
-const { getApiSchemaField } = composables.useHelpers()
+const { getApiSchemaField } = useHelpers()
 const schema = computed(() => props.schema)
-composables.useSchemaProvider(schema)
-const isManagedByEnabled = composables.useManagedByEnabled()
+useSchemaProvider(schema)
+const isManagedByEnabled = useManagedByEnabled()
 
 const deckCommandEditor = inject(DECK_COMMAND_EDITOR_KEY, null)
 const displayConfig = computed((): ConfigCardDisplayConfig => ({
@@ -283,7 +288,7 @@ const isDeckCustomizationVisible = ref(false)
 const {
   isDeckEnabled,
   deckCustomizationOptions,
-} = composables.useBaseEntityDeckOptions(
+} = useBaseEntityDeckOptions(
   () => displayConfig.value,
   () => props.entityType,
 )

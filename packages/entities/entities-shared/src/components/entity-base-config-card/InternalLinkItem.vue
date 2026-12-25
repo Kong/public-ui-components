@@ -32,8 +32,7 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import type { RecordItem } from '../../types'
-import composables from '../../composables'
-
+import useI18n from '../../composables/useI18n'
 defineEmits<{
   (e: 'navigation-click', record: RecordItem): void
 }>()
@@ -45,7 +44,7 @@ defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 </script>
 
 <style scoped lang="scss">

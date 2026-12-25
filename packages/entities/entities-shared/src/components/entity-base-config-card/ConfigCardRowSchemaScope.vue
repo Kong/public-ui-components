@@ -6,7 +6,7 @@
 import { computed, inject } from 'vue'
 import type { PropType } from 'vue'
 import type { RecordItem } from '../../types'
-import composables from '../../composables'
+import { useSchema, useSchemaProvider } from '../../composables/useSchema'
 import { CONFIG_CARD_ROW_SCHEMA } from './row-schema'
 
 const props = defineProps({
@@ -20,8 +20,8 @@ const props = defineProps({
 // slot, keep the schema provided above them.
 const resolveSchema = inject(CONFIG_CARD_ROW_SCHEMA, undefined)
 if (resolveSchema) {
-  const inheritedSchema = composables.useSchema()
-  composables.useSchemaProvider(computed(() => {
+  const inheritedSchema = useSchema()
+  useSchemaProvider(computed(() => {
     const resolved = resolveSchema(props.item)
     return resolved ? resolved.schema : inheritedSchema?.value
   }))

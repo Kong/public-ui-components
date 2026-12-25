@@ -50,8 +50,7 @@ import type { KonnectBaseEntityConfig, KongManagerBaseEntityConfig, KonnectBaseF
 import { highlightCodeBlock } from '../../utils/code-block'
 import { KCodeBlockIconButton } from '@kong/kongponents'
 import { CopyIcon } from '@kong/icons'
-import composables from '../../composables'
-
+import useI18n from '../../composables/useI18n'
 const props = defineProps({
   /** The base konnect or kongManger config. Pass additional config props in the shared entity component as needed. */
   config: {
@@ -83,7 +82,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const jsonContent = computed((): Record<string, any> => props.entityRecord)
 

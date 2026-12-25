@@ -165,7 +165,10 @@ import { useRouter } from 'vue-router'
 import type { AxiosError } from 'axios'
 import type { BaseFormConfigTab, KonnectBaseFormConfig, KongManagerBaseFormConfig, SupportedEntityDeck } from '../../types'
 import { SupportedEntityTypesArray, SupportedEntityType } from '../../types'
-import composables from '../../composables'
+import useAxios from '../../composables/useAxios'
+import { useBaseFormDeckOptions } from '../../composables/useDeckOptions'
+import useErrors from '../../composables/useErrors'
+import useI18n from '../../composables/useI18n'
 import type { BadgeAppearance, Tab } from '@kong/kongponents'
 import JsonCodeBlock from '../common/JsonCodeBlock.vue'
 import YamlCodeBlock from '../common/YamlCodeBlock.vue'
@@ -345,10 +348,10 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { i18n: { t } } = composables.useI18n()
-const { getMessageFromError } = composables.useErrors()
+const { i18n: { t } } = useI18n()
+const { getMessageFromError } = useErrors()
 
-const { axiosInstance } = composables.useAxios(props.config?.axiosRequestConfig)
+const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 
 const isLoading = ref(false)
 const isEditing = computed(() => !!props.editId)
@@ -387,7 +390,7 @@ const {
   isDeckEnabled,
   deckCustomizationOptions,
   deckCalloutPreferenceKey,
-} = composables.useBaseFormDeckOptions(
+} = useBaseFormDeckOptions(
   () => props.config,
   () => props.entityType,
 )

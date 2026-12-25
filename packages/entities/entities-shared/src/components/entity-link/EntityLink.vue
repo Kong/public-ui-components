@@ -61,7 +61,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import type { PropType, Ref } from 'vue'
 import type { EntityLinkData } from '../../types'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
+import useTruncationDetector from '../../composables/useTruncationDetector'
 import { CopyIcon } from '@kong/icons'
 import { KUI_COLOR_TEXT_PRIMARY, KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 
@@ -88,8 +89,8 @@ const props = defineProps({
 })
 
 const textContent = ref<HTMLElement>()
-const { isTruncated } = composables.useTruncationDetector(textContent as Ref<HTMLElement>)
-const { i18n: { t } } = composables.useI18n()
+const { isTruncated } = useTruncationDetector(textContent as Ref<HTMLElement>)
+const { i18n: { t } } = useI18n()
 
 const tooltipTarget = shallowRef<string | HTMLElement>('body')
 const updateTooltipTarget = () => {

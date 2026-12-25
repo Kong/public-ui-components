@@ -120,7 +120,7 @@
 import { type PropType, computed, ref, onBeforeMount, warn, onMounted } from 'vue'
 import { KButton } from '@kong/kongponents'
 import { BookIcon, AddIcon } from '@kong/icons'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import type { EmptyStateFeature, AppearanceTypes } from '../../types/entity-empty-state'
 import { Appearances } from '../../types/entity-empty-state'
 
@@ -169,7 +169,7 @@ defineEmits<{
   (e: 'click:learn-more'): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const useCanCreate = ref(false)
 const showCreateButton = computed((): boolean => useCanCreate.value && !!props.actionButtonText)
