@@ -6,7 +6,7 @@ import {
   PassiveUnhealthyHttpStatuses,
 } from '../constants'
 
-export const isInteger = (val: string): boolean => {
+const isInteger = (val: string): boolean => {
   const regex = /^\d+$/
 
   return regex.test(val)
@@ -25,7 +25,7 @@ export const stringToNumberArray = (arr: string[]): number[] => {
   return arr.map(el => Number(el))
 }
 
-export const numberToStringArray = (arr: number[]): string[] => {
+const numberToStringArray = (arr: number[]): string[] => {
   return arr.map(el => el.toString())
 }
 
@@ -131,4 +131,3 @@ export const objectsAreEqual = (a: Record<string, any>, b: Record<string, any>):
 export const cloneDeep = (val: Record<string, any>):Record<string, any> => {
   return JSON.parse(JSON.stringify(val))
 }
-
