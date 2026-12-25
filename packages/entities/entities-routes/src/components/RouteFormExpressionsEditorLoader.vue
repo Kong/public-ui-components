@@ -35,10 +35,10 @@
 import { KUI_ICON_SIZE_30 } from '@kong/design-tokens'
 import { RocketIcon } from '@kong/icons'
 import { defineAsyncComponent, h, onMounted, ref, type Component } from 'vue'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { ExpressionsEditorState } from '../types'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const loadingComponent: Component = {
   render: () => h('div', t('form.expressions_editor.loading')),

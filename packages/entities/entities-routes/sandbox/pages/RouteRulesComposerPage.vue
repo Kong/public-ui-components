@@ -64,10 +64,10 @@ import { ref } from 'vue'
 import type { TraditionalRouteRulesFields, TypedRouteRulesPayload } from '../../src'
 import { type ExpressionsRouteRulesFields } from '../../src'
 import RouteFormRulesComposer from '../../src/components/RouteFormRulesComposer.vue'
-import composables from '../../src/composables'
+import useI18n from '../../src/composables/useI18n'
 import { INITIAL_ROUTE_RULES_FIELDS, type PROTOCOLS_TO_ROUTE_RULES } from '../../src/constants'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const protocolsItems = [
   { label: t('form.protocols.grpc'), value: 'grpc' },

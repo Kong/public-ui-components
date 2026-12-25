@@ -36,12 +36,12 @@
 
 <script setup lang="ts">
 import { inject } from 'vue'
-import composables from '../../../composables'
+import useI18n from '../../../composables/useI18n'
 import { RoutingRulesEntities } from '../../../types'
 import RuleControlsAdd from './RuleControlsAdd.vue'
 import RuleControlsRemove from './RuleControlsRemove.vue'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const paths = defineModel<string[]>({ required: true })
 

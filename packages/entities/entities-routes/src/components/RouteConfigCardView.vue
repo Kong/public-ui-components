@@ -51,8 +51,7 @@ import type { EntityConfigCardViewConfig } from '@kong-ui-public/entities-shared
 import type { PropType } from 'vue'
 import { computed } from 'vue'
 import { ConfigurationSchemaType, EntityConfigCardView, InternalLinkItem, SupportedEntityType } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
 defineEmits<{
@@ -76,7 +75,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const internalServiceId = computed(() => props.service?.id || props.record.service?.id || '')
 const serviceName = computed(() => props.service?.name || internalServiceId.value)
 
