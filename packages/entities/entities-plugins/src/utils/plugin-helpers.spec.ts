@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import usePluginHelpers from '../usePluginHelpers'
+import { setFieldType } from './plugin-helpers'
 import type { ConfigurationSchema } from '@kong-ui-public/entities-shared'
 import { ConfigurationSchemaType } from '@kong-ui-public/entities-shared'
-
-const { setFieldType } = usePluginHelpers()
 
 describe('setFieldType()', () => {
   const key = 'cool_key'

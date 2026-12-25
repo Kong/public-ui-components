@@ -156,7 +156,7 @@ import { computed, onBeforeMount, ref } from 'vue'
 import { omit } from 'lodash-es'
 
 import useI18n from '../composables/useI18n'
-import usePluginHelpers from '../composables/usePluginHelpers'
+import { setFieldType } from '../utils/plugin-helpers'
 import { usePluginMetaData } from '../composables/usePluginMeta'
 import { useReferenceEntityNames } from '../composables/useReferenceEntityNames'
 import endpoints from '../plugins-endpoints'
@@ -242,7 +242,6 @@ const props = defineProps({
 
 const { i18n: { t } } = useI18n()
 const pluginMetaData = usePluginMetaData()
-const { setFieldType } = usePluginHelpers()
 const { getPropValue } = useHelpers()
 
 const fetchUrl = computed<string>(() => {

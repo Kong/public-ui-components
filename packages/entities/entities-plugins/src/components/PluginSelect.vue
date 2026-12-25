@@ -170,7 +170,7 @@ import {
 import { useAxios, useHelpers, useErrors } from '@kong-ui-public/entities-shared'
 import useI18n from '../composables/useI18n'
 import { usePluginMetaData } from '../composables/usePluginMeta'
-import { fetchAllPages } from '../composables/useCustomPluginApi'
+import { fetchAllPages } from '../utils/custom-plugin-api'
 import endpoints from '../plugins-endpoints'
 import PluginCustomGrid from './custom-plugins/PluginCustomGrid.vue'
 import PluginSelectGrid from './select/PluginSelectGrid.vue'
