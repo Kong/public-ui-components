@@ -116,7 +116,7 @@ import type {
   UpstreamResponse,
   UpstreamsFormActions,
 } from '../types'
-import useHelpers from '../composables/useHelpers'
+import { inRange, stringToNumberArray, upstreamsResponseToFields, getDefaultUpstreamFields, objectsAreEqual, cloneDeep } from '../utils/helpers'
 import endpoints from '../upstreams-endpoints'
 import {
   ActiveHealthyHttpStatuses,
@@ -154,8 +154,6 @@ const emit = defineEmits<{
   (e: 'loading', isLoading: boolean): void
 }>()
 
-const { inRange, stringToNumberArray, upstreamsResponseToFields, getDefaultUpstreamFields, objectsAreEqual, cloneDeep } =
-  useHelpers()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 const { getMessageFromError } = useErrors()
 const router = useRouter()

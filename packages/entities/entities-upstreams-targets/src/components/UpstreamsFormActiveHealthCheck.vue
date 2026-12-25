@@ -301,13 +301,12 @@ import {
 } from '../constants'
 
 import type { MultiselectItem, SelectItem } from '@kong/kongponents'
-import useHelpers from '../composables/useHelpers'
+import { objectsAreEqual } from '../utils/helpers'
 import links from '../links'
 import { AddIcon, TrashIcon } from '@kong/icons'
 import { KUI_COLOR_TEXT_DANGER } from '@kong/design-tokens'
 
 const { i18n: { t } } = useI18n()
-const { objectsAreEqual } = useHelpers()
 
 const props = defineProps({
   config: {
