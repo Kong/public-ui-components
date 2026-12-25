@@ -91,7 +91,7 @@ import {
   useValidators,
 } from '@kong-ui-public/entities-shared'
 import '@kong-ui-public/entities-shared/dist/style.css'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import type { PropType } from 'vue'
 import { computed, onBeforeMount, reactive } from 'vue'
 import type {
@@ -139,7 +139,7 @@ const emit = defineEmits<{
   (e: 'loading', isLoading: boolean): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const router = useRouter()
 
 const state = reactive<ConsumerGroupState>({
