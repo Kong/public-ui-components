@@ -17,8 +17,7 @@
 </template>
 
 <script setup lang="tsx">
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 type Props = {
   value: string
   disabled?: boolean
@@ -31,7 +30,7 @@ const emit = defineEmits<{
   open: [Props['value'], Props['update']]
 }>()
 
-const { i18n: { t }, i18nT } = composables.useI18n()
+const { i18n: { t }, i18nT } = useI18n()
 </script>
 
 <style lang="scss" scoped>
