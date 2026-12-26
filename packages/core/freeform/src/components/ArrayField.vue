@@ -36,7 +36,7 @@
           {{ fieldAttrs.label }}
         </slot>
         <template
-          v-if="fieldAttrs.labelAttributes?.info || versionInfo"
+          v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info || versionInfo"
           #tooltip
         >
           <slot name="tooltip">
@@ -230,7 +230,7 @@ defineSlots<{
     fieldName: string
   }): any
   label(props: { label: string }): any
-  tooltip(): any
+  tooltip?: () => any
 }>()
 
 const { i18n: { t } } = useI18n()

@@ -58,7 +58,7 @@
                the pair locks as one, source first, so the note must come from the
                combined lock. The info tooltip stays regardless. -->
           <FieldTooltip :version-info="versionInfo">
-            {{ labelAttributes.info }}
+            {{ i18n.t('expression.info') }}
           </FieldTooltip>
         </template>
         <template #help>
@@ -187,7 +187,6 @@ const returnsKey = computed(() => {
 })
 
 const labelAttributes = computed(() => ({
-  info: i18n.t('expression.info'),
   tooltipAttributes: { maxWidth: '300px', placement: 'top' as const },
   'data-testid': `ff-expression-label-${path.value}`,
 }))

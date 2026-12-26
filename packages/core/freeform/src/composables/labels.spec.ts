@@ -78,10 +78,11 @@ describe('useFieldAttrs', () => {
     expect(mountUseFieldAttrs('known', {}).value.label).toBe('Known')
   })
 
-  it('does not throw for a field that is not in the schema (no path)', () => {
-    const attrs = mountUseFieldAttrs(undefined, { label: 'Given' })
+  it('also sanitizes overrides for a field without a schema path', () => {
+    const attrs = mountUseFieldAttrs(undefined, { label: 'Given', labelAttributes: { info: '<b onclick="">Help</b>' } })
 
     expect(attrs.value.label).toBe('Given')
+    expect(attrs.value.labelAttributes.info).toBe('<b>Help</b>')
   })
 
   it('re-reads props when they are passed as a getter', () => {

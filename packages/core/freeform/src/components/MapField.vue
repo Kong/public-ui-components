@@ -32,7 +32,7 @@
           {{ fieldAttrs.label }}
         </slot>
         <template
-          v-if="fieldAttrs.labelAttributes?.info || versionInfo"
+          v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info || versionInfo"
           #tooltip
         >
           <slot name="tooltip">
@@ -171,7 +171,7 @@ const emit = defineEmits<{
 defineSlots<{
   default: (props: { keyId: string }) => any
   label(props: { label: string }): any
-  tooltip: () => any
+  tooltip?: () => any
 }>()
 
 const {

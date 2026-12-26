@@ -51,6 +51,14 @@ async function mountSecretForm(options: {
 }
 
 describe('CredentialSecretField', () => {
+  it('renders a custom tooltip without a description', async () => {
+    const screen = await renderComponent(() => h(Form, { schema: createSecretSchema() }, {
+      default: () => h(CredentialSecretField, { name: FIELD_NAME }, { tooltip: () => 'Custom tooltip' }),
+    }))
+
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toHaveTextContent('Custom tooltip')
+  })
+
   it('renders sanitized label info on initial render and update', async () => {
     const info = ref('<strong onclick="">First</strong>')
     const screen = await renderComponent(() => h(Form, { schema: createSecretSchema() }, {

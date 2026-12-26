@@ -32,7 +32,7 @@
       />
     </template>
     <template
-      v-if="'tooltip' in $slots || fieldAttrs.labelAttributes?.info || versionInfo"
+      v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info || versionInfo"
       #label-tooltip
     >
       <slot name="tooltip">

@@ -19,7 +19,7 @@
     @update:model-value="handleUpdate"
   >
     <template
-      v-if="fieldAttrs.labelAttributes?.info"
+      v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info"
       #label-tooltip
     >
       <slot name="tooltip">

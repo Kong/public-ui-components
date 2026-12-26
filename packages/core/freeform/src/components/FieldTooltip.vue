@@ -25,11 +25,17 @@ import type { VersionInfo } from '../composables/schema'
 
 defineProps<{
   versionInfo?: VersionInfo
+  /** HTML already sanitized by useFieldAttrs. Pass plain text through the default slot. */
   info?: string
 }>()
 </script>
 
 <style lang="scss" scoped>
+.ff-version-compatibility-note,
+.ff-label-tooltip-info :deep(p) {
+  margin: 0;
+}
+
 .ff-version-compatibility-note + .ff-label-tooltip-info {
   margin-top: var(--kui-space-40, $kui-space-40);
 }

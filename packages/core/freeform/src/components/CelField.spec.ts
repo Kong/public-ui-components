@@ -1,5 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import DOMPurify from 'dompurify'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { h, nextTick, ref, type Component, type FunctionalComponent } from 'vue'
 import { KInput } from '@kong/kongponents'
 import { defineCelKind } from '@kong-ui-public/monaco-editor/languages/cel'
@@ -225,7 +226,19 @@ describe('CelField', () => {
       return wrapper
     }
 
-    expect((await expand()).get('[data-testid="ff-expressions.limit"]').element.tagName).toBe('TEXTAREA')
-    expect((await expand(ExpressionInput)).getComponent(CelInput).get('.cel-input-help').text()).toContain('number')
+    const sanitize = vi.spyOn(DOMPurify, 'sanitize')
+    onTestFinished(() => sanitize.mockRestore())
+    const standard = await expand()
+    expect(standard.get('[data-testid="ff-expressions.limit"]').element.tagName).toBe('TEXTAREA')
+    const custom = (await expand(ExpressionInput)).getComponent(CelInput)
+    expect(custom.get('.cel-input-help').text()).toContain('number')
+    expect(custom.props('labelAttributes')).toEqual({
+      'data-testid': 'ff-expression-label-config.limit',
+      tooltipAttributes: { maxWidth: '300px', placement: 'top' },
+    })
+    for (const input of [standard, custom]) {
+      expect(input.get('[data-testid="ff-expression-label-config.limit"]').text()).toContain('Supply this value as an expression')
+    }
+    expect(sanitize).not.toHaveBeenCalled()
   })
 })

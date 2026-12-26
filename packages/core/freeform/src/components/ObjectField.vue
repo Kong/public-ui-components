@@ -96,7 +96,7 @@
             {{ headerLabel }}
           </slot>
           <template
-            v-if="fieldAttrs.labelAttributes?.info || versionInfo"
+            v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info || versionInfo"
             #tooltip
           >
             <slot name="tooltip">
@@ -214,7 +214,7 @@ const currentRenderRules = useCurrentRenderRules({
 defineSlots<{
   default(): any
   label(props: { label: string }): any
-  tooltip(): any
+  tooltip?: () => any
 }>()
 
 const added = defineModel<boolean>('added')

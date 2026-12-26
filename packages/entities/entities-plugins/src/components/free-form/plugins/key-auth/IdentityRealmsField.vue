@@ -8,7 +8,7 @@
     >
       {{ fieldAttrs.label }}
       <template
-        v-if="fieldAttrs.labelAttributes?.info"
+        v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info"
         #tooltip
       >
         <slot name="tooltip">
