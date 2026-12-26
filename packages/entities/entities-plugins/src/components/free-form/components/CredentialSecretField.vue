@@ -19,7 +19,7 @@
     @update:model-value="handleUpdate"
   >
     <template
-      v-if="fieldAttrs.labelAttributes?.info"
+      v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info"
       #label-tooltip
     >
       <slot name="tooltip">
@@ -61,7 +61,7 @@ const emit = defineEmits<{
 }>()
 
 const { value: fieldValue, hide, ...field } = useField<string | EmptyValue>(toRef(() => name))
-const fieldAttrs = useFieldAttrs(field.path!, toRef({ ...props, ...attrs }))
+const fieldAttrs = useFieldAttrs(field.path!, () => ({ ...props, ...attrs }))
 
 function handleUpdate(value: string) {
   fieldValue!.value = value === '' ? field.emptyValue!.value : value

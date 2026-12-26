@@ -77,6 +77,15 @@ All exports below are re-exported from the package root (`render-rules.ts` only 
 | `ancestors.ts` | `useFieldAncestors()` | Access parent field context for nested components |
 | `constants.ts` | `FIELD_RENDERERS`, `FIELD_RENDERER_SLOTS` | Injection key symbols |
 
+### Label tooltips
+
+`getLabelAttributes(path)` converts schema Markdown to sanitized HTML. For a custom description,
+pass the original HTML in `labelAttributes.info` and let `useFieldAttrs()` sanitize it.
+Omit `labelAttributes` to use the schema instead of passing the result back as an override.
+Field renderers can use the returned `info` directly. Use text interpolation for plain text.
+The `#tooltip` slot replaces both the version note and description, even when neither is present.
+Forward it to the input without requiring `labelAttributes.info`.
+
 ## Path System
 
 Fields are addressed by dot-notation paths:

@@ -1,4 +1,4 @@
-import { h } from 'vue'
+import { h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { renderComponent } from '@test-utils/browser'
 import { Form } from '@kong-ui-public/freeform'
@@ -51,6 +51,29 @@ async function mountSecretForm(options: {
 }
 
 describe('CredentialSecretField', () => {
+  it('renders a custom tooltip without a description', async () => {
+    const screen = await renderComponent(() => h(Form, { schema: createSecretSchema() }, {
+      default: () => h(CredentialSecretField, { name: FIELD_NAME }, { tooltip: () => 'Custom tooltip' }),
+    }))
+
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toHaveTextContent('Custom tooltip')
+  })
+
+  it('renders sanitized label info on initial render and update', async () => {
+    const info = ref('<strong onclick="">First</strong>')
+    const screen = await renderComponent(() => h(Form, { schema: createSecretSchema() }, {
+      default: () => h(CredentialSecretField, { name: FIELD_NAME, labelAttributes: { info: info.value } }),
+    }))
+
+    const content = screen.getByTestId(`ff-${FIELD_NAME}`).getByCss('strong')
+    await expect.element(content).toHaveTextContent('First')
+    await expect.element(content).not.toHaveAttribute('onclick')
+
+    info.value = '<strong onclick="">Second</strong>'
+    await expect.element(content).toHaveTextContent('Second')
+    await expect.element(content).not.toHaveAttribute('onclick')
+  })
+
   it('should emit null when clearing an optional field (default behavior)', async () => {
     const { secretInput, assertLastChange } = await mountSecretForm({
       data: { [FIELD_NAME]: 'sekret' },

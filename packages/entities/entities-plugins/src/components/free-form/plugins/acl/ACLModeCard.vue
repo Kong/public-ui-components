@@ -105,7 +105,7 @@ const EXPRESSION_MODES: AclMode[] = ['allow_when', 'deny_when']
 // ACL rules run outside the plugins iterator, so they cannot read plugin state.
 const ACL_RULE_CEL = [kongAclRule(), kongFallback()]
 
-const { formData, getLabelAttributes, getSchema, getEmptyValue, getDefault } = useFormShared<FreeFormPluginData<AclConfig>>()
+const { formData, getSchema, getEmptyValue, getDefault } = useFormShared<FreeFormPluginData<AclConfig>>()
 const { i18n: { t }, i18nT } = useI18n()
 
 // allow_when/deny_when are newer additions to the ACL plugin's schema; a Gateway
@@ -134,16 +134,13 @@ const expressionKeys = computed(() => mode.value === 'deny_when'
     helpLearn: 'plugins.free-form.acl.field.allow_when.help.learn',
   } as const)
 
-// allow/deny keep the tooltip the schema's own `description` generates. The CEL modes
-// override it, because their schema text describes the API contract rather than the
-// concept the form needs to explain.
-const labelAttributes = computed(() => {
-  const schemaAttributes = getLabelAttributes(`config.${mode.value}`)
-
-  return isExpressionMode.value
-    ? { ...schemaAttributes, info: t(expressionKeys.value.description) }
-    : schemaAttributes
-})
+// Let ArrayField read the schema for allow/deny. CEL modes explain the expression instead.
+const labelAttributes = computed(() => isExpressionMode.value
+  ? {
+    info: t(expressionKeys.value.description),
+    tooltipAttributes: { maxWidth: '300px', placement: 'top' as const },
+  }
+  : undefined)
 
 const userSelectedMode = ref(false)
 const cache = ref<Partial<Record<AclMode, string[]>>>({})
