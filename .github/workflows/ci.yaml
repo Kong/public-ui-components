@@ -372,7 +372,7 @@ jobs:
           path: packages/
 
       - name: Run Component Tests
-        uses: cypress-io/github-action@0ed14f5d30c4ad6e5e8ffb6f57dbb69150137a3f # v7.4.10
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
         with:
           install: false
           # cypress-io/github-action splits `command` on whitespace instead of running it
@@ -425,7 +425,7 @@ jobs:
         run: pnpm exec playwright install --only-shell chromium
 
       - name: Download build artifacts
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package-dist-artifacts
           path: packages/
@@ -439,7 +439,7 @@ jobs:
         run: pnpm --fail-if-no-match --filter "./${PACKAGE_PATH}" run test:browser ${SPEC_FILES}
 
       - name: Upload Browser Test Failures
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true
         if: failure()
         with:
