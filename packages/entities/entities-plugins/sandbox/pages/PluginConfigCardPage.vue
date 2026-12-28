@@ -5,11 +5,6 @@
         v-model="showNameAsLink"
         label="Show scoped entities as links"
       />
-
-      <KInputSwitch
-        v-model="showScopeName"
-        label="KM-2996: resolve scope names"
-      />
     </template>
 
     <h2>Record-driven plugin with externally supplied schema and service name</h2>
@@ -68,8 +63,6 @@ const viewRoutes = {
 }
 
 const showNameAsLink = ref(true)
-// KM-2996 rollout gate, lives on the config so flipping it re-renders the cards in place.
-const showScopeName = ref(false)
 
 const controlPlaneId = import.meta.env.VITE_KONNECT_CONTROL_PLANE_ID || ''
 const konnectConfig = computed<KonnectPluginEntityConfig>(() => ({
@@ -79,7 +72,6 @@ const konnectConfig = computed<KonnectPluginEntityConfig>(() => ({
   controlPlaneId,
   entityId: props.id,
   pluginType: props.plugin,
-  showScopeName: showScopeName.value,
   ...viewRoutes,
 }))
 const kongManagerConfig = computed<KongManagerPluginEntityConfig>(() => ({
@@ -88,7 +80,6 @@ const kongManagerConfig = computed<KongManagerPluginEntityConfig>(() => ({
   apiBaseUrl: '/kong-manager', // For local dev server proxy
   entityId: props.id,
   pluginType: props.plugin,
-  showScopeName: showScopeName.value,
   ...viewRoutes,
 }))
 
