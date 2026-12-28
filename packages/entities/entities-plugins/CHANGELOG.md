@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.8...%40kong-ui-public%2Fentities-plugins%4012.1.9) (2026-12-28)
+
+### Bug Fixes
+
+* **entities-plugins:** preserve HTML in DataKit node descriptions ([#4265](https://github.com/Kong/public-ui-components/issues/4265)) ([702091b](https://github.com/Kong/public-ui-components/commit/702091bd40881c08f856a4798e03b151d6ad74f4))
+
+
 ## [12.1.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.7...%40kong-ui-public%2Fentities-plugins%4012.1.8) (2026-12-25)
 
 **Note:** Version bump only for package @kong-ui-public/entities-plugins
