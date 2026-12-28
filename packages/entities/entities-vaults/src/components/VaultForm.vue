@@ -1591,7 +1591,8 @@ const updateFormValues = (rawData: Record<string, any>): void => {
   form.fields.tags = tags?.join(', ') || ''
 
   if (isAiGateway.value) {
-    const labelsRecord: Record<string, string> = data?.labels ?? {}
+    // Read the raw record. The mapper formats labels as strings for display.
+    const labelsRecord: Record<string, string> = (rawData?.item ?? rawData)?.labels ?? {}
     form.fields.labelList = labelMapToList(labelsRecord)
   }
 
