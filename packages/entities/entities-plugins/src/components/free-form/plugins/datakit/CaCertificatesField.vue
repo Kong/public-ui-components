@@ -20,8 +20,7 @@
       v-if="fieldAttrs.labelAttributes?.info"
       #label-tooltip
     >
-      <!-- eslint-disable-next-line vue/no-v-html -->
-      <div v-html="fieldAttrs.labelAttributes.info" />
+      <FieldTooltip :info="fieldAttrs.labelAttributes.info" />
     </template>
     <template #item-template="{ item }">
       <div class="dk-ca-cert-item">
@@ -61,7 +60,7 @@ import { FORMS_CONFIG } from '../../const'
 import { useDebouncedFilter } from '@kong-ui-public/entities-shared'
 
 import endpoints from '../../../../plugins-endpoints'
-import { useField, useFieldAttrs } from '@kong-ui-public/freeform'
+import { FieldTooltip, useField, useFieldAttrs } from '@kong-ui-public/freeform'
 import type { BaseFieldProps, EmptyValue } from '@kong-ui-public/freeform'
 import type { KonnectPluginFormConfig, KongManagerPluginFormConfig } from '../../../../types'
 

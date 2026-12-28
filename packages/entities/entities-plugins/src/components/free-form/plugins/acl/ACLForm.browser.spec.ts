@@ -65,6 +65,7 @@ describe('<ACLForm /> - mode switching', () => {
     const { screen } = await renderForm()
 
     await expect.element(screen.getByTestId('ff-label-config.allow')).toHaveTextContent('Allowed list')
+    await expect.element(screen.getByTestId('ff-label-config.allow').getByCss('code').first()).toHaveTextContent('config.allow')
 
     await screen.getByTestId('ff-acl-mode-deny').click()
     await expect.element(screen.getByTestId('ff-label-config.deny')).toHaveTextContent('Denied list')
@@ -72,6 +73,7 @@ describe('<ACLForm /> - mode switching', () => {
 
     await screen.getByTestId('ff-acl-mode-allow_when').click()
     await expect.element(screen.getByTestId('ff-label-config.allow_when')).toHaveTextContent('Kong plug-in conditional expression')
+    await expect.element(screen.getByTestId('ff-label-config.allow_when')).toHaveTextContent('determines whether the plugin runs')
     await expect.element(screen.getByTestId('ff-label-config.deny')).not.toBeInTheDocument()
   })
 

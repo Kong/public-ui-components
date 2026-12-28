@@ -1,6 +1,7 @@
 import { computed, inject, provide, ref, toRef, toValue, watch } from 'vue'
 import { FIELD_RESET_LABEL_PATH_SETTING } from './constants'
 import { upperFirst } from 'lodash-es'
+import { sanitizeLabelInfo, type ResolvedLabelAttributes } from '../label-info'
 import { useFieldAncestors } from './ancestors'
 import { useFormShared } from './form-context'
 import * as utils from '../utils'
@@ -194,15 +195,27 @@ export function useFieldAttrs(
   // Only read while the path is defined, so the `''` placeholder path is never resolved
   const label = useFieldLabel(() => toValue(fieldPath) ?? '', toRef(() => toValue(props).resetLabelPath))
 
+  // Schema descriptions already arrive sanitized. Cache overrides by string value.
+  const schemaAttributes = computed<ResolvedLabelAttributes>(() => {
+    const path = toValue(fieldPath)
+    return path === undefined ? {} : getLabelAttributes(path)
+  })
+  const overrideInfo = computed(() => toValue(props).labelAttributes?.info)
+  const sanitizedInfo = computed(() => sanitizeLabelInfo(overrideInfo.value))
+
   // Read `fieldPath` and `props` inside the computed so later changes are picked up
   return computed(() => {
     const propsValue = toValue(props)
     const pathValue = toValue(fieldPath)
+    const override = propsValue.labelAttributes
+    const labelAttributes: ResolvedLabelAttributes = override
+      ? { ...override, info: sanitizedInfo.value }
+      : schemaAttributes.value
 
     if (pathValue === undefined) {
       return {
         ...propsValue,
-        labelAttributes: propsValue.labelAttributes ?? {},
+        labelAttributes,
         label: propsValue.label ?? '',
       }
     }
@@ -210,7 +223,7 @@ export function useFieldAttrs(
     return {
       ...propsValue,
       placeholder: propsValue.placeholder ?? getPlaceholder(pathValue) ?? undefined,
-      labelAttributes: propsValue.labelAttributes ?? getLabelAttributes(pathValue),
+      labelAttributes,
       label: propsValue.label ?? label.value,
       required: propsValue.required ?? getSchema(pathValue)?.required,
     }
