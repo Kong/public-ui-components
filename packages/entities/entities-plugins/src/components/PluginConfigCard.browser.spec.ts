@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mockRequest, renderComponent, waitForRequests } from '@test-utils/browser'
 import schemaCors from '../../fixtures/schemas/cors'
 import PluginConfigCard from './PluginConfigCard.vue'
@@ -190,6 +190,24 @@ describe('<PluginConfigCard />', () => {
         await expect.element(screen.getByTestId('service-copy-uuid')).toBeVisible()
         expect(getService).toHaveLength(0)
       })
+    })
+
+    it('emits navigation-click when no route getter is supplied', async () => {
+      const getPluginSchema = await interceptSchema()
+      const getPlugin = await interceptPlugin()
+      await interceptScopedEntities()
+      const onNavigationClick = vi.fn()
+
+      const screen = await mountCard({
+        config: { ...baseConfigKonnect, getServiceViewRoute: undefined },
+        'onNavigation-click': onNavigationClick,
+      })
+      await waitForRequests(getPluginSchema)
+      await waitForRequests(getPlugin)
+
+      await screen.getByTestId('service-property-value').getByCss('.navigation-button').click()
+
+      await expect.poll(() => onNavigationClick).toHaveBeenCalledWith(scopedIds.service, 'service')
     })
   })
 
