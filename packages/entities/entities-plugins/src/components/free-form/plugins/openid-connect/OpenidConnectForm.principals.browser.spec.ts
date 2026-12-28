@@ -3,6 +3,7 @@ import { page } from 'vitest/browser'
 import { h } from 'vue'
 import { closest, renderComponent, waitForRequests } from '@test-utils/browser'
 import { Form } from '@kong-ui-public/freeform'
+import '@kong-ui-public/freeform/style.css'
 import type { FieldError } from '@kong-ui-public/freeform'
 import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
 import { KONG_IDENTITY_METHODS, createModel, createPrincipalsModel, createSchema, mountForm, mountPrincipalsForm, clickTab, waitFor, errorSummaryLink, forceClick, expandSettings, expandAdditionalSettings, DEFAULT_PRINCIPALS_MODEL, AUTH_METHOD_VALUES } from './test-utils/form'
@@ -198,6 +199,22 @@ describe('OpenidConnectForm', () => {
       await screen.getByTestId('oidc-auth-mode-external').click({ force: true })
       await expect.element(screen.getByTestId('external-client-secret')).toHaveAttribute('type', 'text')
       await expect.element(screen.getByTestId('external-client-secret')).toHaveStyle('-webkit-text-security: disc')
+    })
+
+    it.each([false, true])('shows schema tooltips only on the first external client row (useSecretInput: %s)', async (useSecretInput) => {
+      const { screen } = await mountPrincipalsForm({ useSecretInput })
+      await screen.getByTestId('oidc-auth-mode-external').click({ force: true })
+      await screen.getByTestId('add-external-client-action').click()
+
+      for (const [name, description] of [['id', 'The client id(s)'], ['secret', 'The client secret.']]) {
+        const inputs = screen.getByTestId(`external-client-${name}`)
+        const first = await closest(inputs.first(), '.external-client-field')
+        const second = await closest(inputs.nth(1), '.external-client-field')
+        const paragraph = first.getByCss('.ff-label-tooltip-info p')
+        await expect.element(paragraph).toHaveTextContent(description)
+        await expect.element(paragraph).toHaveStyle({ margin: '0px' })
+        await expect.element(second.getByCss('[role="tooltip"]')).not.toBeInTheDocument()
+      }
     })
 
     it('adds and removes external client rows', async () => {

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.3...%40kong-ui-public%2Ffreeform%400.18.4) (2026-12-28)
+
+### Bug Fixes
+
+* **freeform:** sanitize label tooltip content before rendering ([#4259](https://github.com/Kong/public-ui-components/issues/4259)) ([35aaf7b](https://github.com/Kong/public-ui-components/commit/35aaf7b66baba126d9a0e1ed41206d8cf5467419))
+
+
 ## [0.18.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.2...%40kong-ui-public%2Ffreeform%400.18.3) (2026-12-24)
 
 ### Bug Fixes

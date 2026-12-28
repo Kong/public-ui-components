@@ -33,6 +33,7 @@ src/
     ├── ExpressionEditor.vue # The collapsible expression editor; StringField/NumberField render one inline, or a host places it itself
     ├── EnhancedInput.vue    # Base input wrapper (help text, errors, tooltips)
     ├── FieldErrors.vue      # The list of a field's errors, rendered under its control
+    ├── FieldTooltip.vue     # Renders a label's version note and sanitized description or plain text
     ├── CelInput.vue         # Standalone CEL input using the shared Monaco language API
     ├── CelField.vue         # CEL form binding; selected by a custom renderer for a string field
     ├── SwitchField.vue      # Boolean toggle switch (KInputSwitch)
@@ -70,9 +71,9 @@ All exports below are re-exported from the package root (`render-rules.ts` only 
 | `reveal-tree.ts` | `scanRevealTree()`, `findDeepest()`, `coversFieldPath()` | Finds the fields vnodes render, without mounting them. The built-in field components are marked in `src/reveal-fields.ts` |
 | `field.ts` | `useField(name)` | Individual field state: value, schema, path, renderer, error, ancestors, emptyOrDefaultValue, emptyValue |
 | `field-path.ts` | `useFieldPath()` | Calculates absolute dot-notation path from parent context via provide/inject |
-| `schema.ts` | `useSchemaHelpers()` | Schema introspection: getSchema, getDefault, getEmptyOrDefault, getEmptyValue, getSelectItems, getLabelAttributes |
+| `schema.ts` | `useSchemaHelpers()` | Schema introspection (`getSchema`, `getDefault`, `getEmptyOrDefault`, `getEmptyValue`, `getSelectItems`). `getLabelAttributes()` converts schema Markdown to sanitized HTML. |
 | `useMapField.ts` | `useMapField()` | KeyId-backed map field state: keys, add/remove/rename, display labels |
-| `labels.ts` | `useLabelPath()`, `useFieldAttrs()` | Label generation with dictionary lookup (IP, SSL, TTL, JWT, etc.) |
+| `labels.ts` | `useLabelPath()`, `useFieldAttrs()` | Label generation with dictionary lookup (IP, SSL, TTL, JWT, etc.). `useFieldAttrs()` sanitizes raw [tooltip overrides](custom-fields.md#label-tooltips) and reuses schema HTML. |
 | `render-rules.ts` | `createRenderRuleRegistry()`, `renderRuleExactMatch()` | Bundles (field grouping/ordering) and dependencies (conditional visibility) |
 | `expression.ts` | `useExpressionField()` | One expressible field's twin: value, empty sentinel, array-slot writes, clear |
 | `expression-paths.ts` | `toExpressionPath()`, `toSourcePath()`, `isExpressionFieldSchema()`, `EXPRESSIONS_FIELD`, `EXPRESSION_ARRAY_EMPTY` | Pure path/schema helpers for the `expressions` convention. Separate from `expression.ts` so `form-context` can use them without an import cycle |
