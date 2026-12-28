@@ -19,6 +19,7 @@ src/
     ├── fields/               # Schema bindings, dispatch, errors and expression editing
     │   ├── Field.vue         # Chooses a field by schema type
     │   ├── FieldRenderer.vue # Registers custom field renderers
+    │   ├── FieldTooltip.vue  # Renders a label's version note and sanitized description or plain text
     │   ├── MapField.vue      # Tracks entries by KeyId through useMapField
     │   └── …
     ├── inputs/               # Standalone v-model controls
@@ -67,9 +68,9 @@ All exports below are re-exported from the package root (`render-rules.ts` only 
 | `reveal-tree.ts` | `scanRevealTree()`, `findDeepest()`, `coversFieldPath()` | Finds the fields vnodes render, without mounting them. The built-in field components are marked in `src/reveal-fields.ts` |
 | `field.ts` | `useField(name)` | Individual field state: value, schema, path, renderer, error, ancestors, emptyOrDefaultValue, emptyValue |
 | `field-path.ts` | `useFieldPath()` | Calculates absolute dot-notation path from parent context via provide/inject |
-| `schema.ts` | `useSchemaHelpers()` | Schema introspection: getSchema, getDefault, getEmptyOrDefault, getEmptyValue, getSelectItems, getLabelAttributes |
+| `schema.ts` | `useSchemaHelpers()` | Schema introspection (`getSchema`, `getDefault`, `getEmptyOrDefault`, `getEmptyValue`, `getSelectItems`). `getLabelAttributes()` converts schema Markdown to sanitized HTML. |
 | `useMapField.ts` | `useMapField()` | KeyId-backed map field state: keys, add/remove/rename, display labels |
-| `labels.ts` | `useLabelPath()`, `useFieldAttrs()` | Label generation with dictionary lookup (IP, SSL, TTL, JWT, etc.) |
+| `labels.ts` | `useLabelPath()`, `useFieldAttrs()` | Label generation with dictionary lookup (IP, SSL, TTL, JWT, etc.). `useFieldAttrs()` sanitizes raw [tooltip overrides](custom-fields.md#label-tooltips) and reuses schema HTML. |
 | `render-rules.ts` | `createRenderRuleRegistry()`, `renderRuleExactMatch()` | Bundles (field grouping/ordering) and dependencies (conditional visibility) |
 | `expression.ts` | `useExpressionField()` | One expressible field's twin: value, empty sentinel, array-slot writes, clear |
 | `expression-paths.ts` | `toExpressionPath()`, `toSourcePath()`, `isExpressionFieldSchema()`, `EXPRESSIONS_FIELD`, `EXPRESSION_ARRAY_EMPTY` | Pure path/schema helpers for the `expressions` convention. Separate from `expression.ts` so `form-context` can use them without an import cycle |

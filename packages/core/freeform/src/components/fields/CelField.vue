@@ -41,11 +41,10 @@
         #label-tooltip
       >
         <slot name="tooltip">
-          <p v-if="field.versionInfo?.value">
-            {{ field.versionInfo.value.tooltip }}
-          </p>
-          <!-- eslint-disable-next-line vue/no-v-html, vue/max-attributes-per-line -->
-          <div v-if="fieldAttrs.labelAttributes?.info" v-html="fieldAttrs.labelAttributes.info" />
+          <FieldTooltip
+            :info="fieldAttrs.labelAttributes?.info"
+            :version-info="field.versionInfo?.value"
+          />
         </slot>
       </template>
       <template
@@ -63,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldTooltip from './FieldTooltip.vue'
 import { computed, ref, toRef, useAttrs, watch } from 'vue'
 import { omit } from 'lodash-es'
 import type { StyleValue } from 'vue'

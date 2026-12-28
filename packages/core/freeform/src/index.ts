@@ -17,6 +17,7 @@ export { default as ForeignField } from './components/fields/ForeignField.vue'
 export { default as MapField } from './components/fields/MapField.vue'
 export { default as CelField } from './components/fields/CelField.vue'
 export { default as FieldErrors } from './components/fields/FieldErrors.vue'
+export { default as FieldTooltip } from './components/fields/FieldTooltip.vue'
 
 export { default as MapInput } from './components/inputs/MapInput.vue'
 export { default as CelInput } from './components/inputs/CelInput.vue'

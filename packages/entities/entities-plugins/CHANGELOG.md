@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.9...%40kong-ui-public%2Fentities-plugins%4012.1.10) (2026-12-28)
+
+### Bug Fixes
+
+* **freeform:** sanitize label tooltip content before rendering ([#4259](https://github.com/Kong/public-ui-components/issues/4259)) ([35aaf7b](https://github.com/Kong/public-ui-components/commit/35aaf7b66baba126d9a0e1ed41206d8cf5467419))
+
+
 ## [12.1.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.8...%40kong-ui-public%2Fentities-plugins%4012.1.9) (2026-12-28)
 
 ### Bug Fixes

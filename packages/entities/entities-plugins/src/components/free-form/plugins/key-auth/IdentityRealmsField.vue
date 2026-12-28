@@ -8,12 +8,11 @@
     >
       {{ fieldAttrs.label }}
       <template
-        v-if="fieldAttrs.labelAttributes?.info"
+        v-if="$slots.tooltip || fieldAttrs.labelAttributes?.info"
         #tooltip
       >
         <slot name="tooltip">
-          <!-- eslint-disable-next-line vue/no-v-html -->
-          <div v-html="fieldAttrs.labelAttributes.info" />
+          <FieldTooltip :info="fieldAttrs.labelAttributes.info" />
         </slot>
       </template>
     </KLabel>
@@ -28,7 +27,7 @@
 
 <script lang="ts" setup>
 import { inject, toRef } from 'vue'
-import { useField, useFieldAttrs } from '@kong-ui-public/freeform'
+import { FieldTooltip, useField, useFieldAttrs } from '@kong-ui-public/freeform'
 import type { ResetLabelPathRule } from '@kong-ui-public/freeform'
 import Base from '../../../fields/key-auth-identity-realms/Base.vue'
 import { FETCHED_REALMS_KEY } from '../../../fields/key-auth-identity-realms/const'

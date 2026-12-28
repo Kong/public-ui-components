@@ -275,6 +275,9 @@ describe('expressible fields — version gating', () => {
     await expect.element(screen.getByTestId('ff-expressions.minute')).toHaveValue('req.size')
     await expect.element(screen.getByTestId('ff-expressions.minute')).toBeDisabled()
     await expect.element(screen.getByTestId('ff-expression-remove-config.minute')).toBeDisabled()
+    const label = screen.getByTestId('ff-expression-label-config.minute')
+    await expect.element(label).toHaveTextContent('minimum runtime version')
+    await expect.element(label).toHaveTextContent('Supply this value as an expression')
 
     // Disabled, not hidden — and never pruned: the expression stays in the
     // emitted payload untouched.
