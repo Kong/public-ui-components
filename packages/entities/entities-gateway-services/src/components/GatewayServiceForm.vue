@@ -1269,8 +1269,6 @@ const tlsSansPayload = computed(() => {
 })
 
 const getPayload = computed((): Record<string, any> => {
-  // Drop empty entries (the free-text fallback input splits on commas and may
-  // yield blanks); the select/multiselect never produces empties
   const caCertificates = form.fields.ca_certificates.filter((caCert) => caCert.trim() !== '')
   const requestBody: Record<string, any> = {
     name: form.fields.name || null,
