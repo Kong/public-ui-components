@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.19.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.4...%40kong-ui-public%2Ffreeform%400.19.0) (2026-12-28)
+
+### Features
+
+* **freeform:** expose a standalone MapInput for editable key-value entries ([#4257](https://github.com/Kong/public-ui-components/issues/4257)) ([6588ca6](https://github.com/Kong/public-ui-components/commit/6588ca616430a82ce155cef0d139bde117812d69))
+
+
 ## [0.18.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.3...%40kong-ui-public%2Ffreeform%400.18.4) (2026-12-28)
 
 ### Bug Fixes
