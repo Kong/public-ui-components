@@ -1,4 +1,5 @@
-import type { KonnectVaultFormConfig, KongManagerVaultFormConfig } from '../types'
+import type { KonnectVaultFormConfig, KongManagerVaultFormConfig, VaultLabelItem } from '../types'
+import { h } from 'vue'
 import VaultForm from './VaultForm.vue'
 import { vault } from '../../fixtures/mockData'
 import { EntityBaseForm } from '@kong-ui-public/entities-shared'
@@ -1570,6 +1571,67 @@ describe('<VaultForm />', () => {
       cy.wait('@updateAiVault').then(({ request }) => {
         expect(request.body).to.have.property('type', 'conjur')
         expect(request.body.config).to.not.have.property('api_key')
+      })
+    })
+
+    describe('labels on edit', () => {
+      const labelledVault = {
+        id: '1',
+        type: 'env',
+        name: 'prefix-1',
+        labels: { team: 'audit', env: 'prod' },
+        config: { prefix: 'dev' },
+      }
+
+      const mountLabelledVault = () => {
+        cy.intercept({ method: 'GET', url: `${aiVaultsUrl}/*` }, { statusCode: 200, body: labelledVault }).as('getAiVault')
+        cy.intercept({ method: 'PUT', url: `${aiVaultsUrl}/*` }, { statusCode: 200, body: labelledVault }).as('updateAiVault')
+
+        // The host app provides the labels UI through this slot.
+        cy.mount(VaultForm, {
+          props: { config: baseConfigAiGateway, vaultId: '1' },
+          slots: {
+            labels: ({ labelList, updateLabelList }: { labelList: VaultLabelItem[], updateLabelList: (list: VaultLabelItem[]) => void }) =>
+              labelList.map((label, index) => h('div', { key: label.id }, [
+                h('input', { 'data-testid': `label-key-${index}`, value: label.key }),
+                h('input', { 'data-testid': `label-value-${index}`, value: label.value }),
+                h('button', {
+                  'data-testid': `label-remove-${index}`,
+                  type: 'button',
+                  onClick: () => updateLabelList(labelList.filter(item => item.id !== label.id)),
+                }, 'x'),
+              ])),
+          },
+        })
+
+        cy.wait('@getAiVault')
+      }
+
+      it('keeps the labels when another field changes', () => {
+        mountLabelledVault()
+
+        cy.getTestId('label-key-0').should('have.value', 'team')
+        cy.getTestId('label-value-0').should('have.value', 'audit')
+        cy.getTestId('label-key-1').should('have.value', 'env')
+        cy.getTestId('label-value-1').should('have.value', 'prod')
+
+        cy.getTestId('vault-form-description').type('updated')
+        cy.getTestId('vault-edit-form-submit').click()
+
+        cy.wait('@updateAiVault').then(({ request }) => {
+          expect(request.body.labels).to.deep.equal({ team: 'audit', env: 'prod' })
+        })
+      })
+
+      it('saves the remaining labels after one is removed', () => {
+        mountLabelledVault()
+
+        cy.getTestId('label-remove-0').click()
+        cy.getTestId('vault-edit-form-submit').click()
+
+        cy.wait('@updateAiVault').then(({ request }) => {
+          expect(request.body.labels).to.deep.equal({ env: 'prod' })
+        })
       })
     })
   })
