@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.19.25](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-certificates%403.19.24...%40kong-ui-public%2Fentities-certificates%403.19.25) (2026-12-28)
+
+**Note:** Version bump only for package @kong-ui-public/entities-certificates
+
+
+
+
+
 ## [3.19.24](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-certificates%403.19.23...%40kong-ui-public%2Fentities-certificates%403.19.24) (2026-12-28)
 
 **Note:** Version bump only for package @kong-ui-public/entities-certificates

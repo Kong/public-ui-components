@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.13](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.12...%40kong-ui-public%2Fentities-plugins%4012.1.13) (2026-12-28)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
 ## [12.1.12](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.11...%40kong-ui-public%2Fentities-plugins%4012.1.12) (2026-12-28)
 
 **Note:** Version bump only for package @kong-ui-public/entities-plugins
