@@ -95,17 +95,25 @@ Show/hide `EntityFormSection` component info column.
 Controls whether `tls_sans` input fields are rendered and included in payload generation.
 When set to `false`, `tls_sans` fields are hidden and emitted payload sets `tls_sans` to `undefined`.
 
-#### `isCertificateSelectEnabled`
+#### `canListCertificates`
 
-- type: `Boolean`
+- type: `Function as PropType<() => boolean | Promise<boolean>>`
 - required: `false`
-- default: `false`
+- default: `async () => true`
 
-Feature-flag guard for the client/CA certificate select controls. When `true`, the client
-certificate is chosen from a searchable select and CA certificates from a multiselect (both
-backed by the `/certificates` and `/ca_certificates` endpoints). When `false` (default), the
-original free-text inputs are shown instead (client certificate ID input; comma-separated CA
-certificate IDs input). Host apps should pass their resolved feature-flag value here.
+A synchronous or asynchronous function, that returns a boolean, that evaluates if the user can list certificates.
+When it resolves to `false`, the form does not request `/certificates` and the client certificate select is disabled
+(an already selected certificate is still shown). Pass the host app's permission check so that a user without read
+access to certificates does not trigger a permission error just by opening the form.
+
+#### `canListCaCertificates`
+
+- type: `Function as PropType<() => boolean | Promise<boolean>>`
+- required: `false`
+- default: `async () => true`
+
+A synchronous or asynchronous function, that returns a boolean, that evaluates if the user can list CA certificates.
+When it resolves to `false`, the form does not request `/ca_certificates` and the CA certificates multiselect is disabled.
 
 #### `isHttpVersionEnabled`
 
