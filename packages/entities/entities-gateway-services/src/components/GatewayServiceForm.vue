@@ -1446,11 +1446,9 @@ onMounted(async () => {
   caCertificatesAllowed.value = canListCaCertificates
 
   if (canListCertificates) {
-    // Load certificates to populate the client certificate select
     loadCertificates()
   }
   if (canListCaCertificates) {
-    // Load CA certificates to populate the CA certificates multiselect
     loadCaCertificates()
   }
 })
