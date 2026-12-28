@@ -3,7 +3,7 @@ import DOMPurify from 'dompurify'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 import Form from '../components/Form.vue'
-import FieldTooltip from '../components/FieldTooltip.vue'
+import FieldTooltip from '../components/fields/FieldTooltip.vue'
 import { useFieldAttrs } from './labels'
 
 import type { FormSchema } from '../form-schema'

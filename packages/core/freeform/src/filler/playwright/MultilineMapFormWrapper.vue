@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import Form from '../../components/Form.vue'
-import FieldRenderer from '../../components/FieldRenderer.vue'
+import FieldRenderer from '../../components/fields/FieldRenderer.vue'
 import type { FormSchema } from '../../form-schema'
-import MapField from '../../components/MapField.vue'
+import MapField from '../../components/fields/MapField.vue'
 
 const props = defineProps<{
   schema: FormSchema
