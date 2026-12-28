@@ -1,7 +1,7 @@
 import { computed, toValue } from 'vue'
 import { marked } from 'marked'
 import * as utils from '../utils'
-import DOMPurify from 'dompurify'
+import { sanitizeLabelInfo, type ResolvedLabelAttributes } from '../label-info'
 import useI18n from './useI18n'
 import { isVersionSupported } from '../version'
 
@@ -21,7 +21,7 @@ import type {
   UnionFieldSchema,
   MapFieldSchema,
 } from '../form-schema'
-import type { LabelAttributes, SelectItem } from '@kong/kongponents'
+import type { SelectItem } from '@kong/kongponents'
 import type { MaybeRefOrGetter } from 'vue'
 import { resolveEmptyFieldValue } from '../types'
 import type { EmptyValue, FormConfig } from '../types'
@@ -288,9 +288,9 @@ export function useSchemaHelpers(
     }
   }
 
-  function getLabelAttributes(fieldPath: string): LabelAttributes {
+  function getLabelAttributes(fieldPath: string): ResolvedLabelAttributes {
     const schema = getSchema(fieldPath)
-    const info = schema?.description ? DOMPurify.sanitize(marked.parse(schema.description, { async: false })) : undefined
+    const info = schema?.description ? sanitizeLabelInfo(marked.parse(schema.description, { async: false })) : undefined
 
     return {
       ...SHARED_LABEL_ATTRIBUTES,

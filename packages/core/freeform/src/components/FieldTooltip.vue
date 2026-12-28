@@ -5,7 +5,7 @@
   >
     {{ versionInfo.tooltip }}
   </p>
-  <!-- eslint-disable vue/no-v-html -- useFieldAttrs provides sanitized HTML. -->
+  <!-- eslint-disable vue/no-v-html -- Both label helpers sanitize HTML before rendering. -->
   <div
     v-if="info"
     class="ff-label-tooltip-info"
@@ -22,11 +22,12 @@
 
 <script setup lang="ts">
 import type { VersionInfo } from '../composables/schema'
+import type { SanitizedLabelInfo } from '../label-info'
 
 defineProps<{
   versionInfo?: VersionInfo
-  /** HTML already sanitized by useFieldAttrs. Pass plain text through the default slot. */
-  info?: string
+  /** Sanitized HTML from useFieldAttrs() or getLabelAttributes(). Use the default slot for text. */
+  info?: SanitizedLabelInfo
 }>()
 </script>
 

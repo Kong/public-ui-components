@@ -65,13 +65,17 @@ describe('CredentialSecretField', () => {
       default: () => h(CredentialSecretField, { name: FIELD_NAME, labelAttributes: { info: info.value } }),
     }))
 
-    const content = screen.getByTestId(`ff-${FIELD_NAME}`).getByCss('strong')
+    const field = screen.getByTestId(`ff-${FIELD_NAME}`)
+    const content = field.getByCss('.ff-label-tooltip-info strong')
     await expect.element(content).toHaveTextContent('First')
     await expect.element(content).not.toHaveAttribute('onclick')
 
     info.value = '<strong onclick="">Second</strong>'
     await expect.element(content).toHaveTextContent('Second')
     await expect.element(content).not.toHaveAttribute('onclick')
+
+    info.value = '<!-- empty -->'
+    await expect.element(field.getByCss('[role="tooltip"]')).not.toBeInTheDocument()
   })
 
   it('should emit null when clearing an optional field (default behavior)', async () => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, expectTypeOf, vi } from 'vitest'
 import DOMPurify from 'dompurify'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, reactive, ref } from 'vue'
@@ -35,6 +35,10 @@ describe('useFieldAttrs', () => {
     const props = reactive<{ label?: string, labelAttributes?: { info: string } }>({})
     const version = ref<string>()
     const attrs = mountUseFieldAttrs('known', () => ({ ...props }))
+    type TooltipInfo = InstanceType<typeof FieldTooltip>['$props']['info']
+    expectTypeOf(attrs.value.labelAttributes.info).toExtend<TooltipInfo>()
+    expectTypeOf<string>().not.toExtend<TooltipInfo>()
+
     const wrapper = mount(() => h(FieldTooltip, {
       info: attrs.value.labelAttributes.info,
       versionInfo: version.value ? { tooltip: version.value } : undefined,

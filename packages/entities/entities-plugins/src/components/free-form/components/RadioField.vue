@@ -16,8 +16,7 @@
         v-if="fieldAttrs.labelAttributes?.info"
         #tooltip
       >
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <div v-html="fieldAttrs.labelAttributes.info" />
+        <FieldTooltip :info="fieldAttrs.labelAttributes.info" />
       </template>
     </KLabel>
 
@@ -49,7 +48,7 @@
 <script setup lang="ts">
 import { computed, toRef } from 'vue'
 import { KRadio, type LabelAttributes, type SelectItem } from '@kong/kongponents'
-import { FieldErrors, useField, useFieldAttrs, useFormShared } from '@kong-ui-public/freeform'
+import { FieldErrors, FieldTooltip, useField, useFieldAttrs, useFormShared } from '@kong-ui-public/freeform'
 import type { BaseFieldProps } from '@kong-ui-public/freeform'
 
 // Vue doesn't support the built-in `InstanceType` utility type, so we have to

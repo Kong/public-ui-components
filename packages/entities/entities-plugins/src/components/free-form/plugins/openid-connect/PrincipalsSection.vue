@@ -320,14 +320,11 @@
               :placeholder="t('plugins.free-form.openid-connect.principals.client.id_placeholder')"
               @update:model-value="handleClientChange(index, $event)"
             >
-              <!-- Schema help text is markdown-rendered, sanitized HTML — render it via the
-                   label tooltip slot (labelAttributes.info is plain-text only). -->
               <template
                 v-if="index === 0 && clientIdInfo"
                 #label-tooltip
               >
-                <!-- eslint-disable-next-line vue/no-v-html -->
-                <div v-html="clientIdInfo" />
+                <FieldTooltip :info="clientIdInfo" />
               </template>
             </KInput>
             <component
@@ -361,8 +358,7 @@
                 v-if="index === 0 && clientSecretInfo"
                 #label-tooltip
               >
-                <!-- eslint-disable-next-line vue/no-v-html -->
-                <div v-html="clientSecretInfo" />
+                <FieldTooltip :info="clientSecretInfo" />
               </template>
             </component>
             <component
@@ -471,7 +467,7 @@ import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
 import useI18n from '../../../../composables/useI18n'
 import { USE_SECRET_INPUT_KEY } from '../../../../constants'
-import { Field, FieldErrors, useFormShared } from '@kong-ui-public/freeform'
+import { Field, FieldErrors, FieldTooltip, useFormShared } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
 import { usePluginContext } from '../../plugin-context'
 import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
@@ -1119,13 +1115,6 @@ watch(selectedMode, (newMode, oldMode) => {
 
   .external-client-input {
     width: 100%;
-  }
-
-  // Schema help text renders as sanitized HTML (see #label-tooltip above) and is commonly
-  // wrapped in a <p>; reset its default browser margin so it doesn't show as blank space
-  // above/below the tooltip text.
-  :deep(.k-tooltip p) {
-    margin: 0;
   }
 }
 
