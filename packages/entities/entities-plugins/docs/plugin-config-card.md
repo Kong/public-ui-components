@@ -7,6 +7,7 @@ A config card component for plugins. Configuration section properties will be or
   - [Install](#install)
   - [Props](#props)
   - [Events](#events)
+  - [Scoped entity names](#scoped-entity-names)
   - [Usage example](#usage-example)
 - [TypeScript interfaces](#typescript-interfaces)
 - [PluginConfigCardView](#pluginconfigcardview)

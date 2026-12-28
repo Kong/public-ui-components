@@ -157,7 +157,6 @@ describe('<PluginConfigCard />', () => {
           const value = screen.getByTestId(`${scope}-property-value`)
           await expect.element(value.getByCss('.navigation-link')).toHaveTextContent(scopedNames[scope])
           await expect.element(value.getByCss('.navigation-subtitle')).toHaveTextContent(new RegExp(`^${scopedIds[scope]}$`))
-          // The pre-flag emit-only button is replaced by a real link.
           await expect.element(value.getByCss('.navigation-button')).not.toBeInTheDocument()
         }
       })
