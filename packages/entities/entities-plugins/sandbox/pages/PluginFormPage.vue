@@ -104,6 +104,7 @@ const featureFlags = ref<Record<string, boolean>>({
   [FEATURE_FLAGS.KM_2446_DATAKIT_JWT_NODES]: true,
   [FEATURE_FLAGS.KM_3728_PLUGIN_FORM_FIELD_ERRORS]: true,
   [FEATURE_FLAGS.KM_PLUGINS_CEL_EXPRESSION_EDITOR]: true,
+  [FEATURE_FLAGS.KM_OIDC_GROUPED_CONFIG]: true,
 })
 
 const FeatureFlagProvider = defineComponent({

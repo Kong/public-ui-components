@@ -7,7 +7,7 @@ import { FORMS_CONFIG } from '../../../const'
 import OpenidConnectForm from '../OpenidConnectForm.vue'
 import type { FieldError, FormSchema } from '@kong-ui-public/freeform'
 import { REDIS_PARTIAL_INFO } from '../../../const'
-import { USE_SECRET_INPUT_KEY } from '../../../../../constants'
+import { FEATURE_FLAGS, USE_SECRET_INPUT_KEY } from '../../../../../constants'
 import { PLUGIN_CONTEXT_KEY } from '../../../plugin-context'
 import { PLUGIN_FORM_FIELD_ERRORS } from '../../../field-errors/context'
 import schemaOidc from '../../../../../../fixtures/schemas/oidc'
@@ -286,6 +286,8 @@ export interface MountOptions {
   useSecretInput?: boolean
   /** The errors of a failed save, shown on the fields and in the error summary */
   fieldErrors?: FieldError[]
+  /** Turn on `KM_OIDC_GROUPED_CONFIG`: the grouped left-nav layout instead of the tabs */
+  groupedConfig?: boolean
 }
 
 export const mountForm = async (options: MountOptions = {}) => {
@@ -304,6 +306,7 @@ export const mountForm = async (options: MountOptions = {}) => {
     emptyFieldValue,
     useSecretInput = false,
     fieldErrors,
+    groupedConfig = false,
   } = options
 
   const onFormChange = vi.fn()
@@ -343,6 +346,7 @@ export const mountForm = async (options: MountOptions = {}) => {
         },
         ...(aiManager ? { [PLUGIN_CONTEXT_KEY]: { 'openid-connect': { source: 'ai-manager' } } } : {}),
         [USE_SECRET_INPUT_KEY as symbol]: ref(useSecretInput),
+        ...(groupedConfig ? { [FEATURE_FLAGS.KM_OIDC_GROUPED_CONFIG]: true } : {}),
         ...(fieldErrors
           ? { [PLUGIN_FORM_FIELD_ERRORS as symbol]: { enabled: ref(true), errors: ref(fieldErrors), schema: shallowRef() } }
           : {}),
@@ -382,6 +386,16 @@ export const mountPrincipalsForm = async (
 // Convention: oidc-tab-{name} where name matches the hash without the '#'.
 export const clickTab = async (screen: MountedForm['screen'], name: 'common' | 'authorization' | 'advanced') => {
   await screen.getByTestId(`oidc-tab-${name}`).click()
+}
+
+// ─── Grouped-layout navigation helpers ────────────────────────────────────────
+
+/**
+ * Select a group in the grouped layout's left rail — the `clickTab` of the
+ * `KM_OIDC_GROUPED_CONFIG` path. Ids are `OidcGroup.id` from `taxonomy.ts`.
+ */
+export const selectGroup = async (screen: MountedForm['screen'], groupId: string) => {
+  await screen.getByTestId(`oidc-nav-${groupId}`).click()
 }
 
 /** Retry the assertions in `callback` until they pass, like `.should(callback)` on a spy in Cypress */

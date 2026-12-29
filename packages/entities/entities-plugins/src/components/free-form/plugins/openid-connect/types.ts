@@ -1,3 +1,15 @@
+import type { InjectionKey, MaybeRefOrGetter } from 'vue'
+
+/**
+ * Whether the guided Kong Identity principals UI applies (Konnect, and a schema
+ * carrying `config.principals`).
+ *
+ * Provided by the grouped layout and consumed by `useOidcFieldIndex`, which
+ * needs it to attribute the keys `PrincipalsSection` renders to the group it
+ * renders them in rather than to their taxonomy home.
+ */
+export const OIDC_PRINCIPALS_UI: InjectionKey<MaybeRefOrGetter<boolean>> = Symbol.for('kong-ui-public.entities-plugins.oidc-principals-ui')
+
 export type PrincipalsMode = 'kong-identity' | 'external'
 
 /**

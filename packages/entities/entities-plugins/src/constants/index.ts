@@ -13,6 +13,12 @@ export const FEATURE_FLAGS = {
    * values. When off, those fields keep their plain text inputs.
    */
   KM_PLUGINS_CEL_EXPRESSION_EDITOR: 'km-plugins-cel-expression-editor',
+  /**
+   * The grouped left-nav layout for the OpenID Connect plugin form: configuration
+   * groups listed in a side rail instead of the Common / Authorization / Advanced
+   * tabs. When off, the form keeps its tabbed layout.
+   */
+  KM_OIDC_GROUPED_CONFIG: 'km-oidc-grouped-config',
 }
 
 export const TOASTER_PROVIDER = Symbol('TOASTER_PROVIDER')
