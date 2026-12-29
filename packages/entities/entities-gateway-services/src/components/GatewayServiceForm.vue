@@ -280,10 +280,10 @@
                 class="gateway-service-form-margin-bottom"
               >
                 <KSelect
-                  v-if="isCertificateSelectEnabled"
                   v-model="form.fields.client_certificate"
                   clearable
                   data-testid="gateway-service-clientCert-select"
+                  :disabled="!certificatesAllowed"
                   enable-filtering
                   :error="!!form.formFieldErrors.client_certificate"
                   :filter-function="() => true"
@@ -321,23 +321,6 @@
                     </div>
                   </template>
                 </KSelect>
-                <KInput
-                  v-else
-                  v-model.trim="form.fields.client_certificate"
-                  autocomplete="off"
-                  data-testid="gateway-service-clientCert-input"
-                  :error="!!form.formFieldErrors.client_certificate"
-                  :label="t('gateway_services.form.fields.client_certificate.label')"
-                  :label-attributes="{
-                    info: t('gateway_services.form.fields.client_certificate.tooltip'),
-                    tooltipAttributes: { maxWidth: '400' },
-                  }"
-                  name="clientCert"
-                  :placeholder="t('gateway_services.form.fields.client_certificate.placeholder')"
-                  :readonly="form.isReadonly"
-                  type="text"
-                  @input="handleValidateAdvancedFields('client_certificate')"
-                />
               </div>
 
               <GatewayServiceFormTlsSansField
@@ -375,10 +358,10 @@
                 class="gateway-service-form-margin-bottom"
               >
                 <KMultiselect
-                  v-if="isCertificateSelectEnabled"
                   v-model="form.fields.ca_certificates"
                   autosuggest
                   data-testid="gateway-service-ca-certs-select"
+                  :disabled="!caCertificatesAllowed"
                   :error="!!form.formFieldErrors.ca_certificates"
                   :items="displayedCaCertificates"
                   :label="t('gateway_services.form.fields.ca_certificates.label')"
@@ -430,33 +413,6 @@
                     </i18nT>
                   </template>
                 </KMultiselect>
-                <KInput
-                  v-else
-                  v-model.trim="caCertificatesText"
-                  autocomplete="off"
-                  data-testid="gateway-service-ca-certs-input"
-                  :error="!!form.formFieldErrors.ca_certificates"
-                  :label="t('gateway_services.form.fields.ca_certificates.label')"
-                  :label-attributes="{ tooltipAttributes: { maxWidth: '400' } }"
-                  :placeholder="t('gateway_services.form.fields.ca_certificates.placeholder')"
-                  :readonly="form.isReadonly"
-                  type="text"
-                  @input="handleValidateAdvancedFields('ca_certificates')"
-                >
-                  <template #label-tooltip>
-                    <i18nT
-                      keypath="gateway_services.form.fields.ca_certificates.tooltip"
-                      scope="global"
-                    >
-                      <template #code1>
-                        <code>{{ t('gateway_services.form.fields.ca_certificates.code1') }}</code>
-                      </template>
-                      <template #code2>
-                        <code>{{ t('gateway_services.form.fields.ca_certificates.code2') }}</code>
-                      </template>
-                    </i18nT>
-                  </template>
-                </KInput>
               </div>
 
               <div
@@ -665,15 +621,25 @@ const props = defineProps({
     default: true,
   },
   /**
-   * Feature-flag guard for the client/CA certificate select controls.
-   * When `false` (default), the original free-text inputs are shown instead of
-   * the certificate select / multiselect. Host apps should pass the resolved
-   * feature-flag value here.
+   * A synchronous or asynchronous function, that returns a boolean, that evaluates if the user can
+   * list certificates. When it resolves to `false` the form does not request `/certificates` and the
+   * client certificate select is disabled, so a user without read access to certificates does not
+   * trigger a permission error.
    */
-  isCertificateSelectEnabled: {
-    type: Boolean,
+  canListCertificates: {
+    type: Function as PropType<() => boolean | Promise<boolean>>,
     required: false,
-    default: false,
+    default: async () => true,
+  },
+  /**
+   * A synchronous or asynchronous function, that returns a boolean, that evaluates if the user can
+   * list CA certificates. When it resolves to `false` the form does not request `/ca_certificates`
+   * and the CA certificates multiselect is disabled.
+   */
+  canListCaCertificates: {
+    type: Function as PropType<() => boolean | Promise<boolean>>,
+    required: false,
+    default: async () => true,
   },
   /**
    * Feature-flag guard for the upstream HTTP version select (`http_version`).
@@ -689,6 +655,9 @@ const props = defineProps({
 })
 
 const isCollapsed = ref(true)
+// Whether the user may list certificates / CA certificates; resolved on mount from the host's checks
+const certificatesAllowed = ref(true)
+const caCertificatesAllowed = ref(true)
 const router = useRouter()
 const { i18nT, i18n: { t } } = useI18n()
 const { getErrorFieldsFromError } = useErrors()
@@ -819,18 +788,6 @@ const displayedCaCertificates = computed<MultiselectItem[]>(() => {
 
   return items
 })
-
-// Comma-separated view of `ca_certificates` for the fallback free-text input
-// (used when the certificate select feature is disabled). Splitting with no
-// filtering keeps the round-trip stable while typing; empty entries are dropped
-// later in the request payload.
-const caCertificatesText = computed<string>({
-  get: () => form.fields.ca_certificates.join(','),
-  set: (val: string) => {
-    form.fields.ca_certificates = val.split(',')
-  },
-})
-
 
 const fetchUrl = computed<string>(() => endpoints.form[props.config.app].edit)
 const formType = computed((): EntityBaseFormType => props.gatewayServiceId ? EntityBaseFormType.Edit : EntityBaseFormType.Create)
@@ -1312,8 +1269,6 @@ const tlsSansPayload = computed(() => {
 })
 
 const getPayload = computed((): Record<string, any> => {
-  // Drop empty entries (the free-text fallback input splits on commas and may
-  // yield blanks); the select/multiselect never produces empties
   const caCertificates = form.fields.ca_certificates.filter((caCert) => caCert.trim() !== '')
   const requestBody: Record<string, any> = {
     name: form.fields.name || null,
@@ -1465,17 +1420,35 @@ watch(form.fields, () => {
   emit('model-updated', getPayload.value)
 })
 
-onMounted(() => {
+// Evaluate a host permission check; a failing check counts as no access
+const resolveAccess = async (check: () => boolean | Promise<boolean>): Promise<boolean> => {
+  try {
+    return !!(await check())
+  } catch {
+    return false
+  }
+}
+
+onMounted(async () => {
   emit('model-updated', getPayload.value)
   // generate name if new service
   if (!isEditing.value) {
     form.fields.name = generateServiceName()
   }
-  // Only fetch certificates when the select controls are enabled
-  if (props.isCertificateSelectEnabled) {
-    // Load certificates to populate the client certificate select
+
+  // Only request certificates the user is allowed to list, so a restricted role does not
+  // trigger a permission error just by opening the form
+  const [canListCertificates, canListCaCertificates] = await Promise.all([
+    resolveAccess(props.canListCertificates),
+    resolveAccess(props.canListCaCertificates),
+  ])
+  certificatesAllowed.value = canListCertificates
+  caCertificatesAllowed.value = canListCaCertificates
+
+  if (canListCertificates) {
     loadCertificates()
-    // Load CA certificates to populate the CA certificates multiselect
+  }
+  if (canListCaCertificates) {
     loadCaCertificates()
   }
 })
