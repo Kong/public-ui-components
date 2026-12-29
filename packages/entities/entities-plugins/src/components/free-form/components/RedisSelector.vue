@@ -352,8 +352,6 @@ const redisConfigSelected = async (val: string | undefined) => {
 
   // unset redis fields in the form
   redisFieldsValue!.value = undefined
-  // don't keep showing the previous partial's config if this one can't be loaded
-  selectedRedisConfig.value = null
   // show all fields in the same level
   try {
     // a partial created a moment ago can still answer 404, which is handled below
@@ -364,6 +362,8 @@ const redisConfigSelected = async (val: string | undefined) => {
       selectedRedisConfig.value = flattenedConfigRes
     }
   } catch (error) {
+    // don't keep showing the previous partial's config
+    selectedRedisConfig.value = null
     console.error(error)
   }
 }
