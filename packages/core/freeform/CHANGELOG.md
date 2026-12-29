@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.19.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.19.0...%40kong-ui-public%2Ffreeform%400.19.1) (2026-12-29)
+
+### Bug Fixes
+
+* **freeform:** align MapInput controls and focus the value on Enter [KM-4097] ([#4271](https://github.com/Kong/public-ui-components/issues/4271)) ([db24cad](https://github.com/Kong/public-ui-components/commit/db24cad8e8cc0987df4cb923a4f0cace1f1f286f))
+
+
 # [0.19.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.4...%40kong-ui-public%2Ffreeform%400.19.0) (2026-12-28)
 
 ### Features
