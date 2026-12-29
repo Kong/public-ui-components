@@ -182,12 +182,15 @@ function handleValueEnter(event: KeyboardEvent, index: number) {
     }
   }
 
-  // Keep both controls centered on the input when the value shows help or errors.
+  // Match KInput even when a custom value adds help or errors below the control.
   .ff-map-field-separator,
   .ff-map-field-remove {
+    $input-line-height: var(--kui-input-line-height, var(--kui-line-height-40, $kui-line-height-40));
+    $input-padding-y: var(--kui-input-padding-y, var(--kui-space-40, $kui-space-40));
+
     align-items: center;
     display: flex;
-    height: 40px;
+    height: calc($input-line-height + 2 * $input-padding-y);
   }
 }
 </style>

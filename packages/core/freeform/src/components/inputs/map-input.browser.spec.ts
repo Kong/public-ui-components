@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { h, ref } from 'vue'
 import { KInput } from '@kong/kongponents'
+import '@kong/design-tokens/themes/mono-lime-day.css'
 import { renderComponent } from '@test-utils/browser'
 import { MapInput, type MapEntry } from '../../index'
 
@@ -57,6 +58,18 @@ describe('MapInput', () => {
     expect(entries.value[1].id).not.toBe(entries.value[0].id)
   })
 
+  it('moves from the key to its value and then to the next key on Enter', async () => {
+    const { entries, screen } = await renderInput([first, second], ':')
+    const inputs = screen.getByRole('textbox')
+    await userEvent.type(inputs.first(), '{Enter}')
+    await expect.element(inputs.nth(1)).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await expect.element(inputs.nth(2)).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await expect.element(inputs.last()).toHaveFocus()
+    expect(entries.value).toEqual([first, second])
+  })
+
   it('disables both inputs and both actions', async () => {
     const screen = await renderComponent(MapInput, { props: { modelValue: [first], disabled: true } })
     await expect.element(screen.getByRole('textbox').first()).toBeDisabled()
@@ -69,9 +82,29 @@ describe('MapInput', () => {
     const { entries, screen } = await renderInput([first], '<b>:</b>', ({ entry, updateValue }) =>
       h('button', { onClick: () => updateValue('two') }, entry.value))
     await expect.element(screen.getByText('<b>:</b>')).toBeVisible()
-    await screen.getByRole('button', { name: 'one' }).click()
+    const value = screen.getByRole('button', { name: 'one' })
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}')
+    await expect.element(value).toHaveFocus()
+    await value.click()
     await expect.element(screen.getByRole('button', { name: 'two' })).toBeVisible()
     expect(entries.value).toEqual([{ ...first, value: 'two' }])
+  })
+
+  it('keeps a plain row and its controls at the themed input height', async () => {
+    const screen = await renderComponent(MapInput, {
+      props: { modelValue: [first], separator: ':' },
+      attrs: { 'data-kui-theme': 'mono-lime-day' },
+    })
+    const key = screen.getByRole('textbox').first().element().getBoundingClientRect()
+    for (const control of [
+      screen.getByCss('.ff-map-field-item'),
+      screen.getByText(':'),
+      screen.getByRole('button', { name: 'Remove entry' }),
+    ]) {
+      const rect = control.element().getBoundingClientRect()
+      expect(rect.top).toBe(key.top)
+      expect(rect.height).toBe(key.height)
+    }
   })
 
   it.each([600, 320])('aligns the controls above wrapping value errors at %ipx', async width => {
