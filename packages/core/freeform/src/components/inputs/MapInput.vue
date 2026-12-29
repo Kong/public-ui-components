@@ -8,16 +8,16 @@
     @add="add"
     @remove="remove"
   >
-    <template #key="{ keyId, inputAttrs, onEnter }">
+    <template #key="{ keyId, inputAttrs }">
       <KInput
         v-bind="inputAttrs"
-        @keydown.enter.prevent="onEnter"
+        @keydown.enter.prevent="focusValue(keyId)"
         @update:model-value="update(keyId, 'key', $event)"
       />
     </template>
 
     <template #value="{ keyId, index, onEnter }">
-      <div>
+      <div :ref="el => setValueRef(keyId, el)">
         <slot
           :entry="modelValue[index]"
           :index="index"
@@ -41,6 +41,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { KInput } from '@kong/kongponents'
+import { FOCUSABLE_SELECTOR } from '../../constants'
 import type { MapEntry } from '../../types'
 import MapEntries from '../internal/MapEntries.vue'
 
@@ -64,6 +65,20 @@ defineSlots<{
 }>()
 
 const keys = computed(() => modelValue.map(({ id, key }) => [id, key] as const))
+const valueRefs = new Map<MapEntry['id'], Element>()
+
+function setValueRef(id: MapEntry['id'], el: unknown) {
+  if (el instanceof Element) valueRefs.set(id, el)
+  else valueRefs.delete(id)
+}
+
+function focusValue(id: MapEntry['id']) {
+  const controls = valueRefs.get(id)?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+  for (const control of controls ?? []) {
+    control.focus()
+    if (control.matches(':focus')) return
+  }
+}
 
 function update(id: MapEntry['id'], field: 'key' | 'value', value: string) {
   if (disabled) return
