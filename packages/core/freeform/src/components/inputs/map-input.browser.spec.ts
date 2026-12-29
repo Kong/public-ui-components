@@ -78,9 +78,13 @@ describe('MapInput', () => {
     await expect.element(screen.getByRole('button', { name: 'Remove entry' })).toBeDisabled()
   })
 
-  it('renders the separator as text and updates a custom value through the model', async () => {
-    const { entries, screen } = await renderInput([first], '<b>:</b>', ({ entry, updateValue }) =>
-      h('button', { onClick: () => updateValue('two') }, entry.value))
+  it('renders a text separator and focuses the first usable control to edit a custom value', async () => {
+    const { entries, screen } = await renderInput([first], '<b>:</b>', ({ entry, updateValue }) => [
+      h('input', { type: 'hidden' }),
+      h('input', { style: { visibility: 'hidden' } }),
+      h('button', { onClick: () => updateValue('two') }, entry.value),
+      h('button', 'Clear'),
+    ])
     await expect.element(screen.getByText('<b>:</b>')).toBeVisible()
     const value = screen.getByRole('button', { name: 'one' })
     await userEvent.type(screen.getByRole('textbox'), '{Enter}')

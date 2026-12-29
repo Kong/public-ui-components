@@ -73,7 +73,11 @@ function setValueRef(id: MapEntry['id'], el: unknown) {
 }
 
 function focusValue(id: MapEntry['id']) {
-  valueRefs.get(id)?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus()
+  const controls = valueRefs.get(id)?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+  for (const control of controls ?? []) {
+    control.focus()
+    if (control.matches(':focus')) return
+  }
 }
 
 function update(id: MapEntry['id'], field: 'key' | 'value', value: string) {
