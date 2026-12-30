@@ -363,7 +363,8 @@ export function useSchemaHelpers(
     } else if (defaultValue == null || defaultValue === '') {
       return null
     } else if (Array.isArray(defaultValue)) {
-      if (defaultValue.length === 0) {
+      // Object elements have no readable text form
+      if (defaultValue.length === 0 || defaultValue.some((item: unknown) => item != null && typeof item === 'object')) {
         return null
       }
       stringified = defaultValue.join(', ')
