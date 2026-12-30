@@ -212,7 +212,7 @@ overrides:
   qs@>=6.14.2 <=6.15.3: ^6.16.0
   smol-toml@<=1.7.0: ^1.9.0
   systeminformation@<5.33.16: ^5.33.16
-  tar@>=7.5.22 <8.0.0: ^8.0.0
+  tar@>=7.5.22 <8.1.5: ^8.1.5
   tmp@<0.2.6: ^0.2.7
   undici@>=8.0.0 <8.12.2: ^8.12.2
   uuid@<11.1.1: ^11.1.1
@@ -9987,8 +9987,8 @@ packages:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
     engines: {node: '>=6'}
 
-  tar@8.0.4:
-    resolution: {integrity: sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==}
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
     engines: {node: '>=22'}
 
   terser-webpack-plugin@5.6.1:
@@ -18370,7 +18370,7 @@ snapshots:
       signal-exit: 4.1.0
       ssri: 14.0.0
       string-width: 8.3.0
-      tar: 8.0.4
+      tar: 8.2.3
       tinyglobby: 0.2.17
       validate-npm-package-name: 8.0.0
       write-file-atomic: 8.0.0
@@ -19235,7 +19235,7 @@ snapshots:
       nopt: 10.0.1
       proc-log: 7.0.0
       semver: 7.8.6
-      tar: 8.0.4
+      tar: 8.2.3
       tinyglobby: 0.2.17
       undici: 8.12.3
       which: 7.0.0
@@ -19616,7 +19616,7 @@ snapshots:
       proc-log: 7.0.0
       sigstore: 5.0.0(supports-color@8.1.1)
       ssri: 14.0.0
-      tar: 8.0.4
+      tar: 8.2.3
     transitivePeerDependencies:
       - kerberos
       - supports-color
@@ -21314,7 +21314,7 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 3.6.2
 
-  tar@8.0.4: {}
+  tar@8.2.3: {}
 
   terser-webpack-plugin@5.6.1(@swc/core@1.15.7)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.35)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@5.2.7)(webpack@5.113.0):
     dependencies:
