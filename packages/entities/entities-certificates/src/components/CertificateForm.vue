@@ -365,7 +365,7 @@ import type {
   CertificateFormFields,
 } from '../types'
 import endpoints from '../certificates-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import CertificateFormSniField from './CertificateFormSniField.vue'
 import {
   useAxios,
@@ -416,7 +416,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { i18nT, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n: { t } } = useI18n()
 const { getMessageFromError } = useErrors()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

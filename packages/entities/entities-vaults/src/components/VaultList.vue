@@ -212,7 +212,7 @@ import type {
   TableErrorMessage,
 } from '@kong-ui-public/entities-shared'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../vaults-endpoints'
 import { fromAiGatewayVault } from '../ai-gateway-mappers'
 import { isConfigStoreShared } from '../config-stores'
@@ -284,7 +284,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const router = useRouter()
 
 const isAiGateway = computed((): boolean => props.config.apiType === 'aiGateway')

@@ -35,11 +35,10 @@
  */
 import { ExpressionsEditor, HTTP_BASED_PROTOCOLS, PROTOCOL_TO_SCHEMA, RouterPlaygroundModal, type Schema } from '@kong-ui-public/expressions'
 import { computed, ref } from 'vue'
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/expressions/dist/style.css'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const props = defineProps<{
   protocol?: string

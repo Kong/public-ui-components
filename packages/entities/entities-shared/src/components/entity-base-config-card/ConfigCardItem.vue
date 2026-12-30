@@ -139,7 +139,10 @@ import type { PropType, Ref } from 'vue'
 import { computed, inject, ref, useId, useSlots } from 'vue'
 import type { RecordItem, ComponentAttrsData } from '../../types'
 import { ConfigurationSchemaType } from '../../types'
-import composables from '../../composables'
+import useHelpers from '../../composables/useHelpers'
+import useI18n from '../../composables/useI18n'
+import { useSubSchema } from '../../composables/useSchema'
+import useTruncationDetector from '../../composables/useTruncationDetector'
 import { CONFIG_CARD_SHOW_SENSITIVE_FIELDS } from '../../constants'
 import { BadgeMethodAppearances } from '@kong/kongponents'
 import type { BadgeMethodAppearance } from '@kong/kongponents'
@@ -172,15 +175,15 @@ const emit = defineEmits<{
 const uniqueId = useId()
 
 const slots = useSlots()
-const { i18n: { t, formatIsoDate, formatUnixTimeStamp } } = composables.useI18n()
+const { i18n: { t, formatIsoDate, formatUnixTimeStamp } } = useI18n()
 
 const itemHasValue = computed((): boolean => props.item.value !== undefined && props.item.value !== null && props.item.value !== '')
 const hasTooltip = computed((): boolean => !!(props.item.tooltip || slots['label-tooltip']))
 const isJson = computed((): boolean => props.item.type === ConfigurationSchemaType.Json || props.item.type === ConfigurationSchemaType.JsonArray)
 const isJsonArray = computed((): boolean => props.item.type === ConfigurationSchemaType.JsonArray)
 
-const schema = composables.useSubSchema(() => props.item.key)
-const { redactByApiSchema } = composables.useHelpers()
+const schema = useSubSchema(() => props.item.key)
+const { redactByApiSchema } = useHelpers()
 const showSensitiveFields = inject(CONFIG_CARD_SHOW_SENSITIVE_FIELDS, ref(false))
 const redactedFormat = computed(() => showSensitiveFields.value ? 'default' : 'redacted')
 
@@ -364,8 +367,8 @@ const componentAttrsData = computed((): ComponentAttrsData => {
 const labelContent = ref<HTMLElement>()
 const textContent = ref<HTMLElement>()
 
-const { isTruncated: isLabelTruncated } = composables.useTruncationDetector(labelContent as Ref<HTMLElement>)
-const { isTruncated } = composables.useTruncationDetector(textContent as Ref<HTMLElement>)
+const { isTruncated: isLabelTruncated } = useTruncationDetector(labelContent as Ref<HTMLElement>)
+const { isTruncated } = useTruncationDetector(textContent as Ref<HTMLElement>)
 </script>
 
 <script lang="ts">

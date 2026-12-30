@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.21.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.21.2...%40kong-ui-public%2Fentities-vaults%404.21.3) (2026-12-28)
+
+### Bug Fixes
+
+* **entities-vaults:** save AI Gateway vaults that have labels [KM-4086] ([#4269](https://github.com/Kong/public-ui-components/issues/4269)) ([073037b](https://github.com/Kong/public-ui-components/commit/073037b0d18caf2e442867cec8b86a00f5acaf9d))
+
+
+## [4.21.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.21.1...%40kong-ui-public%2Fentities-vaults%404.21.2) (2026-12-25)
+
+**Note:** Version bump only for package @kong-ui-public/entities-vaults
+
+
+
+
+
 ## [4.21.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.21.0...%40kong-ui-public%2Fentities-vaults%404.21.1) (2026-12-23)
 
 ### Bug Fixes

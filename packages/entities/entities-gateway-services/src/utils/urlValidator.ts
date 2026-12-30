@@ -1,8 +1,5 @@
 import type { useUrlValidators } from 'src/types'
-import composables from '../composables'
-
-// Call the function to allow exporting the singleton
-const { validateHost, validatePort, validateProtocol, validatePath } = composables.useUrlValidators()
+import { validateHost, validatePort, validateProtocol, validatePath } from './url-validators'
 
 // Alias the export to a callable function
 const useUrlValidator = ():useUrlValidators => (<useUrlValidators>{

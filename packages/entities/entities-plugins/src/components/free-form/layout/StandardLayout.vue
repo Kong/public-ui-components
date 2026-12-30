@@ -36,9 +36,9 @@
     <EntityFormBlock
       v-if="editorMode === 'form'"
       data-testid="form-section-plugin-scope"
-      :description="generalInfoDescription ?? t('plugins.form.sections.plugin_scope.description')"
+      :description="t('plugins.form.sections.plugin_scope.description')"
       :step="1"
-      :title="generalInfoTitle ?? t('plugins.form.sections.plugin_scope.title')"
+      :title="t('plugins.form.sections.plugin_scope.title')"
     >
       <component
         :is="scopeOptions?.disabled ? KTooltip : 'div'"
@@ -86,27 +86,6 @@
           :placeholder="scopeField.placeholder"
         />
       </div>
-
-      <template
-        v-if="slots['general-info-title']"
-        #title
-      >
-        <slot name="general-info-title" />
-      </template>
-
-      <template
-        v-if="slots['general-info-description']"
-        #description
-      >
-        <slot name="general-info-description" />
-      </template>
-
-      <template
-        v-if="slots['general-info-extra']"
-        #extra
-      >
-        <slot name="general-info-extra" />
-      </template>
     </EntityFormBlock>
 
     <!-- Multi-section plugin configuration: one numbered step block per section -->
@@ -306,9 +285,6 @@ function handleEditorModeChange(newMode: EditorMode) {
 const slots = defineSlots<{
   default: () => any
   'code-editor'?: () => any
-  'general-info-title'?: () => any
-  'general-info-description'?: () => any
-  'general-info-extra'?: () => any
   'plugin-config-title'?: () => any
   'plugin-config-description'?: () => any
   'plugin-config-extra'?: () => any

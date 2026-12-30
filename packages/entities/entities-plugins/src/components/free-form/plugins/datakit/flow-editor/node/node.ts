@@ -28,7 +28,8 @@ import {
 const { t } = createI18n<typeof english>('en-us', english)
 
 export function getNodeTypeDescription(type: NodeType): string {
-  return t(`plugins.free-form.datakit.flow_editor.node_types.${type}.description`)
+  // NodePropertiesPanel renders the HTML in these descriptions with v-html.
+  return t(`plugins.free-form.datakit.flow_editor.node_types.${type}.description`, undefined, { ignoreTag: true })
 }
 
 function getNodeTypeSummary(type: ConfigNodeType): string {

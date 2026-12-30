@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { computed, ref, type PropType } from 'vue'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import LinkedPluginList from './LinkedPluginList.vue'
 import type { KonnectConfig, KongManagerConfig } from '@kong-ui-public/entities-shared'
 
@@ -55,7 +55,7 @@ const emit = defineEmits<{
   (e: 'view-plugin', param: { id: string, plugin: string }): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const count = ref(0)
 const title = computed(() => t('linked_plugins_modal.title', { count: count.value }))

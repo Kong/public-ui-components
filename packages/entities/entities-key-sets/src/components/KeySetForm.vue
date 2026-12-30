@@ -70,7 +70,7 @@ import type {
   KeySetFormFields,
 } from '../types'
 import endpoints from '../key-sets-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 
 import '@kong-ui-public/entities-shared/dist/style.css'
 
@@ -103,7 +103,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const { getMessageFromError } = useErrors()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

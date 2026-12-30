@@ -1,9 +1,9 @@
 import { h } from 'vue'
 import SensitiveInput from './SensitiveInput.vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 
 describe('<SensitiveInput />', () => {
-  const { i18n: { t } } = composables.useI18n()
+  const { i18n: { t } } = useI18n()
 
   const rotateLabel = t('sensitiveInput.rotateKey')
   const oneTimeHint = t('sensitiveInput.oneTimeHint')

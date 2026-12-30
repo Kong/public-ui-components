@@ -106,7 +106,7 @@ import type {
   TableErrorMessage,
 } from '@kong-ui-public/entities-shared'
 
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../secrets-endpoints'
 
 import type {
@@ -168,7 +168,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp } } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp } } = useI18n()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 

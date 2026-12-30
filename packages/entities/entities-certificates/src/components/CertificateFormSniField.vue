@@ -66,8 +66,7 @@ import type { PropType } from 'vue'
 import { ref, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { CloseIcon, AddIcon } from '@kong/icons'
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 type FieldsValue = string[]
 
 const props = defineProps({
@@ -91,7 +90,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: FieldsValue): void
 }>()
 
-const { i18nT, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n: { t } } = useI18n()
 
 const fieldsValue = ref<FieldsValue>([])
 

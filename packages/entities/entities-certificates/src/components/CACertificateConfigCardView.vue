@@ -80,7 +80,8 @@ import type { PropType } from 'vue'
 import { computed } from 'vue'
 import type { EntityRow } from '../types'
 import { EntityConfigCardView, ConfigurationSchemaType, useStringHelpers, useHelpers, ConfigCardItem, SupportedEntityType } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import { useCertificateViewData } from '../composables/useCertificate'
+import useI18n from '../composables/useI18n'
 import { codeBlockRecordFormatter } from '../utils/code-block'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
@@ -102,11 +103,11 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp } } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp } } = useI18n()
 const { convertKeyToTitle } = useStringHelpers()
 const { getPropValue } = useHelpers()
 const record = computed(() => props.record as EntityRow)
-const parsedCertData = composables.useCertificateViewData(() => record.value.cert)
+const parsedCertData = useCertificateViewData(() => record.value.cert)
 const issuer = computed(() => parsedCertData.value.schemaIssuer)
 const expiry = computed(() => parsedCertData.value.schemaExpiry ? formatUnixTimeStamp(parsedCertData.value.schemaExpiry) : '')
 const keyUsages = computed(() => parsedCertData.value.schemaKeyUsages)

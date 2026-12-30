@@ -68,7 +68,7 @@ import type { EntityConfigCardViewConfig } from '@kong-ui-public/entities-shared
 import type { PropType } from 'vue'
 import { computed, watch } from 'vue'
 import { useStringHelpers, ConfigCardItem, ConfigurationSchemaType, EntityConfigCardView, InternalLinkItem, SupportedEntityType } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
 const emit = defineEmits<{
@@ -94,7 +94,7 @@ const props = defineProps({
 })
 
 const { convertKeyToTitle } = useStringHelpers()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const entityKeySetId = computed(() => props.record.set?.id || props.keySet?.id || '')
 const keySetName = computed(() => props.keySet?.id === entityKeySetId.value
   ? props.keySet?.name || entityKeySetId.value

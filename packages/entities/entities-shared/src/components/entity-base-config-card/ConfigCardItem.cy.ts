@@ -1,5 +1,6 @@
 import { defineComponent, h, provide, ref } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
+import { useSchemaProvider } from '../../composables/useSchema'
 import { CONFIG_CARD_SHOW_SENSITIVE_FIELDS } from '../../constants'
 import type { RecordItem } from '../../types'
 import { ConfigurationSchemaType } from '../../types'
@@ -7,7 +8,7 @@ import ConfigCardItem from './ConfigCardItem.vue'
 
 
 describe('<ConfigCardItem />', () => {
-  const { i18n: { formatUnixTimeStamp, formatIsoDate } } = composables.useI18n()
+  const { i18n: { formatUnixTimeStamp, formatIsoDate } } = useI18n()
   describe('Labels & Tooltips', () => {
     it('renders a label and value correctly', () => {
       const label = 'Cool Name'
@@ -383,7 +384,7 @@ describe('<ConfigCardItem />', () => {
       const mountWithSchema = (item: RecordItem, showSensitiveFields = false): void => {
         cy.mount(defineComponent({
           setup() {
-            composables.useSchemaProvider(ref(configSchema))
+            useSchemaProvider(ref(configSchema))
             if (showSensitiveFields) {
               provide(CONFIG_CARD_SHOW_SENSITIVE_FIELDS, ref(true))
             }

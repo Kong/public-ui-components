@@ -44,7 +44,7 @@
 import { computed, type PropType } from 'vue'
 import { EntityConfigCardView, SupportedEntityType, type EntityConfigCardViewConfig } from '@kong-ui-public/entities-shared'
 import useRedisConfigCardPresentation from '../composables/useRedisConfigCardPresentation'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import ManagedRedisDataPlaneGroups from './ManagedRedisDataPlaneGroups.vue'
 import { isManagedCacheAddOn } from '../helpers/managed-cache-add-on-parse'
 import '@kong-ui-public/entities-shared/dist/style.css'
@@ -56,7 +56,7 @@ const props = defineProps({
   hideTitle: { type: Boolean, default: true },
 })
 const isManagedCache = computed(() => !!props.record.config && isManagedCacheAddOn(props.record))
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const { redisTypeText, partialRecord, partialSchema, formatPartialRecord, managedRecord, managedSchema, formatManagedRecord } = useRedisConfigCardPresentation(() => props.record, () => props.cloudAuthAvailable)
 </script>
 <style lang="scss" scoped>

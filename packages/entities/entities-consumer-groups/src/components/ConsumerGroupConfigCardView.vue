@@ -29,7 +29,7 @@ import type { PropType } from 'vue'
 import { ref } from 'vue'
 import type { ConsumerGroupConfigurationSchema } from '../types'
 import { EntityConfigCardView, SupportedEntityType } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
 
@@ -48,7 +48,7 @@ defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const configSchema = ref<ConsumerGroupConfigurationSchema>({
   id: {},

@@ -75,7 +75,7 @@ import { KUI_ICON_SIZE_50 } from '@kong/design-tokens'
 import { FieldErrors, useFormShared } from '@kong-ui-public/freeform'
 import { usePluginContext } from '../../free-form/plugin-context'
 import FieldControl from '../../free-form/components/FieldControl.vue'
-import composables from '../../../composables'
+import useI18n from '../../../composables/useI18n'
 
 import type { Component } from 'vue'
 import type { AuthMode } from './types'
@@ -92,7 +92,7 @@ const props = defineProps<{
 // provide no context, so they keep the existing Consumers-first behavior.
 const keyAuthContext = usePluginContext('key-auth')
 const isAiManagerKeyAuth = computed(() => keyAuthContext?.source === 'ai-manager')
-const { i18n } = composables.useI18n()
+const { i18n } = useI18n()
 const { t } = i18n
 
 const { formData, getSchema, getEmptyOrDefault } = useFormShared()

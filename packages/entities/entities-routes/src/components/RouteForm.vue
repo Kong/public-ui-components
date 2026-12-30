@@ -130,7 +130,7 @@ import isEqual from 'lodash.isequal'
 import type { PropType } from 'vue'
 import { computed, onBeforeMount, onMounted, reactive, ref, watch, provide } from 'vue'
 import { useRouter } from 'vue-router'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { INITIAL_SHARED_ROUTE_RULES_FIELDS, INITIAL_TRADITIONAL_ROUTE_RULES_VALUES, DEFAULT_PROTOCOL } from '../constants'
 import endpoints from '../routes-endpoints'
 import type {
@@ -265,7 +265,7 @@ const payloadFlavor = computed<RouteFlavor | undefined>(() => {
   return undefined
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const router = useRouter()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 const { getMessageFromError } = useErrors()

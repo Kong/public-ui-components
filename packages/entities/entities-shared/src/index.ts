@@ -21,10 +21,23 @@ import DeckCodeBlock from './components/common/DeckCodeBlock.vue'
 import GeneratePatModal from './components/common/GeneratePatModal.vue'
 import SensitiveInput from './components/common/SensitiveInput.vue'
 import TableTags from './components/common/TableTags.vue'
-import composables from './composables'
-
-// Extract specific composables to export
-const { useAxios, useDeleteUrlBuilder, useBaseEntityDeckOptions, useBaseFormDeckOptions, useErrors, useExternalLinkCreator, useFetchUrlBuilder, useFetcher, useFetcherCacheKey, useDebouncedFilter, useStringHelpers, useHelpers, useGatewayFeatureSupported, useTruncationDetector, useValidators, useSchema, useSchemaProvider, useTableState, useManagedByEnabled, useManagedByColumn } = composables
+import useAxios from './composables/useAxios'
+import useDebouncedFilter from './composables/useDebouncedFilter'
+import { useBaseEntityDeckOptions, useBaseFormDeckOptions } from './composables/useDeckOptions'
+import useDeleteUrlBuilder from './composables/useDeleteUrlBuilder'
+import useErrors from './composables/useErrors'
+import useExternalLinkCreator from './composables/useExternalLinkCreator'
+import useFetcher, { useFetcherCacheKey } from './composables/useFetcher'
+import useFetchUrlBuilder from './composables/useFetchUrlBuilder'
+import useGatewayFeatureSupported from './composables/useGatewayFeatureSupported'
+import useHelpers from './composables/useHelpers'
+import useManagedByColumn from './composables/useManagedByColumn'
+import useManagedByEnabled from './composables/useManagedByEnabled'
+import { useSchema, useSchemaProvider } from './composables/useSchema'
+import useStringHelpers from './composables/useStringHelpers'
+import useTableState from './composables/useTableState'
+import useTruncationDetector from './composables/useTruncationDetector'
+import useValidators from './composables/useValidators'
 
 // Components
 export { EntityConfigCardView, OnboardingCard, EntityBaseConfigCard, ConfigCardItem, ConfigCardDisplay, InternalLinkItem, EntityBaseForm, EntityBaseTable, EntityDeleteModal, EntityFilter, EntityToggleModal, PermissionsWrapper, EntityFormSection, EntityFormBlock, EntityLink, EntityEmptyState, JsonCodeBlock, TerraformCodeBlock, YamlCodeBlock, DeckCodeBlock, GeneratePatModal, SensitiveInput, TableTags }

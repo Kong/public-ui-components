@@ -14,8 +14,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { AddIcon } from '@kong/icons'
-import composables from '../../../composables'
-
+import useI18n from '../../../composables/useI18n'
 const props = defineProps<{
   routingRulesEntity: string
 }>()
@@ -23,7 +22,7 @@ const props = defineProps<{
 const emit = defineEmits(['add'])
 
 const configType = inject('configType', 'basic')
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const addButtonText = computed(() => {
   return t(`form.fields.${props.routingRulesEntity}.add` as keyof typeof t)
 })

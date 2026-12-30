@@ -1065,7 +1065,7 @@ import {
 } from '@kong-ui-public/entities-shared'
 import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 import type { PropType } from 'vue'
 import { computed, reactive, ref } from 'vue'
@@ -1159,7 +1159,7 @@ defineSlots<{
   }): any
 }>()
 
-const { i18nT, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n: { t } } = useI18n()
 const router = useRouter()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 const { getMessageFromError } = useErrors()
@@ -1591,7 +1591,8 @@ const updateFormValues = (rawData: Record<string, any>): void => {
   form.fields.tags = tags?.join(', ') || ''
 
   if (isAiGateway.value) {
-    const labelsRecord: Record<string, string> = data?.labels ?? {}
+    // Read the raw record. The mapper formats labels as strings for display.
+    const labelsRecord: Record<string, string> = (rawData?.item ?? rawData)?.labels ?? {}
     form.fields.labelList = labelMapToList(labelsRecord)
   }
 

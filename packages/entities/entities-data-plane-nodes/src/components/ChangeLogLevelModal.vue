@@ -141,7 +141,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useAxios, useErrors } from '@kong-ui-public/entities-shared'
 import { CheckCircleIcon, DangerCircleIcon, InfoIcon, ProgressIcon, WarningIcon } from '@kong/icons'
 import { KUI_ICON_SIZE_40 } from '@kong/design-tokens'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../data-plane-nodes-endpoints'
 import { LogLevel, LOG_LEVELS } from '../types'
 import type {
@@ -172,7 +172,7 @@ const emit = defineEmits<{
 
 const visible = defineModel<boolean>('visible')
 
-const { i18n } = composables.useI18n()
+const { i18n } = useI18n()
 const { axiosInstance } = useAxios(props.config.axiosRequestConfig)
 const { getMessageFromError } = useErrors()
 

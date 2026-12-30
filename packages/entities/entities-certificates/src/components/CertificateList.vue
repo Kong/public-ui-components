@@ -234,7 +234,8 @@ import { computed, ref, watch, onBeforeMount } from 'vue'
 import type { AxiosError } from 'axios'
 import { useRouter } from 'vue-router'
 import { AddIcon, BookIcon, ServiceDocumentIcon } from '@kong/icons'
-import composables from '../composables'
+import useCertificate from '../composables/useCertificate'
+import useI18n from '../composables/useI18n'
 import endpoints from '../certificates-endpoints'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
@@ -336,7 +337,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp }, i18nT } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp }, i18nT } = useI18n()
 const router = useRouter()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
@@ -519,7 +520,7 @@ const deleteModalError = ref<string>('')
 
 const buildDeleteUrl = useDeleteUrlBuilder(props.config, fetcherBaseUrl.value)
 
-const { certificateDataCache, getCertificateData } = composables.useCertificate()
+const { certificateDataCache, getCertificateData } = useCertificate()
 
 const deleteRow = (row: EntityRow): void => {
   certificateToBeDeleted.value = row

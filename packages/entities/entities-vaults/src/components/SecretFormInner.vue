@@ -62,7 +62,7 @@ import {
   SupportedEntityType,
   SensitiveInput,
 } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 import type { PropType } from 'vue'
 import { computed, reactive } from 'vue'
@@ -111,7 +111,7 @@ const emit = defineEmits<{
   (e: 'loading', isLoading: boolean): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const router = useRouter()
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 const { getMessageFromError } = useErrors()

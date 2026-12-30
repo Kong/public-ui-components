@@ -124,7 +124,7 @@ import vaultsEndpoints from '../vaults-endpoints'
 import secretsEndpoints from '../secrets-endpoints'
 import type { SelectItem } from '@kong/kongponents'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { buildSecretRef, parseSecretRef } from '../utils'
 import { fromAiGatewayVault } from '../ai-gateway-mappers'
 
@@ -140,7 +140,7 @@ export interface SelectVaultItem extends SelectItem {
 </script>
 
 <script setup lang="ts">
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const props = defineProps({
   config: {

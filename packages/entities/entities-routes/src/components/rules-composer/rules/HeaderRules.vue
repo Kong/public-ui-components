@@ -40,13 +40,13 @@
 </template>
 
 <script setup lang="ts">
-import composables from '../../../composables'
+import useI18n from '../../../composables/useI18n'
 import type { HeaderFields } from '../../../types'
 import { RoutingRulesEntities } from '../../../types'
 import RuleControlsAdd from './RuleControlsAdd.vue'
 import RuleControlsRemove from './RuleControlsRemove.vue'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const headers = defineModel<HeaderFields[]>({ required: true })
 

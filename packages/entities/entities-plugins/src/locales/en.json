@@ -738,6 +738,10 @@
       "kong-circuit-breaker": {
         "name": "Circuit Breaker",
         "description": "Protect upstream services by automatically stopping requests at the Service or Route level when failures or upstream latency exceed configured thresholds, allowing unhealthy backends time to recover."
+      },
+      "analytics-dimensions": {
+        "name": "Custom Analytics Dimensions",
+        "description": "Add your own dimensions to Konnect Analytics, so you can filter and group traffic by the attributes that matter to your business."
       }
     },
     "fields": {

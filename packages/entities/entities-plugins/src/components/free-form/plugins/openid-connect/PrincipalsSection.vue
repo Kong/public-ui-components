@@ -178,7 +178,7 @@
 
       <div
         v-for="(clientId, index) in clientIds"
-        :key="index"
+        :key="clientRowKeys[index]"
         class="client-row"
         :class="{ 'client-row-with-label': index === 0 }"
       >
@@ -300,7 +300,7 @@
     <template v-else>
       <div
         v-for="(clientId, index) in clientIds"
-        :key="index"
+        :key="clientRowKeys[index]"
         class="client-row"
         :class="{ 'client-row-with-label': index === 0 }"
       >
@@ -320,14 +320,11 @@
               :placeholder="t('plugins.free-form.openid-connect.principals.client.id_placeholder')"
               @update:model-value="handleClientChange(index, $event)"
             >
-              <!-- Schema help text is markdown-rendered, sanitized HTML — render it via the
-                   label tooltip slot (labelAttributes.info is plain-text only). -->
               <template
                 v-if="index === 0 && clientIdInfo"
                 #label-tooltip
               >
-                <!-- eslint-disable-next-line vue/no-v-html -->
-                <div v-html="clientIdInfo" />
+                <FieldTooltip :info="clientIdInfo" />
               </template>
             </KInput>
             <component
@@ -361,8 +358,7 @@
                 v-if="index === 0 && clientSecretInfo"
                 #label-tooltip
               >
-                <!-- eslint-disable-next-line vue/no-v-html -->
-                <div v-html="clientSecretInfo" />
+                <FieldTooltip :info="clientSecretInfo" />
               </template>
             </component>
             <component
@@ -471,7 +467,7 @@ import { SecretInput } from '@kong-ui-public/misc-widgets'
 import '@kong-ui-public/misc-widgets/dist/style.css'
 import useI18n from '../../../../composables/useI18n'
 import { USE_SECRET_INPUT_KEY } from '../../../../constants'
-import { Field, FieldErrors, useFormShared } from '@kong-ui-public/freeform'
+import { Field, FieldErrors, FieldTooltip, useFormShared } from '@kong-ui-public/freeform'
 import { FORM_EDITING } from '../../const'
 import { usePluginContext } from '../../plugin-context'
 import PrincipalLookupSettings from './PrincipalLookupSettings.vue'
@@ -614,6 +610,19 @@ const clientSecrets = computed<Array<string | null>, Array<string | null> | null
     }
   },
 })
+
+// Client rows hold plain strings, so `useItemKeys` (identity based) can't tell them apart.
+// Keep a parallel list of stable keys instead, so that component state (e.g. a revealed
+// secret) stays with its row when another row is removed.
+let clientRowKeyCounter = 0
+const clientRowKeys = ref<string[]>([])
+watch(() => clientIds.value.length, (length) => {
+  const keys = clientRowKeys.value.slice(0, length)
+  while (keys.length < length) {
+    keys.push(`client-row-${clientRowKeyCounter++}`)
+  }
+  clientRowKeys.value = keys
+}, { immediate: true, flush: 'sync' })
 
 // Decide the initial radio mode from the existing record. On edit we infer the auth source
 // from the issuer; on create we default to Kong Identity and let the user toggle the radios.
@@ -805,6 +814,7 @@ function removeClientRow(index: number) {
   nextIds.splice(index, 1)
   const nextSecrets = [...clientSecrets.value]
   nextSecrets.splice(index, 1)
+  clientRowKeys.value = clientRowKeys.value.filter((_, i) => i !== index)
 
   // As `ArrayField` does: drop the removed row's errors, and move those of the rows after
   // it. A lone empty row left is no value (see the setters), so its errors go too.
@@ -1105,13 +1115,6 @@ watch(selectedMode, (newMode, oldMode) => {
 
   .external-client-input {
     width: 100%;
-  }
-
-  // Schema help text renders as sanitized HTML (see #label-tooltip above) and is commonly
-  // wrapped in a <p>; reset its default browser margin so it doesn't show as blank space
-  // above/below the tooltip text.
-  :deep(.k-tooltip p) {
-    margin: 0;
   }
 }
 

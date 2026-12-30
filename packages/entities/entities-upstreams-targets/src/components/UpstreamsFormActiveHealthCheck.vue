@@ -274,7 +274,7 @@
 import {
   EntityFormSection,
 } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import type { PropType } from 'vue'
 import { computed, ref, watch } from 'vue'
 import type {
@@ -301,13 +301,12 @@ import {
 } from '../constants'
 
 import type { MultiselectItem, SelectItem } from '@kong/kongponents'
-import useHelpers from '../composables/useHelpers'
+import { objectsAreEqual } from '../utils/helpers'
 import links from '../links'
 import { AddIcon, TrashIcon } from '@kong/icons'
 import { KUI_COLOR_TEXT_DANGER } from '@kong/design-tokens'
 
-const { i18n: { t } } = composables.useI18n()
-const { objectsAreEqual } = useHelpers()
+const { i18n: { t } } = useI18n()
 
 const props = defineProps({
   config: {

@@ -203,6 +203,9 @@ import { FieldRenderer, Field, BooleanField, NumberField, ArrayField, ObjectFiel
 import AdvancedFields from '../../components/AdvancedFields.vue'
 import CollapsibleSection from '../../components/CollapsibleSection.vue'
 import SubjectSection from './SubjectSection.vue'
+import { getOpenMeterEndpoint } from '../_shared/openmeter-url'
+import { mergeFormConfig } from '../_shared/form-config'
+import type { FormConfig } from '@kong-ui-public/freeform'
 import useI18n from '../../../../composables/useI18n'
 
 import type { PluginFormLayoutProps as Props } from '../../layout/provider'
@@ -219,15 +222,11 @@ const { i18n: { t } } = useI18n()
 
 const appConfig = inject<KonnectBaseFormConfig | KongManagerBaseFormConfig | undefined>(FORMS_CONFIG)
 
-const ingestEndpointUrl = computed(() => {
-  const geo = (appConfig as KonnectBaseFormConfig)?.geoApiServerUrl
-  const region = geo ? new URL(geo).hostname.split('.')[0] : null
-  return region
-    ? `https://${region}.api.konghq.com/v3/openmeter/events`
-    : 'https://{{region}}.api.konghq.com/v3/openmeter/events'
-})
+const ingestEndpointUrl = computed(() =>
+  getOpenMeterEndpoint((appConfig as KonnectBaseFormConfig)?.geoApiServerUrl, '/v3/openmeter/events'),
+)
 
-const formConfig = {
+const ownFormConfig: FormConfig = {
   prepareFormData: (data: any): any => {
     if (props.isEditing) return data
 
@@ -242,6 +241,9 @@ const formConfig = {
     return data
   },
 }
+
+// Keep the host's form config (e.g. `minRuntimeVersion`, `emptyFieldValue`) alongside our own
+const formConfig = computed<FormConfig>(() => mergeFormConfig(props.formConfig as FormConfig | undefined, ownFormConfig))
 
 // Older control planes return a schema without `use_cluster_proxy`: don't render the field
 const supportsClusterProxy = computed(() => {

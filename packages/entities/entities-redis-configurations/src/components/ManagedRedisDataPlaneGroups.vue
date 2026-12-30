@@ -40,11 +40,10 @@ import { computed, useId } from 'vue'
 import { KCodeBlock } from '@kong/kongponents'
 import { highlightCodeBlock } from '@kong-ui-public/entities-shared'
 import type { AddOnRecord, AddOnValue } from '../types/cloud-gateways-add-on'
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 const props = defineProps<{ value?: AddOnValue }>()
 const id = useId()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const isGroup = (value: AddOnValue | undefined): value is AddOnRecord =>
   value !== null && typeof value === 'object' && !Array.isArray(value)

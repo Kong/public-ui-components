@@ -19,7 +19,7 @@
 import { computed, ref, watch } from 'vue'
 import { pick } from 'lodash-es'
 import { useAxios } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import CredentialSecretField from './free-form/components/CredentialSecretField.vue'
 import PluginConfigurationForm from './free-form/components/PluginConfigurationForm.vue'
 import { StringArrayField, StringField } from '@kong-ui-public/freeform'
@@ -40,7 +40,7 @@ const ASYMMETRIC_JWT_ALGORITHMS = [
   'EdDSA',
 ]
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const { config, credentialType, schema, record, editing = false } = defineProps<{
   config: KonnectPluginFormConfig | KongManagerPluginFormConfig

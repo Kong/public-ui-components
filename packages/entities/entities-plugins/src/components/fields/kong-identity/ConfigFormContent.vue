@@ -102,7 +102,7 @@ import { KLabel, KRadio } from '@kong/kongponents'
 import { FETCHED_REALMS_KEY } from '../key-auth-identity-realms/const'
 import { BEFORE_SAVE_KEY } from '../../const'
 import { FORM_EDITING } from '../../free-form/const'
-import composables from '../../../composables'
+import useI18n from '../../../composables/useI18n'
 
 import type { KongManagerBaseFormConfig, KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'
 import type { MultiselectItem } from '@kong/kongponents'
@@ -127,7 +127,7 @@ function isVersionBelowMinDpVersion(version: string): boolean {
 const registerBeforeSave = inject(BEFORE_SAVE_KEY)
 const isEditing = inject(FORM_EDITING)
 
-const { i18n } = composables.useI18n()
+const { i18n } = useI18n()
 
 const appConfig = inject<KongManagerBaseFormConfig | KonnectBaseFormConfig | undefined>(FORMS_CONFIG)
 const isKonnect = computed(() => appConfig?.app === 'konnect')

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import composables from '..'
-
-const { convertKeyToTitle } = composables.useStringHelpers()
+import useStringHelpers from '../useStringHelpers'
+const { convertKeyToTitle } = useStringHelpers()
 
 describe('convertKeyToTitle()', () => {
   it('formats to title case', () => {

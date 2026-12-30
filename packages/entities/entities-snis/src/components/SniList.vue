@@ -196,7 +196,7 @@ import type { PropType } from 'vue'
 import { computed, ref, watch, onBeforeMount } from 'vue'
 import type { AxiosError } from 'axios'
 import { useRouter } from 'vue-router'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../snis-endpoints'
 import {
   EntityBaseTable,
@@ -292,7 +292,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const router = useRouter()
 
 

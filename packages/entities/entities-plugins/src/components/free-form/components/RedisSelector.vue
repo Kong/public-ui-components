@@ -354,13 +354,16 @@ const redisConfigSelected = async (val: string | undefined) => {
   redisFieldsValue!.value = undefined
   // show all fields in the same level
   try {
-    const configRes = await axiosInstance.get(getOnePartialUrl(val))
+    // a partial created a moment ago can still answer 404, which is handled below
+    const configRes = await axiosInstance.get(getOnePartialUrl(val), { konnect: { bypassGlobal404Handler: true } } as any)
     if (configRes.data.config) {
       const flattenedConfigRes = Object.assign(configRes.data, configRes.data.config)
       delete flattenedConfigRes.config
       selectedRedisConfig.value = flattenedConfigRes
     }
   } catch (error) {
+    // don't keep showing the previous partial's config
+    selectedRedisConfig.value = null
     console.error(error)
   }
 }

@@ -119,8 +119,8 @@ import {
   SupportedEntityType,
 } from '../../src'
 import { provideDeckCommandEditor } from '../../src/deck-editor'
-import composables from '../../src/composables'
-
+import { useSchemaProvider } from '../../src/composables/useSchema'
+import useStringHelpers from '../../src/composables/useStringHelpers'
 const controlPlaneId = import.meta.env.VITE_KONNECT_CONTROL_PLANE_ID || ''
 // replace with your own endpoint
 const konnectFetchUrl = ref('/v2/control-planes/{controlPlaneId}/core-entities/services/{id}')
@@ -161,7 +161,7 @@ const cloudGatewayPrivateDnsRecord = {
   },
 }
 
-const { convertKeyToTitle } = composables.useStringHelpers()
+const { convertKeyToTitle } = useStringHelpers()
 
 const enableDeckConfigCustomization = ref(false)
 const enableDeckCallout = ref(false)
@@ -219,7 +219,7 @@ const SchemaProvider = defineComponent({
     },
   },
   setup(props, { slots }) {
-    composables.useSchemaProvider(toRef(props, 'schema'))
+    useSchemaProvider(toRef(props, 'schema'))
     return () => slots.default?.()
   },
 })

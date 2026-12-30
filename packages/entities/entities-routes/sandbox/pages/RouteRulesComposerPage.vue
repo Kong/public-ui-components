@@ -64,10 +64,10 @@ import { ref } from 'vue'
 import type { TraditionalRouteRulesFields, TypedRouteRulesPayload } from '../../src'
 import { type ExpressionsRouteRulesFields } from '../../src'
 import RouteFormRulesComposer from '../../src/components/RouteFormRulesComposer.vue'
-import composables from '../../src/composables'
+import useI18n from '../../src/composables/useI18n'
 import { INITIAL_ROUTE_RULES_FIELDS, type PROTOCOLS_TO_ROUTE_RULES } from '../../src/constants'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const protocolsItems = [
   { label: t('form.protocols.grpc'), value: 'grpc' },
@@ -108,12 +108,12 @@ const payload = ref<TypedRouteRulesPayload>()
   :deep(.k-collapse) {
     &.is-collapsed {
       .k-collapse-heading {
-        margin-bottom: $kui-space-0 !important;
         align-items: center;
+        margin-bottom: var(--kui-space-0, $kui-space-0) !important;
       }
 
       .k-collapse-title {
-        margin-bottom: $kui-space-0 !important;
+        margin-bottom: var(--kui-space-0, $kui-space-0) !important;
       }
     }
   }
@@ -121,35 +121,35 @@ const payload = ref<TypedRouteRulesPayload>()
   .wrapper {
     display: flex;
     flex-direction: column;
-    gap: $kui-space-60;
+    gap: var(--kui-space-60, $kui-space-60);
 
     .switches {
       display: flex;
       flex-direction: row;
-      gap: $kui-space-60;
+      gap: var(--kui-space-60, $kui-space-60);
 
       .control-toggle {
-        margin-bottom: $kui-space-50;
+        margin-bottom: var(--kui-space-50, $kui-space-50);
       }
     }
   }
 }
 
 .side-by-side {
-  margin-top: $kui-space-80;
   display: grid;
+  gap: var(--kui-space-60, $kui-space-60);
   grid-template-columns: 60% auto;
-  gap: $kui-space-60;
+  margin-top: var(--kui-space-80, $kui-space-80);
 
   .bordered {
-    border: 1px dashed $kui-color-border-neutral-weak;
-    padding: $kui-space-60;
+    border: 1px dashed var(--kui-color-border-neutral-weak, $kui-color-border-neutral-weak);
+    padding: var(--kui-space-60, $kui-space-60);
   }
 
   .preview {
     display: flex;
     flex-direction: column;
-    gap: $kui-space-60;
+    gap: var(--kui-space-60, $kui-space-60);
   }
 }
 </style>

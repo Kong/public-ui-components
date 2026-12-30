@@ -218,6 +218,9 @@ import type { EntityCreateEvent } from '../../../../types'
 import type { RenderRules } from '@kong-ui-public/freeform'
 import ResponseMappingField from './ResponseMappingField.vue'
 import CardRadioField from './CardRadioField.vue'
+import { getOpenMeterEndpoint } from '../_shared/openmeter-url'
+import { mergeFormConfig } from '../_shared/form-config'
+import type { FormConfig } from '@kong-ui-public/freeform'
 import FeatureSelectField from './FeatureSelectField.vue'
 
 const props = defineProps<Props>()
@@ -254,15 +257,11 @@ const registerBeforeSave = inject(BEFORE_SAVE_KEY)
 const unregisterBeforeSave = registerBeforeSave?.(() => !isKongManager.value)
 onUnmounted(() => unregisterBeforeSave?.())
 
-const entitlementAccessEndpointUrl = computed(() => {
-  const geo = (appConfig as KonnectBaseFormConfig)?.geoApiServerUrl
-  const region = geo ? new URL(geo).hostname.split('.')[0] : null
-  return region
-    ? `https://${region}.api.konghq.com/v3/openmeter/entitlement-access/query`
-    : 'https://us.api.konghq.com/v3/openmeter/entitlement-access/query'
-})
+const entitlementAccessEndpointUrl = computed(() =>
+  getOpenMeterEndpoint((appConfig as KonnectBaseFormConfig)?.geoApiServerUrl, '/v3/openmeter/entitlement-access/query'),
+)
 
-const formConfig = {
+const ownFormConfig: FormConfig = {
   prepareFormData: (data: any): any => {
     if (props.isEditing) return data
 
@@ -277,6 +276,9 @@ const formConfig = {
     return data
   },
 }
+
+// Keep the host's form config (e.g. `minRuntimeVersion`, `emptyFieldValue`) alongside our own
+const formConfig = computed<FormConfig>(() => mergeFormConfig(props.formConfig as FormConfig | undefined, ownFormConfig))
 
 const configSections: ConfigSection[] = [
   {

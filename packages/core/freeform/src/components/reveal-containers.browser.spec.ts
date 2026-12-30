@@ -3,8 +3,8 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { defineComponent, h, nextTick, onMounted, ref } from 'vue'
 import { renderComponent } from '@test-utils/browser'
 import Form from './Form.vue'
-import Field from './Field.vue'
-import ObjectField from './ObjectField.vue'
+import Field from './fields/Field.vue'
+import ObjectField from './fields/ObjectField.vue'
 import { useField, useRevealContainer } from '../composables'
 import type { FormSchema } from '../form-schema'
 import type { FieldError, RenderRules } from '../types'
@@ -455,6 +455,25 @@ describe('Reveal containers, edge cases', () => {
     }))))
 
     // Hidden before the record mounts, as once it has
+    await expect.poll(() => form.unmatchedErrors).toStrictEqual([secretError])
+    expect(await form.reveal('config.secret')).toBe(null)
+    await expect.poll(() => tab.value).toBe('first')
+  })
+
+  it('treats a field as hidden when its dependency is hidden by the rules of a closed container', async () => {
+    const tab = ref('first')
+    let form!: FormApi
+    await renderComponent(() => h(defineComponent(() => () => h(Form, { ref: (instance: unknown) => (form = instance as FormApi), schema: configSchema, data: configData, errors: [secretError] }, {
+      default: () => [
+        h(Tabs, { modelValue: tab.value, 'onUpdate:modelValue': (value: string) => (tab.value = value) }, {
+          first: () => [h('p', 'nothing here')],
+          // `other` shows only in the "token" mode, and the mode is "basic"; the
+          // stale value of `other` ('c') would satisfy the rule of `secret`
+          second: () => [h(ObjectField, { name: 'config', renderRules: { dependencies: { secret: ['other', 'c'], other: ['mode', 'token'] } } })],
+        }),
+      ],
+    }))))
+
     await expect.poll(() => form.unmatchedErrors).toStrictEqual([secretError])
     expect(await form.reveal('config.secret')).toBe(null)
     await expect.poll(() => tab.value).toBe('first')
