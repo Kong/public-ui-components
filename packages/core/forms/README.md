@@ -1,5 +1,7 @@
 # @kong-ui-public/forms
 
+> **Deprecated:** This package is deprecated and no longer maintained. Use [`@kong-ui-public/freeform`](https://www.npmjs.com/package/@kong-ui-public/freeform) instead.
+
 ## Requirements
 
 - `vue` **must** be initialized in the host application

@@ -84,7 +84,7 @@ import {
   SupportedEntityType,
 } from '@kong-ui-public/entities-shared'
 import endpoints from '../keys-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
 const emit = defineEmits<{
@@ -159,7 +159,7 @@ interface Key {
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
 const { convertKeyToTitle } = useStringHelpers()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const fetchUrl = computed<string>(() => {
   if (props.keySetId) {

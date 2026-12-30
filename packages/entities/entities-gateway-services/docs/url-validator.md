@@ -1,6 +1,6 @@
 ## `useUrlValidator`
 
-A composable utility that provides a suite of URL validation functions. This utility wraps the `useUrlValidators` singleton and makes it accessible via a simple function call, enabling consistent URL validation logic across your application.
+A utility that provides a suite of URL validation functions. It returns the package's stateless URL validators as one object, enabling consistent URL validation logic across your application.
 
 ### Usage
 

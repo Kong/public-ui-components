@@ -11,8 +11,7 @@
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useAxios } from '@kong-ui-public/entities-shared'
 import { FORMS_CONFIG } from '../../free-form/const'
-import composables from '../../../composables'
-
+import useI18n from '../../../composables/useI18n'
 import type { MultiselectItem } from '@kong/kongponents'
 import type { KongManagerBaseFormConfig, KonnectBaseFormConfig } from '@kong-ui-public/entities-shared'
 import type { AxiosResponse } from 'axios'
@@ -31,7 +30,7 @@ const model = defineModel<IdentityRealmItem[]>({
   default: () => [{ scope: 'cp', id: null, region: null }],
 })
 
-const { i18n } = composables.useI18n()
+const { i18n } = useI18n()
 const { t } = i18n
 
 const kCurrentCPSelectItem = {

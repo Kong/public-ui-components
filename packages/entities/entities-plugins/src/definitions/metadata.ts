@@ -675,6 +675,11 @@ export const PLUGIN_METADATA: Record<string, Omit<PluginMetaData<I18nMessageSour
     nameKey: 'plugins.meta.kong-circuit-breaker.name',
     ...PLUGIN_GROUP_AND_SCOPE_MAP['kong-circuit-breaker'],
   },
+  'analytics-dimensions': {
+    descriptionKey: 'plugins.meta.analytics-dimensions.description',
+    nameKey: 'plugins.meta.analytics-dimensions.name',
+    ...PLUGIN_GROUP_AND_SCOPE_MAP['analytics-dimensions'],
+  },
 }
 
 /**

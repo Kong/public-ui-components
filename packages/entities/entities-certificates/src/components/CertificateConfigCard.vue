@@ -150,7 +150,8 @@ import {
   useHelpers,
 } from '@kong-ui-public/entities-shared'
 import endpoints from '../certificates-endpoints'
-import composables from '../composables'
+import useCertificate from '../composables/useCertificate'
+import useI18n from '../composables/useI18n'
 import { codeBlockRecordFormatter } from '../utils/code-block'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
@@ -191,10 +192,10 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp }, i18nT } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp }, i18nT } = useI18n()
 const { convertKeyToTitle } = useStringHelpers()
 const { getPropValue } = useHelpers()
-const { getCertificateData } = composables.useCertificate()
+const { getCertificateData } = useCertificate()
 
 const fetchUrl = computed((): string => endpoints.form[props.config.app].edit)
 const record = ref<EntityRow>()

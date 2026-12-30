@@ -1,8 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { compare } from 'compare-versions'
-import composables from '..'
-
-const { useGatewayFeatureSupported } = composables
+import useGatewayFeatureSupported from '../useGatewayFeatureSupported'
 
 // To verify `compare-versions` correctly returns true/false when just doing version comparisons
 describe('compare-versions', () => {

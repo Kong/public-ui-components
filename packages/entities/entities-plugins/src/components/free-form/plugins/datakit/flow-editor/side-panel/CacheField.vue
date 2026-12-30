@@ -147,7 +147,7 @@ import {
 import { MonacoEditor } from '@kong-ui-public/monaco-editor'
 import '@kong-ui-public/monaco-editor/dist/runtime/style.css'
 import { REDIS_PARTIAL_INFO } from '../../../../const'
-import composables from '../../../../../../composables'
+import useI18n from '../../../../../../composables/useI18n'
 import { Field, useField, useFormShared } from '@kong-ui-public/freeform'
 import RadioField from '../../../../components/RadioField.vue'
 
@@ -183,7 +183,7 @@ const redisYaml = shallowRef('')
 const redisYamlError = ref('')
 
 const modalVisible = ref(false)
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const canSubmit = computed(() => {
   if (localStrategy.value === 'redis') {
     if (enableRedisPartial.value) {

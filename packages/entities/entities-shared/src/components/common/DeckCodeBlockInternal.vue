@@ -128,7 +128,7 @@ import { KExternalLink } from '@kong/kongponents'
 import { dump } from 'js-yaml'
 import { computed, inject, ref, watchEffect } from 'vue'
 
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import { DECK_COMMAND_EDITOR_KEY, DECK_COMMAND_EDITOR_MISSING_WARNING } from '../../constants'
 import { SupportedEntityType } from '../../types'
 import { highlightCodeBlock } from '../../utils/code-block'
@@ -151,7 +151,7 @@ if (props.isCustomizing && !DeckCommandEditor) {
   console.warn(DECK_COMMAND_EDITOR_MISSING_WARNING)
 }
 
-const { i18n, i18nT } = composables.useI18n()
+const { i18n, i18nT } = useI18n()
 const { t } = i18n
 
 const konnectPat = ref<string>('')

@@ -64,6 +64,8 @@ Place that file in `plugins/<plugin-name>/index.ts`.
 
 Use a custom component when the plugin needs nested slot composition or plugin-specific form logic that cannot be expressed with `fieldRenderers` and `renderRules` alone.
 
+A custom component that passes its own `formConfig` to `DynamicLayout` must merge it with the host's. See [`formConfig` in Custom Plugin Forms](form-config.md).
+
 ## Field errors
 
 Behind `KM_3728_PLUGIN_FORM_FIELD_ERRORS`, a failed save shows each error on the field it belongs to, and lists them in an error summary whose links reveal and focus the field. An error only gets there when some field in the form renders its path. A control that writes `formData` directly renders no field, so its errors stay unmatched: they show as plain text in the summary, and can't be revealed. `CommonForm` gets all of this for free; a custom form needs to check the following:

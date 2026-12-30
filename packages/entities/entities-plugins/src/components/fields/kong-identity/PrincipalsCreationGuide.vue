@@ -60,8 +60,7 @@
 import { ref } from 'vue'
 import { KAlert, KButton, KEmptyState, KPrompt } from '@kong/kongponents'
 import { AddIcon, BookIcon } from '@kong/icons'
-import composables from '../../../composables'
-
+import useI18n from '../../../composables/useI18n'
 defineOptions({ name: 'PrincipalsCreationGuide' })
 
 defineProps<{
@@ -79,7 +78,7 @@ const emit = defineEmits<{
   'click:create-entity': [payload: { type: 'principal' }]
 }>()
 
-const { i18n } = composables.useI18n()
+const { i18n } = useI18n()
 const { t } = i18n
 
 // Creating a principal navigates away from the form; confirm before losing unsaved changes.

@@ -273,7 +273,7 @@ import type { PropType } from 'vue'
 import { computed, ref, watch, onBeforeMount } from 'vue'
 import { useRouter } from 'vue-router'
 import { AddIcon, BookIcon, ServicesIcon } from '@kong/icons'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../gateway-services-endpoints'
 import type { AxiosError } from 'axios'
 import type {
@@ -382,7 +382,7 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t, formatUnixTimeStamp } } = composables.useI18n()
+const { i18n: { t, formatUnixTimeStamp } } = useI18n()
 const router = useRouter()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

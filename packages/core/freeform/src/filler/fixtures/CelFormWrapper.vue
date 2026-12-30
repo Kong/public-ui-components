@@ -2,12 +2,12 @@
 import { h, ref, type FunctionalComponent } from 'vue'
 import Form from '../../components/Form.vue'
 import { defineCelKind, kongConsumer, kongHttp } from '@kong-ui-public/monaco-editor/languages/cel'
-import CelField from '../../components/CelField.vue'
-import StringField from '../../components/StringField.vue'
-import NumberField from '../../components/NumberField.vue'
-import FieldRenderer from '../../components/FieldRenderer.vue'
+import CelField from '../../components/fields/CelField.vue'
+import StringField from '../../components/fields/StringField.vue'
+import NumberField from '../../components/fields/NumberField.vue'
+import FieldRenderer from '../../components/fields/FieldRenderer.vue'
 import { FIELD_RENDERERS, isExpressionFieldSchema } from '../../composables'
-import ArrayField from '../../components/ArrayField.vue'
+import ArrayField from '../../components/fields/ArrayField.vue'
 import { schema } from './cel'
 
 const props = defineProps<{

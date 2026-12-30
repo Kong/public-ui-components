@@ -111,7 +111,8 @@
 import type { PropType } from 'vue'
 import { computed, ref } from 'vue'
 import type { TableStateParams } from '../../types'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
+import useTableState from '../../composables/useTableState'
 import { useTablePreferences, DEFAULT_USER_TABLE_PREFERENCES } from '@kong-ui-public/core'
 import type { HeaderTag, TablePreferences, SortHandlerFunctionParam, TableDataFetcherParams, TableDataProps, TablePaginationAttributes } from '@kong/kongponents'
 import EntityBaseTableCell from './EntityBaseTableCell.vue'
@@ -286,7 +287,7 @@ const emit = defineEmits<{
   (e: 'state', state: TableStateParams): void
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const tableErrorState = computed((): { hasError: boolean, title?: string, message?: string } => {
   if (typeof props.errorMessage === 'string') {
@@ -388,7 +389,7 @@ const handleSortChanged = (sortParams: TableSortParams): void => {
   emit('sort', sortParams)
 }
 
-const { hideTableToolbar, handleStateChange } = composables.useTableState(() => props.query)
+const { hideTableToolbar, handleStateChange } = useTableState(() => props.query)
 
 const { setTablePreferences, getTablePreferences } = useTablePreferences()
 

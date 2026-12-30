@@ -229,7 +229,7 @@ import { computed, ref, watch, onBeforeMount } from 'vue'
 import type { AxiosError } from 'axios'
 import { useRouter } from 'vue-router'
 import { AddIcon, BookIcon, TeamIcon } from '@kong/icons'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import endpoints from '../consumer-groups-endpoints'
 import {
   EntityBaseTable,
@@ -321,7 +321,7 @@ const props = defineProps({
   },
 })
 
-const { i18nT, i18n: { t } } = composables.useI18n()
+const { i18nT, i18n: { t } } = useI18n()
 const router = useRouter()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

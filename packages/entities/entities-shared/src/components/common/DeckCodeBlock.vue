@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import DeckCodeBlockInternal from './DeckCodeBlockInternal.vue'
 
 import type { DeckCodeBlockProps, DeckCustomizationOptions, SupportedEntityDeck } from '../../types'
@@ -57,7 +57,7 @@ defineEmits<{
   'customization-close': []
 }>()
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const generateKonnectPat = computed(() => {
   if (props.app === 'konnect' && props.customizationOptions && typeof props.customizationOptions !== 'boolean') {

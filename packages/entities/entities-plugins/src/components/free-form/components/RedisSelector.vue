@@ -362,7 +362,8 @@ const redisConfigSelected = async (val: string | undefined) => {
   // Don't keep showing the previous partial's card while this one loads (or if it fails to load)
   selectedRedisConfig.value = null
   try {
-    const configRes = await axiosInstance.get(getOnePartialUrl(val))
+    // a partial created a moment ago can still answer 404, which is handled below
+    const configRes = await axiosInstance.get(getOnePartialUrl(val), { konnect: { bypassGlobal404Handler: true } } as any)
     if (!isCurrent()) return
     if (configRes.data.config) {
       const flattenedConfigRes = Object.assign(configRes.data, configRes.data.config)

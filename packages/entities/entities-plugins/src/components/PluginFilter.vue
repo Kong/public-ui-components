@@ -105,7 +105,7 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import type { FilterGroupFilters, FilterGroupSelection, FilterOption } from '@kong/kongponents'
 import { ArrowTopLeftIcon, CloseIcon, SearchIcon } from '@kong/icons'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { PluginScope } from '../types'
 import type { EntityType } from '../types'
 import {
@@ -115,7 +115,7 @@ import {
   getPluginEntityFilterParam,
 } from '../utils/plugin-filter-params'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 // Maps a nested entity page's `entityType` to the search API's singular scope filter key
 const ENTITY_TYPE_TO_SCOPE_FILTER_KEY: Partial<Record<EntityType, PluginScope>> = {

@@ -15,32 +15,32 @@ src/
 ├── filler/               # Test utilities for auto-filling forms (Cypress + Playwright);
 │                         # schema-shape-driven, no plugin/layout knowledge
 └── components/
-    ├── Form.vue             # Root form component (provides context)
-    ├── Field.vue            # Auto-dispatches to correct field component by schema type
-    ├── FieldRenderer.vue    # Register custom field renderers via match function
-    ├── ObjectField.vue      # Nested record rendering (collapsible)
-    ├── ArrayField.vue       # Array rendering (default/card/tabs appearances)
-    ├── StringField.vue (+ .spec.ts) # Text/textarea/password inputs
-    ├── NumberField.vue      # Number/integer inputs
-    ├── BooleanField.vue     # Checkbox inputs
-    ├── EnumField.vue        # Select/multiselect dropdowns (for one_of fields)
-    ├── MapField.vue         # Map/dictionary fields with KeyId-backed entry tracking
-    ├── StringArrayField.vue # Tag-like comma-separated string sets
-    ├── JsonField.vue        # JSON textarea editor
-    ├── ForeignField.vue     # Foreign entity reference (stores {id: string})
-    ├── ExpressionEditor.vue # The collapsible expression editor; StringField/NumberField render one inline, or a host places it itself
-    ├── EnhancedInput.vue    # Base input wrapper (help text, errors, tooltips)
-    ├── FieldErrors.vue      # The list of a field's errors, rendered under its control
-    ├── CelInput.vue         # Standalone CEL input using the shared Monaco language API
-    ├── CelField.vue         # CEL form binding; selected by a custom renderer for a string field
-    ├── SwitchField.vue      # Boolean toggle switch (KInputSwitch)
-    ├── SlideTransition.vue  # Height-animated collapse transition
-    ├── RevealTabs.vue       # KTabs that switches to the tab of a revealed field
-    ├── RevealCollapse.vue   # KCollapse that opens for a revealed field
-    ├── EntityChecksAlert.vue (+ .spec.ts) # Validation constraint alerts
-    ├── test-utils.ts        # Cypress mount/assert helpers for the *.cy.ts tests below
-    └── *.cy.ts              # Integration tests for core fields/mechanisms
+    ├── Form.vue              # Provides the form context
+    ├── fields/               # Schema bindings, dispatch, errors and expression editing
+    │   ├── Field.vue         # Chooses a field by schema type
+    │   ├── FieldRenderer.vue # Registers custom field renderers
+    │   ├── FieldTooltip.vue  # Renders a label's version note and sanitized description or plain text
+    │   ├── MapField.vue      # Tracks entries by KeyId through useMapField
+    │   └── …
+    ├── inputs/               # Standalone v-model controls
+    │   ├── CelInput.vue
+    │   └── MapInput.vue
+    ├── internal/
+    │   ├── MapEntries.vue    # Layout, actions and keyboard navigation
+    │   └── EnhancedInput.vue # Applies the form's updateOnChange setting
+    ├── EntityChecksAlert.vue
+    ├── RevealTabs.vue
+    ├── RevealCollapse.vue
+    └── SlideTransition.vue
 ```
+
+Put controls that work without a `Form` in `inputs/` and test them without a provider.
+Keep schema, field paths, validation and form state in `fields/`. Place tests next to the component.
+For example, `MapInput` edits a `MapEntry[]` and `MapField` binds a schema map.
+They share `internal/MapEntries.vue` for rendering and navigation.
+
+Import public components from `@kong-ui-public/freeform`. Keep new helpers in `internal/` private.
+`EnhancedInput` keeps its existing export for compatibility and still requires a `Form`.
 
 ## Data Flow
 
@@ -68,9 +68,9 @@ All exports below are re-exported from the package root (`render-rules.ts` only 
 | `reveal-tree.ts` | `scanRevealTree()`, `findDeepest()`, `coversFieldPath()` | Finds the fields vnodes render, without mounting them. The built-in field components are marked in `src/reveal-fields.ts` |
 | `field.ts` | `useField(name)` | Individual field state: value, schema, path, renderer, error, ancestors, emptyOrDefaultValue, emptyValue |
 | `field-path.ts` | `useFieldPath()` | Calculates absolute dot-notation path from parent context via provide/inject |
-| `schema.ts` | `useSchemaHelpers()` | Schema introspection: getSchema, getDefault, getEmptyOrDefault, getEmptyValue, getSelectItems, getLabelAttributes |
+| `schema.ts` | `useSchemaHelpers()` | Schema introspection (`getSchema`, `getDefault`, `getEmptyOrDefault`, `getEmptyValue`, `getSelectItems`). `getLabelAttributes()` converts schema Markdown to sanitized HTML. |
 | `useMapField.ts` | `useMapField()` | KeyId-backed map field state: keys, add/remove/rename, display labels |
-| `labels.ts` | `useLabelPath()`, `useFieldAttrs()` | Label generation with dictionary lookup (IP, SSL, TTL, JWT, etc.) |
+| `labels.ts` | `useLabelPath()`, `useFieldAttrs()` | Label generation with dictionary lookup (IP, SSL, TTL, JWT, etc.). `useFieldAttrs()` sanitizes raw [tooltip overrides](custom-fields.md#label-tooltips) and reuses schema HTML. |
 | `render-rules.ts` | `createRenderRuleRegistry()`, `renderRuleExactMatch()` | Bundles (field grouping/ordering) and dependencies (conditional visibility) |
 | `expression.ts` | `useExpressionField()` | One expressible field's twin: value, empty sentinel, array-slot writes, clear |
 | `expression-paths.ts` | `toExpressionPath()`, `toSourcePath()`, `isExpressionFieldSchema()`, `EXPRESSIONS_FIELD`, `EXPRESSION_ARRAY_EMPTY` | Pure path/schema helpers for the `expressions` convention. Separate from `expression.ts` so `form-context` can use them without an import cycle |

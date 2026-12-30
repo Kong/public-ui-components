@@ -34,9 +34,8 @@
 import type { PropType } from 'vue'
 import { computed, ref } from 'vue'
 
-import composables from '../../composables'
-
-const { i18n: { t }, i18nT } = composables.useI18n()
+import useI18n from '../../composables/useI18n'
+const { i18n: { t }, i18nT } = useI18n()
 
 const props = defineProps({
   visible: {

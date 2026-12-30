@@ -15,10 +15,8 @@ import AddCredentialToConsumerForm from './components/AddCredentialToConsumerFor
 import CommonForm from './components/free-form/components/CommonForm.vue'
 import DynamicLayout from './components/free-form/layout/DynamicLayout.vue'
 import PluginConfigurationForm from './components/free-form/components/PluginConfigurationForm.vue'
-import composables from './composables'
+import { usePluginMetaData } from './composables/usePluginMeta'
 import pluginEndpoints from './plugins-endpoints'
-
-const { usePluginMetaData } = composables
 
 export {
   FlowCanvas,

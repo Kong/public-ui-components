@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.19.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.19.0...%40kong-ui-public%2Ffreeform%400.19.1) (2026-12-29)
+
+### Bug Fixes
+
+* **freeform:** align MapInput controls and focus the value on Enter [KM-4097] ([#4271](https://github.com/Kong/public-ui-components/issues/4271)) ([db24cad](https://github.com/Kong/public-ui-components/commit/db24cad8e8cc0987df4cb923a4f0cace1f1f286f))
+
+
+# [0.19.0](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.4...%40kong-ui-public%2Ffreeform%400.19.0) (2026-12-28)
+
+### Features
+
+* **freeform:** expose a standalone MapInput for editable key-value entries ([#4257](https://github.com/Kong/public-ui-components/issues/4257)) ([6588ca6](https://github.com/Kong/public-ui-components/commit/6588ca616430a82ce155cef0d139bde117812d69))
+
+
+## [0.18.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.3...%40kong-ui-public%2Ffreeform%400.18.4) (2026-12-28)
+
+### Bug Fixes
+
+* **freeform:** sanitize label tooltip content before rendering ([#4259](https://github.com/Kong/public-ui-components/issues/4259)) ([35aaf7b](https://github.com/Kong/public-ui-components/commit/35aaf7b66baba126d9a0e1ed41206d8cf5467419))
+
+
+## [0.18.3](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.2...%40kong-ui-public%2Ffreeform%400.18.3) (2026-12-24)
+
+### Bug Fixes
+
+* **freeform:** hide fields whose render-rule dependency is hidden [KM-4035] ([#4250](https://github.com/Kong/public-ui-components/issues/4250)) ([e2d03e6](https://github.com/Kong/public-ui-components/commit/e2d03e627dc18697a336026b3633a800a91b91d5))
+* **freeform:** keep field attrs reactive to prop changes [KM-4037] ([#4252](https://github.com/Kong/public-ui-components/issues/4252)) ([17c68ae](https://github.com/Kong/public-ui-components/commit/17c68ae1af765f99c7e83b95d6d9575664dd2b56))
+* **freeform:** keep map entries in subtree defaults [KM-4034] ([#4251](https://github.com/Kong/public-ui-components/issues/4251)) ([5cf5292](https://github.com/Kong/public-ui-components/commit/5cf5292f01a7ccfea52043b3df04a8f02479afa3))
+
+
 ## [0.18.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.18.1...%40kong-ui-public%2Ffreeform%400.18.2) (2026-12-23)
 
 ### Bug Fixes

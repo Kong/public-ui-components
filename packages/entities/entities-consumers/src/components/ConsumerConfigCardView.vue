@@ -49,7 +49,7 @@ import { createConfigCardSchema } from './config-card-schema'
 import type { EntityConfigCardViewConfig } from '@kong-ui-public/entities-shared'
 import type { PropType } from 'vue'
 import { EntityConfigCardView, SupportedEntityType } from '@kong-ui-public/entities-shared'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 
 
@@ -68,7 +68,7 @@ defineProps({
   },
 })
 
-const { i18n: { t }, i18nT } = composables.useI18n()
+const { i18n: { t }, i18nT } = useI18n()
 
 const configSchema = createConfigCardSchema(t)
 </script>

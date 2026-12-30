@@ -198,7 +198,7 @@ import type {
   SelectItem,
 } from '../types'
 import endpoints from '../keys-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import {
   useAxios,
   useErrors,
@@ -257,7 +257,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const { getMessageFromError } = useErrors()
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)

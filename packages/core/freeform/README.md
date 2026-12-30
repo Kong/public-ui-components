@@ -64,6 +64,7 @@ function handleSubmit() {
 - [Empty Field Values](docs/empty-field-values.md): `emptyFieldValue`, `emptyValue` vs. `emptyOrDefaultValue`
 - [Expressible Fields](docs/expressions.md): the `expressions` twin fields
 - [CEL Input](docs/cel-input.md): `CelInput` and `CelField`
+- [Map Input](docs/map-input.md): standalone key/value editing with `MapInput`
 - [Custom Fields](docs/custom-fields.md): `FieldRenderer` and custom field components
 - [Field Navigation](docs/field-navigation.md): `reveal(path)`
 - [Reveal Containers](docs/closed-containers.md): `RevealTabs`, `RevealCollapse` and `useRevealContainer`, for fields in tabs and collapsed sections

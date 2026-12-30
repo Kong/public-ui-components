@@ -70,10 +70,10 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import { computed } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import type { EntityTypes } from '../../types'
 
-const { i18nT } = composables.useI18n()
+const { i18nT } = useI18n()
 
 const props = defineProps({
   visible: {

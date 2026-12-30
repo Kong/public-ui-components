@@ -533,7 +533,7 @@ import { useRouter } from 'vue-router'
 import { RedisType, PartialType, AuthProvider } from '../types'
 import { useRedisConfigurationForm } from '../composables/useRedisConfigurationForm'
 import ClusterNodes from './ClusterNodes.vue'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import { useVaultSecretPicker } from '../composables/useVaultSecretPicker'
 import SentinelNodes from './SentinelNodes.vue'
 import CloudAuthFields from './CloudAuthFields.vue'
@@ -606,7 +606,7 @@ const emit = defineEmits<{
   (e: 'cancel'): void
 }>()
 
-const { i18n: { t }, i18nT } = composables.useI18n()
+const { i18n: { t }, i18nT } = useI18n()
 const {
   vaultSecretPickerSetup,
   setUpVaultSecretPicker,

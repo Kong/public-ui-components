@@ -50,7 +50,7 @@ import {
   SupportedEntityType,
 } from '@kong-ui-public/entities-shared'
 import endpoints from '../routes-endpoints'
-import composables from '../composables'
+import useI18n from '../composables/useI18n'
 import type { KongManagerRouteEntityConfig, KonnectRouteEntityConfig } from '../types'
 
 import '@kong-ui-public/entities-shared/dist/style.css'
@@ -100,7 +100,7 @@ const props = defineProps({
 })
 
 const { axiosInstance } = useAxios(props.config?.axiosRequestConfig)
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 const internalServiceId = ref('')
 const serviceName = ref('')
 const isServiceNameLoading = ref(false)

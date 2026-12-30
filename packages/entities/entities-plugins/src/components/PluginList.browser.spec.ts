@@ -12,7 +12,7 @@ import {
   plugins,
   plugins100,
 } from '../../fixtures/mockData'
-import composables from '../composables'
+import { usePluginMetaData } from '../composables/usePluginMeta'
 import type { KongManagerPluginListConfig, KonnectPluginListConfig } from '../types'
 import type { Router } from 'vue-router'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -365,7 +365,7 @@ describe('<PluginList />', () => {
             canToggle: () => expected,
           })
 
-          const { getDisplayName } = composables.usePluginMetaData()
+          const { getDisplayName } = usePluginMetaData()
 
           const basicAuthSwitch = screen.getByCss('[data-testid="basic-auth"] .k-input-switch').nth(0)
           await expect.element(basicAuthSwitch).toBeInTheDocument()

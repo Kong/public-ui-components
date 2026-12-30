@@ -62,8 +62,7 @@ import { ref, watch, nextTick, useTemplateRef } from 'vue'
 import { v4 as uuidv4 } from 'uuid'
 import { isEqual } from 'lodash-es'
 import { AddIcon, CloseIcon } from '@kong/icons'
-import composables from '../composables'
-
+import useI18n from '../composables/useI18n'
 defineProps<{
   label?: string
   tooltip?: string
@@ -74,7 +73,7 @@ defineProps<{
 
 const model = defineModel<Record<string, string>>({ required: true })
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 interface Item {
   id: string

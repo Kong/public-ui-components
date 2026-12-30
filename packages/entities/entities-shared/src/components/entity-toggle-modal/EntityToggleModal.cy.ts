@@ -1,9 +1,9 @@
 // Cypress component test spec file
 import EntityToggleModal from './EntityToggleModal.vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 
 describe('<EntityToggleModal />', () => {
-  const { i18n: { t } } = composables.useI18n()
+  const { i18n: { t } } = useI18n()
 
   const entity = {
     id: 'route-id-1',

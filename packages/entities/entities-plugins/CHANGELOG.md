@@ -3,6 +3,89 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.15](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.14...%40kong-ui-public%2Fentities-plugins%4012.1.15) (2026-12-29)
+
+### Bug Fixes
+
+* **entities-plugins:** keep the redis partial selector off the global 404 page [KM-4109] ([#4272](https://github.com/Kong/public-ui-components/issues/4272)) ([29ac20d](https://github.com/Kong/public-ui-components/commit/29ac20d57ffa7729220d1adf1de5c04da50705ee))
+
+
+## [12.1.14](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.13...%40kong-ui-public%2Fentities-plugins%4012.1.14) (2026-12-29)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [12.1.13](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.12...%40kong-ui-public%2Fentities-plugins%4012.1.13) (2026-12-28)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [12.1.12](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.11...%40kong-ui-public%2Fentities-plugins%4012.1.12) (2026-12-28)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [12.1.11](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.10...%40kong-ui-public%2Fentities-plugins%4012.1.11) (2026-12-28)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [12.1.10](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.9...%40kong-ui-public%2Fentities-plugins%4012.1.10) (2026-12-28)
+
+### Bug Fixes
+
+* **freeform:** sanitize label tooltip content before rendering ([#4259](https://github.com/Kong/public-ui-components/issues/4259)) ([35aaf7b](https://github.com/Kong/public-ui-components/commit/35aaf7b66baba126d9a0e1ed41206d8cf5467419))
+
+
+## [12.1.9](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.8...%40kong-ui-public%2Fentities-plugins%4012.1.9) (2026-12-28)
+
+### Bug Fixes
+
+* **entities-plugins:** preserve HTML in DataKit node descriptions ([#4265](https://github.com/Kong/public-ui-components/issues/4265)) ([702091b](https://github.com/Kong/public-ui-components/commit/702091bd40881c08f856a4798e03b151d6ad74f4))
+
+
+## [12.1.8](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.7...%40kong-ui-public%2Fentities-plugins%4012.1.8) (2026-12-25)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [12.1.7](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.6...%40kong-ui-public%2Fentities-plugins%4012.1.7) (2026-12-25)
+
+### Bug Fixes
+
+* **entities-plugins:** register analytics-dimensions in plugin metadata ([#4262](https://github.com/Kong/public-ui-components/issues/4262)) ([7006ca0](https://github.com/Kong/public-ui-components/commit/7006ca0ef962364bf67866a8debb1e8c4269b8b2))
+
+
+## [12.1.6](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.5...%40kong-ui-public%2Fentities-plugins%4012.1.6) (2026-12-24)
+
+### Bug Fixes
+
+* **entities-plugins:** keep the host formConfig in custom plugin forms [KM-4040] ([#4256](https://github.com/Kong/public-ui-components/issues/4256)) ([ee6c1be](https://github.com/Kong/public-ui-components/commit/ee6c1be971395d31cfdb511f798f2acee2892a39))
+* **entities-plugins:** remove misbound general info props from StandardLayout [KM-4038] ([#4249](https://github.com/Kong/public-ui-components/issues/4249)) ([4d837dd](https://github.com/Kong/public-ui-components/commit/4d837ddeb45ac6b5793fb29eb7edebf2e6d5ea37))
+
+
+## [12.1.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.4...%40kong-ui-public%2Fentities-plugins%4012.1.5) (2026-12-24)
+
+### Bug Fixes
+
+* **entities-plugins:** use stable keys for OIDC client rows [KM-4041] ([#4253](https://github.com/Kong/public-ui-components/issues/4253)) ([28bacbc](https://github.com/Kong/public-ui-components/commit/28bacbc50e25e91e74e55be5cef41a7995ea82f8))
+
+
 ## [12.1.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.3...%40kong-ui-public%2Fentities-plugins%4012.1.4) (2026-12-23)
 
 ### Bug Fixes

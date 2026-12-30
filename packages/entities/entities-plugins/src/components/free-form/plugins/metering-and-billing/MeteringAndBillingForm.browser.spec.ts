@@ -5,7 +5,7 @@ import MeteringAndBillingForm from './MeteringAndBillingForm.vue'
 import { FORMS_CONFIG } from '../../const'
 import { FEATURE_FLAGS } from '../../../../constants'
 import { PLUGIN_FORM_FIELD_ERRORS } from '../../field-errors'
-import type { FieldError, FormSchema } from '@kong-ui-public/freeform'
+import type { FieldError, FormConfig, FormSchema } from '@kong-ui-public/freeform'
 import type { PluginFormFieldErrors } from '../../field-errors'
 
 const createSchema = ({ advanced = true, clusterProxy = true }: { advanced?: boolean, clusterProxy?: boolean } = {}): FormSchema => ({
@@ -73,10 +73,11 @@ const mountForm = async (options: {
   celEditor?: boolean
   dataPlaneVersions?: string[]
   gatewayVersion?: string
+  formConfig?: FormConfig
 }) => {
   const {
     isEditing = false, model = {}, geoApiServerUrl, app = 'konnect', fieldErrors,
-    advancedSchema = true, clusterProxySchema = true, celEditor = false, dataPlaneVersions, gatewayVersion,
+    advancedSchema = true, clusterProxySchema = true, celEditor = false, dataPlaneVersions, gatewayVersion, formConfig,
   } = options
 
   const formsConfig = app === 'konnect'
@@ -103,6 +104,7 @@ const mountForm = async (options: {
       isEditing,
       pluginName: 'metering-and-billing',
       onFormChange,
+      formConfig,
     },
     global: {
       provide: {
@@ -542,5 +544,23 @@ describe('MeteringAndBillingForm - subject', () => {
       await expect.element(screen.getByTestId('ff-config.subject_advanced')).toBeVisible()
       await expect.element(screen.getByTestId(WARNING)).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('MeteringAndBillingForm - host formConfig', () => {
+  it('runs the host prepareFormData and still prefills ingest_endpoint', async () => {
+    const { screen, lastFormChange } = await mountForm({
+      geoApiServerUrl: 'https://us.api.konghq.com',
+      formConfig: { prepareFormData: (data: any) => ({ ...data, name: 'from-host' }) },
+    })
+
+    await expect.element(screen.getByTestId('ff-config.ingest_endpoint')).toHaveValue('https://us.api.konghq.com/v3/openmeter/events')
+    await vi.waitFor(() => expect(lastFormChange()?.name).toBe('from-host'))
+  })
+
+  it('does not crash on a relative geoApiServerUrl', async () => {
+    const { screen } = await mountForm({ geoApiServerUrl: '/us/kong-api' })
+
+    await expect.element(screen.getByTestId('ff-config.ingest_endpoint')).toHaveValue('https://{{region}}.api.konghq.com/v3/openmeter/events')
   })
 })

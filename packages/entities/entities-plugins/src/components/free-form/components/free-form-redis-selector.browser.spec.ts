@@ -276,6 +276,24 @@ describe('RedisSelector', () => {
         // Verify RedisConfigCard displays config details
         await expect.element(screen.getByCss('.partial-config-card')).toBeInTheDocument()
       })
+
+      it('hides the previous config card when the next partial cannot be loaded', async () => {
+        const REDIS_2 = { ...REDIS_1, id: 'redis-2', name: 'New Redis Config' }
+        await mockRequest({ method: 'get', url: '**/core-entities/partials?size=1000', body: { data: [REDIS_1, REDIS_2] } })
+        await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-1', body: REDIS_1 })
+        // A partial created a moment ago can still answer 404
+        await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-2', status: 404, body: { message: 'Not found' } })
+        const { screen, lastValue } = await mountForm()
+
+        await screen.getByTestId('redis-config-select-trigger').click()
+        await screen.getByTestId('select-item-redis-1').click()
+        await expect.element(screen.getByCss('.partial-config-card')).toBeInTheDocument()
+
+        await screen.getByTestId('redis-config-select-trigger').click()
+        await screen.getByTestId('select-item-redis-2').click()
+        await expect.poll(() => lastValue()?.partials).toEqual([{ id: REDIS_2.id }])
+        await expect.element(screen.getByCss('.partial-config-card')).not.toBeInTheDocument()
+      })
     })
 
     describe('Out-of-order partial responses', () => {

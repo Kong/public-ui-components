@@ -1,15 +1,12 @@
 import { computed, ref } from 'vue'
 import type { X509Meta, EntityRow } from '../types'
-import useX509 from './x509Helper'
+import { parseMetaCertificateData } from '../utils/x509'
 
-function useCertificateParser() {
-  const { parseMetaCertificateData } = useX509()
-  return (cert: string): X509Meta | undefined => {
-    try {
-      return parseMetaCertificateData(cert)
-    } catch {
-      return undefined
-    }
+function parseCertificate(cert: string): X509Meta | undefined {
+  try {
+    return parseMetaCertificateData(cert)
+  } catch {
+    return undefined
   }
 }
 
@@ -24,12 +21,10 @@ function toCertificateData(data: X509Meta | undefined) {
 }
 
 export function useCertificateViewData(cert: () => string) {
-  const parseCertificate = useCertificateParser()
   return computed(() => toCertificateData(parseCertificate(cert())))
 }
 
 export default function useCertificate() {
-  const parseCertificate = useCertificateParser()
   const certificateDataCache = ref<{ [id: string]: X509Meta | undefined }>({})
 
   const getDataFromCache = (row: EntityRow): X509Meta | undefined => {

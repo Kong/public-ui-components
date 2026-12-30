@@ -88,13 +88,13 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
 import type { PROTOCOLS_TO_ROUTE_RULES } from '../../constants'
 import { HTTP_REDIRECT_STATUS_CODES } from '../../constants'
 import { type ExpressionsRouteRulesFields, type SharedRouteRulesFields } from '../../types'
 import RouteFormExpressionsEditorLoader from '../RouteFormExpressionsEditorLoader.vue'
 
-const { i18n: { t } } = composables.useI18n()
+const { i18n: { t } } = useI18n()
 
 const props = defineProps<{
   protocols: keyof typeof PROTOCOLS_TO_ROUTE_RULES

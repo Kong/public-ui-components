@@ -35,8 +35,8 @@ export function useKeyIdMap(
     store.delete(id)
   }
 
-  function serialize<T extends Data = Data>(data: T) {
-    return serializeData(data, getSchema, createKey)
+  function serialize<T extends Data = Data>(data: T, basePath?: string) {
+    return serializeData(data, getSchema, createKey, basePath)
   }
 
   function deserialize<T extends Data = Data>(data: T) {
@@ -62,6 +62,7 @@ export function serializeData<T extends Data>(
   data: T,
   getSchema: ReturnType<typeof useSchemaHelpers>['getSchema'],
   createKeyId: (name: string) => KeyId,
+  basePath?: string,
 ) {
   const traverse = (value: any, path?: string): any => {
     if (value == null || typeof value !== 'object') {
@@ -101,7 +102,7 @@ export function serializeData<T extends Data>(
     return nextValue
   }
 
-  return traverse(data)
+  return traverse(data, basePath)
 }
 
 export function deserializeData<T extends Data>(

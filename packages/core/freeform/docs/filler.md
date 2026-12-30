@@ -22,7 +22,7 @@ await filler.fillField('config.host', 'example.com')
 
 ## Adding a New Field Type
 
-1. Create `components/[Type]Field.vue` component
+1. Create `components/fields/[Type]Field.vue` component
 2. Add a case in `field-dispatch.ts`'s `resolveFieldComponent`
 3. Add handler type in `filler/shared/field-walker.ts` (`HandlerType` enum)
 4. Add Playwright handler in `filler/playwright/handlers/`

@@ -1,5 +1,5 @@
 import EntityLink from './EntityLink.vue'
-import composables from '../../composables'
+import useExternalLinkCreator from '../../composables/useExternalLinkCreator'
 
 const resolvedRecord = {
   id: 'd5ac5d88-efed-4e10-9dfe-0b0a6646c219',
@@ -30,7 +30,7 @@ const routeParams = [
   resolvedRecordComplex?.id.toString().split(':')[1],
 ]
 
-const generatedLink = composables.useExternalLinkCreator(routeParams)
+const generatedLink = useExternalLinkCreator(routeParams)
 
 const copyUuidStub = () => {
   return cy.window().its('navigator.clipboard').then((clipboard) => {

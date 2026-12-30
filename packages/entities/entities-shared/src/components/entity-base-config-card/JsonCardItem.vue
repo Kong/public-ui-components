@@ -25,7 +25,9 @@
 import type { PropType } from 'vue'
 import { computed } from 'vue'
 import type { RecordItem } from '../../types'
-import composables from '../../composables'
+import useI18n from '../../composables/useI18n'
+import { useSubSchema } from '../../composables/useSchema'
+import useStringHelpers from '../../composables/useStringHelpers'
 import ConfigCardItem from './ConfigCardItem.vue'
 
 const props = defineProps({
@@ -43,11 +45,11 @@ const props = defineProps({
   },
 })
 
-const { i18n: { t } } = composables.useI18n()
-const { convertKeyToTitle } = composables.useStringHelpers()
+const { i18n: { t } } = useI18n()
+const { convertKeyToTitle } = useStringHelpers()
 
 if (props.isArrayItem) {
-  composables.useSubSchema(() => String(props.index))
+  useSubSchema(() => String(props.index))
 }
 
 const key = computed((): string => props.item.key ?? 'json-array-item')
