@@ -318,15 +318,15 @@ _Never merge consuming application code that uses preview version of the package
 
 ### Running consuming application with local copy of the package
 
-You are developing shared component (let's say `@kong-ui-public/forms`) and you need to run consuming application with the current version of the code you have locally in your `public-ui-components/packages/{workspace}/forms` branch. Here is how to do it:
+You are developing shared component (let's say `@kong-ui-public/freeform`) and you need to run consuming application with the current version of the code you have locally in your `public-ui-components/packages/{workspace}/freeform` branch. Here is how to do it:
 
-1. in the folder `public-ui-components/packages/{workspace}/forms` run
+1. in the folder `public-ui-components/packages/{workspace}/freeform` run
 
     ```sh
     pnpm link -g
     ```
 
-2. make sure your package is getting build in watch mode, for this in the folder `public-ui-components/packages/{workspace}/forms` run:
+2. make sure your package is getting build in watch mode, for this in the folder `public-ui-components/packages/{workspace}/freeform` run:
 
     ```sh
     pnpm build:package --watch
@@ -335,10 +335,10 @@ You are developing shared component (let's say `@kong-ui-public/forms`) and you 
 3. In the root folder of the host application/package run:
 
     ```sh
-    pnpm link -g @kong-ui-public/forms
+    pnpm link -g @kong-ui-public/freeform
     ```
 
-4. Run your consuming application as usual and enjoy your forms code changes visible in your local env immediately.
+4. Run your consuming application as usual and enjoy your freeform code changes visible in your local env immediately.
 
     ```sh
     yarn run dev
@@ -351,7 +351,7 @@ In some cases HMR (hot module reloading) is not working out of the box in this c
     ```ts
     server: {
         watch: {
-          ignored: ['!**/node_modules/@kong-ui-public/forms/**']
+          ignored: ['!**/node_modules/@kong-ui-public/freeform/**']
         }
     }
     ```
@@ -360,7 +360,7 @@ In some cases HMR (hot module reloading) is not working out of the box in this c
 
     ```ts
     optimizeDeps: {
-      exclude: ['@kong-ui-public/forms']
+      exclude: ['@kong-ui-public/freeform']
     }
     ```
 
@@ -368,16 +368,16 @@ In some cases HMR (hot module reloading) is not working out of the box in this c
 
     And finally, when you done working with local (linked copy) of your `public-ui-components` package, unlink it:
 
-3. In the folder `public-ui-components/packages/{workspace}/forms` run
+3. In the folder `public-ui-components/packages/{workspace}/freeform` run
 
     ```sh
-    pnpm remove -g @kong-ui-public/forms
+    pnpm remove -g @kong-ui-public/freeform
     ```
 
 4. In the root folder of the host application/package run:
 
     ```sh
-    pnpm unlink -g @kong-ui-public/forms
+    pnpm unlink -g @kong-ui-public/freeform
     pnpm install
     ```
 
