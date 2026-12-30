@@ -354,14 +354,17 @@ describe('RedisSelector', () => {
       it('does not keep the previous card while the next partial loads or if it fails to load', async () => {
         await mockRequest({ method: 'get', url: '**/core-entities/partials?size=1000', body: { data: [partialA, partialB] } })
         await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-a', body: partialA })
-        await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-b', status: 500, body: { message: 'boom' } })
+        await mockRequest({ method: 'get', url: '**/core-entities/partials/redis-b', status: 500, body: { message: 'boom' }, delay: 1500 })
         const { screen } = await mountForm()
 
         await select(screen, 'redis-a')
         await expect.element(screen.getByCss('.partial-config-card')).toHaveTextContent('host-a.example.com')
 
         await select(screen, 'redis-b')
-        await new Promise(resolve => setTimeout(resolve, 500))
+        // B still loads here: the card must be gone before its 500 arrives
+        await expect.element(screen.getByCss('.partial-config-card'), { timeout: 500 }).not.toBeInTheDocument()
+
+        await new Promise(resolve => setTimeout(resolve, 1600))
         await expect.element(screen.getByCss('.partial-config-card')).not.toBeInTheDocument()
       })
     })
