@@ -1635,4 +1635,96 @@ describe('<VaultForm />', () => {
       })
     })
   })
+
+  describe('HashiCorp vault edit', () => {
+    const aiGatewayUrl = `${baseConfigKonnect.apiBaseUrl}/v1/ai-gateways/ai-gw-1234`
+    const ttls = { ttl: 0, neg_ttl: 0, resurrect_ttl: 0 }
+    const hcvConfig = {
+      protocol: 'https',
+      host: 'vault.example.com',
+      port: 8200,
+      mount: 'secret',
+      kv: 'v2',
+      auth_method: 'token',
+      ...ttls,
+    }
+
+    const testCases = [
+      {
+        name: 'Konnect gateway',
+        config: baseConfigKonnect,
+        vaultsUrl: `${baseConfigKonnect.apiBaseUrl}/v2/control-planes/${baseConfigKonnect.controlPlaneId}/core-entities/vaults`,
+        // AI Gateway does not return the write-only token; the gateway API does
+        body: { id: '1', name: 'hcv', prefix: 'prefix-1', config: { ...hcvConfig, token: 'vault-token' } },
+        authMethodDisabled: false,
+        emptyTtls: { ttl: null, neg_ttl: null, resurrect_ttl: null },
+      },
+      {
+        name: 'AI Gateway',
+        config: { ...baseConfigKonnect, apiType: 'aiGateway', aiGatewayId: 'ai-gw-1234' },
+        vaultsUrl: `${aiGatewayUrl}/vaults`,
+        body: { id: '1', type: 'hcv', name: 'prefix-1', config: hcvConfig },
+        authMethodDisabled: true,
+        // AI Gateway omits empty config values
+        emptyTtls: {},
+      },
+    ]
+
+    for (const { name, config, vaultsUrl, body, authMethodDisabled, emptyTtls } of testCases) {
+      const mountHcvVault = () => {
+        // The Konnect GET URL has a workspace segment only when a workspace is set
+        cy.intercept('GET', `${vaultsUrl}/1`, { statusCode: 200, body }).as('getVault')
+        cy.intercept('PUT', `${vaultsUrl}/1`, { statusCode: 200, body }).as('updateVault')
+
+        cy.mount(VaultForm, {
+          props: { config, vaultId: '1' },
+        })
+
+        cy.wait('@getVault')
+        cy.getTestId('vault-form-config-hcv-host').should('have.value', 'vault.example.com')
+      }
+
+      it(`${name}: keeps zero TTL values on save`, () => {
+        mountHcvVault()
+
+        cy.getTestId('vault-form-description').type('updated')
+        cy.getTestId('vault-edit-form-submit').click()
+
+        cy.wait('@updateVault').then(({ request }) => {
+          expect(request.body.config).to.include(ttls)
+        })
+      })
+
+      it(`${name}: does not send a value for cleared TTL inputs`, () => {
+        mountHcvVault()
+
+        cy.getTestId('advanced-fields-collapse').findTestId('collapse-trigger-content').click()
+        cy.getTestId('vault-ttl-input').clear()
+        cy.getTestId('vault-neg-ttl-input').clear()
+        cy.getTestId('vault-resurrect-ttl-input').clear()
+        cy.getTestId('vault-edit-form-submit').click()
+
+        cy.wait('@updateVault').then(({ request }) => {
+          const { ttl, neg_ttl, resurrect_ttl } = request.body.config
+          expect(JSON.parse(JSON.stringify({ ttl, neg_ttl, resurrect_ttl }))).to.deep.equal(emptyTtls)
+        })
+      })
+
+      it(`${name}: ${authMethodDisabled ? 'disables' : 'enables'} the auth method select on edit`, () => {
+        mountHcvVault()
+
+        cy.getTestId('vault-form-config-hcv-auth_method').should(authMethodDisabled ? 'be.disabled' : 'be.enabled')
+      })
+    }
+
+    it('AI Gateway: enables the auth method select on create', () => {
+      cy.mount(VaultForm, {
+        props: { config: { ...baseConfigKonnect, apiType: 'aiGateway', aiGatewayId: 'ai-gw-1234' } },
+      })
+
+      cy.getTestId('provider-select').click({ force: true })
+      cy.getTestId('vault-form-provider-hcv').click({ force: true })
+      cy.getTestId('vault-form-config-hcv-auth_method').should('be.enabled')
+    })
+  })
 })
