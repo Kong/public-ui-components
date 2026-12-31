@@ -1617,7 +1617,10 @@ describe('<VaultForm />', () => {
         cy.intercept('GET', `${aiVaultsUrl}/1`, { body: record })
         cy.intercept('PUT', `${aiVaultsUrl}/1`, { body: record }).as('save')
         cy.mount(() => h(VaultForm, { config: baseConfigAiGateway, vaultId: '1' }))
-        cy.getTestId('sensitive-input-rotate').click()
+        // AppRole has no write-only credential, so there is nothing to rotate
+        if (method !== 'approle') {
+          cy.getTestId('sensitive-input-rotate').click()
+        }
       }
 
       credentials.forEach((credential) => {
@@ -1673,21 +1676,41 @@ describe('<VaultForm />', () => {
       it('discards a rotation when switching away and back', () => {
         editVault(token)
         cy.getTestId('sensitive-input').type('old')
-        pickAuth('jwt')
-        cy.getTestId('vault-form-config-hcv-oauth2_token_endpoint').type('https://issuer.test')
-        cy.getTestId('vault-form-config-hcv-oauth2_client_id').type('client')
-        cy.getTestId('vault-form-config-hcv-jwt_role').type('role')
-        cy.getTestId('sensitive-input').should('have.value', '')
-        cy.getTestId('vault-edit-form-submit').should('be.disabled')
-        cy.getTestId('sensitive-input').type('secret')
-        cy.getTestId('vault-edit-form-submit').should('be.enabled')
-        pickAuth('kubernetes')
-        pickAuth('token')
+        cy.getTestId('vault-form-config-hcv-host').type('-new')
+        cy.getTestId('vault-form-config-hcv-host').type('{backspace}'.repeat('-new'.length))
+        cy.getTestId('vault-form-config-hcv-host').should('have.value', 'vault.test')
         cy.getTestId('sensitive-input-rotate').click()
         cy.getTestId('sensitive-input').should('have.value', '')
         cy.getTestId('vault-form-description').type('updated')
         cy.getTestId('vault-edit-form-submit').click()
         cy.wait('@save').its('request.body.config').should('not.have.property', 'token')
+      })
+
+      it('discards a typed credential when the auth method changes and changes back on create', () => {
+        cy.intercept('POST', aiVaultsUrl, { statusCode: 201, body: { type: 'hcv', name: 'vault', config: { auth_method: 'token' } } }).as('create')
+        cy.mount(() => h(VaultForm, { config: baseConfigAiGateway }))
+        cy.getTestId('provider-select').click()
+        cy.getTestId('vault-form-provider-hcv').click()
+        cy.getTestId('vault-form-prefix').type('vault')
+        cy.getTestId('sensitive-input').type('old')
+        pickAuth('jwt')
+        cy.getTestId('vault-form-config-hcv-oauth2_token_endpoint').type('https://issuer.test')
+        cy.getTestId('vault-form-config-hcv-oauth2_client_id').type('client')
+        cy.getTestId('vault-form-config-hcv-jwt_role').type('role')
+        cy.getTestId('sensitive-input').should('have.value', '')
+        checkSubmit(false)
+        cy.getTestId('sensitive-input').type('secret')
+        checkSubmit(true)
+        pickAuth('kubernetes')
+        pickAuth('token')
+        cy.getTestId('sensitive-input').should('have.value', '')
+        checkSubmit(false)
+        cy.getTestId('sensitive-input').type('new')
+        cy.getTestId('vault-create-form-submit').click()
+        cy.wait('@create').its('request.body.config').should((config) => {
+          expect(config.token).to.equal('new')
+          expect(config).not.to.have.property('client_secret')
+        })
       })
 
       it('allows the default AWS credential chain but rejects partial static credentials', () => {
@@ -1704,10 +1727,8 @@ describe('<VaultForm />', () => {
       })
 
       it('drops the optional AppRole secret ID when the role changes', () => {
-        editVault(token)
-        pickAuth('approle')
-        cy.getTestId('vault-form-config-hcv-approle_role_id').type('role')
-        cy.getTestId('vault-form-config-hcv-approle_secret_id').type('old')
+        editVault({ method: 'approle', config: { role_id: 'role', secret_id: 'old' }, field: 'secret_id', identity: 'hcv-approle_role_id' })
+        cy.getTestId('vault-form-config-hcv-approle_secret_id').should('have.value', 'old')
         cy.getTestId('vault-form-config-hcv-approle_role_id').type('-other')
         cy.getTestId('vault-form-config-hcv-approle_secret_id').should('have.value', '')
         cy.getTestId('vault-edit-form-submit').click()
