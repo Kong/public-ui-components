@@ -98,6 +98,11 @@
     "vault_name_ai_gateway": "Name"
   },
   "form": {
+    "labels": {
+      "missing_key": "Enter a key for label {row}.",
+      "duplicate_key": "The key for label {row} is already in use.",
+      "missing_value": "Enter a value for label {row}."
+    },
     "sections": {
       "general": {
         "title": "General information",
