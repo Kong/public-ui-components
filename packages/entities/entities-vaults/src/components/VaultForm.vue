@@ -281,6 +281,7 @@
             <KSelect
               v-model="configFields[VaultProviders.HCV].auth_method"
               data-testid="vault-form-config-hcv-auth_method"
+              :disabled="vaultAuthMethodDisabled"
               :items="[
                 { label: VaultAuthMethods.TOKEN, value: VaultAuthMethods.TOKEN as string },
                 { label: VaultAuthMethods.K8S, value: VaultAuthMethods.K8S as string },
@@ -1591,6 +1592,8 @@ const fetchUrl = computed<string>(() => withAiGatewayId(endpoints.form[endpointK
 
 // On edit, the provider/type cannot be changed for Kong Manager or AI Gateway vaults.
 const vaultProviderDisabled = computed<boolean>(() => formType.value === EntityBaseFormType.Edit && (props.config.app === 'kongManager' || isAiGateway.value))
+// AI Gateway rejects an auth method update. Other gateways allow it.
+const vaultAuthMethodDisabled = computed<boolean>(() => formType.value === EntityBaseFormType.Edit && isAiGateway.value)
 const isOtherProvidersSupported = computed<boolean>(() => props.config.app === 'konnect' || useGatewayFeatureSupported({
   gatewayInfo: props.config.gatewayInfo,
   // vault name can only be `env` in Gateway Community Edition
@@ -1965,9 +1968,9 @@ const getPayload = computed((): Record<string, any> => {
     const negTtl = fields.neg_ttl
     const resurrectTtl = fields.resurrect_ttl
     ttlFields = {
-      ttl: ttl ? parseInt(ttl.toString(), 10) : null,
-      neg_ttl: negTtl ? parseInt(negTtl.toString(), 10) : null,
-      resurrect_ttl: resurrectTtl ? parseInt(resurrectTtl.toString(), 10) : null,
+      ttl: isEmpty(ttl) ? null : parseInt(String(ttl), 10),
+      neg_ttl: isEmpty(negTtl) ? null : parseInt(String(negTtl), 10),
+      resurrect_ttl: isEmpty(resurrectTtl) ? null : parseInt(String(resurrectTtl), 10),
     }
   }
 
