@@ -13,6 +13,8 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [
+        // The plugin runs in Node; keep its built-ins out of Vite's browser-targeted resolver
+        /^node:/,
         /^monaco-editor/,
         /^shiki/,
       ],

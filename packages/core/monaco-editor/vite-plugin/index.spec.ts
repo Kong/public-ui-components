@@ -114,6 +114,27 @@ describe('vite-plugin-monaco', () => {
     })
   })
 
+  describe('against the installed monaco-editor', () => {
+    // Unlike the snapshot tests above, nothing is externalized: every specifier the plugin
+    // generates has to resolve to a real file in whichever monaco-editor version is installed.
+    it('bundles the editor with its workers', async () => {
+      const { output } = await build({
+        plugins: [monacoPlugin({ languages: ['json'], features: ['find'] }), virtualEntryPlugin()],
+        build: {
+          rollupOptions: { input: ['virtual:entry'] },
+          minify: false,
+          write: false,
+        },
+        configFile: false,
+        logLevel: 'silent',
+      }) as RollupOutput
+
+      const fileNames = output.map(({ fileName }) => fileName)
+      expect(fileNames.some((name) => /editor\.worker/.test(name))).toBe(true)
+      expect(fileNames.some((name) => /json\.worker/.test(name))).toBe(true)
+    })
+  })
+
   describe('optimizeDeps config', () => {
     const getOptimizeDeps = (options?: Parameters<typeof monacoPlugin>[0]) => {
       const plugin = monacoPlugin(options)
@@ -129,7 +150,8 @@ describe('vite-plugin-monaco', () => {
     it('includes only plain-JS deep specifiers, not worker or css imports', () => {
       const { include } = getOptimizeDeps({ languages: ['json'], features: ['find'] })
 
-      expect(include).toContain('monaco-editor/esm/vs/editor/editor.api')
+      // The subpath depends on the installed monaco-editor (`esm/vs/editor/editor.api` or `editor/editor.api.js`)
+      expect(include).toContainEqual(expect.stringMatching(/^monaco-editor\/(esm\/vs\/)?editor\/editor\.api(\.js)?$/))
       expect(include.some((id) => id.includes('?'))).toBe(false)
       expect(include.some((id) => id.endsWith('.css'))).toBe(false)
     })
