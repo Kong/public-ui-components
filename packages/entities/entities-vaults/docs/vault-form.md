@@ -20,6 +20,8 @@ A form component for Vaults.
 
 ## Usage
 
+Changing the provider, authentication method, or credential identity clears the pending credential. On AI Gateway edits, leaving a write-only credential blank keeps the stored value for the original identity. For AWS IAM, leave both static credential fields blank to use the default credential chain.
+
 ### Install
 
 [See instructions for installing the `@kong-ui-public/entities-vaults` package.](../README.md#install)
@@ -138,6 +140,8 @@ If showing the `Edit` type form, the ID of the Vault.
 #### `labels`
 
 A scoped slot for rendering the labels editor. **Only rendered in AI Gateway mode** (`config.apiType === 'aiGateway'`).
+
+`VaultForm` skips blank rows and shows a validation error below the slot for incomplete rows or duplicate keys. Users must correct these rows before saving. Removing the last label omits `labels` from the request.
 
 Slot props:
 

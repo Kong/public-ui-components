@@ -1,4 +1,4 @@
-import type { KonnectVaultFormConfig, KongManagerVaultFormConfig, VaultLabelItem } from '../types'
+import type { KonnectVaultFormConfig, KongManagerVaultFormConfig, VaultAuthMethods, VaultLabelItem } from '../types'
 import { h } from 'vue'
 import VaultForm from './VaultForm.vue'
 import { vault } from '../../fixtures/mockData'
@@ -155,7 +155,7 @@ const encryptedCspFields: Record<CspMethod, CspField[]> = {
   gcp_iam: [],
 }
 
-function pickAuth(method: CspMethod): void {
+function pickAuth(method: `${VaultAuthMethods}`): void {
   cy.getTestId('vault-form-config-hcv-auth_method').click()
   cy.get(`[data-testid="select-item-${method}"] button`).click()
 }
@@ -216,6 +216,10 @@ function checkCspSubmit(): void {
 
     optionalFields.forEach(({ field, value }) => {
       fillHcvField(field, value)
+      if (method === 'aws_ec2' && field === 'aws_login_path') {
+        checkSubmit(false)
+        fillHcvField('aws_auth_nonce', 'new-nonce')
+      }
       checkSubmit(true)
     })
   })
@@ -481,6 +485,9 @@ describe('<VaultForm />', () => {
       cy.getTestId('vault-form-config-hcv-oauth2_client_secret').type('secret')
       cy.getTestId('vault-form-config-hcv-jwt_role').type('name')
       cy.getTestId('vault-form-config-hcv-oauth2_token_endpoint').type('endpoint')
+      cy.getTestId('vault-form-config-hcv-oauth2_client_secret').should('have.value', '')
+      checkSubmit(false)
+      cy.getTestId('vault-form-config-hcv-oauth2_client_secret').type('new-secret')
       cy.getTestId('vault-create-form-submit').should('be.enabled')
       checkCspSubmit()
 
@@ -995,10 +1002,10 @@ describe('<VaultForm />', () => {
       cy.getTestId('vault-form-config-hcv-auth_method').click()
       cy.get('[data-testid="select-item-jwt"] button').click()
       cy.getTestId('vault-create-form-submit').should('be.disabled')
+      cy.getTestId('vault-form-config-hcv-oauth2_token_endpoint').type('endpoint')
       cy.getTestId('vault-form-config-hcv-oauth2_client_id').type('id')
       cy.getTestId('vault-form-config-hcv-oauth2_client_secret').type('secret')
       cy.getTestId('vault-form-config-hcv-jwt_role').type('name')
-      cy.getTestId('vault-form-config-hcv-oauth2_token_endpoint').type('endpoint')
       cy.getTestId('vault-create-form-submit').should('be.enabled')
       checkCspSubmit()
 
@@ -1186,6 +1193,20 @@ describe('<VaultForm />', () => {
       cy.wait('@updateVault')
 
       cy.get('@onUpdateSpy').should('have.been.calledOnce')
+    })
+
+    it('clears a Gateway token on host change and sends null for Kubernetes', () => {
+      interceptKonnect({ mockData: { ...vault, name: 'hcv', config: { host: 'vault.test', auth_method: 'token', token: 'saved' } } })
+      interceptUpdate()
+      cy.mount(() => h(VaultForm, { config: baseConfigKonnect, vaultId: vault.id }))
+      cy.getTestId('vault-form-config-hcv-token').should('have.value', 'saved').clear()
+      cy.getTestId('vault-form-config-hcv-token').type('replacement')
+      cy.getTestId('vault-form-config-hcv-host').type('-other')
+      cy.getTestId('vault-form-config-hcv-token').should('have.value', '')
+      cy.getTestId('vault-edit-form-submit').should('be.disabled')
+      pickAuth('kubernetes')
+      cy.getTestId('vault-edit-form-submit').click()
+      cy.wait('@updateVault').its('request.body.config.token').should('be.null')
     })
 
     it('hides fs vault option when fsVaultProviderAvailable is false', () => {
@@ -1574,6 +1595,152 @@ describe('<VaultForm />', () => {
       })
     })
 
+    describe('write-only credentials', () => {
+      const token = { method: 'token', config: {}, field: 'token', identity: 'hcv-host' }
+      const awsIam = { method: 'aws_iam', config: { access_key_id: 'id', role: 'role', region: 'us-east-1' }, field: 'secret_access_key', identity: 'hcv-aws_access_key_id' }
+      const credentials = [
+        token,
+        awsIam,
+        { method: 'jwt', config: { client_id: 'id', token_endpoint: 'https://issuer.test', role: 'role' }, field: 'client_secret', identity: 'hcv-oauth2_client_id' },
+        { method: 'cert', config: { cert: 'certificate' }, field: 'key', identity: 'hcv-cert_auth_cert' },
+        { method: 'conjur', config: { endpoint_url: 'https://conjur.test', account: 'account', login: 'login' }, field: 'api_key', identity: 'conjur-login' },
+      ]
+
+      const editVault = ({ method, config }: typeof credentials[number]) => {
+        const isConjur = method === 'conjur'
+        const record = {
+          id: '1',
+          name: 'vault',
+          type: isConjur ? 'conjur' : 'hcv',
+          config: isConjur ? config : { host: 'vault.test', auth_method: method, ...config },
+        }
+        cy.intercept('GET', `${aiVaultsUrl}/1`, { body: record })
+        cy.intercept('PUT', `${aiVaultsUrl}/1`, { body: record }).as('save')
+        cy.mount(() => h(VaultForm, { config: baseConfigAiGateway, vaultId: '1' }))
+        cy.getTestId('sensitive-input-rotate').click()
+      }
+
+      credentials.forEach((credential) => {
+        const { field, identity } = credential
+
+        it(`omits a blank ${field} when editing the description`, () => {
+          editVault(credential)
+          cy.getTestId('sensitive-input').type('temporary')
+          cy.getTestId('sensitive-input').clear()
+          cy.getTestId('vault-edit-form-submit').should('be.disabled')
+          cy.getTestId('sensitive-input').type('   ')
+          cy.getTestId('vault-edit-form-submit').should('be.disabled')
+          cy.getTestId('vault-form-description').type('updated')
+          cy.getTestId('vault-edit-form-submit').click()
+          cy.wait('@save').then(({ request }) => {
+            expect(request.body.config).not.to.have.property(field)
+          })
+        })
+
+        it(`requires a fresh ${field} after changing ${identity}`, () => {
+          editVault(credential)
+          cy.getTestId('sensitive-input').type('old')
+          cy.getTestId(`vault-form-config-${identity}`).type('-new')
+          cy.getTestId('sensitive-input').should('have.value', '').type('   ')
+          cy.getTestId('vault-edit-form-submit').should('be.disabled')
+          cy.getTestId('form-content').submit()
+          cy.get('@save.all').should('have.length', 0)
+          cy.getTestId('sensitive-input').clear()
+          cy.getTestId('sensitive-input').type('  new  ')
+          cy.getTestId('vault-form-description').type('updated')
+          cy.getTestId('vault-edit-form-submit').click()
+          cy.wait('@save').then(({ request }) => {
+            expect(request.body.config[field]).to.equal('  new  ')
+          })
+        })
+      })
+
+      it('keeps a failed rotation for retry and clears it after success', () => {
+        editVault(token)
+        cy.intercept({ method: 'PUT', url: `${aiVaultsUrl}/1`, times: 1 }, { statusCode: 400, body: { message: 'Failed' } }).as('failed')
+        cy.getTestId('sensitive-input').type('replacement')
+        cy.getTestId('vault-form-config-hcv-mount').type('-new')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@failed').its('request.body.config.token').should('equal', 'replacement')
+        cy.getTestId('sensitive-input').should('have.value', 'replacement')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').its('request.body.config.token').should('equal', 'replacement')
+        cy.getTestId('vault-form-description').type('updated')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').its('request.body.config').should('not.have.property', 'token')
+      })
+
+      it('discards a rotation when switching away and back', () => {
+        editVault(token)
+        cy.getTestId('sensitive-input').type('old')
+        pickAuth('jwt')
+        cy.getTestId('vault-form-config-hcv-oauth2_token_endpoint').type('https://issuer.test')
+        cy.getTestId('vault-form-config-hcv-oauth2_client_id').type('client')
+        cy.getTestId('vault-form-config-hcv-jwt_role').type('role')
+        cy.getTestId('sensitive-input').should('have.value', '')
+        cy.getTestId('vault-edit-form-submit').should('be.disabled')
+        cy.getTestId('sensitive-input').type('secret')
+        cy.getTestId('vault-edit-form-submit').should('be.enabled')
+        pickAuth('kubernetes')
+        pickAuth('token')
+        cy.getTestId('sensitive-input-rotate').click()
+        cy.getTestId('sensitive-input').should('have.value', '')
+        cy.getTestId('vault-form-description').type('updated')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').its('request.body.config').should('not.have.property', 'token')
+      })
+
+      it('allows the default AWS credential chain but rejects partial static credentials', () => {
+        editVault(awsIam)
+        cy.getTestId('vault-form-config-hcv-aws_access_key_id').clear()
+        cy.getTestId('sensitive-input').type('secret')
+        cy.getTestId('vault-edit-form-submit').should('be.disabled')
+        cy.getTestId('sensitive-input').clear()
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').then(({ request }) => {
+          expect(request.body.config).not.to.have.property('access_key_id')
+          expect(request.body.config).not.to.have.property('secret_access_key')
+        })
+      })
+
+      it('drops the optional AppRole secret ID when the role changes', () => {
+        editVault(token)
+        pickAuth('approle')
+        cy.getTestId('vault-form-config-hcv-approle_role_id').type('role')
+        cy.getTestId('vault-form-config-hcv-approle_secret_id').type('old')
+        cy.getTestId('vault-form-config-hcv-approle_role_id').type('-other')
+        cy.getTestId('vault-form-config-hcv-approle_secret_id').should('have.value', '')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').then(({ request }) => {
+          expect(request.body.config.role_id).to.equal('role-other')
+          expect(request.body.config).not.to.have.property('secret_id')
+          expect(request.body.config).not.to.have.property('token')
+        })
+      })
+
+      it('rejects a blank token on create and clears it when changing providers', () => {
+        cy.intercept('POST', aiVaultsUrl, { statusCode: 201, body: { type: 'hcv', name: 'vault', config: { auth_method: 'token' } } }).as('create')
+        cy.mount(() => h(VaultForm, { config: baseConfigAiGateway }))
+        cy.getTestId('provider-select').click()
+        cy.getTestId('vault-form-provider-hcv').click()
+        cy.getTestId('vault-form-prefix').type('vault')
+        cy.getTestId('sensitive-input').type('   ')
+        checkSubmit(false)
+        cy.getTestId('form-content').submit()
+        cy.get('@create.all').should('have.length', 0)
+        cy.getTestId('sensitive-input').clear()
+        cy.getTestId('sensitive-input').type('old')
+        cy.getTestId('provider-select').click()
+        cy.getTestId('vault-form-provider-env').click()
+        cy.getTestId('provider-select').click()
+        cy.getTestId('vault-form-provider-hcv').click()
+        cy.getTestId('sensitive-input').should('have.value', '')
+        cy.getTestId('sensitive-input').type('new')
+        cy.getTestId('vault-create-form-submit').click()
+        cy.wait('@create').its('request.body.config.token').should('equal', 'new')
+      })
+    })
+
     describe('labels on edit', () => {
       const labelledVault = {
         id: '1',
@@ -1593,8 +1760,13 @@ describe('<VaultForm />', () => {
           slots: {
             labels: ({ labelList, updateLabelList }: { labelList: VaultLabelItem[], updateLabelList: (list: VaultLabelItem[]) => void }) =>
               labelList.map((label, index) => h('div', { key: label.id }, [
-                h('input', { 'data-testid': `label-key-${index}`, value: label.key }),
-                h('input', { 'data-testid': `label-value-${index}`, value: label.value }),
+                ...(['key', 'value'] as const).map(field => h('input', {
+                  'data-testid': `label-${field}-${index}`,
+                  value: label[field],
+                  onInput: (event: Event) => updateLabelList(labelList.map(item => item === label
+                    ? { ...label, [field]: (event.target as HTMLInputElement).value }
+                    : item)),
+                })),
                 h('button', {
                   'data-testid': `label-remove-${index}`,
                   type: 'button',
@@ -1621,6 +1793,42 @@ describe('<VaultForm />', () => {
         cy.wait('@updateAiVault').then(({ request }) => {
           expect(request.body.labels).to.deep.equal({ team: 'audit', env: 'prod' })
         })
+      })
+
+      it('blocks incomplete and duplicate labels until the row is fixed', () => {
+        mountLabelledVault()
+        const checkInvalid = (message: string) => {
+          cy.getTestId('vault-label-error').should('be.visible').and('contain.text', message)
+          cy.getTestId('vault-edit-form-submit').should('be.disabled')
+          cy.getTestId('form-content').submit()
+          cy.get('@updateAiVault.all').should('have.length', 0)
+        }
+        cy.getTestId('label-key-1').clear()
+        checkInvalid('key')
+        cy.getTestId('label-key-1').type('team')
+        checkInvalid('already')
+        cy.getTestId('label-key-1').type(' ')
+        checkInvalid('already')
+        cy.getTestId('label-key-1').clear()
+        cy.getTestId('label-key-1').type(' region ')
+        cy.getTestId('label-value-1').clear()
+        cy.getTestId('label-value-1').type(' ')
+        checkInvalid('value')
+        cy.getTestId('label-value-1').clear()
+        cy.getTestId('label-value-1').type(' east ')
+        cy.getTestId('vault-label-error').should('not.exist')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@updateAiVault').its('request.body.labels').should('deep.equal', { team: 'audit', region: ' east ' })
+      })
+
+      it('omits labels when only a blank row remains', () => {
+        mountLabelledVault()
+        cy.getTestId('label-remove-0').click()
+        cy.getTestId('label-key-0').clear()
+        cy.getTestId('label-key-0').type(' ')
+        cy.getTestId('label-value-0').clear()
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@updateAiVault').its('request.body').should('not.have.property', 'labels')
       })
 
       it('saves the remaining labels after one is removed', () => {
