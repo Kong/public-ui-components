@@ -309,7 +309,7 @@
             >
               <SecretInput
                 v-if="!isAiGateway"
-                v-model.trim="configFields[VaultProviders.HCV].token"
+                v-model="configFields[VaultProviders.HCV].token"
                 autocomplete="off"
                 data-testid="vault-form-config-hcv-token"
                 :label="t('form.config.hcv.fields.token.label')"
@@ -318,6 +318,7 @@
               />
               <SensitiveInput
                 v-else
+                :key="sensitiveInputMode"
                 v-model="configFields[VaultProviders.HCV].token"
                 data-testid="vault-form-config-hcv-token"
                 :label="t('form.config.hcv.fields.token.label')"
@@ -386,6 +387,14 @@
                 :readonly="form.isReadonly"
                 type="text"
               />
+              <KInput
+                v-model.trim="configFields[VaultProviders.HCV].aws_sts_endpoint_url"
+                autocomplete="off"
+                data-testid="vault-form-config-hcv-aws_sts_endpoint_url"
+                :label="t('form.config.hcv.fields.aws_sts_endpoint_url.label')"
+                :readonly="form.isReadonly"
+                type="text"
+              />
               <SecretInput
                 v-model.trim="configFields[VaultProviders.HCV].aws_access_key_id"
                 autocomplete="off"
@@ -395,7 +404,7 @@
               />
               <SecretInput
                 v-if="!isAiGateway"
-                v-model.trim="configFields[VaultProviders.HCV].aws_secret_access_key"
+                v-model="configFields[VaultProviders.HCV].aws_secret_access_key"
                 autocomplete="off"
                 data-testid="vault-form-config-hcv-aws_secret_access_key"
                 :label="t('form.config.hcv.fields.aws_secret_access_key.label')"
@@ -403,20 +412,14 @@
               />
               <SensitiveInput
                 v-else
+                :key="sensitiveInputMode"
                 v-model="configFields[VaultProviders.HCV].aws_secret_access_key"
                 data-testid="vault-form-config-hcv-aws_secret_access_key"
                 :label="t('form.config.hcv.fields.aws_secret_access_key.label')"
                 :mode="sensitiveInputMode"
                 :readonly="form.isReadonly"
+                :required="awsSecretRequired"
                 use-secret-input
-              />
-              <KInput
-                v-model.trim="configFields[VaultProviders.HCV].aws_sts_endpoint_url"
-                autocomplete="off"
-                data-testid="vault-form-config-hcv-aws_sts_endpoint_url"
-                :label="t('form.config.hcv.fields.aws_sts_endpoint_url.label')"
-                :readonly="form.isReadonly"
-                type="text"
               />
               <KInput
                 v-model.trim="configFields[VaultProviders.HCV].aws_assume_role_arn"
@@ -448,14 +451,6 @@
                 required
                 type="text"
               />
-              <SecretInput
-                v-model.trim="configFields[VaultProviders.HCV].aws_auth_nonce"
-                autocomplete="off"
-                data-testid="vault-form-config-hcv-aws_auth_nonce"
-                :label="t('form.config.hcv.fields.aws_auth_nonce.label')"
-                :readonly="form.isReadonly"
-                required
-              />
               <KInput
                 v-model.trim="configFields[VaultProviders.HCV].aws_login_path"
                 autocomplete="off"
@@ -463,6 +458,14 @@
                 :label="t('form.config.hcv.fields.aws_login_path.label')"
                 :readonly="form.isReadonly"
                 type="text"
+              />
+              <SecretInput
+                v-model.trim="configFields[VaultProviders.HCV].aws_auth_nonce"
+                autocomplete="off"
+                data-testid="vault-form-config-hcv-aws_auth_nonce"
+                :label="t('form.config.hcv.fields.aws_auth_nonce.label')"
+                :readonly="form.isReadonly"
+                required
               />
             </div>
             <div
@@ -612,7 +615,7 @@
               />
               <KTextArea
                 v-if="!isAiGateway"
-                v-model.trim="configFields[VaultProviders.HCV].cert_auth_cert_key"
+                v-model="configFields[VaultProviders.HCV].cert_auth_cert_key"
                 autocomplete="off"
                 data-testid="vault-form-config-hcv-cert_auth_cert_key"
                 :label="t('form.config.hcv.fields.cert_auth_cert_key.label')"
@@ -621,6 +624,7 @@
               />
               <SensitiveInput
                 v-else
+                :key="sensitiveInputMode"
                 v-model="configFields[VaultProviders.HCV].cert_auth_cert_key"
                 data-testid="vault-form-config-hcv-cert_auth_cert_key"
                 :label="t('form.config.hcv.fields.cert_auth_cert_key.label')"
@@ -645,6 +649,14 @@
               class="vault-form-config-auth-method-container"
             >
               <KInput
+                v-model.trim="configFields[VaultProviders.HCV].oauth2_token_endpoint"
+                autocomplete="off"
+                data-testid="vault-form-config-hcv-oauth2_token_endpoint"
+                :label="t('form.config.hcv.fields.oauth2_token_endpoint.label')"
+                :readonly="form.isReadonly"
+                required
+              />
+              <KInput
                 v-model.trim="configFields[VaultProviders.HCV].oauth2_client_id"
                 autocomplete="off"
                 data-testid="vault-form-config-hcv-oauth2_client_id"
@@ -654,7 +666,7 @@
               />
               <SecretInput
                 v-if="!isAiGateway"
-                v-model.trim="configFields[VaultProviders.HCV].oauth2_client_secret"
+                v-model="configFields[VaultProviders.HCV].oauth2_client_secret"
                 autocomplete="off"
                 data-testid="vault-form-config-hcv-oauth2_client_secret"
                 :label="t('form.config.hcv.fields.oauth2_client_secret.label')"
@@ -663,6 +675,7 @@
               />
               <SensitiveInput
                 v-else
+                :key="sensitiveInputMode"
                 v-model="configFields[VaultProviders.HCV].oauth2_client_secret"
                 data-testid="vault-form-config-hcv-oauth2_client_secret"
                 :label="t('form.config.hcv.fields.oauth2_client_secret.label')"
@@ -680,14 +693,6 @@
                   info: t('form.config.hcv.fields.jwt_role.tooltip'),
                   tooltipAttributes: { maxWidth: '400' },
                 }"
-                :readonly="form.isReadonly"
-                required
-              />
-              <KInput
-                v-model.trim="configFields[VaultProviders.HCV].oauth2_token_endpoint"
-                autocomplete="off"
-                data-testid="vault-form-config-hcv-oauth2_token_endpoint"
-                :label="t('form.config.hcv.fields.oauth2_token_endpoint.label')"
                 :readonly="form.isReadonly"
                 required
               />
@@ -877,7 +882,7 @@
             />
             <SecretInput
               v-if="!isAiGateway"
-              v-model.trim="configFields[VaultProviders.CONJUR].api_key"
+              v-model="configFields[VaultProviders.CONJUR].api_key"
               autocomplete="off"
               data-testid="vault-form-config-conjur-api_key"
               :label="t('form.config.conjur.fields.api_key.label')"
@@ -890,6 +895,7 @@
             />
             <SensitiveInput
               v-else
+              :key="sensitiveInputMode"
               v-model="configFields[VaultProviders.CONJUR].api_key"
               data-testid="vault-form-config-conjur-api_key"
               :label="t('form.config.conjur.fields.api_key.label')"
@@ -1048,6 +1054,13 @@
           name="labels"
           :update-label-list="updateLabelList"
         />
+        <KAlert
+          v-if="labelState.error"
+          appearance="danger"
+          data-testid="vault-label-error"
+          :message="labelState.error"
+          role="alert"
+        />
       </EntityFormSection>
     </EntityBaseForm>
   </div>
@@ -1069,7 +1082,7 @@ import '@kong-ui-public/misc-widgets/dist/style.css'
 import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 import type { PropType } from 'vue'
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import type {
   ConfigStoreConfig,
   KongVaultConfig,
@@ -1206,6 +1219,22 @@ const labelMapToList = (labels: Record<string, string>): VaultLabelItem[] =>
 const updateLabelList = (labelList: VaultLabelItem[]): void => {
   form.fields.labelList = labelList
 }
+
+const labelState = computed(() => {
+  const entries = new Map<string, string>()
+  for (const [index, label] of form.fields.labelList.entries()) {
+    const key = label.key.trim()
+    const hasValue = !!label.value.trim()
+    if (!key && !hasValue) continue
+
+    const row = index + 1
+    if (!key) return { error: t('form.labels.missing_key', { row }) }
+    if (entries.has(key)) return { error: t('form.labels.duplicate_key', { row }) }
+    if (!hasValue) return { error: t('form.labels.missing_value', { row }) }
+    entries.set(key, label.value)
+  }
+  return { labels: entries.size ? Object.fromEntries(entries) : undefined }
+})
 
 const isAvailableTTLConfig = computed(() => {
   return [VaultProviders.AWS, VaultProviders.GCP, VaultProviders.HCV, VaultProviders.AZURE, VaultProviders.CONJUR, VaultProviders.FS, VaultProviders.AZURE_CERTS].includes(vaultProvider.value)
@@ -1506,9 +1535,58 @@ const formType = computed((): EntityBaseFormType => props.vaultId
   ? EntityBaseFormType.Edit
   : EntityBaseFormType.Create)
 
-const sensitiveInputMode = computed((): 'edit' | 'create' => formType.value === EntityBaseFormType.Edit ? 'edit' : 'create')
-
 const showCertKeyRotateAlert = ref(false)
+
+// Credentials belong to an authentication endpoint and identity, independent of
+// the vault name, secret mount, cache settings, and other metadata.
+const getCredential = (provider: VaultProviders | null, { hcv, conjur }: ConfigFields) => {
+  if (provider === VaultProviders.CONJUR) {
+    return { field: 'api_key', identity: JSON.stringify([provider, conjur.endpoint_url, conjur.account, conjur.login]) } as const
+  }
+  if (provider !== VaultProviders.HCV) return
+
+  const identity = (...parts: Array<string | undefined>) =>
+    JSON.stringify([provider, hcv.protocol, hcv.host, String(hcv.port), hcv.namespace || '', hcv.auth_method, ...parts])
+  switch (hcv.auth_method) {
+    case VaultAuthMethods.TOKEN:
+      return { field: 'token', identity: identity() } as const
+    case VaultAuthMethods.JWT:
+      return { field: 'oauth2_client_secret', identity: identity(hcv.oauth2_token_endpoint, hcv.oauth2_client_id) } as const
+    case VaultAuthMethods.CERT:
+      return { field: 'cert_auth_cert_key', identity: identity(hcv.cert_auth_cert) } as const
+    case VaultAuthMethods.AWS_IAM:
+      return { field: 'aws_secret_access_key', identity: identity(hcv.aws_access_key_id, hcv.aws_sts_endpoint_url) } as const
+    case VaultAuthMethods.AWS_EC2:
+      return { field: 'aws_auth_nonce', identity: identity(hcv.aws_auth_role, hcv.aws_login_path) } as const
+    case VaultAuthMethods.APP_ROLE:
+      return { field: 'approle_secret_id', identity: identity(hcv.approle_auth_path, hcv.approle_role_id) } as const
+  }
+}
+
+const credential = computed(() => getCredential(vaultProvider.value, configFields))
+const writeOnlyCredential = computed(() => {
+  const current = credential.value
+  if (!isAiGateway.value || current?.field === 'approle_secret_id' || current?.field === 'aws_auth_nonce') return
+  return current
+})
+const canKeepSecret = computed(() => {
+  if (!writeOnlyCredential.value || formType.value !== EntityBaseFormType.Edit) return false
+  return writeOnlyCredential.value.identity === getCredential(originalVaultProvider.value, originalConfigFields)?.identity
+})
+const sensitiveInputMode = computed(() => canKeepSecret.value ? 'edit' : 'create')
+const awsSecretRequired = computed(() => !canKeepSecret.value && !!configFields.hcv.aws_access_key_id)
+
+const clearCredential = (previous: NonNullable<typeof credential.value>) => {
+  if (previous.field === 'api_key') configFields.conjur.api_key = ''
+  else configFields.hcv[previous.field] = ''
+  showCertKeyRotateAlert.value = false
+}
+
+watch(credential, (current, previous) => {
+  if (previous && previous.identity !== current?.identity) clearCredential(previous)
+})
+
+const nonBlankSecret = (value?: string) => value?.trim() ? value : undefined
 
 const fetchUrl = computed<string>(() => withAiGatewayId(endpoints.form[endpointKey.value]?.edit))
 
@@ -1622,8 +1700,18 @@ const isEmpty = (v: unknown): boolean => v === '' || v == null
  * Is the form submit button enabled?
  */
 const isVaultConfigValid = computed((): boolean => {
+  if (vaultProvider.value === VaultProviders.CONJUR) {
+    const { endpoint_url, account, login, api_key } = configFields.conjur
+    return !!(endpoint_url && account && login && (canKeepSecret.value || nonBlankSecret(api_key)))
+  }
   // HashiCorp Vault fields logic
   if (vaultProvider.value === VaultProviders.HCV) {
+    const hcv = configFields.hcv
+    if (isAiGateway.value && hcv.auth_method === VaultAuthMethods.AWS_IAM) {
+      const secret = nonBlankSecret(hcv.aws_secret_access_key)
+      if (awsSecretRequired.value && !secret) return false
+      if (secret && !hcv.aws_access_key_id) return false
+    }
     return !Object.keys(configFields[VaultProviders.HCV]).filter(key => {
       // namespace and ttl fields are optional fields
       if (
@@ -1679,10 +1767,6 @@ const isVaultConfigValid = computed((): boolean => {
       if (configFields[VaultProviders.HCV].auth_method !== VaultAuthMethods.TOKEN && key === 'token') {
         return false
       }
-      // In AI Gateway edit mode, write-only fields are optional: a blank value keeps the existing secret.
-      if (isAiGateway.value && formType.value === EntityBaseFormType.Edit && ['token', 'oauth2_client_secret', 'cert_auth_cert_key'].includes(key)) {
-        return false
-      }
       // approle_role_id and approle_response_wrapping don't need to be verified if auth method is not approle
       if (configFields[VaultProviders.HCV].auth_method !== VaultAuthMethods.APP_ROLE && (key === 'approle_role_id' || key === 'approle_response_wrapping')) {
         return false
@@ -1695,6 +1779,9 @@ const isVaultConfigValid = computed((): boolean => {
       }
       if (configFields[VaultProviders.HCV].auth_method !== VaultAuthMethods.JWT && ['oauth2_client_id', 'oauth2_client_secret', 'jwt_role', 'oauth2_token_endpoint'].includes(key)) {
         return false
+      }
+      if (key === 'token' || key === 'oauth2_client_secret' || key === 'cert_auth_cert_key') {
+        return !canKeepSecret.value && !nonBlankSecret(hcv[key])
       }
       return isEmpty((configFields[vaultProvider.value] as HCVVaultConfig)[key as keyof HCVVaultConfig])
     }).length
@@ -1741,8 +1828,15 @@ const isVaultConfigValid = computed((): boolean => {
     return isEmpty((configFields[vaultProvider.value] as KongVaultConfig | GCPVaultConfig | FSVaultConfig)[key as keyof (KongVaultConfig | GCPVaultConfig | FSVaultConfig)])
   }).length
 })
-const isFormValid = computed((): boolean => !!form.fields.prefix && isVaultConfigValid.value)
-const changesExist = computed((): boolean => (JSON.stringify(form.fields) !== JSON.stringify(originalFields)) || (vaultProvider.value !== originalVaultProvider.value || JSON.stringify(configFields[vaultProvider.value]) !== JSON.stringify(originalConfigFields[vaultProvider.value])))
+const isFormValid = computed((): boolean => !!form.fields.prefix && isVaultConfigValid.value && !labelState.value.error)
+const changesExist = computed(() => {
+  if (vaultProvider.value !== originalVaultProvider.value || JSON.stringify(form.fields) !== JSON.stringify(originalFields)) return true
+
+  const field = writeOnlyCredential.value?.field
+  const serialize = (fields: ConfigFields) => JSON.stringify(fields[vaultProvider.value], (key, value) =>
+    key === field ? nonBlankSecret(value) : value)
+  return serialize(configFields) !== serialize(originalConfigFields)
+})
 
 /* ---------------
  * Saving
@@ -1777,7 +1871,7 @@ const getPayload = computed((): Record<string, any> => {
     ...(props.config.hcvSslVerifyAvailable && { ssl_verify: configFields[VaultProviders.HCV].ssl_verify ?? true }),
     auth_method: configFields[VaultProviders.HCV].auth_method,
     ...(props.config.base64FieldAvailable && { base64_decode: configFields[VaultProviders.HCV].base64_decode }),
-    ...(configFields[VaultProviders.HCV].auth_method === VaultAuthMethods.TOKEN && { token: configFields[VaultProviders.HCV].token }),
+    ...(configFields[VaultProviders.HCV].auth_method === VaultAuthMethods.TOKEN && { token: nonBlankSecret(configFields.hcv.token) }),
     // For Kong Admin API, when auth_method is kubernetes, token must be in the request body and its value has to be null
     ...(configFields[VaultProviders.HCV].auth_method === VaultAuthMethods.K8S && {
       kube_role: configFields[VaultProviders.HCV].kube_role || undefined,
@@ -1790,7 +1884,7 @@ const getPayload = computed((): Record<string, any> => {
       aws_auth_region: (configFields[VaultProviders.HCV] as HCVVaultConfig).aws_auth_region || undefined,
       aws_login_path: (configFields[VaultProviders.HCV] as HCVVaultConfig).aws_login_path || undefined,
       aws_access_key_id: (configFields[VaultProviders.HCV] as HCVVaultConfig).aws_access_key_id || undefined,
-      aws_secret_access_key: (configFields[VaultProviders.HCV] as HCVVaultConfig).aws_secret_access_key || undefined,
+      aws_secret_access_key: nonBlankSecret(configFields.hcv.aws_secret_access_key),
       aws_sts_endpoint_url: (configFields[VaultProviders.HCV] as HCVVaultConfig).aws_sts_endpoint_url || undefined,
       aws_assume_role_arn: (configFields[VaultProviders.HCV] as HCVVaultConfig).aws_assume_role_arn || undefined,
       aws_role_session_name: (configFields[VaultProviders.HCV] as HCVVaultConfig).aws_role_session_name || undefined,
@@ -1824,12 +1918,12 @@ const getPayload = computed((): Record<string, any> => {
     ...(configFields[VaultProviders.HCV].auth_method === VaultAuthMethods.CERT && {
       cert_auth_role_name: configFields[VaultProviders.HCV].cert_auth_role_name || undefined,
       cert_auth_cert: configFields[VaultProviders.HCV].cert_auth_cert,
-      cert_auth_cert_key: configFields[VaultProviders.HCV].cert_auth_cert_key,
+      cert_auth_cert_key: nonBlankSecret(configFields.hcv.cert_auth_cert_key),
     }),
     ...(configFields[VaultProviders.HCV].auth_method === VaultAuthMethods.JWT && {
       oauth2_audiences: (configFields[VaultProviders.HCV] as HCVVaultConfig).oauth2_audiences || null,
       oauth2_client_id: (configFields[VaultProviders.HCV] as HCVVaultConfig).oauth2_client_id,
-      oauth2_client_secret: (configFields[VaultProviders.HCV] as HCVVaultConfig).oauth2_client_secret,
+      oauth2_client_secret: nonBlankSecret(configFields.hcv.oauth2_client_secret),
       jwt_role: (configFields[VaultProviders.HCV] as HCVVaultConfig).jwt_role,
       oauth2_token_endpoint: (configFields[VaultProviders.HCV] as HCVVaultConfig).oauth2_token_endpoint,
     }),
@@ -1857,6 +1951,8 @@ const getPayload = computed((): Record<string, any> => {
   let config: VaultPayload['config'] = configFields[vaultProvider.value]
   if (vaultProvider.value === VaultProviders.HCV) {
     config = hcvConfig
+  } else if (vaultProvider.value === VaultProviders.CONJUR) {
+    config = { ...configFields.conjur, api_key: nonBlankSecret(configFields.conjur.api_key) }
   } else if (vaultProvider.value === VaultProviders.AZURE) {
     config = azureConfig
   } else if (vaultProvider.value === VaultProviders.AZURE_CERTS) {
@@ -1893,23 +1989,7 @@ const getPayload = computed((): Record<string, any> => {
   // Remap the gateway-shaped payload to the AI Gateway request body at the boundary only.
   if (!isAiGateway.value) return payload
   const aiPayload = toAiGatewayVaultPayload(payload)
-  // Attach labels (AI Gateway only): skip empty keys and deduplicate by key.
-  const labelsMap: Record<string, string> = {}
-  for (const label of form.fields.labelList) {
-    const k = label.key.trim()
-    if (k) labelsMap[k] = label.value.trim()
-  }
-  if (Object.keys(labelsMap).length > 0) aiPayload.labels = labelsMap
-  // In edit mode, write-only fields are not returned by GET; omit them when blank so the
-  // existing secret is preserved (sending an empty string would clear it on the server).
-  if (formType.value === EntityBaseFormType.Edit) {
-    const config: Record<string, any> = { ...aiPayload.config }
-    const AI_WRITE_ONLY = ['token', 'client_secret', 'secret_access_key', 'api_key', 'key']
-    AI_WRITE_ONLY.forEach(field => {
-      if (field in config && isEmpty(config[field])) delete config[field]
-    })
-    return { ...aiPayload, config }
-  }
+  if (labelState.value.labels) aiPayload.labels = labelState.value.labels
   return aiPayload
 })
 
@@ -1971,6 +2051,9 @@ const saveFormData = async (): Promise<void> => {
       }
     }
 
+    // A successful AI Gateway response omits the write-only value. Do not
+    // resubmit a previous rotation if the host keeps the form mounted.
+    if (writeOnlyCredential.value) clearCredential(writeOnlyCredential.value)
     updateFormValues(response?.data)
 
     emit('update', response?.data)

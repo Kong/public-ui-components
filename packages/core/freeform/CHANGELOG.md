@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.19.2](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.19.1...%40kong-ui-public%2Ffreeform%400.19.2) (2026-12-31)
+
+### Bug Fixes
+
+* **freeform:** fix ArrayField, ForeignField, SwitchField and EnumField edge cases [KM-4036] ([#4255](https://github.com/Kong/public-ui-components/issues/4255)) ([1eb4fcc](https://github.com/Kong/public-ui-components/commit/1eb4fcc70e9aec0021fa0abc3252e17d6a430e9a))
+
+
 ## [0.19.1](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Ffreeform%400.19.0...%40kong-ui-public%2Ffreeform%400.19.1) (2026-12-29)
 
 ### Bug Fixes

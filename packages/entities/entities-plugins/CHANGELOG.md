@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.1.18](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.17...%40kong-ui-public%2Fentities-plugins%4012.1.18) (2026-12-31)
+
+### Bug Fixes
+
+* **entities-plugins:** ignore stale responses in Redis and OIDC selectors [KM-4039] ([#4254](https://github.com/Kong/public-ui-components/issues/4254)) ([8fe95c2](https://github.com/Kong/public-ui-components/commit/8fe95c2541dce03373123814644c1a95d8eb6ca0))
+
+
+## [12.1.17](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.16...%40kong-ui-public%2Fentities-plugins%4012.1.17) (2026-12-31)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
+## [12.1.16](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.15...%40kong-ui-public%2Fentities-plugins%4012.1.16) (2026-12-31)
+
+**Note:** Version bump only for package @kong-ui-public/entities-plugins
+
+
+
+
+
 ## [12.1.15](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-plugins%4012.1.14...%40kong-ui-public%2Fentities-plugins%4012.1.15) (2026-12-29)
 
 ### Bug Fixes

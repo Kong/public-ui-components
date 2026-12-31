@@ -360,13 +360,16 @@ export function useSchemaHelpers(
 
     if (schema?.type === 'foreign' && !!defaultValue?.id) {
       stringified = defaultValue.id
-    } else if (defaultValue == null || typeof defaultValue === 'object' || defaultValue === '') {
+    } else if (defaultValue == null || defaultValue === '') {
       return null
     } else if (Array.isArray(defaultValue)) {
-      if (defaultValue.length === 0) {
+      // Object elements have no readable text form
+      if (defaultValue.length === 0 || defaultValue.some((item: unknown) => item != null && typeof item === 'object')) {
         return null
       }
       stringified = defaultValue.join(', ')
+    } else if (typeof defaultValue === 'object') {
+      return null
     } else {
       stringified = defaultValue.toString()
     }
