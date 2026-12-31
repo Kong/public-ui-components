@@ -78,8 +78,9 @@ export function createSpecifierResolver(
       }
     }
 
-    // The path ends up inside a quoted import in generated code, where Windows backslashes would be escapes
-    return join(root, relativePath).replace(/\\/g, '/')
+    // The path ends up inside a single-quoted import in generated code: backslashes (Windows) and
+    // apostrophes (e.g. a home directory like `/Users/o'brien`) would otherwise be escapes or end the string
+    return join(root, relativePath).replace(/\\/g, '/').replace(/'/g, "\\'")
   }
 }
 

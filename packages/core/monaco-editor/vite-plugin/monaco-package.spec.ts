@@ -13,7 +13,9 @@ const EXPORTS_0_56_PLUS = {
 }
 
 const ROOT = '/fake/node_modules/monaco-editor'
-const existing = (...files: string[]) => (path: string) => files.map((f) => `${ROOT}/${f}`).includes(path)
+// `join` returns backslashes on Windows, so compare with normalized separators
+const existing = (...files: string[]) => (path: string) =>
+  files.map((f) => `${ROOT}/${f}`).includes(path.replace(/\\/g, '/'))
 
 describe('createSpecifierResolver', () => {
   describe('monaco-editor without `exports` (<= 0.54)', () => {
@@ -57,6 +59,12 @@ describe('createSpecifierResolver', () => {
     it('falls back to the absolute path when no `exports` pattern reaches the file', () => {
       // outside of `esm/vs/`, e.g. a file living directly under `esm/`
       expect(specifier('metadata')).toBe(`${ROOT}/esm/metadata`)
+    })
+
+    it('escapes apostrophes in the fallback path so it stays valid inside a single-quoted import', () => {
+      const quotedRoot = "/Users/o'brien/node_modules/monaco-editor"
+      const quotedSpecifier = createSpecifierResolver(quotedRoot, EXPORTS_0_56_PLUS, () => false)
+      expect(quotedSpecifier('vs/base/codicon.css')).toBe("/Users/o\\'brien/node_modules/monaco-editor/esm/vs/base/codicon.css")
     })
 
     it('uses forward slashes in the fallback path so it stays valid inside a quoted import on Windows', () => {
