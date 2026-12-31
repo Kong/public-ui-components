@@ -1537,54 +1537,40 @@ const formType = computed((): EntityBaseFormType => props.vaultId
 
 const showCertKeyRotateAlert = ref(false)
 
-// Credentials belong to an authentication endpoint and identity, independent of
-// the vault name, secret mount, cache settings, and other metadata.
-const getCredential = (provider: VaultProviders | null, { hcv, conjur }: ConfigFields) => {
-  if (provider === VaultProviders.CONJUR) {
-    return { field: 'api_key', identity: JSON.stringify([provider, conjur.endpoint_url, conjur.account, conjur.login]) } as const
-  }
-  if (provider !== VaultProviders.HCV) return
+// AI Gateway returns AppRole secret IDs and EC2 nonces as regular form values.
+const writeOnlyField = computed(() => {
+  if (!isAiGateway.value) return undefined
+  if (vaultProvider.value === VaultProviders.CONJUR) return 'api_key'
+  if (vaultProvider.value !== VaultProviders.HCV) return undefined
 
-  const identity = (...parts: Array<string | undefined>) =>
-    JSON.stringify([provider, hcv.protocol, hcv.host, String(hcv.port), hcv.namespace || '', hcv.auth_method, ...parts])
-  switch (hcv.auth_method) {
-    case VaultAuthMethods.TOKEN:
-      return { field: 'token', identity: identity() } as const
-    case VaultAuthMethods.JWT:
-      return { field: 'oauth2_client_secret', identity: identity(hcv.oauth2_token_endpoint, hcv.oauth2_client_id) } as const
-    case VaultAuthMethods.CERT:
-      return { field: 'cert_auth_cert_key', identity: identity(hcv.cert_auth_cert) } as const
-    case VaultAuthMethods.AWS_IAM:
-      return { field: 'aws_secret_access_key', identity: identity(hcv.aws_access_key_id, hcv.aws_sts_endpoint_url) } as const
-    case VaultAuthMethods.AWS_EC2:
-      return { field: 'aws_auth_nonce', identity: identity(hcv.aws_auth_role, hcv.aws_login_path) } as const
-    case VaultAuthMethods.APP_ROLE:
-      return { field: 'approle_secret_id', identity: identity(hcv.approle_auth_path, hcv.approle_role_id) } as const
+  switch (configFields.hcv.auth_method) {
+    case VaultAuthMethods.TOKEN: return 'token'
+    case VaultAuthMethods.JWT: return 'oauth2_client_secret'
+    case VaultAuthMethods.CERT: return 'cert_auth_cert_key'
+    case VaultAuthMethods.AWS_IAM: return 'aws_secret_access_key'
+    default: return undefined
   }
-}
-
-const credential = computed(() => getCredential(vaultProvider.value, configFields))
-const writeOnlyCredential = computed(() => {
-  const current = credential.value
-  if (!isAiGateway.value || current?.field === 'approle_secret_id' || current?.field === 'aws_auth_nonce') return
-  return current
 })
+
 const canKeepSecret = computed(() => {
-  if (!writeOnlyCredential.value || formType.value !== EntityBaseFormType.Edit) return false
-  return writeOnlyCredential.value.identity === getCredential(originalVaultProvider.value, originalConfigFields)?.identity
+  if (!writeOnlyField.value || !props.vaultId || vaultProvider.value !== originalVaultProvider.value) return false
+  if (vaultProvider.value === VaultProviders.CONJUR) return true
+  if (configFields.hcv.auth_method !== originalConfigFields.hcv.auth_method) return false
+  // The default AWS credential chain has no stored static key to reuse.
+  return writeOnlyField.value !== 'aws_secret_access_key' || !!originalConfigFields.hcv.aws_access_key_id
 })
 const sensitiveInputMode = computed(() => canKeepSecret.value ? 'edit' : 'create')
 const awsSecretRequired = computed(() => !canKeepSecret.value && !!configFields.hcv.aws_access_key_id)
 
-const clearCredential = (previous: NonNullable<typeof credential.value>) => {
-  if (previous.field === 'api_key') configFields.conjur.api_key = ''
-  else configFields.hcv[previous.field] = ''
+const resetRotation = (field: typeof writeOnlyField.value) => {
+  if (!field) return
+  if (field === 'api_key') configFields.conjur.api_key = ''
+  else configFields.hcv[field] = ''
   showCertKeyRotateAlert.value = false
 }
 
-watch(credential, (current, previous) => {
-  if (previous && previous.identity !== current?.identity) clearCredential(previous)
-})
+// Returning to a masked input must not submit a hidden replacement.
+watch(writeOnlyField, (_, previous) => resetRotation(previous))
 
 const nonBlankSecret = (value?: string) => value?.trim() ? value : undefined
 
@@ -1832,10 +1818,9 @@ const isFormValid = computed((): boolean => !!form.fields.prefix && isVaultConfi
 const changesExist = computed(() => {
   if (vaultProvider.value !== originalVaultProvider.value || JSON.stringify(form.fields) !== JSON.stringify(originalFields)) return true
 
-  const field = writeOnlyCredential.value?.field
-  const serialize = (fields: ConfigFields) => JSON.stringify(fields[vaultProvider.value], (key, value) =>
-    key === field ? nonBlankSecret(value) : value)
-  return serialize(configFields) !== serialize(originalConfigFields)
+  const original = originalConfigFields[vaultProvider.value] as Record<string, unknown>
+  return Object.entries(configFields[vaultProvider.value]).some(([key, value]) =>
+    key === writeOnlyField.value ? !!nonBlankSecret(value) : value !== original[key])
 })
 
 /* ---------------
@@ -2053,7 +2038,7 @@ const saveFormData = async (): Promise<void> => {
 
     // A successful AI Gateway response omits the write-only value. Do not
     // resubmit a previous rotation if the host keeps the form mounted.
-    if (writeOnlyCredential.value) clearCredential(writeOnlyCredential.value)
+    resetRotation(writeOnlyField.value)
     updateFormValues(response?.data)
 
     emit('update', response?.data)

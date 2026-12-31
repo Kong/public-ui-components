@@ -20,7 +20,9 @@ A form component for Vaults.
 
 ## Usage
 
-Changing the provider, authentication method, or credential identity clears the pending credential. On AI Gateway edits, leaving a write-only credential blank keeps the stored value for the original identity. For AWS IAM, leave both static credential fields blank to use the default credential chain.
+Editing connection settings keeps credentials you have entered. On AI Gateway edits, leave a write-only credential blank to keep the stored value or use Rotate to replace it. Switching providers or authentication methods discards the pending write-only value.
+
+For AWS IAM, leave both static credential fields blank to use the default credential chain. When adding static credentials for the first time, enter both the access key ID and secret access key.
 
 ### Install
 
