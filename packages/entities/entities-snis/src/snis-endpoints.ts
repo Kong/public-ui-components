@@ -10,6 +10,9 @@ export default {
       all: `${KMBaseApiUrl}/snis`,
     },
   },
+  search: {
+    konnect: `${konnectBaseApiUrl}/snis/search`,
+  },
   form: {
     konnect: {
       create: `${konnectBaseApiUrl}/snis`,

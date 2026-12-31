@@ -360,40 +360,63 @@ const handleCreateClick = (): void => {
 /**
  * Fetcher & Filtering
  */
-const fetcherBaseUrl = computed<string>(() => {
-  let url = `${props.config.apiBaseUrl}${endpoints.list[props.config.app][isConsumerPage.value ? 'forConsumer' : 'all']}`
+const buildFetcherUrl = (endpoint: string): string => {
+  let url = `${props.config.apiBaseUrl}${endpoint}`
 
   if (props.config.app === 'konnect') {
     url = url.replace(/{controlPlaneId}/gi, props.config?.controlPlaneId || '')
-    // When doing an exact-match lookup by ID, append list_consumers=false so the
-    // fetched item endpoint doesn't return the full consumer list inside the group.
-    if (filterQuery.value && props.config.isExactMatch) {
-      url += '?list_consumers=false'
-    }
   }
 
   return url
     .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : '')
     .replace(/{consumerId}/gi, props.config?.consumerId || '')
+}
+
+const fetcherBaseUrl = computed<string>(() => {
+  const url = buildFetcherUrl(endpoints.list[props.config.app][isConsumerPage.value ? 'forConsumer' : 'all'])
+
+  // When doing an exact-match lookup by ID, append list_consumers=false so the
+  // fetched item endpoint doesn't return the full consumer list inside the group.
+  if (props.config.app === 'konnect' && filterQuery.value && props.config.isExactMatch) {
+    return `${url}?list_consumers=false`
+  }
+
+  return url
+})
+
+// The Konnect consumer group list endpoint has no name filter, so searching goes
+// through /consumer_groups/search, with or without a workspace. An exact match keeps
+// the `/consumer_groups/{nameOrId}` lookup, which /search does not support.
+// The groups of a consumer have no filter, so they never search.
+const isNameSearch = computed<boolean>(() => props.config.app === 'konnect' && !props.config.isExactMatch && !!filterQuery.value)
+
+const activeFetcherUrl = computed<string>(() => {
+  if (isNameSearch.value) {
+    return buildFetcherUrl(endpoints.search.konnect)
+  }
+
+  return fetcherBaseUrl.value
 })
 
 const filterQuery = ref<string>('')
 const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['config']>(() => {
-  const isExactMatch = (props.config.app === 'konnect' || props.config.isExactMatch)
+  // EntityFilter's `isExactMatch` picks a single search input over the fuzzy filter form;
+  // whether the search is exact or by name is decided by `props.config.isExactMatch`
+  const useSingleInput = (props.config.app === 'konnect' || props.config.isExactMatch)
 
-  if (isExactMatch) {
+  if (useSingleInput) {
     return {
-      isExactMatch,
+      isExactMatch: useSingleInput,
       fields: {
         username: fields.name,
         id: { label: t('consumer_groups.list.table_headers.id') },
       },
-      placeholder: t('consumer_groups.search.placeholder'),
+      placeholder: t(`consumer_groups.search.placeholder.${props.config.isExactMatch ? 'exact' : 'nameOrId'}`),
     } as ExactMatchFilterConfig
   }
 
   return {
-    isExactMatch,
+    isExactMatch: useSingleInput,
     fields: {
       name: fields.name,
     },
@@ -412,7 +435,9 @@ const preferencesStorageKey = computed<string>(
   () => isConsumerPage.value ? 'kong-ui-entities-consumer-groups-list-in-consumer-page' : 'kong-ui-entities-consumer-groups-list',
 )
 const dataKeyName = computed((): string | undefined => {
-  if (props.config.app === 'konnect' && filterQuery.value) {
+  // The exact `/consumer_groups/{nameOrId}` lookup wraps the group in `consumer_group`;
+  // /search returns a plain `data` list
+  if (props.config.app === 'konnect' && filterQuery.value && !isNameSearch.value) {
     return 'consumer_group'
   }
   return isConsumerPage.value && !props.config.paginatedEndpoint ? 'consumer_groups' : undefined
@@ -424,9 +449,9 @@ const {
   fetcherCacheKey,
 } = useFetcher(
   computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
-  fetcherBaseUrl,
+  activeFetcherUrl,
   dataKeyName,
-  // A whole group ID is fetched from `/consumer_groups/{id}` instead of being filtered by name,
+  // A whole group ID is fetched from `/consumer_groups/{id}` instead of being searched by name,
   // without the full list of the consumers in the group.
   () => ({ url: `${fetcherBaseUrl.value}?list_consumers=false`, dataKey: 'consumer_group' }),
 )

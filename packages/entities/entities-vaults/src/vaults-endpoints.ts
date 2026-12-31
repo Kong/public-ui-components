@@ -19,6 +19,9 @@ export default {
       deleteConfigStore: `${aiGatewayBaseApiUrl}/config-stores/{id}?force=true`,
     },
   },
+  search: {
+    konnect: `${konnectBaseApiUrl}/vaults/search`,
+  },
   form: {
     konnect: {
       create: `${konnectBaseApiUrl}/vaults`,

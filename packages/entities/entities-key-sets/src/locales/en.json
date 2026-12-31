@@ -32,7 +32,10 @@
       "view": "View details"
     },
     "search": {
-      "placeholder": "Filter by exact name or ID"
+      "placeholder": {
+        "nameOrId": "Filter by name or exact ID",
+        "exact": "Filter by exact name or ID"
+      }
     },
     "delete": {
       "title": "Delete a key set",

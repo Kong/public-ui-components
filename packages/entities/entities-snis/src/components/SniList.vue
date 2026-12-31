@@ -334,8 +334,8 @@ const cellAttrsFn = (params: Record<string, any>) => {
 /**
  * Fetcher & Filtering
  */
-const fetcherBaseUrl = computed<string>(() => {
-  let url = `${props.config.apiBaseUrl}${endpoints.list[props.config.app].all}`
+const buildFetcherUrl = (endpoint: string): string => {
+  let url = `${props.config.apiBaseUrl}${endpoint}`
 
   if (props.config.app === 'konnect') {
     url = url.replace(/{controlPlaneId}/gi, props.config?.controlPlaneId || '')
@@ -343,16 +343,31 @@ const fetcherBaseUrl = computed<string>(() => {
 
   return url
     .replace(/\/{workspace}/gi, props.config?.workspace ? `/${props.config.workspace}` : '')
+}
+
+const fetcherBaseUrl = computed<string>(() => buildFetcherUrl(endpoints.list[props.config.app].all))
+
+const activeFetcherUrl = computed<string>(() => {
+  // The Konnect SNI list endpoint has no name filter, so searching goes
+  // through /snis/search, with or without a workspace. An exact match keeps
+  // the `/snis/{nameOrId}` lookup, which /search does not support.
+  if (props.config.app === 'konnect' && !props.config.isExactMatch && filterQuery.value) {
+    return buildFetcherUrl(endpoints.search.konnect)
+  }
+
+  return fetcherBaseUrl.value
 })
 
 const filterQuery = ref<string>('')
 const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['config']>(() => {
-  const isExactMatch = (props.config.app === 'konnect' || props.config.isExactMatch)
+  // EntityFilter's `isExactMatch` picks a single search input over the fuzzy filter form;
+  // whether the search is exact or by name is decided by `props.config.isExactMatch`
+  const useSingleInput = (props.config.app === 'konnect' || props.config.isExactMatch)
 
-  if (isExactMatch) {
+  if (useSingleInput) {
     return {
-      isExactMatch,
-      placeholder: t('search.placeholder'),
+      isExactMatch: useSingleInput,
+      placeholder: t(`search.placeholder.${props.config.isExactMatch ? 'exact' : 'nameOrId'}`),
     } as ExactMatchFilterConfig
   }
 
@@ -360,7 +375,7 @@ const filterConfig = computed<InstanceType<typeof EntityFilter>['$props']['confi
   const filterFields: FilterFields = { name }
 
   return {
-    isExactMatch,
+    isExactMatch: useSingleInput,
     fields: filterFields,
     schema: props.config.filterSchema,
   } as FuzzyMatchFilterConfig
@@ -372,9 +387,9 @@ const {
   fetcherCacheKey,
 } = useFetcher(
   computed(() => ({ ...props.config, cacheIdentifier: props.cacheIdentifier })),
-  fetcherBaseUrl,
+  activeFetcherUrl,
   undefined,
-  // A whole SNI ID is fetched from `/snis/{id}` instead of being filtered by name
+  // A whole SNI ID is fetched from `/snis/{id}` instead of being searched by name
   () => ({ url: fetcherBaseUrl.value }),
 )
 
