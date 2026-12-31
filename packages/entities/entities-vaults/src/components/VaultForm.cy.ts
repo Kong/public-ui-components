@@ -1214,10 +1214,13 @@ describe('<VaultForm />', () => {
       cy.wait('@updateVault').its('request.body.config').should('include', { host: 'vault.test-other', token: 'replacement' })
     })
 
-    it('sends a null token for Kubernetes', () => {
+    it('keeps a Gateway token across auth changes but sends null for Kubernetes', () => {
       interceptKonnect({ mockData: { ...vault, name: 'hcv', config: { auth_method: 'token', token: 'saved' } } })
       interceptUpdate()
       cy.mount(() => h(VaultForm, { config: baseConfigKonnect, vaultId: vault.id }))
+      pickAuth('kubernetes')
+      pickAuth('token')
+      cy.getTestId('vault-form-config-hcv-token').should('have.value', 'saved')
       pickAuth('kubernetes')
       cy.getTestId('vault-edit-form-submit').click()
       cy.wait('@updateVault').its('request.body.config.token').should('be.null')
@@ -1609,7 +1612,7 @@ describe('<VaultForm />', () => {
       })
     })
 
-    describe('vault credentials', () => {
+    describe('vault credentials', { viewportHeight: 1000 }, () => {
       const token = {
         method: 'token',
         config: {},
@@ -1750,7 +1753,33 @@ describe('<VaultForm />', () => {
         cy.wait('@save').its('request.body.config').should('not.have.property', 'token')
       })
 
-      it('isolates credentials when switching authentication methods on create', () => {
+      it('keeps a rotation when the host is changed and restored', () => {
+        editVault(token)
+        cy.getTestId('sensitive-input-rotate').click()
+        cy.getTestId('sensitive-input').type('replacement')
+        cy.getTestId('vault-form-config-hcv-host').type('-new')
+        cy.getTestId('vault-form-config-hcv-host').type('{backspace}'.repeat('-new'.length))
+        cy.getTestId('vault-form-config-hcv-host').should('have.value', 'vault.test')
+        cy.getTestId('sensitive-input').should('have.value', 'replacement')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').its('request.body.config.token').should('equal', 'replacement')
+      })
+
+      it('resets the certificate key and rotation alert after a successful save', () => {
+        editVault({ method: 'cert', config: { cert: 'certificate' } })
+        cy.getTestId('sensitive-input-rotate').click()
+        cy.getTestId('sensitive-input').type('replacement')
+        cy.contains('Once saved, the cert key value will not be visible.').should('be.visible')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').its('request.body.config.key').should('equal', 'replacement')
+        cy.contains('Once saved, the cert key value will not be visible.').should('not.exist')
+        cy.getTestId('sensitive-input').should('have.value', '')
+        cy.getTestId('vault-form-description').type('updated')
+        cy.getTestId('vault-edit-form-submit').click()
+        cy.wait('@save').its('request.body.config').should('not.have.property', 'key')
+      })
+
+      it('keeps credentials across auth changes on create and sends only the selected method', () => {
         createVault(token)
         cy.getTestId('sensitive-input').type('old')
         pickAuth('jwt')
@@ -1764,7 +1793,12 @@ describe('<VaultForm />', () => {
         pickAuth('kubernetes')
         pickAuth('jwt')
         cy.getTestId('vault-form-config-hcv-oauth2_client_id').should('have.value', 'client')
-        cy.getTestId('sensitive-input').should('have.value', '')
+        cy.getTestId('sensitive-input').should('have.value', 'secret')
+        checkSubmit(true)
+        pickAuth('token')
+        cy.getTestId('sensitive-input').should('have.value', 'old').clear()
+        checkSubmit(false)
+        pickAuth('jwt')
         pickAuth('token')
         cy.getTestId('sensitive-input').should('have.value', '')
         checkSubmit(false)
@@ -1802,6 +1836,7 @@ describe('<VaultForm />', () => {
 
       it('keeps the fetched AppRole secret ID when the role changes', () => {
         editVault({ method: 'approle', config: { role_id: 'role', secret_id: 'saved' } })
+        cy.getTestId('vault-form-config-hcv-approle_secret_id').should('have.value', 'saved')
         cy.getTestId('vault-form-config-hcv-approle_role_id').type('-other')
         cy.getTestId('vault-form-config-hcv-approle_secret_id').should('have.value', 'saved')
         cy.getTestId('vault-edit-form-submit').click()
@@ -1842,22 +1877,25 @@ describe('<VaultForm />', () => {
         })
       })
 
-      it('rejects a blank token on create and clears it when changing providers', () => {
+      it('rejects blank tokens and keeps credentials separate across providers on create', () => {
         createVault(token)
         cy.getTestId('sensitive-input').type('   ')
         checkSubmit(false)
         cy.getTestId('form-content').submit()
         cy.get('@create.all').should('have.length', 0)
         cy.getTestId('sensitive-input').clear()
-        cy.getTestId('sensitive-input').type('old')
+        cy.getTestId('sensitive-input').type('token')
         cy.getTestId('provider-select').click()
-        cy.getTestId('vault-form-provider-env').click()
+        cy.getTestId('vault-form-provider-conjur').click({ force: true })
+        cy.getTestId('sensitive-input').should('have.value', '').type('api-key')
         cy.getTestId('provider-select').click()
         cy.getTestId('vault-form-provider-hcv').click()
-        cy.getTestId('sensitive-input').should('have.value', '')
-        cy.getTestId('sensitive-input').type('new')
+        cy.getTestId('sensitive-input').should('have.value', 'token')
         cy.getTestId('vault-create-form-submit').click()
-        cy.wait('@create').its('request.body.config.token').should('equal', 'new')
+        cy.wait('@create').then(({ request }) => {
+          expect(request.body.config.token).to.equal('token')
+          expect(request.body.config).not.to.have.property('api_key')
+        })
       })
     })
 

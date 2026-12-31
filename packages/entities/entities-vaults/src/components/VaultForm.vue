@@ -1082,7 +1082,7 @@ import '@kong-ui-public/misc-widgets/dist/style.css'
 import useI18n from '../composables/useI18n'
 import '@kong-ui-public/entities-shared/dist/style.css'
 import type { PropType } from 'vue'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import type {
   ConfigStoreConfig,
   KongVaultConfig,
@@ -1553,24 +1553,12 @@ const writeOnlyField = computed(() => {
 })
 
 const canKeepSecret = computed(() => {
-  if (!writeOnlyField.value || !props.vaultId || vaultProvider.value !== originalVaultProvider.value) return false
-  if (vaultProvider.value === VaultProviders.CONJUR) return true
-  if (configFields.hcv.auth_method !== originalConfigFields.hcv.auth_method) return false
+  if (!writeOnlyField.value || formType.value !== EntityBaseFormType.Edit) return false
   // The default AWS credential chain has no stored static key to reuse.
   return writeOnlyField.value !== 'aws_secret_access_key' || !!originalConfigFields.hcv.aws_access_key_id
 })
 const sensitiveInputMode = computed(() => canKeepSecret.value ? 'edit' : 'create')
 const awsSecretRequired = computed(() => !canKeepSecret.value && !!configFields.hcv.aws_access_key_id)
-
-const resetRotation = (field: typeof writeOnlyField.value) => {
-  if (!field) return
-  if (field === 'api_key') configFields.conjur.api_key = ''
-  else configFields.hcv[field] = ''
-  showCertKeyRotateAlert.value = false
-}
-
-// Returning to a masked input must not submit a hidden replacement.
-watch(writeOnlyField, (_, previous) => resetRotation(previous))
 
 const nonBlankSecret = (value?: string) => value?.trim() ? value : undefined
 
@@ -2038,7 +2026,10 @@ const saveFormData = async (): Promise<void> => {
 
     // A successful AI Gateway response omits the write-only value. Do not
     // resubmit a previous rotation if the host keeps the form mounted.
-    resetRotation(writeOnlyField.value)
+    const field = writeOnlyField.value
+    if (field === 'api_key') configFields.conjur.api_key = ''
+    else if (field) configFields.hcv[field] = ''
+    showCertKeyRotateAlert.value = false
     updateFormValues(response?.data)
 
     emit('update', response?.data)
