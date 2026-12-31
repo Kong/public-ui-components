@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.21.5](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.21.4...%40kong-ui-public%2Fentities-vaults%404.21.5) (2026-12-31)
+
+### Bug Fixes
+
+* **entities-vaults:** keep zero TTLs and lock auth method [KM-4119] ([#4274](https://github.com/Kong/public-ui-components/issues/4274)) ([89a9667](https://github.com/Kong/public-ui-components/commit/89a966767c8f4bbad157cf697155052428eb4571))
+* **entities-vaults:** preserve credentials when connection settings change [KM-4126] ([#4278](https://github.com/Kong/public-ui-components/issues/4278)) ([dd7d291](https://github.com/Kong/public-ui-components/commit/dd7d291a5c3428acd2b4ba59b2fcf3db880240ba))
+
+
 ## [4.21.4](https://github.com/Kong/public-ui-components/compare/%40kong-ui-public%2Fentities-vaults%404.21.3...%40kong-ui-public%2Fentities-vaults%404.21.4) (2026-12-31)
 
 ### Bug Fixes
