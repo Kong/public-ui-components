@@ -209,4 +209,34 @@ describe('ArrayField', () => {
         .toHaveTextContent(/^Custom: List$/)
     })
   })
+
+  describe('tabs appearance without a label', () => {
+    function renderTabsForm(options: { data?: Record<string, unknown> } = {}) {
+      const onChange = vi.fn()
+      return renderComponent(() => h(Form, {
+        schema: createArraySchema(),
+        data: options.data,
+        onChange,
+      }, {
+        default: () => h(ArrayField as any, { name: FIELD_NAME, appearance: 'tabs', hideLabel: true }),
+      })).then(screen => ({ screen, onChange }))
+    }
+
+    it('should let the user add the first item when the label is hidden', async () => {
+      const { screen, onChange } = await renderTabsForm()
+
+      await screen.getByTestId(`ff-add-item-btn-${FIELD_NAME}`).click()
+
+      await expect.element(screen.getByTestId(`ff-array-tabs-${FIELD_NAME}`)).toBeInTheDocument()
+      await expect.poll(() => (onChange.mock.lastCall?.[0] as any)?.[FIELD_NAME]?.length).toBe(1)
+    })
+
+    it('should keep the add button next to existing items when the label is hidden', async () => {
+      const { screen, onChange } = await renderTabsForm({ data: { [FIELD_NAME]: ['alpha'] } })
+
+      await screen.getByTestId(`ff-add-item-btn-${FIELD_NAME}`).click()
+
+      await expect.poll(() => (onChange.mock.lastCall?.[0] as any)?.[FIELD_NAME]?.length).toBe(2)
+    })
+  })
 })

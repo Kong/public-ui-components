@@ -257,3 +257,31 @@ describe('useSchemaHelpers', () => {
     })
   })
 })
+
+describe('getPlaceholder', () => {
+  const schema: FormSchema = {
+    type: 'record',
+    fields: [
+      { list: { type: 'array', elements: { type: 'string' }, default: ['a', 'b'] } },
+      { empty_list: { type: 'array', elements: { type: 'string' }, default: [] } },
+      { record_list: { type: 'array', elements: { type: 'record', fields: [] }, default: [{ name: 'a' }] } },
+      { text: { type: 'string', default: 'hello' } },
+    ],
+  }
+
+  it('joins array defaults', () => {
+    expect(useSchemaHelpers(schema).getPlaceholder('list')).toBe('Default: a, b')
+  })
+
+  it('returns null for an empty array default', () => {
+    expect(useSchemaHelpers(schema).getPlaceholder('empty_list')).toBeNull()
+  })
+
+  it('returns null for an array default with object elements', () => {
+    expect(useSchemaHelpers(schema).getPlaceholder('record_list')).toBeNull()
+  })
+
+  it('stringifies scalar defaults', () => {
+    expect(useSchemaHelpers(schema).getPlaceholder('text')).toBe('Default: hello')
+  })
+})

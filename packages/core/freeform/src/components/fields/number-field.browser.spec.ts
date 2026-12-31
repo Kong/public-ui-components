@@ -141,4 +141,15 @@ describe('NumberField', () => {
       await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toBeEnabled()
     })
   })
+
+  it('should disable the input when the disabled prop is set', async () => {
+    const screen = await renderComponent(() => h(Form, {
+      schema: createNumberSchema(),
+      onChange: vi.fn(),
+    }, {
+      default: () => h(NumberField as any, { name: FIELD_NAME, disabled: true }),
+    }))
+
+    await expect.element(screen.getByTestId(`ff-${FIELD_NAME}`)).toBeDisabled()
+  })
 })

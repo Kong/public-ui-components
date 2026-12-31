@@ -19,11 +19,12 @@
     :data-testid="`ff-array-${field.path.value}`"
   >
     <header
-      v-if="!!fieldAttrs.label && !hideLabel"
+      v-if="showLabel || appearance === 'tabs'"
       class="ff-array-field-header"
       :data-testid="`ff-array-header-${field.path.value}`"
     >
       <KLabel
+        v-if="showLabel"
         class="ff-array-field-label"
         v-bind="fieldAttrs"
         :data-testid="`ff-label-${field.path.value}`"
@@ -238,6 +239,8 @@ const { getDefault, getSchema, onArrayItemRemoved } = useFormShared()
 const { value: fieldValue, hide, versionInfo, ...field } = useField<T[] | EmptyValue>(toRef(props, 'name'))
 const attrs = useAttrs()
 const fieldAttrs = useFieldAttrs(field.path!, () => ({ ...props, ...attrs }))
+
+const showLabel = computed(() => !!fieldAttrs.value.label && !props.hideLabel)
 
 const isLocked = computed(() => !!versionInfo?.value)
 const subSchema = computed(() => {

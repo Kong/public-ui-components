@@ -27,7 +27,7 @@
       :placeholder="placeholder ?? fieldAttrs.placeholder"
       :secret="encrypted && useSecretInput"
       :show-password-mask-toggle="encrypted && !useSecretInput"
-      :type="encrypted && !useSecretInput ? 'password' : encrypted ? undefined : 'text'"
+      :type="encrypted && !useSecretInput ? 'password' : encrypted ? undefined : (props.type ?? 'text')"
       @update:model-value="handleUpdate"
     >
       <template
