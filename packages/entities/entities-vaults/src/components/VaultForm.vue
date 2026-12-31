@@ -1221,14 +1221,16 @@ const updateLabelList = (labelList: VaultLabelItem[]): void => {
 
 const labelState = computed(() => {
   const entries = new Map<string, string>()
-  for (const [index, { key, value }] of form.fields.labelList.entries()) {
-    if (!key.trim() && !value.trim()) continue
+  for (const [index, label] of form.fields.labelList.entries()) {
+    const key = label.key.trim()
+    const hasValue = !!label.value.trim()
+    if (!key && !hasValue) continue
 
     const row = index + 1
-    if (!key.trim()) return { error: t('form.labels.missing_key', { row }) }
+    if (!key) return { error: t('form.labels.missing_key', { row }) }
     if (entries.has(key)) return { error: t('form.labels.duplicate_key', { row }) }
-    if (!value.trim()) return { error: t('form.labels.missing_value', { row }) }
-    entries.set(key, value)
+    if (!hasValue) return { error: t('form.labels.missing_value', { row }) }
+    entries.set(key, label.value)
   }
   return { labels: entries.size ? Object.fromEntries(entries) : undefined }
 })
