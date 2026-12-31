@@ -132,7 +132,8 @@ describe('vite-plugin-monaco', () => {
       const fileNames = output.map(({ fileName }) => fileName)
       expect(fileNames.some((name) => /editor\.worker/.test(name))).toBe(true)
       expect(fileNames.some((name) => /json\.worker/.test(name))).toBe(true)
-    })
+      // A full bundle of monaco-editor can take a few seconds, longer than vitest's default timeout on a busy CI runner
+    }, 60_000)
   })
 
   describe('optimizeDeps config', () => {
@@ -157,13 +158,13 @@ describe('vite-plugin-monaco', () => {
     })
 
     it('excludes a feature that only ships a .css entry, without erroring', () => {
-      // `codicon` is the only default feature whose entries are all `.css` (no `.js` at all) —
-      // makes sure filtering those out doesn't blow up or leave a `.css` specifier behind
+      // In monaco-editor <= 0.55 `codicon` is a feature whose entries are all `.css` (no `.js` at all) —
+      // makes sure filtering those out doesn't blow up or leave a `.css` specifier behind.
+      // Later versions ship it as a JavaScript entry, so only the invariants are asserted here.
       const { include } = getOptimizeDeps({ languages: [], features: ['codicon'] })
 
-      // Only the always-present core editor entry point remains — codicon itself contributed
-      // nothing, since all of its entries are `.css` and got filtered out
-      expect(include).toEqual(['monaco-editor/esm/vs/editor/editor.api'])
+      expect(include).toContainEqual(expect.stringMatching(/^monaco-editor\/(esm\/vs\/)?editor\/editor\.api(\.js)?$/))
+      expect(include.some((id) => id.endsWith('.css'))).toBe(false)
     })
   })
 })

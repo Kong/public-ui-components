@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import type { IFeatureDefinition } from './metadata-types'
+import type { IFeatureDefinition } from 'monaco-editor/esm/metadata.js'
 
 type ExportsMap = Record<string, unknown>
 
@@ -78,7 +78,8 @@ export function createSpecifierResolver(
       }
     }
 
-    return join(root, relativePath)
+    // The path ends up inside a quoted import in generated code, where Windows backslashes would be escapes
+    return join(root, relativePath).replace(/\\/g, '/')
   }
 }
 

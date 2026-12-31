@@ -5,7 +5,7 @@ import type {
   EditorLanguage,
   NegatedEditorFeature,
   IFeatureDefinition,
-} from './metadata-types'
+} from 'monaco-editor/esm/metadata.js'
 import type { BundledLanguage, BundledTheme } from 'shiki'
 
 import { loadMonacoPackage } from './monaco-package'

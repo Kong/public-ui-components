@@ -58,6 +58,12 @@ describe('createSpecifierResolver', () => {
       // outside of `esm/vs/`, e.g. a file living directly under `esm/`
       expect(specifier('metadata')).toBe(`${ROOT}/esm/metadata`)
     })
+
+    it('uses forward slashes in the fallback path so it stays valid inside a quoted import on Windows', () => {
+      const windowsRoot = 'C:\\project\\node_modules\\monaco-editor'
+      const windowsSpecifier = createSpecifierResolver(windowsRoot, EXPORTS_0_56_PLUS, () => false)
+      expect(windowsSpecifier('vs/base/codicon.css')).not.toContain('\\')
+    })
   })
 
   it('ignores `exports` entries that are not single-wildcard string patterns', () => {
